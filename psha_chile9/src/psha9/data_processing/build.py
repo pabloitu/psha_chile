@@ -135,8 +135,13 @@ def main(out=None):
     for k, step in cfg["grids"].items():
         grid(areas[k], step).to_csv(out / f"{k}_grid.csv", index=False)
     c = gpd.read_file(f["cities"])
-    pd.DataFrame({"name": c.name, "lon": c.geometry.x, "lat": c.geometry.y}).to_csv(out / "sites_cities.csv", index=False)
-    pd.read_csv(f["site_grid"], usecols=["lon", "lat"]).round(5).to_csv(out / "sites_grid.csv", index=False)
+    v = cfg["vs30"]
+    pd.DataFrame({"name": c.name, "lon": c.geometry.x, "lat": c.geometry.y, "vs30": v}).to_csv(
+        out / "sites_cities.csv", index=False)
+    s = pd.read_csv(f["site_grid"], usecols=["lon", "lat", "vs30"])
+    if not (s.vs30 == v).all():
+        raise SystemExit(f"{f['site_grid'].name}: vs30 is not {v} everywhere")
+    s[["lon", "lat"]].round(5).assign(vs30=v).to_csv(out / "sites_grid.csv", index=False)
 
     run = {"date": datetime.date.today().isoformat(), "reads": {k: str(v.relative_to(ROOT)) for k, v in f.items()
                                                                 if v.exists() and k != "slab_top"}, "settings": cfg}

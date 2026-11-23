@@ -14,7 +14,7 @@ from . import locate, magnitude, match
 from .match import CFG, ROOT, year
 
 # property of the overrides file -> columns also set
-ALSO = {"mw": {"mw_kind": "a6", "mw_src": "a6"}, "depth": {"depth_kind": "measured", "depth_src": "a6"},
+ALSO = {"mw": {"mw_kind": "a6", "mw_src": "a6"}, "depth": {"depth_kind": "measured", "depth_src": "a6", "depth_sigma_kind": "literature"},
         "lon": {"loc_src": "a6"}, "lat": {"loc_src": "a6"}, "strike1": {"mech_src": "a6"}}
 COL = {"exists": "a6_exists", "class_hint": "a6_class_hint"}
 

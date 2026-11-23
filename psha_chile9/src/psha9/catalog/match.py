@@ -26,7 +26,8 @@ T0 = np.datetime64("1900-01-01T00:00:00", "ms")
 
 
 def table(s, kind):
-    return SRC / f"{s}_{CFG['frozen'].get(s, CFG['frozen']['default'])}_{kind}.csv"
+    d = CFG.get("frozen_events", {}).get(s) if kind == "events" else None
+    return SRC / f"{s}_{d or CFG['frozen'].get(s, CFG['frozen']['default'])}_{kind}.csv"
 
 
 def tsec(s):

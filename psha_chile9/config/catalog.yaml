@@ -1,5 +1,5 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
-run: cat-06
+run: cat-15
 compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
 
 inputs:
@@ -7,13 +7,17 @@ inputs:
   overrides: data/raw/catalog/manual/overrides_A6.csv
   duplicates: data/raw/catalog/manual/duplicates.csv
   named: data/raw/catalog/manual/named_events.csv
-  arc: data/raw/outlines/intraarc.shp
+  # arc polygon of the Potin rule (locate.backarc): class arc of the crustal classes; cat-01 to cat-17 used the
+  # psha_chile8 polygon outlines/intraarc, archived 23 Nov (Pablo: "Keep the freeze", "leave the arc polygon as the new")
+  arc: data/raw/shapes/crustal_classes.geojson
   land: data/raw/catalog/land/ne_10m_land.shp
   sigma_x3: data/raw/catalog/depth_sigma/x3_depth_error_model.csv
   sigma_x1: data/raw/catalog/depth_sigma/t2_depth_sigma_used_for_L-d.csv
 
 # frozen tables of 10-11 Nov (D-CAT-07): file date per source
 frozen: {default: "2026-11-10", gccel: "2026-11-11"}
+# events tables with the depth errors of the ISC Bulletin in ISF (22 Nov, same origins as 10 Nov)
+frozen_events: {isc: "2026-11-22", csn_isc: "2026-11-22", iscehb: "2026-11-22"}
 
 # collection box (D-CAT-06); the 17g model domain, kept as a column for the comparison
 box: {lon: [-80.0, -60.0], lat: [-58.0, -15.5]}
@@ -72,7 +76,8 @@ locate:
   potin_shallow: 30.0
   # the ISC slot takes an origin of the ISC event from these agencies only, in this order (Q-41, Pablo 20 Nov)
   isc_agencies: [ISC, NEIC, USCGS, NEIS, GFZ, GUC, SJA, LIM]
-  # low-quality depths last, sigma = stated error but at least sigma_min (Q-42, Pablo 20 Nov)
+  # low-quality depths last, sigma = stated error but at least sigma_min (Q-42, Pablo 20 Nov); a reported error above
+  # sigma_min also makes a depth low quality (CAT_04 question 10, Pablo 22 Nov)
   low_quality: {iscgem: [C], ehb3: [L3], sigma_min: 20.0}
   far_km: 50.0
   offshore_km: 20.0
@@ -97,8 +102,10 @@ locate:
   forced: [[comcat, us, 10], [comcat, us, 33], [comcat, us, 35], [isc, ISC, 35], [iscgem, ISC-GEM, 15],
            [iscgem, ISC-GEM, 35], [iscehb, ISC-EHB L1, 10], [iscehb, ISC-EHB L1, 15], [iscehb, ISC-EHB L2, 10],
            [iscehb, ISC-EHB L2, 15]]
-  # depth sigma (km): tables per source and depth range, floors (D-CAT-14)
+  # depth sigma (km): the error the depth source reports for that origin, at least `floor`; where none is reported, the tables per
+  # source and depth range with floors (D-CAT-14)
   sigma:
+    reported: true
     names: {"Potin et al.": potin, "CSN web": csn, "ISC-EHB L1": ehb1, "ISC-EHB L2": ehb2, "ISC prime": isc,
             "ComCat": comcat, "CSN in ISC": csn_isc, "ISC-GEM": iscgem, "Centennial": centennial,
             "GCMT hypocentre": gcmt}
@@ -188,7 +195,7 @@ overrides:
 
 # C8 check figures and the D-MAG-12 acceptance tests (ported from psha_chile8 magnitude_check.py)
 checks:
-  basemap: data/raw/basemaps/basemap_chile_gray/basemap_gray.tif
+  basemap: data/raw/basemaps/basemap_chile_2026-11-21/basemap_color_trench.tif
   scales: [ISC mb, NEIC mb, GUC ML, SJA ML, ISC MS, NEIC MS]
   regional: [GUC Mwr, CSN web Mw, NEIC Mwr]
   y0: 1964
@@ -214,18 +221,20 @@ checks:
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
-  run: cat-07
-  catalog: runs/catalog/cat-06
-  data: runs/data/data-07
+  run: cat-17
+  catalog: runs/catalog/cat-15
+  data: runs/data/data-09
   compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
   # nearest Slab2 node within this many km at the sides of the grid
   slab_km: 15.0
   pb2002: data/raw/trenches/pb2002_antarctic_trench_2026-11-15.geojson
-  faults: data/raw/faults/faults_gem_extra_2026-11-15.shp
+  faults: data/raw/faults/faults_A_2026-11-22.shp
   sig_min: 5.0
-  # a class with this weight or more becomes 1 (D-CLS-05)
-  hard: 0.8
+  # weights are used as computed (CAT_04 question 7, Pablo 22 Nov: "of course dont round"); hard: a class with this
+  # weight or more becomes 1 (1.0: never rounds); label_min: the weight that names the class label (else split)
+  hard: 1.0
+  label_min: 0.8
   # an event of this Mw or more without a measured depth is interface (D-CAT-23)
   m_interface: 8.0
   # historical events without a depth over the interface or in the forearc: no crustal share (D-CLS-06)
@@ -241,6 +250,11 @@ classify:
     tol: [20.0, 45.0]
     az: 257.0
     lr: 3.9
+    # a reverse mechanism with 1 < m <= near leaves the interface share of the depth (no information, measured
+    # 0.99 near / far the slab top, CAT_04 item c); 0 is the hard cut at m = 1
+    near: 2.0
+    # half-length (km) of a fade of the band around `top`; 0 is the sharp end (CAT_04 item b)
+    fade: 0.0
     # Antarctic interface (D-CLS-07): south of south_lat, within `width` km east of the AN\SA trench, not deeper than
     # z, no mechanism other than reverse (rake range)
     antarctic: {name: "AN\\SA", south_lat: -45.55, width: 150.0, z: 60.0, rake: [45.0, 135.0]}
@@ -249,7 +263,9 @@ classify:
   # and from the Moho down to the slab top; nq quantiles of the depth error
   crustal:
     cap: 50.0
-    diff: [-20.0, 20.0]
+    # [0, 0]: crustal above the slab top, in-slab below, spread only by the depth error, as over the deeper slab
+    # (CAT_04 item e; was [-20, 20])
+    diff: [0.0, 0.0]
     moho: 40.0
     nq: 61
     assigned_z: 10.0
@@ -289,3 +305,14 @@ class_checks:
   tops: [0, 20, 40, 60, 80, 120]
   segments: [-17.1, -26.0, -32.0, -37.0, -45.55]
   n_boot: 1000
+  # E-W sections (X4 style): latitudes, half-width (degrees), longitudes, depth limit, exaggeration of the land relief
+  # (the sea floor at true depth, as the events and Slab2; Pablo 22 Nov), Mw; topography and bathymetry
+  sections:
+    lats: [-16.3, -18.0, -20.3, -22.5, -24.0, -25.8, -27.0, -28.5, -30.3, -31.75, -32.3, -33.0, -35.0, -38.0]
+    half: 0.225
+    lon: [-76.0, -65.0]
+    zmax: 250.0
+    ex: 2.0
+    m_min: 3.5
+    map: [-77.0, -64.0, -46.0, -16.0]
+    topo: data/raw/basemaps/basemap_chile_2026-11-21/project/merged.tif

@@ -13,12 +13,14 @@
   - Learnings (proposed lines)
   - Left to do
 - If Pablo says "save state", write the report now, with "Left to do" filled in.
+- The report goes in the file, never only in the chat: the orchestrator reads files only. Your last chat message is one line: "Report written to `orchestration/<SESSION>.md`."
 - Do not write DECISIONS, PLAN, STATUS, QUESTIONS or another session's file: the orchestrator does that from your report.
 
 ## Where things go
 - Code: `src/psha9/<your stage>/`, shared helpers in `src/psha9/common/` (change them only if the brief says so).
 - Settings: `config/<stage>.yaml`; the model options and weights: `config/model.yaml`. No dates or settings hard-coded in code.
 - Inputs: `data/raw/` is never edited; `data/raw/shapes/` only when the brief says so, and the report names the edit.
+- `data/restricted/`: inputs used but not published (database B, MASCSN26). `archive/` (not in git): scripts that changed data and files moved out of `data/raw/`; never read by the pipeline.
 - Outputs of the pipeline: `runs/<stage>/<id>/`, ids by sequence (`cat-01`, `stats-02`). Write `run.yaml` there: date, the run ids read, a copy of the settings. A run is never edited after it is written; a change is a new run.
 - A stage reads the newest run of the stage before it, unless its settings name another.
 - Trials, comparisons, one-off scripts: `trials/<topic>/`. Never read by the pipeline. Say "trial, not used" in the report for anything left there.

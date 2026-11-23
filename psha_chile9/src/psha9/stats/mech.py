@@ -143,7 +143,8 @@ def pick(rows, c):
 def events(d, fam, tables):
     """
     Events with a mechanism, one row per class with weight > 0, flagged `inside` the completeness table of the
-    class (stats-02).
+    class (stats-02). A class with `parts` gives the events north of each latitude the part's name, so the part
+    gets its own nodal-plane table (the rates stay with the class).
     """
     d = d[d.mech_src.notna() & d.strike1.notna()].copy()
     pl = plunges(d.strike1.to_numpy(float), d.dip1.to_numpy(float), d.rake1.to_numpy(float))
@@ -158,6 +159,8 @@ def events(d, fam, tables):
         for mf, y in tb:
             yr[q.mw.to_numpy() >= mf - 1e-6] = y
         q["inside"] = q.t.to_numpy() >= yr
+        for k, lat in P.get("parts", {}).get(c, {}).items():
+            q.loc[q.lat > lat, "cls"] = k
         out.append(q)
     return pd.concat(out, ignore_index=True)
 

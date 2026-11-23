@@ -56,7 +56,10 @@ def main(out=None):
     cat, dat = (ROOT / CFG[k] if CFG.get(k) else newest(k) for k in ("catalog", "data"))
     st = ROOT / "runs" / "stats" / P["stats_in"]
     out = ROOT / (out or f"runs/stats/{P['run']}")
-    (out / "figs").mkdir(parents=True, exist_ok=False)
+    same = st == out
+    if (out / "npd.csv").exists():
+        raise SystemExit(f"{out} has its planes; a run is never edited")
+    (out / "figs").mkdir(parents=True, exist_ok=same)
     print("reads", cat.name, dat.name, st.name, "->", out, flush=True)
 
     # T8 nodal planes
@@ -104,6 +107,10 @@ def main(out=None):
     FG.run(out, ev, npd, cells, dat, dev, res, oldc, j, k)
     meta = dict(date=datetime.date.today().isoformat(), reads=dict(catalog=cat.name, data=dat.name, stats=st.name),
                 settings=dict(planes=P, depth=Z), seconds=round(time.time() - t0))
+    if same:
+        info = yaml.safe_load((out / "run.yaml").read_text())
+        info.setdefault("parts", {})["planes"] = dict(date=meta["date"], seconds=meta["seconds"])
+        meta = info
     (out / "run.yaml").write_text(yaml.safe_dump(meta, sort_keys=False, allow_unicode=True))
     print(f"done, {time.time() - t0:.0f} s", flush=True)
 

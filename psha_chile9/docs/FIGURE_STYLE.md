@@ -27,7 +27,7 @@ Every figure rule in one place. Merged on 18 Nov from psha_chile8 `FIGURE_STYLE.
   - Mercator on the domain without the far-west outer rise and the Scotia events (76.5° W, 56° S);
   - a north and a south panel side by side;
   - events sized by area, 3.5 times per magnitude unit from 2 pt² at Mw 4.5, 55 % opaque;
-  - the gray basemap (`data/raw/basemaps/basemap_chile_gray/basemap_gray.tif`).
+  - the gray basemap (`data/raw/basemaps/basemap_chile_2026-11-21/basemap_gray.tif` (colour: `basemap_color_trench.tif`)).
 - **Sections:**
   - perpendicular to the Nazca trench, landward extent capped at 400 km, near-proportional depth-to-distance axes;
   - only events of M ≥ 7 labelled;

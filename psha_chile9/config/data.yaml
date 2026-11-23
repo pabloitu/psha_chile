@@ -1,5 +1,5 @@
 # DATA stage: geometry read by every later stage (design 4.2)
-run: data-08
+run: data-09
 
 inputs:
   # read by the freeze scripts in trials/data_shapes and by CAT, IF, IS; not by the build
@@ -43,3 +43,6 @@ interface:
 
 # source grids (cell centres, degrees), as psha_chile8
 grids: {crustal: 0.1, inslab: 0.1}
+
+# sites: Vs30 (m/s) of the site grid and the cities, rock everywhere (D-HAZ-01)
+vs30: 800

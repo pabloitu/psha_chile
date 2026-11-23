@@ -128,6 +128,13 @@ def nu(s, d, k):
     return n, u
 
 
+def reverse(s, d, k):
+    """Reverse type: the T axis plunges more than the P and B axes (Frohlich 1992, oblique to its largest plunge)."""
+    n, u = nu(s, d, k)
+    pl = np.abs(np.stack([(n - u) / np.sqrt(2), (n + u) / np.sqrt(2), np.cross(n, u)], -2)[..., 2])
+    return np.argmax(pl, -1) == 1
+
+
 def skew(s, d, k, ss, sd, tol=None, az=None):
     """
     Misfit of mechanisms to the interface mechanism at their epicentres (D-CLS-04).
@@ -218,6 +225,7 @@ def geometry(c, rej):
     g["em"] = np.nan
     g.loc[k, "em"] = skew(c.strike1[k], c.dip1[k], c.rake1[k], g.sstr[k], g.dip[k])
     g["mech_kind"] = np.where(np.isfinite(g.em), np.where(g.em <= 1, "interface-like", "other"), np.where(mech, "no slab", "none"))
+    g["reverse"] = mech & reverse(c.strike1.fillna(0), c.dip1.fillna(0), c.rake1.fillna(0))
     g["south"] = south
     g["d_an"] = np.where(south, dist(lon, lat, A["name"]), np.nan)
     g["an"] = south & ~g.sea & (g.d_an <= A["width"]) & ~(g.z > A["z"]).to_numpy() & ~(mech & ~rev)
@@ -270,7 +278,8 @@ def shares(g, P, base):
 
 
 def ramp(x, x1, x2, p1, p2):
-    return np.where(x < x1, p1, np.where(x > x2, p2, p1 + (p2 - p1) * (x - x1) / (x2 - x1)))
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.where(x < x1, p1, np.where(x > x2, p2, p1 + (p2 - p1) * (x - x1) / np.maximum(x2 - x1, 1e-9)))
 
 
 def by_depth(z, s, top, w, off, pk):
@@ -298,7 +307,7 @@ def lift(Q, k, lr):
     return np.c_[p, (1 - p)[:, None] * r]
 
 
-def classify(g, w=None, off=None, hard=S["hard"], mech=True):
+def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=None):
     """
     Class weights of every event.
 
@@ -309,9 +318,14 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True):
     w, off : float
         Half-width and offset below Slab2 of the interface band, km (default: the config).
     hard : float or None
-        A class with this weight or more becomes 1 (events with a measured depth only).
+        A class with this weight or more becomes 1 (events with a measured depth only); None: weights as computed.
     mech : bool
         False: mechanisms not used (for the band measurement and the calibration).
+    fade : float
+        Half-length (km) of a linear fade of the band around the slab top interface.top; 0 is the sharp end.
+    near : float
+        A reverse mechanism with 1 < m <= near leaves the interface share of the depth as it is (no lift); 0 is the
+        hard cut at m = 1.
 
     Returns
     -------
@@ -322,13 +336,17 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True):
         The bins of the shares.
     """
     w, off = SI["w"] if w is None else w, SI["offset"] if off is None else off
+    fade = SI.get("fade", 0.0) if fade is None else fade
+    near = SI.get("near", 0.0) if near is None else near
     n = len(g)
     z, s, top, mw = g.z.to_numpy(float), g.sig.to_numpy(float), g.top.to_numpy(float), g.mw.to_numpy(float)
     known, slab_, sea, an = g.known.to_numpy(), np.isfinite(top), g.sea.to_numpy(), g.an.to_numpy()
     em = g.em.to_numpy(float) if mech else np.full(n, np.nan)
-    pk = np.where(em > 1, 0.0, 1.0)
+    fz = ramp(top, SI["top"] - fade, SI["top"] + fade, 1.0, 0.0) if fade > 0 else (top <= SI["top"]).astype(float)
+    keep = (em <= 1) | ((em <= near) & g.reverse.to_numpy())
+    pk = np.where(np.isfinite(em) & ~keep, 0.0, 1.0) * np.nan_to_num(fz)
     ins = np.isfinite(em) & (em <= 1)
-    ifok = slab_ & (top <= SI["top"]) & (pk > 0)
+    ifok = slab_ & (top <= SI["top"] + fade) & (pk > 0)
     P, rule = np.zeros((n, 5)), np.full(n, "", object)
 
     def put(m, j, name):
@@ -349,12 +367,12 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True):
         b = np.clip((ndtr((top - z) / s) - f0) / (1 - f0), 0, 1)
     pcr = np.where(z <= SC["cap"], b, 0.0)
     Q = np.c_[np.zeros(n), 1 - pcr, pcr]
-    m = known & slab_ & (top <= SI["top"])
+    m = known & slab_ & (top <= SI["top"] + fade)
     Q[m] = lift(by_depth(z[m], s[m], top[m], w, off, pk[m]), ins[m], SI["lr"])
     m = known & (rule == "")
     one = Q.max(1) >= (1 - 1e-9 if hard is None else hard)
     P[m, :3] = np.where(one[:, None], np.eye(3)[np.argmax(np.nan_to_num(Q), 1)], Q)[m]
-    rule[m] = np.where(one[m], "depth", "depth_split")
+    rule[m] = np.where((Q.max(1) >= S["label_min"])[m], "depth", "depth_split")
     # no measured depth
     put(~known & (top > SI["top"]) & (g.nrej.to_numpy() > 0) & (g.zrej.to_numpy() >= SS["deep_rej"]), 1, "nodepth_deep")
     hj = g.hint.map({q: i for i, q in enumerate(CLS[:4])}).to_numpy(float)
@@ -372,7 +390,7 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True):
     P[m, :3], rule[m] = lift(q / q.sum(1, keepdims=True), ins[m], SI["lr"]), "nodepth_share"
     auto = P.copy()
     P[hinted], rule[hinted] = H[hinted], "hint"
-    name = lambda X: np.where(X.max(1) > 1 - 1e-9, np.array(CLS)[np.argmax(X, 1)], "split")
+    name = lambda X: np.where(X.max(1) >= S["label_min"] - 1e-9, np.array(CLS)[np.argmax(X, 1)], "split")
     out = pd.DataFrame(np.round(P, 4), columns=COLS, index=g.index)
     out["cls"], out["cls_auto"], out["rule"] = name(P), name(auto), rule
     # D-CAT-23: what the class rests on

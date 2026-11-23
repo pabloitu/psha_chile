@@ -35,3 +35,16 @@ def test_lift_keeps_the_sum():
 
 def test_west_of_the_edge():
     assert C.west_of_edge([-80.0, -70.0], [-30.0, -30.0]).tolist() == [True, False]
+
+
+def test_reverse_type():
+    s, d, k = np.array([5.0, 5.0, 5.0, 185.0]), np.array([20.0, 20.0, 90.0, 70.0]), np.array([90.0, -90.0, 180.0, 90.0])
+    assert C.reverse(s, d, k).tolist() == [True, False, False, True]
+
+
+def test_sharp_crustal_boundary():
+    z, s, top = np.array([25.0, 35.0]), np.full(2, 0.5), np.full(2, 30.0)
+    C.SC["diff"], old = [0.0, 0.0], C.SC["diff"]
+    q = C.by_depth(z, s, top, 15.0, 0.0, np.zeros(2))
+    C.SC["diff"] = old
+    assert np.isfinite(q).all() and q[0, 2] > 0.99 and q[1, 1] > 0.99

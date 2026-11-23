@@ -1,0 +1,162 @@
+import numpy as np
+import pandas as pd
+import pytest
+
+from psha9.stats import decluster as D
+from psha9.stats import gr as G
+from psha9.stats import run as R
+from psha9.stats import table as T
+
+TABLE = [(5.0, 1976)]
+
+
+def sample(seed, n=4000, lo=5.0):
+    rng = np.random.default_rng(seed)
+    return np.round(lo + np.floor(rng.exponential(1 / G.LN10, n) / 0.1) * 0.1, 1), rng.uniform(1976, 2026, n)
+
+
+def clustered(seed, nmain=400, kids=0):
+    m, t = sample(seed, nmain)
+    cl = np.arange(nmain)
+    if kids:
+        m, t, cl = np.r_[m, np.repeat(m, kids)], np.r_[t, np.repeat(t, kids) + 0.01], np.r_[cl, np.repeat(cl, kids)]
+    return m, t, np.ones(m.size), cl
+
+
+def test_bins_and_table_years():
+    c = G.centres()
+    assert abs(c[0] - 3.5) < 1e-9 and abs(c[G.kbin(5.0)] - 5.0) < 1e-9 and G.kbin(4.96) == G.kbin(5.04)
+    yr, obs = G.table_years([(5.0, 1976), (7.0, 1905)], 2026.0, top=8.0)
+    assert yr[G.kbin(4.9)] == np.inf and yr[G.kbin(5.0)] == 1976 and yr[G.kbin(6.9)] == 1976 and yr[G.kbin(7.0)] == 1905
+    assert obs[G.kbin(7.9)] == 121 and obs[G.kbin(8.0)] == 0
+    assert G.table_years([(5.0, 1976), (5.2, 1964)], 2026.0, floor=5.4)[0][G.kbin(5.3)] == np.inf
+
+
+def test_decimal_year_is_exact_at_the_turn_of_a_year():
+    t = R.decyear(["1964-01-01T00:00:00.000", "1513-01-01T00:00:00.000", "2026-07-02T12:00:00.000"])
+    assert t[0] == 1964 and t[1] == 1513 and abs(t[2] - 2026.5) < 1e-6
+
+
+def test_weights_scale_the_rate_not_b():
+    m, t = sample(0)
+    w = np.ones(m.size)
+    a = G.fit(m, t, w, TABLE, 2026.0)
+    h = G.fit(np.r_[m, m], np.r_[t, t], np.r_[0.3 * w, 0.7 * w], TABLE, 2026.0)
+    p = G.fit(m, t, 0.4 * w, TABLE, 2026.0)
+    assert abs(a["b"] - 1) < 0.05 and abs(a["rate"] / (m.size / 50) - 1) < 1e-9
+    assert abs(a["b"] - h["b"]) < 1e-9 and abs(a["rate"] / h["rate"] - 1) < 1e-9
+    assert abs(a["b"] - p["b"]) < 1e-9 and abs(p["rate"] / a["rate"] - 0.4) < 1e-9
+    assert abs(G.magw(0.5, 2.2 / G.LN10) - 0.546) < 1e-3
+    assert abs(G.fit(m, t, w, TABLE, 2026.0, bfix=a["b"] + 0.2)["rate"] / a["rate"] - 1) < 1e-9
+
+
+def test_shapes():
+    m, t = sample(1)
+    w = np.ones(m.size)
+    f = G.fit(m, t, w, TABLE, 2026.0)
+    tr = G.fit(m, t, w, TABLE, 2026.0, shape="trunc", top=9.7)
+    tp = G.fit(m, t, w, TABLE, 2026.0, shape="taper", corner=11.0)
+    assert abs(tr["b"] - f["b"]) < 1e-3 and abs(tp["b"] - f["b"]) < 2e-3
+    q = G.fit(m, t, w, TABLE, 2026.0, shape="trunc", top=8.6)
+    assert G.n_ge(q, 8.6) == 0 and abs(G.n_ge(q, 5.0) - q["rate"]) < 1e-12
+    assert abs(G.rates(q)[G.kbin(5.0):].sum() - q["rate"]) < 1e-9
+    lo = G.fit(m, t, w, TABLE, 2026.0, shape="taper", corner=8.5)
+    assert G.n_ge(dict(lo, b=f["b"], rate=f["rate"]), 9.0) < 0.5 * G.n_ge(f, 9.0)
+
+
+@pytest.mark.parametrize("b, mx", [(0.96, 9.75), (0.92, 8.75), (1.15, 8.25), (1.0, 7.45), (1.23, 7.45)])
+def test_corner_keeps_the_moment_rate(b, mx):
+    def mrate(f, dm=0.001):
+        e = np.arange(4.95, 13.0, dm)
+        return (f["rate"] * -np.diff(G.surv(f, e)) * G.moment(e[:-1] + dm / 2)).sum()
+
+    c = float(G.kagan_corner(mx, b))
+    cut = dict(shape="trunc", b=b, rate=25.0, m_lo=4.95, mmax=mx, corner=None)
+    tap = dict(shape="taper", b=b, rate=25.0, m_lo=4.95, mmax=None, corner=c)
+    assert abs(mrate(tap) / mrate(cut) - 1) < 0.01
+
+
+def test_cluster_bootstrap_and_band():
+    m, t, w, cl = clustered(0)
+    a = G.fit(m, t, w, TABLE, 2026.0, nboot=200, rng=np.random.default_rng(3))
+    b = G.fit(m, t, w, TABLE, 2026.0, nboot=200, rng=np.random.default_rng(3), cl=cl)
+    assert np.allclose(a["bb"], b["bb"]) and np.allclose(a["rr"], b["rr"])
+    m, t, w, cl = clustered(1, kids=3)
+    a = G.fit(m, t, w, TABLE, 2026.0, nboot=400, rng=np.random.default_rng(3))
+    b = G.fit(m, t, w, TABLE, 2026.0, nboot=400, rng=np.random.default_rng(3), cl=cl)
+    assert 1.7 < np.std(b["rr"]) / np.std(a["rr"]) < 2.3
+    assert abs(G.dispersion(b, 5.0) - 4.0) < 1e-9 and G.dispersion(a, 5.0) == 1.0
+    assert G.band(10.0, 3.0)[1] > G.band(10.0, 1.0)[1]
+    e, o, ok = G.check(a, 6.0)
+    assert ok and not G.check(dict(a, rate=3 * a["rate"]), 6.0)[2]
+
+
+def test_table_of_a_unit():
+    steps = {"margin": [(4.4, 2011), (4.7, 1999), (5.0, 1981), (5.1, 1964)]}
+    assert T.cut(steps["margin"], 5.0) == [(5.0, 1981), (5.1, 1964)]
+    assert T.cut(steps["margin"], 4.8) == [(4.8, 1999), (5.0, 1981), (5.1, 1964)]
+    hist = [tuple(q) for q in G.CFG["completeness"]["historical"]]
+    assert R.table_of(dict(series="margin"), steps) == [(5.0, 1981), (5.1, 1964)] + hist
+    assert R.table_of(dict(series="margin", since=1976), steps) == [(5.0, 1981), (5.1, 1976)]
+
+
+def test_steps_from_mc_series():
+    x = pd.DataFrame(dict(start=[1964.2, 1970, 1980, 1990], end=[1972, 1981.5, 1992, 2003], mc=[5.2, 5.0, 4.6, 4.4], lo=[5.1, 4.9, 4.5, 4.4]))
+    assert T.steps(x, 2026.0) == [(3.5, 2003), (4.4, 1992), (4.5, 1982), (4.9, 1972), (5.1, 1964)]
+
+
+def test_mc_of_a_thinned_sample():
+    m, _ = sample(1, 60000, 3.5)
+    rng = np.random.default_rng(2)
+    m = m[rng.uniform(size=m.size) < np.where(m >= 4.95, 1, 10 ** (-(5.0 - m) / 0.5))]
+    assert 4.8 <= T.mc(m) <= 5.2
+
+
+def test_published_checks_find_a_known_start():
+    r = []
+    for s in range(40):
+        rng = np.random.default_rng(s)
+        t = np.sort(rng.uniform(1600, 2026, 90))
+        t = t[(t >= 1900) | (rng.uniform(size=t.size) < 0.2)]
+        r.append((T.hg2012(t), T.albarello2001(t, 2026.0)))
+    h, a = np.median(np.array(r), 0)
+    assert abs(h - 1900) < 25 and abs(a - 1900) < 25
+
+
+def test_gardner_knopoff_keeps_the_largest_inside_a_family():
+    t, m = np.array([2000.0, 2000.01, 2000.02]), np.array([5.0, 6.5, 5.5])
+    lon, lat = np.full(3, -70.0), np.array([-30.0, -30.05, -30.1])
+    main, cl = D.gardner_knopoff(t, lon, lat, m, np.zeros(3, int))
+    assert list(main) == [False, True, False] and list(cl) == [1, 1, 1]
+    assert list(D.gardner_knopoff(t, lon, lat, m, np.array([0, 0, 1]))[0]) == [False, True, True]
+
+
+def test_nearest_neighbour():
+    rng = np.random.default_rng(0)
+    t = np.r_[np.sort(rng.uniform(1964, 2020, 100)), 2021.0, 2021.001, 2021.002]
+    lon, lat = np.r_[rng.uniform(-76, -64, 100), -70.0, -70.01, -70.02], np.r_[rng.uniform(-45, -18, 100), -30.0, -30.01, -30.02]
+    m = np.r_[np.full(100, 5.0), 5.0, 6.0, 5.0]
+    eta, par = D.nearest_neighbour(t, lon, lat, m, 1.0, 1.6)
+    main, cl = D.nn_clusters(eta, par, -3.0, m)
+    assert not main[100] and main[101] and not main[102] and list(cl[100:]) == [101, 101, 101]
+    # an event at the same time is no parent
+    eta, par = D.nearest_neighbour(np.array([2000.0, 2000.0, 2000.5]), np.full(3, -70.0), np.full(3, -30.0), np.array([6.0, 5.0, 5.0]), 1.0, 1.6)
+    assert np.isinf(eta[1]) and par[1] == -1 and par[2] == 0
+
+
+def test_windows_of_van_stiphout():
+    d0, t0 = D.gk_window(np.array([7.0]))
+    du, tu = D.gk_window(np.array([7.0]), "uhrhammer")
+    dg, tg = D.gk_window(np.array([7.0]), "gruenthal")
+    assert abs(d0[0] - 70) < 3 and abs(t0[0] - 915) < 40
+    assert abs(du[0] - 100) < 2 and abs(tu[0] - 322) < 3 and abs(dg[0] - 86) < 2 and abs(tg[0] - 929) < 5
+
+
+def test_table_of_crustal_step():
+    from psha9.stats import run as R
+    T = {"margin": [(5.0, 1966), (5.5, 1964), (7.0, 1905)]}
+    s = dict(since=1976, steps=[(7.5, 1905)], series="margin")
+    tb = R.table_of(s, T)
+    assert tb[0] == (5.0, 1976) and tb[-1] == (7.5, 1905)
+    assert all(a[1] > b[1] for a, b in zip(tb, tb[1:]))
+    assert R.table_of(dict(since=1976, series="margin"), T) == [(5.0, 1976)]

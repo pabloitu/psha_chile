@@ -98,3 +98,52 @@ Superseded rules, each with the id of the rule that replaced it and the date.
   - D-CLS-07 "Antarctic south of 46.15° S" and "crustal polygons, review in DATA" → 45.55° S and the drawn crustal classes (D-CLS-07, 19 Nov).
   - D-CLS-09 "the forearc polygon starts east of the Chile Ridge events"; "whether SC/AN needs a source is Q-54" → the crustal area's inset; no SC/AN source (D-CLS-09, 19 Nov).
   - D-CR-15 "reported at Ushuaia only (Puerto Williams out of the city set)" → reported at Puerto Williams (D-HAZ-05, 19 Nov).
+- From CAT_01 (Pablo, 20 Nov):
+  - D-CAT-01 The catalogue is built from the source catalogues, again in psha_chile9 (cheap), and compared by eye with psha_chile8's `2026-11-17g` (18 Nov). → current run cat-02 (20 Nov)
+  - D-CAT-03 "CSN in ISC only if CAT finds it needed (Q-36)" → CSN magnitudes from the ISC Bulletin to 2019 and CSN web from 2020 (D-CAT-03, 20 Nov).
+  - D-CAT-08 "CAT lists the agencies (Q-41)" → the agency list (D-CAT-08, 20 Nov).
+  - D-CAT-10 Events a source flags as non-earthquakes (explosion, quarry blast, mining) are kept in their own class, `non-earthquake`, and enter no fit or source. Review in CAT, Q-39: whether Chilean mining events above native M 3.5 carry a flag (11 Nov, 18 Nov). → no own mining flag (D-CAT-10, 20 Nov)
+  - D-CAT-12 Location order (review in CAT, Q-42: where Potin is reliable): → Potin first only at 18–36° S, not backarc, not flat slab (D-CAT-12, 20 Nov).
+  - D-CAT-14 "review in CAT, Q-42" → low-quality depths last with σ ≥ 20 km, floors kept (D-CAT-14, 20 Nov).
+  - D-CAT-15 Mw is converted only from native magnitudes, the values an agency measured, with our conversions at the final depth. A magnitude that is itself a conversion by another author (Centennial values from Abe 1982) is not native. Review in CAT, Q-43: what changes for the 19 in-slab and Jujuy-nest … → Abe mB rule (D-CAT-15, 20 Nov)
+  - D-CAT-18 For the events Ruiz and Madariaga name, their Mw comes first unless a reason is found against it. Review in CAT, Q-44: why it differs by 0.1–0.3 from the measured GCMT Mw for 10 events after 1976 (18 Nov). → measured Mw first; Ruiz and Madariaga before 1976 and where no measured Mw (D-CAT-18, 20 Nov)
+  - D-CAT-19 Calls by Pablo without a paper, each to review and record again with its reason in CAT (Q-45): … → settled (D-CAT-19, 20 Nov)
+  - D-CAT-02 "an unmatched Cabello event is checked in the literature (Q-38)" → not included, check list only (D-CAT-02, 20 Nov).
+  - D-MAG-02 "Ruiz and Madariaga for the events it names" first → after a measured Mw (D-MAG-02, D-CAT-18, 20 Nov).
+- From CAT_02 (Pablo, 20 Nov):
+  - D-CAT-01 The catalogue is built from the source catalogues, again in psha_chile9 (cheap), and compared by eye with psha_chile8's `2026-11-17g`. The port reproduces the 17g match exactly; current run `runs/catalog/cat-02` (18–20 Nov). → two runs per catalogue, cat-04 / cat-05 (D-CAT-01, 20 Nov)
+  - D-CLS-01 Each event has a weight per class (interface, in-slab, crustal, outer rise, non-earthquake), adding up to 1; the rates sum the weights. Weight 1 directly, before any score: … → no unclassified class, edge for trench, basis column (D-CLS-01, 20 Nov)
+  - D-CLS-02 Assigned depths, only for events whose class comes from the literature: interface on the slab top within the interface depth range; in-slab inside the slab as in the in-slab sources; crustal 10 km. Flagged, large σ, never used to classify or to test a rule (13 Nov; crustal 10 km, Pablo 18 N … → assigned depths only without a depth (D-CLS-02, 20 Nov)
+  - D-CLS-03 Over the shallow slab (top ≤ 50 km), class scores after Haynie et al. (2026): interface within ± 15 km of Slab2, fading between 50 and 65 km depth; crustal and in-slab share the rest, Moho at 40 km; scores averaged over the depth error. Over the deeper slab, depth with its error against the … → band ±15 km, no offset, sharp end at 60 km; width to the calibration (D-CLS-03, 20 Nov)
+  - D-CLS-06 Events with no depth: … → no-slab rule, two magnitude ranges, slab top 60 km (D-CLS-06, 20 Nov)
+- From STATS_01 (Pablo, 20 Nov):
+  - D-STA-01 Completeness depends on place and time (the network), not on the tectonic class: at one place and period every class uses the same Mc. A larger magnitude is never complete later than a smaller one. Review in STATS, Q-48: which table each unit takes (15 Nov). → each unit its own region (D-STA-01, 20 Nov)
+  - D-STA-03 "Review in STATS, Q-49" → check at 7.0 and 7.5 only (D-STA-03, 20 Nov).
+  - D-STA-04 Fits start at Mw 5.0 in every unit (fits below 5.0 moved b by more than two standard deviations). Review in STATS, Q-50: b against the floor 4.5–6.0 per unit (18 Nov). → floor 5.0 kept (D-STA-04, 20 Nov)
+  - D-STA-05 Period per family: interface the whole table; in-slab (shallow, intermediate, nest) from 1964 only, because of the Abe (1982) values (review in STATS: with the Abe rule of D-CAT-15 the 1904–1963 in-slab Mw ≥ 7 values drop by about 0.4, which may bring 1905 back); crustal from 1976 only (the … → in-slab from 1964 kept (D-STA-05, 20 Nov)
+  - D-STA-08 Estimator: maximum likelihood on the completeness table with the class weights and the magnitude-error weight; bootstrap of 2 000 resamples of whole `nn_family` clusters (enough for the 5th / 95th percentiles). Kijko and Smit (2012) and b-positive are checks only. Review in STATS, Q-52: the … → likelihood to Mmax, 5–95 % band with cluster dispersion (D-STA-08, 20 Nov)
+- From STATS_02 (Pablo, 20 Nov):
+  - D-STA-05 "crustal from 1976 only; Aysén 1960: Q-51" → plus 7.5 from 1905 in every crustal class (D-STA-05, 20 Nov).
+  - D-STA-12 b per unit: the four crustal classes share the crustal family b (events inside the crustal source area), each with its own rate, Mmax and corner; Jujuy nest its own fit; interface b per segment / shared / whole margin (Q-15). Review in STATS: a small trial repeats the crustal comparison (ow … → ESHM20 rule, crustal own b except Patagonia (D-STA-12, 20 Nov)
+  - D-CR-01 "the crustal family b … Review in STATS, Q-61" → own b except Patagonia (D-CR-01, 20 Nov).
+- From STATS_03 (Pablo, 20 Nov):
+  - D-IS-04 Depth model, made by STATS: zone from the Slab2 top to top + 0.475 × thickness (holds 95 % of the events); three equal slices, weights the share of events per slice smoothed with the pattern kernel, hypocentre the median of the slice; events from 1990 with their in-slab class weight; no ISC, … → catalogue only, zone 0.439 (D-IS-04, 20 Nov)
+  - D-IS-07 Nodal planes: one per sub-class, the representative plane of the dominant type in the STATS table, chosen by the cell's domain (shallow where the slab top is ≤ 50 km), no mixing; not a tornado factor. Review in STATS: two planes where a class has two dominant types (18 Nov). → two types, one plane each, summed tensor (D-IS-07, 20 Nov)
+  - D-CR-05 Nodal planes per class from the catalogue mechanisms, classed by the plunges of the P, T and B axes (Frohlich 1992: thrust, normal, strike-slip, oblique). Each type has one plane and its auxiliary at half weight; types below 10 % are dropped. Review in STATS: keep oblique as a type of its ow … → two types, one plane each, by class (D-CR-05, 20 Nov)
+- From CAT_03 (Pablo, 20 Nov):
+  - D-IF-03 Geometry: full margin or four segments, 0.5 / 0.5; complex faults on the Slab2 top from the western edge to 50 km, 60 km as a tornado row (D-CLS-08), footprints from `data/raw/shapes/interface_footprints.geojson` (D-DAT-03). Segment limits 45.55, 37, 32, 26, 17.1° S. Interface, in-slab and c … → seven segments, interface to 15.5° S, perpendicular limits (D-IF-03, 20 Nov)
+- From DATA_03 (Pablo, 21 Nov):
+  - D-DAT-01 One collection area, the catalogue box (D-CAT-06). Each family's area and each interface segment is both its fit area and its forecast area: the sources cover exactly what was fitted, with no separate source crop. Crustal and in-slab areas differ (in-slab follows Slab2, crustal the upper pl … → northern side 15.5° S for all, crustal east side redrawn (D-DAT-01, 21 Nov)
+  - D-DAT-03 The geometry is frozen as data in `data/raw/shapes/`, "not got in code": western edge, interface footprints (margin and seg1–4, top at the edge, bottom 50 or 60 km), segment limits (D-IF-03; to be redrawn in DATA_03: 15.5, 19.1, 23.3, 26, 29.9, 32, 37, 45.55° S, perpendicular to the trench) … → data-08, 106 checks (D-DAT-03, 21 Nov)
+  - D-IF-03 Geometry: full margin or seven segments, 0.5 / 0.5, as end-members: geometry can inhibit, not prohibit, multi-segment ruptures (herrera_2024), and 1730 (about 28.6–36.4° S) crosses two limits, which only the full margin holds (Pablo). Segment limits, ° S: 15.5 | 19.1 | 23.3 | 26 | 29.9 | 32  … → segments drawn, names seg1–seg7 (D-IF-03, 21 Nov)
+  - D-CLS-07 crustal arc as drawn 19 Nov → redrawn as the main cordillera (D-CLS-07, 21 Nov).
+- From CAT_04 (Pablo, 21 Nov):
+  - D-CAT-14 "σ = the reported error where there is one" → the error model per source and depth range (D-CAT-14, 21 Nov).
+  - D-CLS-03 "crustal and in-slab share the rest, Moho at 40 km" → sharp at the slab top; why 15 km (D-CLS-03, 21 Nov).
+  - D-CLS-04 "m > 1 means no interface" → near-pass rule for reverse 1 < m ≤ 2 (D-CLS-04, 21 Nov).
+- From CAT_04, final (Pablo, 22 Nov):
+  - D-CAT-14 "σ from the error model per source and depth range" (21 Nov) → the reported error, at least 5 km; the table where none (D-CAT-14, 22 Nov).
+  - D-CLS-05 A weight ≥ 0.8 becomes 1; below that the event stays split. No lower cut: small fractions summed over many events are real rate (weight-1 events give only 40 % of the forearc crustal rate) (14 Nov, 18 Nov). → no rounding (D-CLS-05, 22 Nov).
+- From DATA_02 (Pablo, 22 Nov):
+  - D-CR-07 Fault database A is the model: GEM SARA cleaned by Pablo, plus Bajo Molle, Marga Marga, Laguna Verde (extended to their CHAF strands), Carranza, Mejillones north, Valparaíso, Quintay, Santa María, and San Ramón on the MASCSN26 trace. B (MASCSN26 in Chile, GEM outside) and B-mm are single-fau … → A on CHAF for San Ramón, fields renamed, B restricted (D-CR-07, 22 Nov)
+  - D-DAT-06 "the Chile outline is from the Biblioteca del Congreso Nacional de Chile" → simplemaps' regions merged (D-DAT-06, 22 Nov).

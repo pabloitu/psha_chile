@@ -1,9 +1,11 @@
 # STATS stage: declustering, completeness, magnitude-error weight and the reference fits (T1-T4, T10)
-run: stats-02
-# catalog and data: the newest run of each stage unless named here
+run: stats-06
+# catalog and data: named, so a new CAT run does not change this one (STATS_04)
+catalog: runs/catalog/cat-16
+data: runs/data/data-08
 compare: ../psha_chile8/fits/tables/fits_2026-11-18.csv
 named: data/raw/catalog/manual/named_events.csv
-basemap: data/raw/basemaps/basemap_chile_gray/basemap_gray.tif
+basemap: data/raw/basemaps/basemap_chile_2026-11-21/basemap_color_trench.tif
 procs: 16
 
 # magnitude grid: 0.1 bins (centres) from 3.5, the lowest magnitude read for completeness (D-MAG-01)
@@ -63,7 +65,7 @@ fit:
   mmax_weight: 1.0
   ref: [5.0, 6.0, 7.0, 8.0]
   check: [7.0, 8.0]
-  bpositive: {since: 1976, floor: 5.0, dmc: 0.2}
+  bpositive: {since: 1976, floor: 5.0, dmc: 0.2, nboot: 1000}
   # b against the fit floor (Q-50)
   floors: [4.5, 4.6, 4.7, 4.8, 4.9, 5.0, 5.2, 5.4, 5.6, 5.8, 6.0]
   # interface (a, b) branches (D-IF-07): percentiles of N(>= m, at most Mmax - back)
@@ -72,20 +74,24 @@ fit:
 # units (D-STA-05, 06); an event counts in a unit only inside its area (D-DAT-01)
 interface:
   sub: interface
-  # Mc(t) series of each segment
-  series: {seg1: south, seg2: central, seg3: central-north, seg4: north}
+  # Mc(t) series of each segment, seg1-seg7 south to north (D-IF-03)
+  series: {seg1: seg1, seg2: seg2, seg3: seg3, seg4: seg4, seg5: seg5, seg6: seg6, seg7: seg7}
 inslab:
   since: 1964
   units: [intraslab_shallow, intraslab_intermediate, jujuy_nest]
 crustal:
   since: 1976
-  # the classes share the b of the family (D-STA-12)
+  # every crustal table adds this step on top of the years from `since` (D-STA-05)
+  steps: [[7.5, 1905]]
   units: [forearc, arc, backarc, patagonia]
+  # ESHM20 rule (danciu_2021 p. 46-47): own b with at least nmin complete events, else the family b (D-STA-12)
+  b_rule: {nmin: 30}
 
 # T5 and T6 (STATS_02): a new run from a finished one, its files plus the declustered fits and the pad tables
 extend:
-  base: stats-02
-  run: stats-03
+  # base == run: the declustered fits and pads are added to the same run folder
+  base: stats-06
+  run: stats-06
   # declustered fits: the full-catalogue table and Mmax (D-STA-13); great mainshocks: Mw from
   great: 7.5
   compare: ../psha_chile8/fits/tables/fits_declustered_2026-11-18.csv
@@ -95,8 +101,8 @@ extend:
 
 # T8 and T9 (STATS_03): nodal planes, the class of the crustal cells, the in-slab depth model (entry psha9.stats.planes)
 planes:
-  run: stats-04
-  stats_in: stats-02
+  run: stats-06
+  stats_in: stats-06
   compare: ../psha_chile8/model/mechanisms/npd_2026-11-18.csv
   mlow: 4.5
   # Frohlich (1992) plunge limits; oblique goes to the type of its largest plunge (Pablo, item a)
@@ -108,6 +114,10 @@ planes:
   # below min_n weighted mechanisms a class takes its fault system's mechanism (D-CR-05, item c)
   min_n: 15
   fallback: true
+  # mechanism-only parts of a class: events north of the latitude take their own table (Pablo, 22 Nov: the arc
+  # of south Peru is normal and strike-slip, the LOFS and central arc strike-slip; limit at the seg6/seg7 line)
+  parts:
+    arc: {arc_north: -19.1}
   fault:
     backarc: {name: Precordillera thrust, plane: [10.0, 40.0, 90.0]}
     patagonia: {name: Magallanes-Fagnano, plane: [110.0, 90.0, 0.0]}
@@ -120,8 +130,10 @@ planes:
     jujuy_nest: {normal: [350.0, 65.0, -100.0]}
     # forearc normal: NW, dipping SW (Pichilemu fault and its 2010 sequence); reverse: N-S, east-dipping (splay-like)
     forearc: {normal: [150.0, 55.0, -90.0], reverse: [350.0, 35.0, 85.0]}
-    # arc: N-S right-lateral (Liquine-Ofqui); reverse N-S, east-dipping
-    arc: {strike-slip: [10.0, 90.0, 180.0], reverse: [0.0, 55.0, 75.0]}
+    # arc: N-S right-lateral (Liquine-Ofqui); reverse N-S, east-dipping; normal NNE (mean of three events, 22 Nov)
+    arc: {strike-slip: [10.0, 90.0, 180.0], reverse: [0.0, 55.0, 75.0], normal: [30.0, 60.0, -125.0]}
+    # arc north of 19.1 S: normal WNW, dipping NE (Colca, Arequipa); strike-slip the WNW plane
+    arc_north: {normal: [320.0, 45.0, -75.0], strike-slip: [120.0, 80.0, -15.0]}
     # backarc: N-S east-dipping thrust; strike-slip the plane closer to N-S
     backarc: {reverse: [10.0, 55.0, 95.0], strike-slip: [135.0, 75.0, -10.0]}
   # crustal cell size, degrees
@@ -129,7 +141,7 @@ planes:
 
 depth:
   compare: ../psha_chile8/model/inslab/tables/depth_cells_2026-11-18.csv
-  chile: data/raw/outlines/chile_outline_2026-11-15.shp
+  chile: data/raw/outlines/chile_outline_ne10m_2026-11-22.shp
   since: 1990
   # depth sets (Q-59, item d): the model is the catalogue (Pablo, 20 Nov); Riedel-Hornig only for checks and
   # calibration, written as depth_cells_rh.csv; `set` is written as depth_cells.csv
@@ -146,3 +158,27 @@ depth:
   min_layer: 5.0
   edge: 0.5
   bins: [-50.0, 201.0, 1.0]
+
+# STATS_06: moment rates and the geodetic branch of the interface (entry psha9.stats.geodetic)
+geodetic:
+  base: stats-06
+  run: stats-07
+  units: [interface, seg1, seg2, seg3, seg4, seg5, seg6, seg7]
+  catalogues: [full, nn]
+  # budget chi mu A v: mu in Pa, v in m/yr, A the edge-50 and edge-60 footprints of DATA (D-IF-02, D-IF-03)
+  mu: 3.0e+10
+  v: 0.066
+  chi: [0.7, 0.8, 0.9]
+  bottoms: [50.0, 60.0]
+  bottom: 50.0
+  # area of the budget: map (the footprint km2 of DATA) or surface (map / cos(dip) of Slab2 inside the footprint)
+  area: surface
+  slab2_dip: data/raw/slab2/sam_slab2_dip_02.23.18_2026-11-15.xyz
+  # source lists from Mw 5.0 (bin centre); corner from the moment (construction B) with the list to this magnitude
+  list_end: 10.5
+  # magnitude whose median rupture area fills the unit: StrasserInterface, log10 A = a + b Mw (strasser_2010)
+  strasser: [-3.476, 0.952]
+  # recurrence of Mw >= m on a unit, against Cisternas et al. (2005): about 300 yr on the Rio Maullin record
+  cisternas: {unit: seg1, m: 9.0, years: 300}
+  # Antarctic interface (D-IF-10): v from the PB2002 Euler poles of AN and SA (bird_2002 p. 6, Table 1, Pacific frame)
+  antarctic: {chi: 0.5, v: 0.018, mmax: 8.5, b_from: seg1, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]}}

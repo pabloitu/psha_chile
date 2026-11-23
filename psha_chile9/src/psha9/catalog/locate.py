@@ -35,7 +35,7 @@ def records(e, L):
                "depth_quality", "agency"]]
         x["agency"] = "ISC-EHB " + x.depth_quality.fillna("L3") if s == "iscehb" else x.agency.fillna(s)
         x["t"] = tsec(x.time)
-        cen = (s == "gcmt") & x.prime.astype(str).eq("True")
+        cen =(s == "gcmt") & x.prime.astype(str).eq("True")
         allo.append(pd.DataFrame({"src": s, "agency": np.where(cen, "GCMT centroid", x.agency), "z": x.depth,
                                   "yr": year(x.t)}))
         if s == "isc":
@@ -117,10 +117,12 @@ def on_default(R, dflt):
 
 # geography
 def backarc(lon, lat):
-    """East of the arc polygon: further east than its eastern edge at that latitude (0.2 degree steps)."""
+    """East of the arc polygon (class arc of the crustal classes): further east than its eastern edge at that latitude
+    (0.2 degree steps)."""
     import geopandas as gpd
     import shapely
-    c = shapely.get_coordinates(gpd.read_file(ROOT / CFG["inputs"]["arc"]).union_all().boundary)
+    g = gpd.read_file(ROOT / CFG["inputs"]["arc"])
+    c = shapely.get_coordinates((g[g.cls == "arc"] if "cls" in g else g).union_all().boundary)
     east = pd.Series(c[:, 0]).groupby(np.round(c[:, 1] / 0.2)).max()
     return np.asarray(lon, float) > np.interp(np.asarray(lat, float), east.index.to_numpy() * 0.2, east.to_numpy())
 
@@ -158,9 +160,10 @@ def wide(e, R, dflt):
     old = np.any([(R.key == k) & q.str.startswith(tuple(v)) for k, v in C["old_ok"].items()], axis=0)
     ok = R.z.notna() & (R.key != "ehb3") & ~R.key.isin(C["never"]) & ~on_default(R, dflt) \
         & ~(R.key.isin(["centennial", "cent_ehb"]) & (R.z == 0)) & ~((R.yr < C["old_before"]) & ~old)
-    R = R.assign(meas=ok & (~R.fixed | (R.key == "ehb1")))
     lq = C["low_quality"]
-    low = np.any([(R.key == k) & q.str.startswith(tuple(lq[k])) for k in ("iscgem", "ehb3")], axis=0)
+    big = R.depth_err.to_numpy(float) > lq["sigma_min"]
+    R = R.assign(meas=ok & (~R.fixed | (R.key == "ehb1")) & ~big)
+    low = np.any([(R.key == k) & q.str.startswith(tuple(lq[k])) for k in ("iscgem", "ehb3")], axis=0) | big
     R["low"] = R.z.notna() & low & ~R.meas & ~on_default(R, dflt) & ~R.fixed & ~R.key.isin(C["never"])
     W = R.pivot(index="event_id", columns="key", values=["lat", "lon", "z", "t", "meas", "low", "depth_err"]).reindex(e.event_id)
     return W, R
@@ -218,11 +221,12 @@ def locate(e, W, ins):
         k = cat == c
         z, zs = first(W, "z", order, ok="meas")
         out.loc[k, "depth"], out.loc[k, "depth_key"] = z[k], zs[k]
-    z, zs = first(W, "z", ["iscgem", "ehb3"], ok="low")
+    lk = ["iscgem", "ehb3"] + [q for q in C["outside"] if q not in ("iscgem", "ehb3")]
+    z, zs = first(W, "z", lk, ok="low")
     k = out.depth.isna().to_numpy() & np.isfinite(z)
     out.loc[k, "depth"], out.loc[k, "depth_key"], out.loc[k, "low"] = z[k], zs[k], True
     er = np.full(len(e), np.nan)
-    for q in ("iscgem", "ehb3"):
+    for q in lk:
         if ("depth_err", q) in W:
             m = k & (zs == q)
             er[m] = W[("depth_err", q)].to_numpy(float)[m]
@@ -311,6 +315,11 @@ def run(e, L):
     s, miss, low = sigma(x.depth_key.to_numpy(), x.depth.to_numpy(), o, (e.yr < C["old_before"]).to_numpy())
     lq = x.low.to_numpy()
     s[lq] = np.fmax(x.low_err.to_numpy(float)[lq], C["low_quality"]["sigma_min"])
+    rep = b.depth_err.to_numpy(float)
+    use = C["sigma"].get("reported", False) & np.isfinite(rep) & (rep > 0) & ~lq & np.isfinite(x.depth.to_numpy(float))
+    s[use] = np.maximum(rep[use], C["sigma"]["floor"])
+    miss, low = miss & ~use, low & ~use
+    kind = np.where(use, "reported", np.where(lq, "low quality", np.where(np.isfinite(s), "table", "")))
     fl = [";".join(f for f, k in (("fallback_source", lk in C["tail"] and yr >= C["old_before"]),
                                   ("depth_from_another_source", dk is not None and dk != lk),
                                   ("loc_src_depth_not_measured", not fm), ("depth_unknown", dk is None),
@@ -320,7 +329,7 @@ def run(e, L):
     out = pd.DataFrame({
         "event_id": e.event_id.to_numpy(), "time": tstr(x.t.to_numpy()), "lon": x.lon.round(4).to_numpy(),
         "lat": x.lat.round(4).to_numpy(), "loc_src": x.loc_key.to_numpy(), "loc_src_id": a.src_id.to_numpy(),
-        "depth": x.depth.round(2).to_numpy(), "depth_sigma": np.round(s, 1), "depth_src": x.depth_key.to_numpy(),
+        "depth": x.depth.round(2).to_numpy(), "depth_sigma": np.round(s, 2), "depth_sigma_kind": kind, "depth_src": x.depth_key.to_numpy(),
         "depth_src_id": b.src_id.to_numpy(), "depth_kind": np.where(x.low, "low quality", np.where(np.isfinite(x.depth), "measured", "unknown")),
         "depth_of_loc_src": x.depth_first.round(2).to_numpy(), "inside_network": x.inside_network.to_numpy(),
         "offshore": o, "nonquake": e.nonquake.to_numpy()})

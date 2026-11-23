@@ -8,6 +8,9 @@ import geopandas as gpd
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import rasterio
+import shapely
+from matplotlib.lines import Line2D
 
 from . import classify as C
 from .figs import MERC, PC, basemap, save
@@ -227,6 +230,67 @@ def compare(run, c):
     return t, same, ch
 
 
+def fig_sections(run, c):
+    """E-W sections (X4 style, Pablo): events within `half` degrees of each latitude coloured by class (weight < 1 as
+    shared), Slab2 top, land relief times `ex` and the sea floor at true depth, the crustal classes along the line as a
+    bar on top, a location map."""
+    Q = K["sections"]
+    x0, x1 = Q["lon"]
+    c = c[(c.mw >= Q["m_min"] - 0.05) & c.depth.notna() & (c.depth_kind != "assigned")].copy()
+    c["show"] = show(c)
+    c = c[c.show.isin(list(CLASS))].sort_values("mw")
+    cl = gpd.read_file(ROOT / C.S["data"] / "crustal_classes.geojson").set_index("cls").geometry
+    xs = np.linspace(x0, x1, 1200)
+    size = lambda m: np.clip(m - 3.0, 0.3, 6) ** 2 * 5
+    out = run / "figs" / "sections"
+    out.mkdir(parents=True, exist_ok=True)
+    big = c[c.mw >= 4.45]
+    ext = Q["map"]
+    with rasterio.open(ROOT / Q["topo"]) as topo:
+        for y in Q["lats"]:
+            fig = plt.figure(figsize=(11, 4.6))
+            mx = fig.add_axes([0.0, 0.2, 0.2, 0.76], projection=MERC)
+            mx.set_extent(ext, crs=PC)
+            basemap(mx, ext, 500)
+            mx.scatter(big.lon, big.lat, s=0.8, c=[CLASS[k][1] for k in big.show], lw=0, transform=PC, zorder=2)
+            mx.plot([x0, x1], [y, y], color="k", lw=1.2, ls="--", transform=PC, zorder=3)
+            ax = fig.add_axes([0.26, 0.24, 0.72, 0.72])
+            ax.set_facecolor("#e5e5e5")
+            ax.grid(color="w", lw=1)
+            ax.set_axisbelow(True)
+            for sp in ax.spines.values():
+                sp.set_visible(False)
+            z = np.array([p[0] for p in topo.sample([(x, y) for x in xs])], float)
+            z = np.where((z < -12000) | (z > 9000), np.nan, z) / 1e3
+            z = np.where(z > 0, z * Q["ex"], z)
+            ax.fill_between(xs, 0, -z, where=z < 0, color="#a9cce3", lw=0, zorder=1)
+            ax.fill_between(xs, 0, -z, where=z > 0, color="#9a9a9a", lw=0, zorder=1)
+            ax.plot(xs, -z, color="#555555", lw=0.5, zorder=1)
+            line = shapely.LineString([(x0, y), (x1, y)])
+            top = -6 * Q["ex"] - 3
+            for k, g in cl.items():
+                q = g.intersection(line)
+                for p in getattr(q, "geoms", [q]):
+                    if not p.is_empty:
+                        bx = np.array(p.coords)[:, 0]
+                        ax.plot([bx.min(), bx.max()], [top, top], color=CLASS[k][1], lw=5, solid_capstyle="butt", zorder=2)
+            ax.plot(xs, C.slab_at(xs, np.full(xs.size, y))[0], color="k", lw=1.4, zorder=4)
+            e = c[(c.lat - y).abs() <= Q["half"]]
+            ax.scatter(e.lon, e.depth, s=size(e.mw), c=[CLASS[k][1] for k in e.show], alpha=0.85, lw=0.3, ec="w", zorder=3)
+            for _, r in e[e.mw >= 6.95].iterrows():
+                ax.annotate(f"M {r.mw:.1f}", (r.lon, r.depth), xytext=(4, 4), textcoords="offset points", fontsize=8, zorder=5)
+            ax.set(xlim=(x0, x1), ylim=(Q["zmax"], top - 3), yticks=np.arange(0, Q["zmax"] + 1, 50), xlabel="longitude (°)", ylabel="depth (km)")
+            ax.text(0.99, 0.03, f"{-y:.2f}° S ± {Q['half'] * 111:.0f} km, Mw ≥ {Q['m_min']:g}", transform=ax.transAxes, ha="right", fontsize=8)
+            keys = [k for k in CLASS if k in set(e.show) or k in ("forearc", "arc", "backarc")]
+            h = [Line2D([], [], ls="", marker="o", ms=6, mfc=CLASS[k][1], mec="w", label=CLASS[k][0]) for k in keys]
+            h.append(Line2D([], [], color="k", lw=1.4, label="Slab2 top"))
+            h += [plt.Rectangle((0, 0), 1, 1, color="#a9cce3", label="sea"),
+                  plt.Rectangle((0, 0), 1, 1, color="#9a9a9a", label=f"land (relief × {Q['ex']:g})")]
+            fig.legend(handles=h, loc="lower center", ncol=5, frameon=False, fontsize=7, bbox_to_anchor=(0.62, 0.0))
+            fig.savefig(out / f"section_{-y:05.2f}S.png", dpi=170)
+            plt.close(fig)
+
+
 def main(run):
     run = ROOT / run
     (run / "figs").mkdir(exist_ok=True)
@@ -241,6 +305,7 @@ def main(run):
     fig_map(run, c[c.in_box])
     fig_depth(run, c)
     fig_shares(run, c, tab)
+    fig_sections(run, c)
     tt, ev, ch = compare(run, c)
     pd.set_option("display.width", 250, "display.max_columns", 40)
     print(t.to_string())

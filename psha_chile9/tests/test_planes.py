@@ -28,6 +28,15 @@ def test_representative_of_one_mechanism():
     assert M.kagan(p, (20, 35, 100)) < 1e-3
 
 
+def test_parts_split_by_latitude(monkeypatch):
+    monkeypatch.setitem(M.P, "parts", {"arc": {"arc_north": -19.1}})
+    d = pd.DataFrame(dict(mech_src="x", strike1=[10.0, 10.0, 10.0], dip1=90.0, rake1=180.0, lat=[-30.0, -19.2, -16.0],
+                          mw=6.0, t=2000.0, W_arc=1.0, W_forearc=[0.0, 0.0, 1.0]))
+    ev = M.events(d, {"arc": "crustal", "forearc": "crustal"}, {"arc": [(5.0, 1976)], "forearc": [(5.0, 1976)]})
+    assert list(ev.cls) == ["arc", "arc", "arc_north", "forearc"]
+    assert ev.inside.all()
+
+
 def test_slices_sum_to_one():
     H = np.zeros((2, len(DP.BINS) - 1))
     H[0, 60:90] = 1.0

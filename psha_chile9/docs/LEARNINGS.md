@@ -10,6 +10,34 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - The A2 correction (published NEIC mb relation, a hinge on ISC mb above 5.2, offsets for Md and others, dithering) made b stop depending on the floor. It was a patch on Cabello's conversions; the rebuild replaced it with one relation per agency and scale, fitted against one reference Mw.
 - Hand classes for unknown-depth events: withdrawn, chosen by hazard relevance instead of evidence. A neighbour vote for unknown depths: removed. Unknown depths now take the local class shares.
 
+- With regional and W-phase Mw as the reference down to Mw 4, least squares, orthogonal and inverse fits on Chilean pairs convert within about 0.1 of the regional Mw at 4.5–5.5: the reference data carry most of the gain; the inverse fit adds a smaller one at the small end and keeps the mb saturation. Relations fitted on a reference that reaches less far down read +0.1 to +0.3 high at native 4–5.
+- Abe's (1982) conversion reads 0.3–0.4 high for deep events; Abe's mB itself is within 0.1 of a measured Mw (median −0.08, 10 deep pairs). A fit of mB on Mw with shallow pairs is driven by the 1960 sequence (mB saturates) and is unusable.
+- An event without a depth needs the all-depth conversion: the shallow relation lowered 1964–1975 events by 0.13, and a raw reference-origin depth is often a locator default.
+- A random dither drawn per array changes every converted Mw when the event set changes; draw it per event (hash of seed, scale and id).
+- Ruiz and Madariaga (2018) Mw after 1976 is the GCMT value rounded, mostly upward (7.62 → 7.7): a measurement goes before a compilation of it.
+- Sources barely flag mining (6 events in the box); only 28 shallow events of Mw ≥ 3 lie within 10 km of the eight largest mines.
+- Potin against GCCEL / ISC-EHB L1: 18–36° S below 30 km sd 4.9 km; south of 36° S sd 9.6; backarc sd 12.9; above 30 km −9.9 km; flat slab at ≥ 70 km +16.9 km, sd 27.5. Moving Potin out of those regions shifted 52 events of Mw ≥ 5.5 by more than 10 km (median 25 km).
+
+- Interface-type thrusts with the best depths sit on Slab2 (median 1 km below; segments −1 to +4 km) and scatter 7 km, no more than their depth errors: the data give no offset and cannot resolve a width; ± 15 km holds 95 % of them. Offshore they read 4 km below, the known one-sided depth bias.
+- Depth alone hardly beats a constant interface share with our depths (Brier 0.218 against 0.223) and clearly does with the depths of Riedel-Hornig et al. (2026) (0.18 against 0.25); the width matters mostly through the interface total.
+- The gap in the in-slab depths just below a shallow slab top is made by the interface band and by counting weight-1 events only; with weights the distribution is continuous.
+- Moving the band's limit from a slab top of 50 to 60 km turns historical events without a depth near Copiapó (slab top 55 km) from in-slab into split.
+- For the historical events of southern Peru and northern Chile, Comte and Pardo (1991) and Dorbath et al. (1990) state classes with reasons (tsunami, inland damage); Tabla A1 of Bravo Sagua et al. (2026) gives classes without a basis and disagrees for 1878.
+- Tuning run ahead of the brief that owns it was stopped: a parameter is tested where its effect can be seen (the band width after the fits), and the method stays simple and explainable.
+- The classification of 200 000 events takes 9 s; estimates from psha_chile8 run times were far too high.
+
+- A band narrower than the depth errors moves interface events into crustal and shallow in-slab by the error alone; judge the width by how the interface total changes when sharper depths replace ours, not by scores against withheld mechanisms (they could not tell 10–15 km apart).
+- The interface mechanism test's hard cut at m = 1 removed the whole interface share of near-passes and poorly determined planes; clearly non-interface mechanisms (normal, strike-slip, m > 2) must keep the power to remove interface weight, above all near the band's down-dip end.
+- A crustal fade to 20 km below the slab top gave about a third crustal to in-slab normal events near the trench, where only 7 km of upper plate lies above the slab; with our scores averaged over the depth error, the fade counted the error twice.
+- Timing relative to a large interface event is not evidence of a class: in-slab and crustal events occur in the same sequences (Pichilemu 2010, Michilla 2007, Iquique foreshock 2014).
+- Single depth outliers can decide a large event's class (Acarí 2013: EHB L1 17–25 km deeper than four other agencies); compare the agencies before trusting the depth order for Mw ≥ 7.
+- A regional relocated catalogue (Riedel-Hornig) is a good control but not a correction: shifting Slab2 or our depths towards it made blind scores worse.
+- The FDSN QuakeML of the ISC Bulletin and ISC-EHB carries no depth errors; the ISF format does. Potin publishes rms only (a fit quality, not a depth error); formal errors underestimate true errors (sippl_2018 p. 5).
+
+- Reported depth errors are formal and too small (50–65 % within 1σ against GCCEL); a 5 km minimum brings them to 68–76 %. With them, class totals moved by < 1 %; the events that move are the ones with reported errors.
+- A reported σ in the hundreds of km (ISC, CSN in ISC, 1999–2001) means the source does not know the depth: treat σ > 20 km as low quality and take the next source.
+- Potin's thesis: LOCIN gives a posterior density per event but only seven reference events show its contours; Insight assesses only the velocity model, so the catalogue has no per-event error.
+
 ### Old classifier (cat_handler_2)
 - First-match rules (position against Slab2, arc polygon, trench, mechanism) plus 18 hand overrides: neither checkable nor reproducible. Hence class weights.
 - Its weak spots: many events were interface only because the depth was unknown and the slab shallow; many unknown depths over the deep slab stayed unresolved; sub-slab events clustered under the flat slab and next to Jujuy. Unknown depths need a rule of their own.
@@ -36,6 +64,14 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Over the shallow slab the crustal rate is mostly fractions of split events; check it against weight-1 events and hidden mechanisms (Q-68) before trusting it.
 - Tried and dropped: the joint fit of b and detection (Ogata–Katsura; below Mw 5 the catalogue mixes regions and agencies); random-effects pooling; b averaged over floors. Kept as diagnostics: fits per epoch, b against the fit floor.
 
+- On cat-05 the three completeness choices (the unit's own region, the margin table for all, each event by its latitude band) give the same fits within the bootstrap spread: the choice is one of wording.
+- The Abe rule of D-CAT-15 removed the in-slab excess before 1964 at Mw ≥ 7.5 but moved it to Mw 7.0–7.4 (12.6 observed against 4.4); 13 of the 20 intermediate events of Mw ≥ 7 in 1905–1963 are still Abe mB values.
+- Below a floor of 5.0, b moves by more than its spread and in opposite directions per family (interface up, shallow in-slab and crustal down): the magnitudes below 5, not the seismicity.
+- Keeping the empty bins above Mmax in the tapered likelihood moves b by ≤ 0.001; the effect found for the open line (B11) does not come back.
+- Lowering the magnitude until Hakimhashemi–Grünthal returns a year gives the year of the smaller events; the year jumps by a century per 0.1.
+- The Mw 7.0 step at 1905 or 1920 changes the interface N(≥ 7) by 1 %.
+- Moving an interface segment limit (26 → 23° S) moves a large-event mismatch from one segment to the next; the fits alone cannot choose a segmentation.
+
 ### Declustering
 - Window methods (Gardner–Knopoff and its variants) and nearest neighbour give very different catalogues: GK removes most interface events and lowers b strongly; NN removes fewer and keeps b. The algorithm matters for rates, b and patterns.
 - The full catalogue is strongly clustered: bootstrap whole clusters, not single events.
@@ -43,6 +79,22 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Decluster per family: run on all classes together, both methods remove crustal and in-slab events as interface aftershocks.
 - Nearest neighbour with the threshold set on the modern record links great historical events decades apart, and its two-Gaussian threshold counts some background events as clustered. State both as limits.
 - The GK hazard increase is a b pivot (b about 0.94 → 0.74 on the margin), not evidence. b-positive, insensitive to clustering, gives about 0.88, near NN: the full-catalogue b may be slightly raised by aftershock sequences.
+
+- Uhrhammer's windows remove Iquique 1877 (Mw 8.9) and 1869 as aftershocks of 1868, and 1971 and 1975 into 1960: at Mw 9 its distance window covers half the margin.
+- The window methods raise in-slab N(≥ 7) by × 1.4–1.9 (b pivots down); nearest neighbour leaves it within 7 %.
+- ESHM13 used penalised likelihood and replaced many results by expert judgement; ESHM20 uses own b with ≥ 30 complete events, else the super-zone b (danciu_2021 p. 46–47). The penalised b with EPRI prior widths is practically the own b.
+- The arc's own b from 1976 (1.09) rests on events below Mw 6.5; with Aysén 1960 in the table it is 1.03.
+- A completeness step is justified when the events it brings in were observed and the margin table supports the year; the crustal area alone cannot test it.
+
+- A representative plane from separate medians of strike, dip and rake falls outside its cluster for scattered types; the summed moment tensor of the type sits in it. For small scattered groups its best double couple can be far from any event (in-slab shallow strike-slip 75° on average): keep only the two largest types.
+- For dip-slip mechanisms both nodal planes strike the same way; a "trench-parallel" rule does not pick a plane, the dip direction does.
+- The catalogue alone puts the 95 % in-slab zone at 0.439 of the Slab2 thickness, Riedel-Hornig at 0.475; the catalogue shows the double seismic zone as two peaks at 0.12 and 0.30.
+
+- A class can be split for mechanisms only, at an existing limit (the arc at 19.1° S), when the parts differ in style and each has enough weight; the rates stay with the class.
+- Extending the geometry north (17.1 → 15.5° S) raised the northern interface rates by about a third: compare old and new over the same band before reading moves as changes of method.
+
+- Unrounded class weights doubled the rows with weight > 0 in the mixed classes (forearc 426 → 896) and raised the forearc rate by about 16 %, inside the bootstrap band; the other units moved by less than 4 %.
+- The in-slab depth model reads each event's depth as a point; the depth σ reaches it only through the in-slab weight, so new depth errors left the 95 % fraction unchanged.
 
 ### Clustering in the hazard (spin-off)
 - A negative binomial with one dispersion α for all magnitudes, applied per source, makes great earthquakes bursty: on the margin fit, 8–10 M ≥ 8 in some 50-year windows. Applied per rupture, the sum over many ruptures collapses to Poisson. α must fall with magnitude and be applied at source level; stochastic event sets bypass the occurrence model entirely.
@@ -57,6 +109,10 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Mmax by moment closure (northern segments would need 9.2–9.4): a diagnostic only.
 - Old tornado: aspect ratio, Allen–Hayes, top and bottom depth each moved the hazard by up to 5–10 %; tapered against truncated about 3 %.
 - Classification tolerance and default-depth events moved the hazard by ≤ 5 % (Puerto Montt 9 %).
+
+- The northern Chile gap is two or three pieces, not one: 1877 was probably only 20.5–22.5° S (vigny_2022, metois_2013), and the Arica bend has not broken since 1868 (giovanni_2002).
+- Segment limits from coupling, structure and rupture ends agree within about 0.5° at Mejillones, Taltal and La Serena; Arica is the least certain.
+- At Arica the trench strikes about N36°W: a segment limit along the parallel puts its down-dip end about 120 km off; draw limits perpendicular to the trench.
 
 ### In-slab
 - Old intermediate events of Mw ≥ 7 are almost three times as frequent before 1976 as after. Completeness cannot make an excess. Measured cause: the deep Abe (1982) values read about 0.36 high and are most of the old Mw ≥ 7. Ruled out: deep-focus events, class weights, merging shallow and intermediate, an in-slab-only completeness table. What remains is a bend of b below about Mw 5.8.
@@ -171,6 +227,15 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Code tested without OpenQuake or Slab2 is untested for those parts; say so.
 - A process pool with numpy needs `OMP_NUM_THREADS=1`.
 - Old folders hold stray copies of files: check which copy is imported before editing.
+- A lookup of "the newest run" must skip unfinished runs: another session may be writing one.
+- A shapefile's `.cpg` carries its encoding; readers that ignore it show UTF-8 as "Ã" mojibake. Check with GDAL before calling a file broken.
+- A statement that a trace lies on given strands needs a distance check: the MASCSN San Ramón trace ran 17.6 km past them.
+- `.gitignore` entries without a leading slash match at every level (`archive/` would hide `orchestration/archive/`).
+- Shapes rebuilt by scripts pick up float noise (8e-12°) on straight sides, and a grid rule "inside or on the boundary" then drops a row: count boundary centres within a tolerance and check boundary rows after every rebuild.
+- A rebuild script that writes `data/raw/shapes/` overwrites an unsaved QGIS edit: copy Pablo's saved file aside first.
+- `tidy_classes.py` needs the arc to reach past the area's sides, or forearc and backarc join through a hairline.
+- Trial classifications on a trial DATA build take 12 s, and E–W sections show at once which side a sequence falls: check class lines that way, not on maps.
+- PyQGIS renders a QGIS project headless; at 96 dpi a 0.26 mm line falls under a pixel on a 0.004° grid, so render at about 200 dpi; check symbol opacity too.
 - Shapes edited in QGIS: draw one polygon and derive its neighbours from it; drawing shared borders twice leaves invalid geometry and slivers. Shapes made by sweeping (union of shifted copies) leave repeated nodes and a sawtooth; build them as single polygons.
 - `conda run` does not pass a heredoc on stdin: write scripts to files.
 - psha_chile8 `data/SHA256SUMS` no longer matches its fault files (`faults_gem_extra_*`); the copies in `data/raw` are the current files.
