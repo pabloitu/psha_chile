@@ -140,6 +140,12 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Single-GMM results need no jobs of their own: each model's curve is in the realizations of the set job.
 - A geodetic branch copies the b of the seismic fit; under a declustered b the same moment moves into large events (Q-56).
 
+- Interface (STATS_06): a moment budget per segment must be checked against the summed record of large events; each segment can pass alone while the sum fails (rule H with a 0.5 box: 18 Mw ≥ 8.5 since 1550 expected against 8).
+- Interface (STATS_06): moment budgets use the fault surface (map area / cos dip), 4–6 % above the footprint map areas.
+- Interface (STATS_06): the magnitude a unit's area holds comes from Strasser's direct Mw(A) regression (p. 944), not the inverted log A(Mw), which reads 0.2–0.4 higher.
+- Interface (STATS_06): GEM's published hybrid (whole budget in the characteristic part, higher bin wins, list cut at Mchar + 0.5σ) releases only 40–60 % of χμAv and can end below observed events; keep the GR moment and put only the rest in the characteristic part.
+- Interface (STATS_06): raising the corner alone (Rong et al. 2014) to fill a segment's budget gives earthquakes larger than the segment (Mw 9.8–10.1); a corner must be capped by the area.
+
 ## Pitfalls
 
 ### Magnitudes

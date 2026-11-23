@@ -405,3 +405,16 @@ Found by name and year; may hold a few false matches. Each needs a full citation
 - File names with a wrong year or name, fixed in the key: `digiacomo_etal_2014` (printed 2015) → `digiacomo_2015`; `savage_2021` (printed 2022) → `savage_2022`; `rollins_etal_2022` (BSSA 2024) → `rollins_2024`; `felzer_ucerf_2011` (UCERF3 appendix, 2013) → `felzer_2013`; `muller_2019` (author Mueller) → `mueller_2019`; `giesecki_2004` (author Giesecke) → `giesecke_2004`.
 - `field_2013` (UCERF3 Open-File Report) and `field_2014` (BSSA) are the report and the paper of one model; `milner_2013` and `felzer_2013` are appendices of the same report.
 - `refs/catalogs/txt/` holds plain-text versions of the catalogue PDFs; not copied.
+
+## Added by STATS_06 (23 Nov)
+
+| key | citation | DOI | file | supports |
+|---|---|---|---|---|
+| strasser_etal_2010 | Strasser, F.O., Arango, M.C., Bommer, J.J. (2010). Scaling of the source dimensions of interface and intraslab subduction-zone earthquakes with moment magnitude. SRL 81(6), 941–950 (read, p. 944 Table 1). | 10.1785/gssrl.81.6.941 (to check) | to add | D-IF-01, D-IF-05 |
+| pagani_etal_2021 | Pagani, M., Johnson, K., Garcia Pelaez, J. (2021). Modelling subduction sources for probabilistic seismic hazard analysis. Geol. Soc. London Spec. Publ. 501, 225–244 (online 2020; read). | 10.1144/SP501-2019-120 (to check) | to add | D-IF-01 |
+| bird_2002 | The PB2002 plate model PDF in `refs/` (plate poles, p. 6, Table 1); citation from page 1 to write; probably the same paper as bird_2003. | – | `bird_2002.pdf` | D-IF-10 |
+| moernaut_2018 | Moernaut et al. (2018), lake turbidites, southern Chile; quoted via pagani_etal_2021 p. 236; not read. | – | no PDF | STATS_06 |
+| mariniere_2021 | Marinière et al. (2021), BSSA, moment-balanced GR, Colombia–Ecuador; not read. | – | no PDF | STATS_06 |
+| kagan_2012 | Kagan, Y.Y., Jackson, D.D., Geller, R.J. (2012). SRL; the case against the characteristic model; not read. | – | no PDF | STATS_06 |
+| kagan_jackson_2013 | Kagan, Y.Y., Jackson, D.D. (2013); not read. | – | no PDF | STATS_06 |
+| scholz_campos_2012 | Scholz, C.H., Campos, J. (2012); coupling, quoted via pagani_etal_2021; not read. | – | no PDF | STATS_06 |

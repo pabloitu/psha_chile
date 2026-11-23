@@ -4,7 +4,11 @@ parameters per unit and chi, ported from psha_chile8 model/interface/geo_alt, ge
 Constructions of the geodetic branch (Q-11), each on the tapered fit and its cluster-bootstrap replicates:
   A  the rates of the seismic fit scaled to the budget (psha_chile6 practice), b and corner kept;
   B  a and b kept, the corner raised until the line releases the budget (rong_2014 eq. 7, from kagan_2002_b);
-  C  the rate at Mw 5.0 kept, b solved for the budget, Mmax kept and the corner by the Kagan rule (D-STA-10).
+  C  the rate at Mw 5.0 kept, b solved for the budget, Mmax kept and the corner by the Kagan rule (D-STA-10);
+  H  the chosen rule (Pablo, 23 Nov): B with the corner capped at the larger of the fitted corner and the median magnitude
+     of the unit's area, Mw = a + b log10 A (strasser_etal_2010 p. 944, Table 1); where the cap binds, the rest of the
+     budget goes into a characteristic Gaussian on the cap, sigma of that relation, cut at +-2 sigma (the shape of the GEM
+     hybrid, pagani_etal_2021 p. 230; oq-mbtk get_dt_gaussian). The list ends at the larger of Mmax and the Gaussian.
 Every list runs from Mw 5.0 (bin centre) in 0.1 bins to Mmax (B: to `list_end`), the tapered tail lumped into the last
 bin (D-STA-11), moment 10^(1.5 m + 9.05) at the bin centre.
 
@@ -24,7 +28,7 @@ import pandas as pd
 import shapely
 import yaml
 from scipy.optimize import brentq
-from scipy.stats import chi2
+from scipy.stats import chi2, poisson, truncnorm
 
 from . import extend as E
 from . import figs as FG
@@ -34,12 +38,16 @@ from . import run as R
 ROOT, S, F = R.ROOT, R.S, R.F
 X = S["geodetic"]
 DM = G.DM
-COL = {"seismic": "0.15", "A": "#c44e52", "B": "#4c72b0", "C": "#55a868"}
-NAMES = {"seismic": "Seismic fit", "A": "A, rates scaled", "B": "B, corner from the moment", "C": "C, geodetic b"}
+COL = {"seismic": "0.15", "A": "#c44e52", "B": "#4c72b0", "C": "#55a868", "H": "#8172b3"}
+NAMES = {"seismic": "Seismic fit", "A": "A, rates scaled", "B": "B, corner from the moment", "C": "C, geodetic b", "H": "H, capped corner and characteristic Gaussian"}
 
 
 def cum(f, x):
-    """N(>= x) at the edges x; b, rate and corner may be arrays of shape (n, 1) (bootstrap replicates)."""
+    """N(>= x) at the edges x; b, rate and corner may be arrays of shape (n, 1) (bootstrap replicates). For H (scalar
+    fits) the sum of its list above x."""
+    if "char" in f:
+        c, n = mlist(f)
+        return np.array([n[c > e].sum() for e in np.ravel(x)]).reshape(np.shape(x))
     b, lo = f["b"], f["m_lo"]
     s = 10 ** (-b * (x - lo))
     if f["shape"] == "trunc":
@@ -51,12 +59,23 @@ def cum(f, x):
 def mlist(f, top=None):
     """Bin centres from Mw 5.0 to top (default Mmax) and the yearly rate in each; the tapered tail goes into the last
     bin, the truncated line ends at Mmax."""
-    top = round(f["mmax"] - DM / 2, 1) if top is None else top
+    top = f.get("top", round(f["mmax"] - DM / 2, 1)) if top is None else top
     c = np.round(np.arange(F["floor"], top + 1e-6, DM), 1)
-    N = cum(f, c - DM / 2)
+    g = {k: v for k, v in f.items() if k != "char"}
+    N = cum(g, c - DM / 2)
     n = N[..., :-1] - N[..., 1:]
-    last = N[..., -1:] if f["shape"] == "taper" else N[..., -1:] - cum(f, c[-1:] + DM / 2)
-    return c, np.concatenate([n, last], -1)
+    last = N[..., -1:] if f["shape"] == "taper" else N[..., -1:] - cum(g, c[-1:] + DM / 2)
+    n = np.concatenate([n, last], -1)
+    if f.get("char"):
+        n = n + f["char"] * gauss(c, f["cap_m"])
+    return c, n
+
+
+def gauss(c, mu):
+    """Weights of the characteristic Gaussian on the bin centres c, summing to 1."""
+    sd, k = X["mw_area"]["sigma"], X["mw_area"]["cut"]
+    w = truncnorm.pdf(c, -k, k, loc=mu, scale=sd) * (np.abs(c - mu) <= k * sd + 1e-9)
+    return w / w.sum()
 
 
 def mdot(f, top=None):
@@ -69,9 +88,20 @@ def budget(area_km2, chi, v=X["v"]):
     return chi * X["mu"] * area_km2 * 1e6 * v
 
 
-def construct(f, g, kind):
-    """One construction (A, B, C) of a single fit (scalar parameters) for the budget g; None where it cannot be met."""
+def construct(f, g, kind, fill=None):
+    """One construction (A, B, C, H) of a single fit (scalar parameters) for the budget g; None where it cannot be met.
+    H needs `fill`, the magnitude whose rupture fills the unit."""
     m = f["mmax"]
+    if kind == "H":
+        cap = max(fill, f["corner"])
+        k = X["mw_area"]["cut"] * X["mw_area"]["sigma"]
+        top = max(round(m - DM / 2, 1), round(np.floor((cap + k) / DM + 1e-9) * DM, 1))
+        h = lambda c: mdot(dict(f, corner=c), top) - g
+        base = dict(f, top=top, cap_m=cap, char=0.0)
+        if h(cap) >= 0:
+            return dict(base, corner=brentq(h, f["corner"] - 1.0, cap)) if h(f["corner"] - 1.0) < 0 else None
+        c = np.round(np.arange(F["floor"], top + 1e-6, DM), 1)
+        return dict(base, corner=cap, char=float(-h(cap) / (gauss(c, cap) * G.moment(c)).sum()))
     if kind == "A":
         return dict(f, rate=f["rate"] * g / mdot(f))
     if kind == "B":
@@ -84,7 +114,7 @@ def construct(f, g, kind):
 
 
 def top_of(f, kind):
-    return X["list_end"] if kind == "B" else None
+    return X["list_end"] if kind == "B" else f.get("top")
 
 
 def replicates(f):
@@ -203,7 +233,24 @@ def moment_rates(Fx, A):
     return pd.DataFrame(rows)
 
 
-def geodetic(fx, ev, A, name, bottoms=None, kinds=("A", "B", "C")):
+def record(c, f, y0, top=None, M=(7.5, 8.5, 9.0)):
+    """Events at or above M in the record (weighted count) against the count the list expects over each bin's complete
+    years (7.5 from 1830, 8.5 from 1550, D-STA-03; bins above the table from y0), with the Poisson probabilities of as
+    few and as many."""
+    o = {}
+    cc, r = mlist(c, top)
+    gc = np.round(G.centres(), 1)
+    T = np.array([f["T"][np.nonzero(np.isclose(gc, q))[0][0]] if np.isclose(gc, q).any() else 0.0 for q in cc])
+    T[(T == 0) & (cc > 7.0)] = TE - y0
+    for m in M:
+        n = float(f["cnt"][G.centres() > m - DM / 2 + 1e-6].sum())
+        e = float((r * T)[cc > m - DM / 2 + 1e-6].sum())
+        o |= {f"n{m * 10:.0f}_obs": n, f"n{m * 10:.0f}_exp": e, f"p{m * 10:.0f}_fewer": poisson.cdf(round(n), e),
+              f"p{m * 10:.0f}_more": poisson.sf(round(n) - 1, e)}
+    return o
+
+
+def geodetic(fx, ev, A, name, bottoms=None, kinds=("A", "B", "C", "H")):
     """Rows of fits_geodetic per unit, bottom, chi and construction, with the bootstrap band, the likelihood-ratio test
     against the seismic fit (divided by the cluster factor phi, the ratio of the cluster to the event bootstrap variance
     of log moment rate) and the share of cluster replicates that reach the budget. Returns the rows and the central
@@ -217,21 +264,21 @@ def geodetic(fx, ev, A, name, bottoms=None, kinds=("A", "B", "C")):
         phi = max(1.0, np.var(np.log(mb)) / np.var(np.log(mb_ev)))
         y0 = min(y for _, y in R.table_of(U[u], TT))
         l0 = loglik(s, f["cnt"], f["T"], y0, TE)
-        fill = (np.log10(A[(u, X["bottom"])]) - X["strasser"][0]) / X["strasser"][1]
+        fill = X["mw_area"]["a"] + X["mw_area"]["b"] * np.log10(A[(u, X["bottom"])])
         keep[u] = {"seismic": (s, reps)}
         rows.append(dict(catalogue=name, unit=u, construction="seismic", bottom=np.nan, chi=np.nan, budget=np.nan, shape=s["shape"], b=s["b"],
                          rate_mlo=s["rate"], m_lo=s["m_lo"], mmax=round(s["mmax"] - DM / 2, 1), list_end=round(s["mmax"] - DM / 2, 1),
-                         corner=s["corner"], mdot=md, m_fill=fill, phi=phi, **stats_of(s, reps)))
+                         corner=s["corner"], mdot=md, m_fill=fill, phi=phi, **stats_of(s, reps), **record(s, f, y0)))
         for bot in bottoms or X["bottoms"]:
             for chi in X["chi"]:
                 g = budget(A[(u, bot)], chi)
                 for k in kinds:
-                    c = construct(s, g, k)
+                    c = construct(s, g, k, fill)
                     if c is None:
                         rows.append(dict(catalogue=name, unit=u, construction=k, bottom=bot, chi=chi, budget=g, shape=s["shape"], m_fill=fill))
                         continue
                     ref = bot == X["bottom"]
-                    rc = [construct(r, g, k) for r in reps] if ref else []
+                    rc = [construct(r, g, k, fill) for r in reps] if ref else []
                     lr = 2 * (l0 - loglik(c, f["cnt"], f["T"], y0, TE, top_of(c, k)))
                     if ref and chi == 0.8:
                         keep[u][k] = (c, rc)
@@ -240,7 +287,11 @@ def geodetic(fx, ev, A, name, bottoms=None, kinds=("A", "B", "C")):
                                      list_end=X["list_end"] if k == "B" else round(c["mmax"] - DM / 2, 1), corner=c["corner"],
                                      mdot=mdot(c, top_of(c, k)), m_fill=fill, phi=phi, dlnL=-lr / 2, LR=lr, p_poisson=chi2.sf(max(lr, 0), 1),
                                      p_cluster=chi2.sf(max(lr, 0) / phi, 1), p_reach=float((mb >= g).mean()),
-                                     unreachable=sum(r is None for r in rc) if ref else np.nan,
+                                     unreachable=sum(r is None for r in rc) if ref else np.nan, cap=c.get("cap_m", np.nan),
+                                     char=c.get("char", np.nan), T_char=1 / c["char"] if c.get("char") else np.inf,
+                                     char_lo=np.percentile([r["char"] for r in rc if r], 5) if rc and k == "H" else np.nan,
+                                     char_hi=np.percentile([r["char"] for r in rc if r], 95) if rc and k == "H" else np.nan,
+                                     **record(c, f, y0, top_of(c, k)),
                                      b_lo=np.percentile([r["b"] for r in rc if r], 5) if rc else np.nan,
                                      b_hi=np.percentile([r["b"] for r in rc if r], 95) if rc else np.nan,
                                      corner_lo=np.percentile([r["corner"] for r in rc if r], 5) if rc and s["shape"] == "taper" else np.nan,
@@ -287,7 +338,7 @@ def fig_mfd(out, keep, fx, chi=0.8):
                 continue
             c, rc = keep[u][k]
             rc = [r for r in rc if r is not None]
-            top = (X["list_end"] if k == "B" else c["mmax"]) + 1e-6
+            top = {"B": X["list_end"], "H": c.get("top", 0) + DM / 2}.get(k, c["mmax"]) + 1e-6
             x = xx[xx <= top]
             if rc:
                 q = np.array([cum(r, x) for r in rc])
@@ -309,6 +360,49 @@ def fig_mfd(out, keep, fx, chi=0.8):
     fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.legend(h, list(NAMES.values()) + ["Observed"], loc="lower center", ncol=5, frameon=False, fontsize=6)
     FG.save(fig, out / f"geodetic_mfd_chi{chi * 10:02.0f}.png")
+
+
+def fig_hybrid(out, keep, fx, chi=0.8):
+    """MFD of the chosen rule H against the seismic fit per unit with the 95 % cluster-bootstrap bands, the cap and the
+    observed rates; the last panel the margin against the seven segments summed."""
+    us = FG.SEGS
+    fig, ax = plt.subplots(3, 3, figsize=(6.9, 6.0), sharex=True, sharey=True)
+    xx = np.round(np.arange(5.0, 10.0, DM), 1) - DM / 2
+    tot = {}
+    for a, u in zip(ax.ravel(), us):
+        for k in ("seismic", "H"):
+            c, rc = keep[u][k]
+            rc = [r for r in rc if r is not None]
+            q = np.array([cum(r, xx) for r in rc])
+            lo, hi = np.percentile(q, [2.5, 97.5], axis=0)
+            y = cum(c, xx)
+            tot[(u, k)] = y
+            ok = lambda z: np.where(z > 0, z, np.nan)
+            a.fill_between(xx, ok(lo), ok(hi), color=COL[k], alpha=0.16, lw=0, step="post")
+            a.step(xx, ok(y), where="post", color=COL[k], lw=0.9)
+        c = keep[u]["H"][0]
+        a.axvline(c["cap_m"], color=COL["H"], lw=0.5, ls=(0, (2, 2)))
+        mo, o = observed(fx[u])
+        a.plot(mo - DM / 2, o, "o", ms=2.4, color=FG.color(U[u]), mec="white", mew=0.3, zorder=4)
+        nm = U[u]["name"]
+        tb = f"characteristic every {1 / c['char']:.0f} yr" if c["char"] else "no characteristic part"
+        a.text(0.96, 0.96, f"{nm[0].upper() + nm[1:]}\ncap {c['cap_m']:.2f}, {tb}", transform=a.transAxes, ha="right", va="top", fontsize=5.5)
+    a = ax.ravel()[-1]
+    for k, ls in (("seismic", "-"), ("H", "-")):
+        z = lambda v: np.where(v > 0, v, np.nan)
+        a.step(xx, z(tot[("interface", k)]), where="post", color=COL[k], lw=0.9)
+        a.step(xx, z(sum(tot[(u, k)] for u in us if u != "interface")), where="post", color=COL[k], lw=0.9, ls=(0, (3, 1.5)))
+    a.text(0.96, 0.96, "Margin (solid) against\nseven segments summed (dashed)", transform=a.transAxes, ha="right", va="top", fontsize=5.5)
+    ax[0, 0].set(yscale="log", ylim=(1e-4, 100), xlim=(4.9, 10.0))
+    for a in ax[:, 0]:
+        a.set_ylabel("Annual rate at and above $M_\\mathrm{w}$")
+    for a in ax[-1]:
+        a.set_xlabel("$M_\\mathrm{w}$")
+    h = [plt.Line2D([], [], color=COL[k]) for k in ("seismic", "H")] + [plt.Line2D([], [], color=COL["H"], lw=0.5, ls=(0, (2, 2))),
+         plt.Line2D([], [], ls="", marker="o", ms=2.6, color=FG.color(U["interface"]), mec="white")]
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    fig.legend(h, [NAMES["seismic"], NAMES["H"] + f", $\\chi$ {chi}", "Cap", "Observed"], loc="lower center", ncol=4, frameon=False, fontsize=6)
+    FG.save(fig, out / f"geodetic_H_mfd_chi{chi * 10:02.0f}.png")
 
 
 def fig_ratio(out, mr, x):
@@ -376,7 +470,7 @@ def main(quick=False):
     mr.round(6).to_csv(out / "moment_rates.csv", index=False)
     xs, K = [], {}
     for sh in F["shapes"]:
-        x, keep = geodetic(Fx[("full", F["pad"], sh, False)], Fx[("full", F["pad"], "taper", True)], A, "full", kinds=("A", "B", "C") if sh == "taper" else ("A", "C"))
+        x, keep = geodetic(Fx[("full", F["pad"], sh, False)], Fx[("full", F["pad"], "taper", True)], A, "full", kinds=("A", "B", "C", "H") if sh == "taper" else ("A", "C"))
         xs.append(x)
         K[sh] = keep
     x = pd.concat(xs, ignore_index=True)
@@ -389,6 +483,7 @@ def main(quick=False):
           "corner_hi", "m_fill", "N6", "N7", "N8", "T9", "LR", "phi", "p_poisson", "p_cluster", "p_reach", "unreachable"]].round(3).to_string(index=False))
     FG.rc()
     fig_mfd(out / "figs", K["taper"], Fx[("full", F["pad"], "taper", False)])
+    fig_hybrid(out / "figs", K["taper"], Fx[("full", F["pad"], "taper", False)])
     fig_ratio(out / "figs", mr, x)
     info = yaml.safe_load((base / "run.yaml").read_text())
     meta = {"date": datetime.date.today().isoformat(), "base": str(base.relative_to(ROOT)), "reads": {"stats": str(base.relative_to(ROOT)), **info["reads"]},

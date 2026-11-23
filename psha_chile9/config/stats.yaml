@@ -162,7 +162,7 @@ depth:
 # STATS_06: moment rates and the geodetic branch of the interface (entry psha9.stats.geodetic)
 geodetic:
   base: stats-06
-  run: stats-07
+  run: stats-09
   units: [interface, seg1, seg2, seg3, seg4, seg5, seg6, seg7]
   catalogues: [full, nn]
   # budget chi mu A v: mu in Pa, v in m/yr, A the edge-50 and edge-60 footprints of DATA (D-IF-02, D-IF-03)
@@ -176,8 +176,9 @@ geodetic:
   slab2_dip: data/raw/slab2/sam_slab2_dip_02.23.18_2026-11-15.xyz
   # source lists from Mw 5.0 (bin centre); corner from the moment (construction B) with the list to this magnitude
   list_end: 10.5
-  # magnitude whose median rupture area fills the unit: StrasserInterface, log10 A = a + b Mw (strasser_2010)
-  strasser: [-3.476, 0.952]
+  # median magnitude of the unit's area and its scatter, interface: Mw = a + b log10 A, sigma in Mw (strasser_etal_2010
+  # p. 944, Table 1); the characteristic Gaussian of rule H is cut at +-cut sigma (oq-mbtk get_dt_gaussian)
+  mw_area: {a: 4.441, b: 0.846, sigma: 0.286, cut: 2}
   # recurrence of Mw >= m on a unit, against Cisternas et al. (2005): about 300 yr on the Rio Maullin record
   cisternas: {unit: seg1, m: 9.0, years: 300}
   # Antarctic interface (D-IF-10): v from the PB2002 Euler poles of AN and SA (bird_2002 p. 6, Table 1, Pacific frame)

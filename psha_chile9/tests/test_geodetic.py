@@ -37,3 +37,17 @@ def test_constructions_meet_the_budget():
         assert np.isclose(Q.mdot(c, Q.top_of(c, k)), g, rtol=1e-6)
     assert Q.construct(f, g, "C")["b"] < f["b"]
     assert Q.construct(f, g, "B")["corner"] > f["corner"]
+
+
+def test_capped_rule_meets_the_budget_with_a_gaussian():
+    f = line("taper", mmax=9.05)
+    g = 2.0 * Q.mdot(f)
+    c = Q.construct(f, g, "H", fill=8.6)
+    assert c["char"] > 0 and np.isclose(c["corner"], max(8.6, f["corner"]))
+    assert np.isclose(Q.mdot(c), g, rtol=1e-6)
+    cc, n = Q.mlist(c)
+    w = Q.gauss(cc, c["cap_m"])
+    assert np.isclose(w.sum(), 1) and cc[w > 0].min() >= c["cap_m"] - 0.572 - 1e-9 and cc[w > 0].max() <= c["cap_m"] + 0.572 + 1e-9
+    assert cc[-1] >= cc[w > 0].max() and np.isclose(Q.cum(c, 4.95), n.sum())
+    k = Q.construct(f, 1.05 * Q.mdot(f), "H", fill=9.6)
+    assert k["char"] == 0 and np.isclose(Q.mdot(k), 1.05 * Q.mdot(f), rtol=1e-6)

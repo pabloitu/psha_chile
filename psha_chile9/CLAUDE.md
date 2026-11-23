@@ -2,13 +2,15 @@
 
 ## Start and end
 - Your task is the last brief in `orchestration/<SESSION>.md` (the last `## Brief` heading). Read from that heading down, not the whole file. Read what the brief lists, nothing more unless you need it.
+- Two kinds of question. Science: changes the hazard noticeably (outside the bootstrap spread, or more than about 5 %) or the method Pablo defends in the paper; ask Pablo, one at a time, short, with your recommendation. Housekeeping (paths, wording, small numbers inside the spread, file moves, figure details): decide with the obvious default and list it under "Defaults taken".
 - Do the brief, nothing else: no extra checks, tests, installs or comparisons. If you think one is needed, ask in the report under Questions. If it conflicts with `orchestration/DECISIONS.md`, stop and say so.
 - End by writing your report below the brief in the same file, with these headings:
   - Done
   - Outputs (run ids, paths)
   - Figures to look at (paths, and what to compare with)
   - Decisions with Pablo (in his words)
-  - Questions for Pablo (numbered, each with a recommendation)
+  - Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+  - Questions for Pablo (numbered, each with a recommendation; only science questions)
   - Requests for other sessions
   - Learnings (proposed lines)
   - Left to do
