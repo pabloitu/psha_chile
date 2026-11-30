@@ -1,0 +1,81 @@
+# Model options and weights (D-LT-06): tree.json and tornado.json of every family are two selections from this file.
+# Inside a branch set the weights are equal (D-LT-04); a set with one option is fixed.
+
+crustal:
+  # the reference path of the tornado (D-LT-06): the multi-fault system when it is built, else the segmented one
+  reference: {rates: full, pattern: nn, shape: taper, pad: 0.2, system: mf, db: A, fault_pad: 0.0, psi: 0.8, thickness: 20.0,
+              scaling: Le2010, mf_thickness: 15.0, jump: 15.0, coulomb: true, method: sherifs}
+  # branch sets of the tree; `applies` names the fault system a set belongs to (D-CR-02, D-CR-11, D-CR-12, D-CR-14);
+  # a system named here but not built (multifault.enabled false) is left out with its sets
+  tree:
+    rates: {level: background rates, applies: all, options: [full, declustered]}
+    # decision 8 (Pablo, 29 Nov): the multi-fault system alone; the segmented system is the tornado row `segmented`
+    # (its count test in the LOFS region fails, p 1e-5); [seg, mf] at 0.5 / 0.5 before cr-18 (Q-18, for the co-authors)
+    system: {level: fault linkage, applies: all, options: [mf]}
+    fault_pad: {level: single-fault Mmax pad (Leonard +), applies: seg, options: [0.0, 0.2, 0.4]}
+    psi: {level: aseismic coefficient psi, applies: all, options: [0.6, 0.8, 1.0]}
+    fshape: {level: fault MFD shape, applies: seg, options: [al1, al2, al3, yc, tap, u2]}
+    scaling: {level: scaling law of the linked ruptures, applies: mf, options: [Le2010, WC1994, HB08]}
+    method: {level: moment partition of the linked ruptures, applies: mf, options: [sherifs, u3]}
+  # one-at-a-time rows against the reference (or against the row named in `against`)
+  tornado:
+    pattern: [gk, gk_gruenthal, gk_uhrhammer]
+    shape: [trunc]
+    pad: [0.0, 0.4]
+    psi: [0.6, 1.0]
+    fault_pad: [0.2, 0.4]
+    db: [B, Bmm]
+    no_faults: true
+    # multi-fault rows
+    mf_thickness: [20.0]
+    jump: [10.0, 20.0]
+    coulomb: [false]
+
+inslab:
+  # the reference path of the tornado (D-LT-06): full-catalogue rates, (a, b) at the fit with the covariance of whole
+  # sequences, nearest-neighbour pattern, tapered, pad 0.2, three slices, zone to the STATS fraction, Strasser, cat-23
+  reference: {rates: full, ab: ml, unc: sequences, pattern: nn, shape: taper, pad: 0.2, layers: three, lsd: zone,
+              msr: StrasserIntraslab, cat: ref}
+  # branch sets of the tree (D-IS-09; weights D-LT-04, the (a, b) percentiles 0.185 / 0.63 / 0.185)
+  tree:
+    rates: {level: rate convention, options: [full, declustered]}
+    ab: {level: "(a, b) percentile", options: [p05, ml, p95], weights: [0.185, 0.63, 0.185]}
+  # one-at-a-time rows against the reference; `unc` rows are the (a, b) set of that uncertainty method, measured
+  # against the (a, b) set of whole sequences (row ab_set)
+  tornado:
+    ab: [p05, p95]
+    rates: [declustered, gk, gk_gruenthal, gk_uhrhammer]
+    unc: [nb, poisson]
+    pattern: [gk, gk_gruenthal, gk_uhrhammer]
+    shape: [trunc]
+    pad: [0.0, 0.4]
+    layers: [one]
+    lsd: [0.65]
+    msr: [AllenHayesIntraslab]
+    cat: [nll]
+
+interface:
+  # the reference path of the tornado (D-LT-06): full margin, seismic, full catalogue, own b, tapered, (a, b) ML of
+  # whole sequences, bottom 50 km, aspect 1, Mmax pad 0.2, the reference catalogue
+  reference: {geometry: margin, rate: seis, convention: full, b: own, shape: taper, ab: ml, uncertainty: seq, bottom: 50.0,
+              aspect: 1.0, pad: 0.2, catalogue: ref}
+  # branch sets of the tree (D-IF-01, 03, 07, 08, 09; D-LT-04: equal weights except the (a, b) percentiles);
+  # `applies` names the branch a set lives under
+  tree:
+    geometry: {level: geometry, options: [margin, seg]}
+    rate: {level: rate model, options: [seis, geo]}
+    chi: {level: coupling χ, applies: geo, options: [0.7, 0.8, 0.9]}
+    convention: {level: rate convention, applies: seis, options: [full, nn]}
+    b_full: {level: b per segment, applies: seg full, options: [own, shared, margin]}
+    b_nn: {level: b per segment, applies: seg nn, options: [own, shared]}
+    ab: {level: "(a, b)", applies: seis, options: {p05: 0.185, ml: 0.63, p95: 0.185}}
+    msr: {level: rupture scaling, options: [strasser, thingbaijam, allenhayes]}
+  # one-at-a-time rows against the reference (or the row named in `against`)
+  tornado:
+    shape: [trunc]
+    uncertainty: [nb, poisson]
+    convention: [gk, gk_gruenthal, gk_uhrhammer]
+    pad: [0.0, 0.4]
+    bottom: [60.0]
+    aspect: [2.0]
+    catalogue: [nll]

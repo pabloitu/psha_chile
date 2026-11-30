@@ -67,6 +67,43 @@ def slab_at(lon, lat):
     return -out["dep"], out["thk"], out["dip"], st, np.where(np.isfinite(out["dep"]), out["unc"], np.nan)
 
 
+@lru_cache(None)
+def an_plane(lat_north, dip, z0, bottom):
+    """The Antarctic plane as a slab top (CAT_08): PB2002 AN\\SA from lat_north south, dipping `dip` from z0 on the
+    trench to `bottom`, built as DATA builds it. Returns the footprint (UTM), the trench line (UTM) and the
+    convergence of SA relative to AN on it."""
+    from ..data_processing.build import plane, trench
+    pb = json.load(open(ROOT / S["pb2002"]))
+    xy = trench(pb, SI["antarctic"]["name"], lat_north, 10.0)
+    e = plane(xy, dip, z0, z0, bottom, 2)
+    foot = to_utm(shapely.Polygon(np.vstack([e[0, :, :2], e[-1, ::-1, :2]])).buffer(0))
+    return foot, to_utm(shapely.LineString(xy)), xy
+
+
+def an_at(lon, lat):
+    """Top, dip, strike and slip azimuth of the Antarctic plane at the epicentres; NaN off its footprint."""
+    P = SI["antarctic"]["plane"]
+    foot, line, xy = an_plane(P["lat_north"], P["dip"], P["z0"], P["bottom"])
+    x, y = utm(np.asarray(lon, float), np.asarray(lat, float))
+    pt = shapely.points(x, y)
+    on = shapely.contains(foot, pt) & (np.asarray(lat, float) <= P["lat_north"])
+    d = shapely.distance(pt, line) / 1e3
+    top = np.where(on, P["z0"] + d * np.tan(np.radians(P["dip"])), np.nan)
+    j = cKDTree(xy * [np.cos(np.radians(-48)), 1]).query(np.c_[np.asarray(lon, float) * np.cos(np.radians(-48)), lat])[1]
+    g = np.gradient(xy, axis=0)
+    st = np.degrees(np.arctan2(g[j, 0] * np.cos(np.radians(xy[j, 1])), g[j, 1])) % 360
+    w = lambda la, lo, r: np.radians(r) * np.array([np.cos(np.radians(la)) * np.cos(np.radians(lo)),
+                                                     np.cos(np.radians(la)) * np.sin(np.radians(lo)), np.sin(np.radians(la))])
+    om = w(*P["poles"]["SA"]) - w(*P["poles"]["AN"])
+    la, lo = np.radians(np.asarray(lat, float)), np.radians(np.asarray(lon, float))
+    v = np.cross(om, np.c_[np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)])
+    ve = (v * np.c_[-np.sin(lo), np.cos(lo), 0 * lo]).sum(1)
+    vn = (v * np.c_[-np.sin(la) * np.cos(lo), -np.sin(la) * np.sin(lo), np.cos(la)]).sum(1)
+    az = np.degrees(np.arctan2(ve, vn)) % 360
+    nan = lambda a: np.where(on, a, np.nan)
+    return top, nan(np.full(len(top), float(P["dip"]))), nan(st), nan(az)
+
+
 def utm(lon, lat):
     return Transformer.from_crs(4326, 32719, always_xy=True).transform(lon, lat)
 
@@ -159,7 +196,8 @@ def skew(s, d, k, ss, sd, tol=None, az=None):
     ang = lambda a, b: np.degrees(np.arccos(np.clip((a * b).sum(-1), -1, 1)))
     n, u = nu(s, d, k)
     N = nu(ss, sd, 90.0)[0]
-    h = np.array([np.cos(np.radians(az)), np.sin(np.radians(az)), 0.0])
+    r = np.radians(np.broadcast_to(np.asarray(az, float), (len(N),)))
+    h = np.stack([np.cos(r), np.sin(r), np.zeros(len(N))], -1)
     V = h - (h * N).sum(-1, keepdims=True) * N
     V /= np.linalg.norm(V, axis=-1, keepdims=True)
     m = np.full(len(N), np.inf)
@@ -206,6 +244,12 @@ def geometry(c, rej):
                       "known": known, "depth_src": c.depth_src, "offshore": c.offshore, "in_box": c.in_box,
                       "nonquake": c.nonquake.fillna("").ne("").to_numpy()})
     g["top"], g["thk"], g["dip"], g["sstr"], g["unc"] = slab_at(lon, lat)
+    g["az"], g["anp"] = SI["az"], False
+    on = A.get("plane") is not None
+    if on:
+        t, dp, st, az = an_at(lon, lat)
+        k = g.top.isna().to_numpy() & np.isfinite(t) & (lat < A["south_lat"])
+        g.loc[k, "top"], g.loc[k, "dip"], g.loc[k, "sstr"], g.loc[k, "az"], g.loc[k, "anp"] = t[k], dp[k], st[k], az[k], True
     g["d"] = g.z - g.top
     sh = shapes()
     slab_, shallow = g.top.notna().to_numpy(), ~(known & (g.z > SC["cap"]).to_numpy())
@@ -220,15 +264,18 @@ def geometry(c, rej):
     g["scotia"] = sco
     g["sea"] = g.west.to_numpy() | ((g.ocean | g.scotia).to_numpy() & shallow)
     mech = c[["strike1", "dip1", "rake1"]].notna().all(axis=1).to_numpy()
-    rev = mech & (c[["rake1", "rake2"]].ge(A["rake"][0]) & c[["rake1", "rake2"]].le(A["rake"][1])).any(axis=1).to_numpy()
     k = mech & slab_
     g["em"] = np.nan
-    g.loc[k, "em"] = skew(c.strike1[k], c.dip1[k], c.rake1[k], g.sstr[k], g.dip[k])
+    g.loc[k, "em"] = skew(c.strike1[k], c.dip1[k], c.rake1[k], g.sstr[k], g.dip[k], az=g.az[k].to_numpy())
     g["mech_kind"] = np.where(np.isfinite(g.em), np.where(g.em <= 1, "interface-like", "other"), np.where(mech, "no slab", "none"))
     g["reverse"] = mech & reverse(c.strike1.fillna(0), c.dip1.fillna(0), c.rake1.fillna(0))
     g["south"] = south
     g["d_an"] = np.where(south, dist(lon, lat, A["name"]), np.nan)
-    g["an"] = south & ~g.sea & (g.d_an <= A["width"]) & ~(g.z > A["z"]).to_numpy() & ~(mech & ~rev)
+    if on:
+        g["an"] = False
+    else:
+        rev = mech & (c[["rake1", "rake2"]].ge(A["rake"][0]) & c[["rake1", "rake2"]].le(A["rake"][1])).any(axis=1).to_numpy()
+        g["an"] = south & ~g.sea & (g.d_an <= A["width"]) & ~(g.z > A["z"]).to_numpy() & ~(mech & ~rev)
     g["hint"] = c.a6_class_hint if "a6_class_hint" in c else None
     g["zrej"], g["nrej"] = c.event_id.map(rej["min"]).to_numpy(), c.event_id.map(rej["count"]).fillna(0).to_numpy()
     return g
@@ -286,8 +333,8 @@ def by_depth(z, s, top, w, off, pk):
     """
     Interface, in-slab and crustal scores after Haynie et al. (2026) for a depth z ± s over a slab top, averaged
     over the depth error (normal, cut at the ground). The interface band is top + off ± w; pk : factor on the
-    interface from the mechanism. Their Moho grid is replaced by one depth, and the band has no lower fade: it ends
-    where the slab top passes interface.top (D-CLS-08).
+    interface from the mechanism. Their Moho is left out: crustal above the slab top, in-slab below, one sharp boundary
+    (D-CLS-03); the band has no lower fade: it ends where the slab top passes interface.top (D-CLS-08).
     """
     lo = ndtr(-z / s)
     out, nq = np.zeros((len(z), 3)), SC["nq"]
@@ -295,7 +342,7 @@ def by_depth(z, s, top, w, off, pk):
         x = z + s * ndtri(lo + u * (1 - lo))
         d = x - top
         pif = (np.abs(d - off) <= w) * pk
-        pcr = (1 - pif) * ramp(d, *SC["diff"], 1.0, 0.0) * ramp(x, SC["moho"], np.maximum(top, SC["moho"] + 1e-6), 1.0, 0.0)
+        pcr = (1 - pif) * ramp(d, *SC["diff"], 1.0, 0.0)
         out += np.c_[pif, 1 - pif - pcr, pcr]
     return out / nq
 
@@ -356,7 +403,6 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     put(g.nonquake.to_numpy(), 4, "non_earthquake")
     put(sea, 3, "outer_rise")
     put(an, 0, "antarctic")
-    put(~known & (mw >= S["m_interface"] - 0.05), 0, "great_no_depth")
     # no slab under it: crustal, whatever its depth says, down to the deep-focus limit; below it the slab beyond Slab2
     put(known & ~slab_ & (z <= SS["deep"]), 2, "no_slab")
     put(known & ~slab_, 1, "no_slab_deep")
@@ -369,6 +415,13 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     Q = np.c_[np.zeros(n), 1 - pcr, pcr]
     m = known & slab_ & (top <= SI["top"] + fade)
     Q[m] = lift(by_depth(z[m], s[m], top[m], w, off, pk[m]), ins[m], SI["lr"])
+    # on the Antarctic plane no in-slab (Pablo, CAT_08 Q3): below the plane is interface, crustal if the mechanism
+    # rules the interface out
+    ap = g.anp.to_numpy(bool) if "anp" in g else np.zeros(n, bool)
+    j = np.where(pk > 0, 0, 2)
+    r = np.flatnonzero(ap)
+    Q[r, j[r]] += Q[r, 1]
+    Q[r, 1] = 0.0
     m = known & (rule == "")
     one = Q.max(1) >= (1 - 1e-9 if hard is None else hard)
     P[m, :3] = np.where(one[:, None], np.eye(3)[np.argmax(np.nan_to_num(Q), 1)], Q)[m]
@@ -381,13 +434,16 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     H[hinted, hj[hinted].astype(int)] = 1.0
     B = np.where(hinted[:, None], H, P)
     base = (hinted | (rule != "")) & slab_ & ~sea & ~an & g.in_box.to_numpy() & (mw >= S["shares"]["m_min"] - 0.05) & \
-        (g.yr.to_numpy() >= S["shares"]["from"]) & (B[:, :3].sum(1) > 0) & (rule != "great_no_depth")
+        (g.yr.to_numpy() >= S["shares"]["from"]) & (B[:, :3].sum(1) > 0)
     T, tab = shares(g, B[:, :3], base)
     m = ~known & (rule == "")
     old = (g.yr.to_numpy() < S["old"]) & ((top <= SI["top"]) | (g.zone.to_numpy() == "forearc"))
     q = T[bins(g)][m] * np.c_[ifok * pk, np.ones(n), ~old][m]
     q = np.where(np.nan_to_num(q).sum(1, keepdims=True) > 0, np.nan_to_num(q), np.c_[ifok, np.ones(n), ~old][m])
     P[m, :3], rule[m] = lift(q / q.sum(1, keepdims=True), ins[m], SI["lr"]), "nodepth_share"
+    r = np.flatnonzero(m & ap)
+    P[r, j[r]] += P[r, 1]
+    P[r, 1] = 0.0
     auto = P.copy()
     P[hinted], rule[hinted] = H[hinted], "hint"
     name = lambda X: np.where(X.max(1) >= S["label_min"] - 1e-9, np.array(CLS)[np.argmax(X, 1)], "split")

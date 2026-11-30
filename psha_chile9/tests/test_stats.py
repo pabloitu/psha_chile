@@ -160,3 +160,13 @@ def test_table_of_crustal_step():
     assert tb[0] == (5.0, 1976) and tb[-1] == (7.5, 1905)
     assert all(a[1] > b[1] for a, b in zip(tb, tb[1:]))
     assert R.table_of(dict(since=1976, series="margin"), T) == [(5.0, 1976)]
+
+
+def test_segment_by_footprint_and_nearest():
+    import shapely
+    lim = [-40.0, -35.0, -30.0]
+    area = {"seg1": shapely.box(-75, -40, -72, -35), "seg2": shapely.box(-74, -35, -72, -30)}
+    lon = np.array([-73.0, -73.0, -74.5, -71.0, -73.0, -73.0])
+    lat = np.array([-37.0, -32.0, -32.0, -36.0, -29.0, -41.0])
+    # inside seg1, inside seg2, west of seg2 (nearest seg2), east of seg1 (nearest seg1), north and south of the margin
+    assert list(R.segment(lon, lat, lim, area)) == [1, 2, 2, 1, 0, 0]

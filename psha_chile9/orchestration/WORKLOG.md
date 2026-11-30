@@ -26,8 +26,22 @@ The record of how the model got here: sessions, runs and where the reasoning is 
 | 23 Nov | DATA_04 | `data-09`, `cat-17` | Vs30 800, Natural Earth outline, data audit; `cat-17` = `cat-16` |
 | 23 Nov | STATS_06 | `stats-07` (A, B, C), `stats-08` (H, box), `stats-09` (H, Gaussian) | moment budget; moment-constrained branch on both geometries |
 | 23 Nov | orchestrator | – | documents cleaned to the final rules |
+| 23–24 Nov | METHODS_01 | – | four method notes; every rule reviewed with Pablo; fixes into DECISIONS, changes into the final-run list |
+| 24 Nov | FIG_01 | – | plotting module and 47 figures; rejected: the brief had the figures redesigned from old scripts |
+| 24–26 Nov | FIG_02 part A | – | figure audit: 820 images in 63 topics, picks by Pablo; a few figures redrawn on request |
+| 26–27 Nov | STATS_07 | `stats-10` | uncertainty of the fits: three methods as tornado rows, whole sequences the reference |
+| 26 Nov | CAT_5 | `cat-18`–`cat-21` | alternative catalogue with NonLinLoc depths (superseded by `cat-24` / `cat-25`) |
+| 26–30 Nov | CR_01 | `cr-01`–`cr-20` | crustal sources published: multi-fault by the original SHERIFS and by a UCERF3-form inversion (audited blind, annealed, implied coupling) |
+| 27 Nov | CAT_06 | `cat-22` / `cat-23`, `cat-24` / `cat-25` | final catalogue and its NonLinLoc row |
+| 27 Nov | STATS_08 | `stats-11`, `stats-12` | final fits and the NonLinLoc row; base closed |
+| 27–28 Nov | IF_01 | `if-01` (failed), `if-02`, `if-03` | interface sources published |
+| 27 Nov | IS_01 | `is-01`, `is-02`, `is-03` | in-slab sources published; n = 3 |
+| 27–29 Nov | FIG_03 | – | base figures final, 63 approved, registry |
+| 29 Nov | CAT_08 | – (trial, overlay) | Antarctic interface against a plane, for the next base update |
 
 ## Lessons about the way of working (23 Nov)
 - Going back upstream after each finding cost more than the findings were worth once the fits were stable; the freeze point ended it.
 - Big science questions and small housekeeping points were brought to Pablo with the same weight. Now: science questions to Pablo, housekeeping decided with defaults and listed.
 - Reports given only in a session's chat were lost to the orchestrator; reports go in the session file.
+- No figure registry existed: figures were settled inside many sessions and recorded nowhere, so FIG_01 redrew old versions. A decision made in a session is written into a file when it is made.
+- The orchestrator reads what changed in the repository at every turn, not only the reports it is told about.

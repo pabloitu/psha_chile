@@ -14,7 +14,7 @@ from scipy import stats
 from . import gr as G
 from . import table as TB
 from .run import F, ROOT, S, table_of
-from ..catalog.class_figs import CLASS, FAMILY
+from ..common.plots import CLASS, FAMILY
 
 INK = "0.15"
 CLASSES = S["inslab"]["units"] + S["crustal"]["units"]

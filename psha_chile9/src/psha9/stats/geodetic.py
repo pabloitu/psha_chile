@@ -453,10 +453,12 @@ def setup(base):
 def main(quick=False):
     base, out = (ROOT / "runs" / "stats" / X[k] for k in ("base", "run"))
     out = ROOT / "trials" / "stats06_geodetic" / "quick" if quick else out
-    if (out / "run.yaml").exists():
+    same = base == out
+    if (out / ("fits_geodetic.csv" if same else "run.yaml")).exists():
         raise SystemExit(f"{out} exists; a run is never edited")
     cat, dat = setup(base)
-    shutil.copytree(base, out, ignore=shutil.ignore_patterns("run.yaml"), dirs_exist_ok=True)
+    if not same:
+        shutil.copytree(base, out, ignore=shutil.ignore_patterns("run.yaml"), dirs_exist_ok=True)
     nboot = 100 if quick else F["nboot"]
     jobs = [(c, p, sh, nboot, False) for c in X["catalogues"] for p in S["extend"]["pads"] for sh in F["shapes"]]
     jobs += [(c, F["pad"], "taper", nboot, True) for c in X["catalogues"]]
@@ -486,11 +488,15 @@ def main(quick=False):
     fig_hybrid(out / "figs", K["taper"], Fx[("full", F["pad"], "taper", False)])
     fig_ratio(out / "figs", mr, x)
     info = yaml.safe_load((base / "run.yaml").read_text())
+    found = {"antarctic_km2": round(A_an), "pb2002_an_sa_cm_yr": round(v[0] * 100, 2), "pb2002_normal_cm_yr": round(v[1] * 100, 2),
+             "phi": {u: round(float(x[(x.unit == u) & (x.construction == "seismic") & (x["shape"] == "taper")].phi.iloc[0]), 2) for u in X["units"]}}
+    areas = {f"{u}_{b:g}": dict(map=float(Am[(u, b)]), surface_factor=round(Ak[(u, b)], 4), used=round(float(A[(u, b)]))) for u, b in A}
+    if same:
+        info.setdefault("parts", {})["geodetic"] = {"date": datetime.date.today().isoformat(), "found": found, "areas_km2": areas}
+        (out / "run.yaml").write_text(yaml.safe_dump(info, sort_keys=False, allow_unicode=True))
+        return out
     meta = {"date": datetime.date.today().isoformat(), "base": str(base.relative_to(ROOT)), "reads": {"stats": str(base.relative_to(ROOT)), **info["reads"]},
-            "found": {"antarctic_km2": round(A_an), "pb2002_an_sa_cm_yr": round(v[0] * 100, 2), "pb2002_normal_cm_yr": round(v[1] * 100, 2),
-                      "phi": {u: round(float(x[(x.unit == u) & (x.construction == "seismic") & (x["shape"] == "taper")].phi.iloc[0]), 2) for u in X["units"]}},
-            "areas_km2": {f"{u}_{b:g}": dict(map=float(Am[(u, b)]), surface_factor=round(Ak[(u, b)], 4), used=round(float(A[(u, b)]))) for u, b in A},
-            "parts": info.get("parts", {}), "settings": S}
+            "found": found, "areas_km2": areas, "parts": info.get("parts", {}), "settings": S}
     (out / "run.yaml").write_text(yaml.safe_dump(meta, sort_keys=False, allow_unicode=True))
     return out
 

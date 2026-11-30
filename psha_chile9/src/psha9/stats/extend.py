@@ -133,7 +133,8 @@ def pads(d, U, te, T):
                     o[f"exp{M:g}"], o[f"obs{M:g}"], o[f"ok{M:g}"] = G.check(f, M)
                 rows.append(o)
     x = pd.DataFrame(rows)
-    ref = x[x.pad == F["pad"]].set_index(["unit", "shape"])
+    pr = {u: F.get("pad_of", {}).get(U[u]["cls"], F["pad"]) for u in U}
+    ref = x[np.isclose(x.pad, x.unit.map(pr))].set_index(["unit", "shape"])
     q = ref.loc[list(zip(x.unit, x["shape"]))]
     x["db"] = x.b - q.b.to_numpy()
     for M in (6, 7, 8):

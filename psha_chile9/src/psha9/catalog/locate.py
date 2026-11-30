@@ -13,7 +13,7 @@ import pandas as pd
 from .match import CFG, ROOT, table, tsec, tstr, year
 
 C = CFG["locate"]
-NM = lambda m0: (2 / 3) * (np.log10(m0) - 9.1)
+NM = lambda m0: (2 / 3) * (np.log10(m0) - 9.05)
 
 
 def records(e, L):

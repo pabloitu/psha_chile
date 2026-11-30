@@ -48,3 +48,22 @@ def test_sharp_crustal_boundary():
     q = C.by_depth(z, s, top, 15.0, 0.0, np.zeros(2))
     C.SC["diff"] = old
     assert np.isfinite(q).all() and q[0, 2] > 0.99 and q[1, 1] > 0.99
+
+
+def test_no_moho_fade():
+    z, s, top = np.array([45.0, 58.0]), np.full(2, 0.5), np.full(2, 55.0)
+    C.SC["diff"], old = [0.0, 0.0], C.SC["diff"]
+    q = C.by_depth(z, s, top, 15.0, 0.0, np.zeros(2))
+    C.SC["diff"] = old
+    assert q[0, 2] > 0.99 and q[1, 1] > 0.99
+
+
+def test_great_event_without_depth_takes_the_shares():
+    import pandas as pd
+    n = 40
+    g = pd.DataFrame({"z": np.r_[np.nan, np.full(n - 1, 110.0)], "sig": np.r_[np.nan, np.full(n - 1, 5.0)],
+                      "known": np.r_[False, np.ones(n - 1, bool)], "top": 119.0, "mw": np.r_[8.1, np.full(n - 1, 5.0)],
+                      "sea": False, "an": False, "em": np.nan, "reverse": False, "nonquake": False, "hint": None,
+                      "in_box": True, "yr": 2000, "nrej": 0, "zrej": np.nan, "zone": "forearc", "lat": -16.6})
+    out, _ = C.classify(g)
+    assert out.rule.iloc[0] == "nodepth_share" and out.w_interface.iloc[0] == 0 and out.w_inslab.iloc[0] > 0.99

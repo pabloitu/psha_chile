@@ -1,0 +1,200 @@
+# CR stage: crustal background, fault sources and the join (brief CR_01; D-CR-01 to D-CR-16, D-MF-01 to D-MF-04)
+run: cr-20
+# frozen inputs (D-ORC-05); named, so a new upstream run does not change this one
+stats: runs/stats/stats-11
+catalog: runs/catalog/cat-23
+data: runs/data/data-09
+compare: ../psha_chile8/model/crustal/nrml/2026-11-18b
+procs: 8
+
+# magnitude grid of the source lists: 0.1 bins, centres from the source Mmin (D-CR-04, D-HAZ-03)
+grid: {dm: 0.1, mmin: 5.0, n: 48}
+
+classes: [forearc, arc, backarc, patagonia]
+
+# regions (Pablo, 26 Nov): the faults are compared with the seismicity of their own region, not of the whole class: the
+# Liquiñe–Ofqui multi-fault system against the arc south of lofs_lat, the forearc faults against the inland forearc
+# (epicentres on the land polygon; the offshore faults are not mapped). Each region has its own rate, the b and Mmax
+# of its class (Pablo: "its b val can be of the entire forearc"). The fits of the two regions are the STATS rows
+# arc_lofs and forearc_inland (stats-11, D-ORC-05); the arc north of lofs_lat and the offshore forearc are the class
+# row minus the region row. The seismicity model of every region with mapped faults ends at join.cut (Pablo, 27 Nov).
+regions:
+  lofs_lat: -38.0
+  land: data/raw/catalog/land/ne_10m_land.shp
+
+# the class fits (D-CR-01): full-catalogue rows of fits.csv, declustered rows of fits_declustered.csv (D-CR-02)
+fits:
+  # tapered line the reference, cut at Mmax a tornado row (D-STA-09)
+  shape: taper
+  declustered: nn
+  # class Mmax pad (D-STA-10): the main table at 0.2; 0.0 / 0.4 tornado rows from fits_pad.csv
+  pad: 0.2
+  pad_rows: [0.0, 0.4]
+  # arc Mmax 7.7 with no pad (D-CR-06): since stats-11 the arc rows of STATS (full, declustered, the arc_lofs region)
+  # carry it (fit.pad_of), checked here; the pad rows of the arc keep 7.7
+  mmax_fixed: {arc: 7.7}
+  # the tapered list ends this far above Mmax, its last bin carrying the whole rate of the line from there up (D-STA-11)
+  taper_end: 0.2
+
+background:
+  # rate pattern (D-CR-03): the complete declustered events of the class as rates w / (t_end - T_c(m)) over the full
+  # margin table with the historical steps (D-IS-03), Helmstetter kernel, n per class from the S-test split
+  patterns: [nn, gk, gk_gruenthal, gk_uhrhammer]
+  mlow: 5.0
+  kernel: {power: 1.5, floor_km: 5.0, dmax_km: 500.0}
+  calibration: {split: 2010.0, cands: [1, 3, 5, 10, 15, 25, 50, 100], n_min: 5}
+  n_fixed: {patagonia: 5}
+  # point sources (D-CR-04): 0-30 km, hypocentre 10 km; planes per cell by the cell's class (D-CR-05), the arc north
+  # of arc_north the arc_north planes of npd.csv
+  point: {usd: 0.0, lsd: 30.0, hypo: 10.0, msr: WC1994, aspect: 1.0}
+  arc_north: -19.1
+
+faults:
+  # database A is the model (D-CR-07); B and B-mm single-fault tornado rows, not published
+  A: {file: data/raw/faults/faults_A_2026-11-22.shp, name: "A (SARA release, curated)", mm: false}
+  B: {file: data/restricted/faults/faults_B_2026-11-22.gpkg, layer: faults, name: "B (MASCSN26 in Chile)", mm: false}
+  Bmm: {file: data/restricted/faults/faults_B_2026-11-22.gpkg, layer: faults, name: "B, MASCSN moment", mm: true}
+  model: A
+  rows: [B, Bmm]
+  # moment rate psi mu L W s, W = thickness / sin dip (D-CR-08, D-CR-12)
+  mu: 3.0e+10
+  thickness: [20.0]
+  psi: [0.6, 0.8, 1.0]
+  # fault Mmin (D-CR-09); Leonard (2014) Mmax on the fault or system area (D-CR-10), plus the single-fault pad (team level)
+  mmin: 6.0
+  nbins: 40
+  msr: Leonard2014_Interplate
+  aspect: 2.0
+  pads: [0.0, 0.2, 0.4]
+  # six MFD shapes of a single fault (D-CR-11)
+  # (Pablo, 28 Nov: the hybrid of psha_chile8 replaced by the UCERF2 Type-B form, WGCEP 2008 pp. 41-42: 0.67 of the moment in a
+  # Gaussian on Mmax, sigma 0.12, cut at 2 sigma, 0.33 in a GR; UCERF2's GR starts at 6.5 with its background below, ours at the fault Mmin)
+  shapes: [al1, al2, al3, yc, tap, u2]
+  shape_pars: {taper_pad: 0.5, u2_sig: 0.12, u2_cut: 2.0, u2_char: 0.67, u2_gr_mmin: 6.0}
+  # the measured traces of this system are one joined source (D-MF-01)
+  system: Magallanes–Fagnano
+
+join:
+  # the join as the US NSHM 2023 (D-CR-13): from this bin the background is the fit minus the faults, never below zero
+  mjoin: 6.0
+  # in the files the seismicity model ends at this magnitude in every region with mapped faults and the faults carry
+  # the rest (the ESHM20 form; Pablo, 27 Nov); the offshore forearc has no mapped faults and keeps the fit (Pablo, 26 Nov);
+  # the join above is kept as the check against the fit (join.csv, the join figures)
+  cut: 6.0
+  cut_regions: [forearc_inland, arc_north, lofs, backarc, patagonia]
+  ref: [6.0, 6.5, 7.0]
+  near_event_km: 10.0
+  near_city_km: 50.0
+  cities: data/raw/shapes/cities.geojson
+
+checks:
+  # fault count test of the arc: bands, the pass level, the historical windows of the Mw >= 7 counts (out of the fit)
+  bands: [[6.0, 9.9], [6.0, 6.9], [7.0, 9.9]]
+  p_pass: 0.05
+  hist: [[7.0, 1905.0], [7.5, 1830.0]]
+  ms: [5.0, 5.5, 6.0, 6.5, 7.0, 7.5]
+  near_km: 20.0
+  large: {m: 6.5, near_km: 10.0, w_min: 0.5}
+  share_cell: 0.5
+
+# OpenQuake: the parse check and the one-site job folder of the reference (D-HAZ-01, D-HAZ-02)
+oq:
+  trt: Active Shallow Crust
+  itime: 1.0
+  max_distance_km: 300.0
+  site: {name: Puerto Aysén, lon: -72.7020, lat: -45.4028}
+  gsim: "[AbrahamsonEtAl2014]"
+  mesh_km: 5.0
+
+# multi-fault sources of the Liquiñe–Ofqui system by the original SHERIFS (docs/methods/SHERIFS_setup.md; D-CR-11).
+# Trial settings of 26 Nov (Part 2 of CR_01, to be confirmed by Pablo): thickness 15 km (evidence; 20 km a row,
+# "calibrated on 1960"), the class slip rates times psi, jump 15 km with the Coulomb filter, three scaling laws, no
+# class Mmax cap
+multifault:
+  enabled: true
+  # the linked systems of the multi-fault branch (D-CR-11; Fagnano: Pablo, 27 Nov). Every trace of a system is a
+  # single-fault source and the scenarios link them. Liquiñe–Ofqui: the traces with slip rate >= main_sr link (0: every
+  # trace, the secondary ones too; Pablo, 27 Nov: "Keep 48, all link"), the
+  # scenarios are the frozen whole-fault set of the UCERF3 path rules at the jump distance, filtered by the Coulomb
+  # change at every jump (a scenario is kept when, walked from one of its ends, no jump lands on a receiver with a
+  # negative change; stiffness summed over the source fault's subsections on the nearest receiver subsection).
+  # Magallanes–Fagnano: the scenarios are the contiguous runs of its measured sections in along-strike order; the
+  # gaps between sections (114 km unmapped under the strait, 16 km at the border) are crossed because D-MF-01 joins
+  # the trace end to end; no Coulomb stiffness exists for it, so no filter (collinear sections).
+  # the UCERF3 path rules of the whole-fault scenarios (rupset.py; Milner et al. 2013 Table T1 except the jump): 5 km
+  # subsections, azimuth limits at a junction and end to end, cumulative azimuth and rake, at least two subsections per
+  # trace; the frozen sets of 22 Nov (data/raw/faults/coulomb/lofs_scenarios_2026-11-22.json) are the test reference
+  paths: {sub_km: 5.0, az_junction: 60.0, az_total: 60.0, az_cum: 560.0, rake_cum: 180.0, min_subs: 2}
+  # the path enumeration is deterministic and slow (41 min at 20 km with 48 linking traces): the scenarios of a system,
+  # jump and main_sr are written here once and read back by later runs
+  rupset_cache: runs/crustal/rupsets
+  systems:
+    lofs: {name: Liquiñe–Ofqui, tag: LOFS, main_sr: 0.0, scenarios: rules,
+           coulomb: {file: data/raw/faults/coulomb/coulomb_stiffness_20km_2026-11-22.npz, filter: true}}
+    fagnano: {name: Magallanes–Fagnano, tag: FAG, main_sr: 0.0, scenarios: contiguous, coulomb: null}
+  jump: 15.0
+  jump_rows: [10.0, 20.0]
+  thickness: [15.0]
+  thickness_rows: [20.0]
+  scaling: [Le2010, WC1994, HB08]
+  # drop linked ruptures above the class Mmax (the cap); false: the rupture set sets Mmax
+  cap: false
+  # the single faults of the Liquiñe–Ofqui region outside the system (22 in A) as members of the SHERIFS run, linked
+  # by no scenario, their budget spent against the same regional target, in the files with their SHERIFS rates at the
+  # system thickness (cr-15; Pablo, 29 Nov: "I want those faults inside SHERIFS"); false: separate single-fault
+  # sources at their shape mean (cr-14); the inversion the same (cr-16: whole-trace and floating-run sources, no path,
+  # the fit the one target; false: outside, its `files` target subtracting them).
+  others_inside: true
+  # the UCERF3-form inversion of the Liquiñe–Ofqui (Page et al. 2014; psha_chile8 night 2 / run 14, ported): the frozen
+  # subsection paths, floating runs of min_subs subsections, slip rows normalized (wn) and in m/yr (wu), the regional
+  # MFD rows up to mtop (wmfd) with the SHERIFS on-fault share, the water level wl; the method branch of model.yaml
+  u3:
+    # the multi-trace sources of the inversion: the whole-fault scenarios of the SHERIFS set at the branch's jump and
+    # filter (scenarios; the strict rule of 16 Nov applied to both methods), every subsection path by the rules with
+    # the pair-level Coulomb filter (rules; 79 000 paths at 15 km with 48 linking traces, 42 000 sources after the
+    # magnitude rule, solved exactly in about 8 min or annealed in under a minute), or the frozen psha_chile8 set (file; the reference of the run-14 test)
+    paths: rules
+    # the target of the MFD rows: `share` the fit times the SHERIFS on-fault share (run 14), `files` the fit minus the
+    # other single faults of the region, the faults carrying all of it (the background is cut at Mw 6 in the files)
+    target: files
+    # smoothness rows on the ratio of the summed rate to the target in adjacent bins (second differences; UCERF3's MFD
+    # smoothness constraint in the form of this system), weight; 0 for none
+    smooth: 0.0
+    # no source above the MFD rows (the last bin of the target, at most mtop): a source without a row is a free outlet
+    cap_fit: true
+    paths_frozen: data/raw/faults/coulomb/lofs_u3_paths_2026-11-27.json
+    # smallest floating run, in subsections: 2 is the UCERF3 rule (the smallest fault rupture is then Mw 6.1-6.2 and the
+    # background keeps the bins below it, decision 17, 30 Nov); 1 filled the Mw 6.0 bin with 5 x 15 km sources of
+    # Mw 5.80-5.95 put on the grid at 6.0 (decision 15, cr-17 to cr-19, withdrawn after the audit of 30 Nov)
+    min_subs: 2
+    # the fault moment-rate fix of UCERF3 (field_2014 p. 1149) when the budget holds more moment than the target rows:
+    # apply (every budget scaled by the implied coupling coefficient, the moment of the target rows over the moment of
+    # the budget, decision 20) or nothing (the solver decides where the slip is left, cr-19 and before)
+    moment_fix: apply
+    # the solver: anneal (UCERF3's simulated annealing averaged over runs, page_2014; runs, steps per run, starting
+    # temperature, seed; decision 20) or bvls (exact bounded least squares, one corner of the solution set, cr-19)
+    solver: anneal
+    anneal: {runs: 10, iters: 100000000, t0: 1.0, seed: 0}
+    wn: 1.0
+    wu: 100.0
+    wmfd: 10.0
+    mtop: 7.85
+    wl: 0.01
+  sherifs:
+    repo: /data/PyCharmProjects/SHERIFS
+    python: /data/miniforge3/envs/psha9_sherifs/bin/python
+    dsr: 0.005
+    mmin: 6.0
+    seed: 805
+    # the original code never applies its seed (an assignment, not a call), so a branch is the mean of this many runs
+    # and their spread is reported (Pablo, 27 Nov: "Average 5 runs")
+    runs: 5
+    fit_quality: 10
+    # the on-fault share R(M) at Mw 4, 4.5, ..., 8: 1 from the fault Mmin, so the faults carry their whole moment as
+    # one truncated GR of the system and SHERIFS builds no background (decision 14, Pablo, 28 Nov: R = 1, the cut of
+    # decision 10 kept); the SHERIFS example table BG_1 [0.1 0.1 0.1 0.1 0.4 0.6 0.75 0.95 0.999] bent the fault
+    # MFDs of cr-13 without its background
+    bg: none
+    bg_shares: [1, 1, 1, 1, 1, 1, 1, 1, 1]
+  # the Mw 7.7 test of the handoff: P(at least one Mw >= m since year) and the arc N(>= 6) over the fit
+  test: {m: 7.7, since: 1830.0}

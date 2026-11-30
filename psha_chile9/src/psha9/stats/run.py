@@ -39,10 +39,27 @@ def decyear(time):
 
 
 def geometry(dat):
-    """Segment limits (south to north) and the two family areas of the DATA run."""
+    """Segment limits (south to north), the two family areas and the segment footprints (to the slab depth of
+    `interface.footprint`) of the DATA run."""
     g = lambda k: [shapely.geometry.shape(f["geometry"]) for f in json.loads((dat / f"{k}.geojson").read_text())["features"]]
     lim = sorted(f["properties"]["lat"] for f in json.loads((dat / "interface_segment_limits.geojson").read_text())["features"])
-    return lim, {k: shapely.union_all(g(f"{k}_area")) for k in ("crustal", "inslab")}
+    fp = {f["properties"]["segment"]: shapely.geometry.shape(f["geometry"]) for f in json.loads((dat / "interface_footprints.geojson").read_text())["features"]
+          if f["properties"]["bottom"] == S["interface"]["footprint"] and f["properties"]["segment"] != "margin"}
+    return lim, {k: shapely.union_all(g(f"{k}_area")) for k in ("crustal", "inslab")} | fp
+
+
+def segment(lon, lat, lim, area):
+    """Segment number (1 south to 7 north) of each point inside the margin's latitudes: the footprint that holds it,
+    else the nearest footprint; 0 outside the margin's latitudes."""
+    fp = [area[f"seg{i + 1}"] for i in range(len(lim) - 1)]
+    k = np.zeros(len(lon), int)
+    for i, p in enumerate(fp):
+        k[(k == 0) & shapely.contains_xy(p, lon, lat)] = i + 1
+    o = k == 0
+    if o.any():
+        pts = shapely.points(lon[o], lat[o])
+        k[o] = np.argmin([shapely.distance(p, pts) for p in fp], 0) + 1
+    return np.where((lat >= lim[0]) & (lat < lim[-1]), k, 0)
 
 
 def units(lim):
@@ -60,6 +77,8 @@ def units(lim):
     U["crustal"] = dict(cls="crustal", classes=cr["units"], family="crustal", since=cr["since"], steps=st, series="margin", name="crustal, all classes")
     for c in cr["units"]:
         U[c] = dict(cls=c, family="crustal", since=cr["since"], steps=st, series="margin", b_from="crustal", rule=True, name=CLASS[c][0])
+    for r, q in cr.get("regions", {}).items():
+        U[r] = dict(cls=q["cls"], family="crustal", since=cr["since"], steps=st, series="margin", b_from=q["cls"], region=q, name=q["name"])
     return U
 
 
@@ -82,15 +101,23 @@ def load(cat, lim, area, U, mlow=G.M0):
     d = d[d.mw >= mlow - 1e-9].copy()
     d["mw"], d["t"] = d.mw.round(1), decyear(d.time)
     lon, lat = d.lon.to_numpy(), d.lat.to_numpy()
-    ins = {k: shapely.contains_xy(a, lon, lat) for k, a in area.items()}
+    ins = {k: shapely.contains_xy(area[k], lon, lat) for k in ("crustal", "inslab")}
     d["in_area"] = ins["crustal"] | ins["inslab"]
+    seg, k = np.zeros(len(d), int), (d.w_interface > 0).to_numpy()
+    seg[k] = segment(lon[k], lat[k], lim, area)
     for u, s in U.items():
         if s["family"] == "interface":
-            w = d.w_interface * (d.sub_interface == S["interface"]["sub"]) * ((lat >= s["lat"][0]) & (lat < s["lat"][1]))
+            w = d.w_interface * (d.sub_interface == S["interface"]["sub"]) * (seg > 0 if u == "interface" else seg == int(u[3:]))
         elif s["family"] == "in-slab":
             w = d.w_inslab * (d.sub_inslab == u) * ins["inslab"]
         else:
-            w = d.w_crustal * d.sub_crustal.isin(s.get("classes", [u])) * ins["crustal"]
+            w = d.w_crustal * d.sub_crustal.isin(s.get("classes", [s["cls"]])) * ins["crustal"]
+            q = s.get("region", {})
+            if "lat_max" in q:
+                w = w * (lat < q["lat_max"])
+            if "land" in q:
+                import geopandas as gpd
+                w = w * shapely.contains_xy(gpd.read_file(ROOT / q["land"]).union_all(), lon, lat)
         d["W_" + u] = w.to_numpy(float)
     return d.sort_values("t", kind="stable").reset_index(drop=True)
 
@@ -109,9 +136,12 @@ def table_of(s, T, floor=F["floor"]):
     return out
 
 
-def top(d, u, pad=F["pad"]):
-    """First magnitude bin above the Mmax of the unit: its largest event of class weight mmax_weight, any year, + pad."""
-    return round(float(d.mw[d["W_" + u] >= F["mmax_weight"] - 1e-3].max()) + pad + G.DM, 1)
+def top(d, u, pad=None):
+    """First magnitude bin above the Mmax of the unit: its largest event of class weight mmax_weight, any year, + pad
+    (by default the class's own pad of `pad_of`, else `pad`); a regional unit takes the Mmax of its class."""
+    c = S["crustal"].get("regions", {}).get(u, {}).get("cls", u)
+    pad = F.get("pad_of", {}).get(c, F["pad"]) if pad is None else pad
+    return round(float(d.mw[d["W_" + c] >= F["mmax_weight"] - 1e-3].max()) + pad + G.DM, 1)
 
 
 def fit(d, u, s, te, T, shape="taper", done=None, split=True, nboot=F["nboot"], floor=F["floor"], tops=None):
@@ -144,6 +174,21 @@ def branch(f, a, b):
     return dict(f, b=b, rate=r * (1 - 10 ** (-b * (f["mmax"] - f["m_lo"]))) if f["shape"] == "trunc" else r)
 
 
+def pairs(f, a, c):
+    """The (a, b) branches of an interface fit (D-IF-07) from the covariance c of (a, b)."""
+    # log10 N(>= M) = a - b (M - DM / 2) + a term of the shape: its variance and the (a, b) to expect at a
+    # percentile follow from the covariance of (a, b)
+    mc = round(min(F["ab"]["m"], f["mmax"] - G.DM / 2 - F["ab"]["back"]), 1)
+    g = np.array([1.0, -(mc - G.DM / 2)])
+    sd = np.sqrt(g @ c @ g)
+    o = dict(ab_M=mc, ab_sd_logN=sd, Nctrl_ml=float(G.n_ge(f, mc)))
+    for p in F["ab"]["pct"]:
+        da, db = stats.norm.ppf(p / 100) * (c @ g) / sd
+        o[f"a_p{p:02d}"], o[f"b_p{p:02d}"] = a + da, f["b"] + db
+        o[f"Nctrl_p{p:02d}"] = float(G.n_ge(branch(f, a + da, f["b"] + db), mc))
+    return o
+
+
 def row(d, u, s, f, f1, te, T):
     """Every number of one unit and shape: f the fit on all events, f1 on the events with weight 1."""
     q = G.boot(f)
@@ -172,16 +217,7 @@ def row(d, u, s, f, f1, te, T):
         bb = [G.tinti(dm[j], ww[j], P["dmc"])[0] for j in (rng.integers(0, dm.size, dm.size) for _ in range(P["nboot"]))]
         o["b_positive_lo"], o["b_positive_hi"] = np.nanpercentile(bb, [5, 95])
     if s["family"] == "interface":
-        # log10 N(>= M) = a - b (M - DM / 2) + a term of the shape: its variance and the (a, b) to expect at a
-        # percentile follow from the covariance of (a, b) (D-IF-07)
-        mc = round(min(F["ab"]["m"], f["mmax"] - G.DM / 2 - F["ab"]["back"]), 1)
-        g = np.array([1.0, -(mc - G.DM / 2)])
-        sd = np.sqrt(g @ c @ g)
-        o["ab_M"], o["ab_sd_logN"], o["Nctrl_ml"] = mc, sd, float(G.n_ge(f, mc))
-        for p in F["ab"]["pct"]:
-            da, db = stats.norm.ppf(p / 100) * (c @ g) / sd
-            o[f"a_p{p:02d}"], o[f"b_p{p:02d}"] = a + da, f["b"] + db
-            o[f"Nctrl_p{p:02d}"] = float(G.n_ge(branch(f, a + da, f["b"] + db), mc))
+        o.update(pairs(f, a, c))
     o.update(events_w1=f1["nev"], b_w1=f1["b"], **{f"N{M:g}_w1": float(G.n_ge(f1, M)) for M in F["ref"]})
     return o
 
@@ -251,11 +287,20 @@ def main(out=None, quick=False):
     e = d[d.in_area]
     m, t, lat = e.mw.to_numpy(), e.t.to_numpy(), e.lat.to_numpy()
 
-    # completeness: Mc(t) of the margin and of each interface segment, the steps of each series
+    # completeness: Mc(t) of the margin and of each interface segment (the events in its footprint), the steps of each
+    # series; or the tables of another run (`completeness_from`, a tornado row)
     band = {"margin": (lim[0], lim[-1])} | {U[u]["series"]: U[u]["lat"] for u in U if u.startswith("seg")}
-    mcs = {"margin": TB.mc_series(m, t)} | {k: TB.mc_series(m[(lat >= a) & (lat < b)], t[(lat >= a) & (lat < b)]) for k, (a, b) in band.items()
-                                            if k != "margin"}
-    T = {k: TB.steps(x, te) for k, x in mcs.items()}
+    ref = S.get("completeness_from")
+    if ref:
+        ref = ROOT / "runs" / "stats" / ref
+        cs = pd.read_csv(ref / "completeness_steps.csv")
+        T = {k: [(float(a), int(b)) for a, b in zip(g.mw_from, g.complete_since)] for k, g in cs.groupby("series", sort=False)}
+        mcs = {k: g.drop(columns="series").reset_index(drop=True) for k, g in pd.read_csv(ref / "mc_series.csv").groupby("series", sort=False)}
+        print(f"completeness from {ref.name}")
+    else:
+        inf = {U[u]["series"]: shapely.contains_xy(area[u], e.lon.to_numpy(), lat) for u in U if u.startswith("seg")}
+        mcs = {"margin": TB.mc_series(m, t)} | {k: TB.mc_series(m[q], t[q]) for k, q in inf.items()}
+        T = {k: TB.steps(x, te) for k, x in mcs.items()}
     for k, v in T.items():
         print(f"measured steps, {k}: {TB.text(TB.cut(v, F['floor']))}")
     U = rule(d, U, T)
@@ -309,10 +354,12 @@ def main(out=None, quick=False):
 
     box = yaml.safe_load((dat / "run.yaml").read_text())["settings"]["box"]
     a = d[["mw", "t", "lon", "lat"]].to_numpy(float).T
-    nodes = TB.mc_nodes(*a, box) if not quick else pd.DataFrame(columns=["start", "end", "lon", "lat", "n", "mc"])
+    nodes = (pd.read_csv(ref / "mc_nodes.csv") if ref else TB.mc_nodes(*a, box)) if not quick else pd.DataFrame(columns=["start", "end", "lon", "lat", "n", "mc"])
     nodes.to_csv(out / "mc_nodes.csv", index=False)
     info = {"date": datetime.date.today().isoformat(), "reads": {"catalog": str(cat.relative_to(ROOT)), "data": str(dat.relative_to(ROOT))},
             "found": {"nn": info.get("nn"), "b_catalogue": round(bcat, 4), "end": round(te, 4)}, "settings": S}
+    if ref:
+        info["reads"]["completeness"] = str(ref.relative_to(ROOT))
     figs.run(out / "figs", d, U, te, T, mcs, Fs, x, fl, nodes, ck, dat)
     (out / "run.yaml").write_text(yaml.safe_dump(info, sort_keys=False, allow_unicode=True))
     return out

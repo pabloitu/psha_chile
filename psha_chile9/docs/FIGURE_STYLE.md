@@ -13,7 +13,7 @@ Every figure rule in one place. Merged on 18 Nov from psha_chile8 `FIGURE_STYLE.
 - Few labels; concise axis labels with units; comfortable margins; minimal tick marks.
 - No text boxes or arrows with notes inside the figure: explanations go in the caption.
 - Large events drawn on top of small ones; markers sized by magnitude.
-- Short legends, in one row below the axes, or in a white box without an edge.
+- Short legends, in one row below the axes, or inside the map in the house legend box: a light grey translucent face (grey 0.85, alpha 0.15), a thin black edge (0.4 pt), rounded corners (`figures/style.py`, `BOX` and `box()`; Pablo, 27 Nov, on the class map). Labels short and capitalised (Interface, In-slab shallow, Forearc, Shared class), no counts.
 - Statistics and hazard plots: `darkgrid` background.
 - Comparisons: curves (or the same figure) against a baseline, not tables alone.
 

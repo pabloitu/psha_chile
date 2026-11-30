@@ -1,0 +1,22 @@
+# Antarctic interface classified against a plane (brief CAT_08, 29 Nov): prepared for the next base update, not the
+# model catalogue. Run with PSHA9_CATALOG_ALT=catalog_antarctic.yaml. The plane is the slab top south of the Nazca
+# interface, so the rules of D-CLS-03, 04, 06 apply to it; the position rule (width, z, rake) goes away.
+# Trial: trials/antarctic_rule/
+classify:
+  run: cat-26
+  interface:
+    top: 60.0
+    offset: 0.0
+    w: 15.0
+    tol: [20.0, 45.0]
+    az: 257.0
+    lr: 3.9
+    near: 2.0
+    fade: 0.0
+    # plane: PB2002 AN\SA south of lat_north (46.2, about the triple junction; Pablo 29 Nov, Q1), z0 on the trench, dip of the Slab2 top to 50 km on seg1 44.10-43.10 S
+    # (21 rows, mean 15.0; the rows to 45.55 S do not reach 50 km); slip SA relative to AN from the PB2002 poles
+    # (bird_2002 p. 6, Table 1, Pacific frame; as stats.yaml antarctic.poles)
+    antarctic:
+      name: "AN\\SA"
+      south_lat: -45.55
+      plane: {lat_north: -46.2, dip: 15.0, z0: 5.0, bottom: 50.0, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]}}

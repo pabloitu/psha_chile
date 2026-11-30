@@ -1,0 +1,85 @@
+# IS stage: in-slab sources (brief IS_01; D-IS-01 to D-IS-12)
+run: is-03
+# final base (D-ORC-05); named, so a new upstream run does not change this one
+stats: runs/stats/stats-11
+catalog: runs/catalog/cat-23
+data: runs/data/data-09
+compare: ../psha_chile8/model/inslab/nrml/2026-11-18i
+procs: 8
+
+# sub-classes of the fits and their short names; shallow and intermediate are smoothed over all in-slab cells and
+# summed in one point source per cell, the nest has its own region and source (D-IS-02, D-IS-06)
+classes: {intraslab_shallow: shallow, intraslab_intermediate: intermediate, jujuy_nest: nest}
+groups: {slab: [intraslab_shallow, intraslab_intermediate], nest: [jujuy_nest]}
+
+# magnitude grid of the source lists: 0.1 bins, centres from the source Mmin of the final run (D-HAZ-03); the
+# tornado jobs read them from 5.5 with OpenQuake's minimum_magnitude
+grid: {dm: 0.1, mmin: 5.0}
+
+fits:
+  # tapered line the reference, cut at Mmax a tornado row (D-STA-09); the tapered list ends taper_end above Mmax, its
+  # last bin carrying the whole rate of the line from there up (D-STA-11)
+  shape: taper
+  taper_end: 0.2
+  # Mmax pad 0.2 in fits.csv; 0.0 / 0.4 tornado rows from fits_pad.csv (D-STA-10)
+  pad: 0.2
+  pad_rows: [0.0, 0.4]
+  # (a, b) branches: 5th, fit, 95th percentile of the rate at the controlling magnitude (8.8, at most Mmax - 0.3),
+  # each pair the (a, b) expected there under the covariance of (a, b) (D-IF-07, D-IS-09); the covariance of whole
+  # sequences in the tree, nb_ and poisson_ tornado rows (D-STA-08)
+  ab: {p05: 0.185, ml: 0.63, p95: 0.185}
+  ab_m: 8.8
+  ab_below_mmax: 0.3
+  uncertainty: {sequences: "", nb: "nb_", poisson: "poisson_"}
+  # rate convention (D-IS-09): full / declustered 0.5 / 0.5, the declustered rows of the reference method
+  rates: {full: 0.5, declustered: 0.5}
+  declustered: nn
+
+pattern:
+  # complete declustered events as rates w / (t_end - T_c(m)) over the full margin table with the historical steps
+  # (D-IS-03); the nearest-neighbour pattern the reference, the window methods tornado rows (D-STA-13)
+  patterns: [nn, gk, gk_gruenthal, gk_uhrhammer]
+  reference: nn
+  mlow: 5.0
+  # Helmstetter et al. (2007): 1 / (r^2 + h^2)^power, h the distance to the n-th neighbour, at least floor km (D-IS-01)
+  kernel: {power: 1.5, floor_km: 5.0, dmax_km: 500.0}
+  # n by the S-test log-likelihood, training before split, test after; the first local maximum from n_min; a class
+  # with less test weight than min_test takes the family n. n_fixed (Q-57, Pablo 27 Nov: "ok, lets do n=3"): the
+  # maximum on four splits and two declusterings without the floor (trials/inslab_q57), for every sub-class and
+  # pattern; the calibration is still scored and written
+  calibration: {split: 2010.0, cands: [1, 2, 3, 4, 5, 7, 10, 15, 25, 50, 100], n_min: 5, min_test: 20.0, n_fixed: 3}
+  # the nest region (catalogue sub-class rule)
+  nest: {lon: -66.9, lat: -24.0, radius_deg: 0.8}
+
+depth:
+  # the slice weights of stats depth_cells smoothed again with the calibrated pattern kernel (D-IS-04): the family
+  # n of the reference pattern; events and fractions of the STATS run
+  kernel_unit: family
+  # tornado rows (D-IS-05): one layer at the one-layer fraction of the STATS run; lower zone limit 0.65 x thickness
+  lsd_alt: 0.65
+
+sources:
+  trt: Subduction IntraSlab
+  msr: StrasserIntraslab
+  msr_alt: AllenHayesIntraslab
+  aspect: 1.0
+  # nodal planes by the cell's sub-class (D-IS-07): shallow where the slab top is at most shallow_top km
+  shallow_top: 50.0
+  # a cell is dropped below drop of the branch total unless within guard_km of an Mw >= guard_m event of in-slab
+  # weight >= guard_w (D-IS-06)
+  drop: 1.0e-8
+  guard: {km: 50.0, m: 7.0, w: 0.5}
+
+# NonLinLoc catalogue row (D-ORC-05): the same build from these runs
+nll: {stats: runs/stats/stats-12, catalog: runs/catalog/cat-25}
+
+checks:
+  cities: data/raw/shapes/cities.geojson
+  ref_m: [5.0, 5.5, 6.0, 7.0, 7.5, 8.0]
+
+# check figures (psha_chile8 figs_s2.py as it was): pituPLOTS, the gray basemap, the Nazca trench, Slab2
+figs:
+  pituplots: /data/PyCharmProjects/pituPLOTS/src
+  basemap: data/raw/basemaps/basemap_chile_2026-11-21/basemap_gray.tif
+  trench: data/raw/trenches/nazca_trench_2026-11-21.shp
+  slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"

@@ -1,0 +1,25 @@
+# IF stage: interface sources (D-IF-01 to D-IF-11), entry psha9.interface.build; options and weights in model.yaml
+run: if-03
+data: runs/data/data-09
+stats: runs/stats/stats-11
+# the NonLinLoc catalogue row (D-ORC-05)
+stats_nll: runs/stats/stats-12
+slab: data/raw/slab2/sam_slab2_dep_02.23.18_2026-11-15.xyz
+units: [interface, seg1, seg2, seg3, seg4, seg5, seg6, seg7]
+geometry:
+  # complex faults on the Slab2 top from the western edge to the bottom (D-IF-03, D-CLS-08); one node per Slab2 row
+  # every lat_step degrees; rows whose slab does not reach zmin are left out (psha_chile8 if_geom)
+  lat_step: 0.25
+  edges: 9
+  zmin: 20.0
+  # each DATA limit line is extended at both ends by this many degrees, so every edge crosses it
+  extend: 1.0
+# files hold the bins from Mw 5.0 (final run, D-HAZ-03); the tornado jobs read them from 5.5 (minimum_magnitude)
+mmin: 5.0
+trt: Subduction Interface
+rake: 90.0
+mu: 3.0e+10
+# rupture scaling relations (D-IF-05), OpenQuake names
+msr: {strasser: StrasserInterface, thingbaijam: ThingbaijamInterface, allenhayes: AllenHayesInterfaceBilinear}
+# OpenQuake parse check (psha_chile8 if_oqcheck)
+check: {site: [Valparaíso, -71.62, -33.04], gsim: AbrahamsonGulerce2020SInter, region: SAM, mesh: 20.0, mode: preclassical}

@@ -146,6 +146,23 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Interface (STATS_06): GEM's published hybrid (whole budget in the characteristic part, higher bin wins, list cut at Mchar + 0.5σ) releases only 40–60 % of χμAv and can end below observed events; keep the GR moment and put only the rest in the characteristic part.
 - Interface (STATS_06): raising the corner alone (Rong et al. 2014) to fill a segment's budget gives earthquakes larger than the segment (Mw 9.8–10.1); a corner must be capped by the area.
 
+- Process (METHODS_01): every rule the code applies goes into DECISIONS; the review found rules that lived only in code (pre-1964 depth quality, σ per kind of Mw, the Antarctic rule, the crustal cap, the share bins).
+- Process (METHODS_01): a number in DECISIONS carries its run id; numbers drift with upstream runs (weight-1 interface share 0.79 in `stats-01`, 0.25 in `stats-06`).
+- Process (METHODS_01): one moment–magnitude constant across stages, checked when code is ported (9.05 in STATS against 9.1 in the catalogue gave an 11 % gap).
+- Process (METHODS_01): a method needs its reference when it is adopted; the cluster bootstrap entered without one.
+- Figures (FIG): a figure Pablo settled is never redesigned; a redraw changes the data and what he wrote, nothing else, and is shown next to the version it replaces.
+- Figures (FIG): the basemaps have content only to 65.1° W; STATS runs keep fit summaries only, so a figure with bootstrap bands cannot be redrawn from a run.
+- Fits (STATS_07): resampling whole sequences leaves a dominant sequence out of 37 % of the resamples; on seg1 that sets the lower branch. A negative binomial widens the count, not b; at the branch magnitude the band is set mostly by b. Year blocks undercover where sequences outlast the block.
+- Fits (STATS_08): reading a segment's Mc(t) on its footprint instead of its latitude band moved its Mw 5.0 step by up to 36 years and its b by up to 0.05; moving the events alone moved b by 0.01. A footprint rule needs a nearest-footprint fallback (1600, 1784 lie outside every footprint).
+- Catalogue (CAT_06, STATS_08): NonLinLoc depths for Potin move the class totals by ≤ 1.5 % and the fits by under their spread; their effect is on the in-slab depth model (zone fraction 0.439 → 0.454).
+- Crustal (CR_01): SHERIFS as published spends 50–63 % of a slip budget on the Liquiñe–Ofqui at 15 km; the unspent share, not ψ, sets the seismic slip. The Patagonia model above Mw 6 is the Magallanes–Fagnano system alone.
+- Crustal (CR_01): UCERF3's inversion weights do not make the slip rates win when the budget holds several times the moment of the target: the MFD rows win and the slow faults are fed first. The remedy UCERF3 names is one coupling coefficient on every fault (field_2014 p. 1149); with it, ψ no longer moves the result.
+- Crustal (CR_01): the Liquiñe–Ofqui budget is three times the catalogue's moment and the database rate (3 mm/yr) is below the published ones (6.5–25): a low seismic fraction or a short catalogue, not slip counted twice.
+- Crustal (CR_01): the original SHERIFS never seeds its sampler; identical inputs differ by a few per cent to ± 10 %. Average several runs.
+- Hazard (CR_01): OpenQuake 3.26.2 recurses without end on a multi-fault source name with a character beyond latin-1 (an en dash).
+- Process (CR_01): a blind audit by readers without the session's conclusions found three wrong statements in the report; do one before a method is published.
+- Process: a tornado row of an upstream stage is built in the same pass as the reference, or it forces a return to that stage.
+
 ## Pitfalls
 
 ### Magnitudes

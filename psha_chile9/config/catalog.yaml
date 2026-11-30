@@ -1,5 +1,5 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
-run: cat-15
+run: cat-22
 compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
 
 inputs:
@@ -221,8 +221,8 @@ checks:
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
-  run: cat-17
-  catalog: runs/catalog/cat-15
+  run: cat-23
+  catalog: runs/catalog/cat-22
   data: runs/data/data-09
   compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
@@ -235,8 +235,6 @@ classify:
   # weight or more becomes 1 (1.0: never rounds); label_min: the weight that names the class label (else split)
   hard: 1.0
   label_min: 0.8
-  # an event of this Mw or more without a measured depth is interface (D-CAT-23)
-  m_interface: 8.0
   # historical events without a depth over the interface or in the forearc: no crustal share (D-CLS-06)
   old: 1904
 
@@ -260,13 +258,12 @@ classify:
     antarctic: {name: "AN\\SA", south_lat: -45.55, width: 150.0, z: 60.0, rake: [45.0, 135.0]}
 
   # crustal: above cap; scores after Haynie et al. (2026): fading from diff[0] above to diff[1] below the slab top
-  # and from the Moho down to the slab top; nq quantiles of the depth error
+  # (no Moho fade, D-CLS-03); nq quantiles of the depth error
   crustal:
     cap: 50.0
     # [0, 0]: crustal above the slab top, in-slab below, spread only by the depth error, as over the deeper slab
     # (CAT_04 item e; was [-20, 20])
     diff: [0.0, 0.0]
-    moho: 40.0
     nq: 61
     assigned_z: 10.0
 
@@ -303,7 +300,8 @@ class_checks:
   bands: [4.5, 5.5, 7.0, 10.0]
   best: [gccel, ehb1]
   tops: [0, 20, 40, 60, 80, 120]
-  segments: [-17.1, -26.0, -32.0, -37.0, -45.55]
+  # the seven interface segments seg7-seg1 by their latitude limits on the trench (D-IF-03, config/data.yaml)
+  segments: [-15.5, -19.1, -23.3, -26.0, -29.9, -32.0, -37.0, -45.55]
   n_boot: 1000
   # E-W sections (X4 style): latitudes, half-width (degrees), longitudes, depth limit, exaggeration of the land relief
   # (the sea floor at true depth, as the events and Slab2; Pablo 22 Nov), Mw; topography and bathymetry

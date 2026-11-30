@@ -15,17 +15,9 @@ from matplotlib.lines import Line2D
 from . import classify as C
 from .figs import MERC, PC, basemap, save
 from .match import CFG, ROOT
+from ..common.plots import CLASS, FAMILY
 
 K = CFG["class_checks"]
-# class colours and names of psha_chile8 palette.py (D-FIG-01), until FIG ports it to psha9.common.plots
-CLASS = {"interface": ("interface", "#4682b4"), "antarctic_interface": ("Antarctic interface", "#9dc3e0"),
-         "intraslab_shallow": ("in-slab, shallow", "#b23a3a"), "intraslab_intermediate": ("in-slab, intermediate depth", "#7f1d1d"),
-         "jujuy_nest": ("Jujuy nest", "#4a0f0f"), "deep_focus": ("in-slab, deep focus", "#8c7b75"),
-         "forearc": ("crustal, forearc", "#e8c21c"), "arc": ("crustal, arc", "#5e7a2a"), "backarc": ("crustal, backarc", "#a3b81f"),
-         "patagonia": ("crustal, Patagonia", "#6b4423"), "outside": ("crustal, outside the area", "#c8cdbf"),
-         "outer_rise": ("outer rise", "#85638e"), "split": ("shared between classes", "#9e9e9e"),
-         "non_earthquake": ("non-earthquake", "#111111")}
-FAMILY = {"interface": "#4682b4", "in-slab": "#7f1d1d", "crustal": "#5e7a2a", "outer rise": "#85638e"}
 WCOL = dict(zip(FAMILY, C.COLS))
 
 

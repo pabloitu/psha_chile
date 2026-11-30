@@ -1,0 +1,47 @@
+# FIG stage: paper, supplement and slide figures (docs/FIGURE_STYLE.md, docs/FIGURES.md)
+
+# the frozen runs every figure reads (D-ORC-05)
+runs:
+  data: runs/data/data-09
+  build: runs/catalog/cat-22
+  classes: runs/catalog/cat-23
+  stats: runs/stats/stats-11
+  geodetic: runs/stats/stats-11
+
+out: figures/out
+
+# basemaps (DATA_03): colour, with and without the trench (the trench per figure in docs/FIGURES.md)
+basemap: data/raw/basemaps/basemap_chile_2026-11-21/basemap_color.tif
+basemap_trench: data/raw/basemaps/basemap_chile_2026-11-21/basemap_color_trench.tif
+basemap_gray: data/raw/basemaps/basemap_chile_2026-11-21/basemap_gray.tif
+
+# outlines (Natural Earth 10 m; the coastline is the GEBCO 0 m contour)
+outlines:
+  chile: data/raw/outlines/chile_outline_ne10m_2026-11-22.shp
+  borders: data/raw/outlines/chile_borders_2026-11-22.shp
+  borders_north: data/raw/outlines/borders_ne10m_2026-11-21.shp
+  coast: data/raw/outlines/coastline_2026-11-22.shp
+  trench: data/raw/trenches/nazca_trench_2026-11-21.shp
+  trench_an: data/raw/trenches/antarctic_trench_2026-11-21.shp
+
+# catalogue maps: the domain without the far-west outer rise and the Scotia events, east to the basemap's edge
+# (lon W, E, lat S, N)
+extent: [-76.5, -65.0, -56.0, -15.5]
+# three-panel maps (UTM 19 S, km: x0, x1, y0, y1): three equal boxes, 930 km wide, 1381 km high, 17° S to 54.4° S;
+# the north box reaches the east edge of the Jujuy nest (66.1° W) (psha_chile8 catalog/fig_mechanisms.py)
+utm_panels: [[-120, 810, 6739, 8120], [-250, 680, 5357, 6739], [-225, 705, 3896, 5277]]
+map:
+  alpha: 0.55
+  # marker area: m0_area pt² at m0, grow times per magnitude unit
+  m0: 4.5
+  m0_area: 2.0
+  grow: 3.5
+  dlon: 2.0
+  dlat: 3.0
+
+# page and fonts
+width: 6.9
+font: 7
+font_slide: 16
+dpi: 300
+dpi_slide: 200

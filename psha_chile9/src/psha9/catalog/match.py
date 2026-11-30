@@ -5,6 +5,7 @@ window matching of what is left, a second pass on the leftovers, copies of one e
 Ruiz and Madariaga (2018) attached to located events (D-CAT-11). Magnitude never decides a match (D-CAT-08).
 Events a source flags as non-earthquakes are kept and marked (D-CAT-10). Ported from psha_chile8 catalog/match.py.
 """
+import os
 from collections import deque
 from pathlib import Path
 
@@ -17,7 +18,12 @@ from scipy.sparse.csgraph import connected_components
 
 ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "catalog.yaml").read_text())
-C = CFG["match"]
+# an alternative catalogue: PSHA9_CATALOG_ALT names a file in config/ whose keys replace those of catalog.yaml
+# (dictionaries one level deep)
+if os.environ.get("PSHA9_CATALOG_ALT"):
+    for k, v in yaml.safe_load((ROOT / "config" / os.environ["PSHA9_CATALOG_ALT"]).read_text()).items():
+        CFG[k] = {**CFG[k], **v} if isinstance(v, dict) and isinstance(CFG.get(k), dict) else v
+C =CFG["match"]
 SRC = ROOT / CFG["inputs"]["sources"]
 SOURCES = C["sources"]
 SI = {s: i for i, s in enumerate(SOURCES)}

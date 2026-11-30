@@ -9,34 +9,28 @@ Only what is truly open, by the stage that answers it. Science questions change 
 | Q-14 | Declustering in the tree: full against nearest neighbour, or the four algorithms | nearest neighbour in the tree, the others tornado rows |
 | Q-15 | Interface b per segment: own / shared / whole margin | 1/3 each |
 | Q-17 | Fault database A or B | A in the tree, B and B-mm tornado rows |
-| Q-18 | Fault linkage: single / multi-fault, or multi-fault alone | 0.5 / 0.5 |
+| Q-18 | Fault linkage and method: multi-fault alone, by SHERIFS and by the inversion | multi-fault in the tree, SHERIFS / inversion 0.5 / 0.5; single-fault a tornado row |
 | Q-30 | GMM set and weights; calibration on all magnitudes or large ones | GMM-FIT, equal weights, also shown rank-based |
 | Q-31 | GMM truncation | 3σ |
 | Q-32 | Arteta et al. (2023) in the crustal set | comparison only |
 
+## STATS
+None open (Q-85, Q-86, Q-87 decided 27 Nov; in DECISIONS).
+
 ## IF (interface sources)
-None for Pablo. Checks: the segment Mmax against 1960 (seg1's area holds a median Mw 9.08, 1960 was 9.5; rule H already caps at the fitted corner); the largest plausible rupture on the margin (full-margin ruptures exist at tiny rates above Mw 9.67).
+| id | question | who | default |
+|---|---|---|---|
+| Q-88 | The largest rupture. On the margin the lists reach Mw 9.7 (seismic) and 10.0 (rule H), above the magnitude that fills the whole margin (9.5–9.67): under 0.001 per year, but 17–35 % of the rule H moment; OpenQuake puts those on the whole 3 300 km surface. On seg1 the list reaches 9.7 where the area holds 8.9–9.4 (1960 was 9.5). Cap the margin at a 1960-size rupture, make the cap a tornado row, or accept and state it | Pablo | as built (`if-02`); the tornado shows whether it matters |
 
 ## IS (in-slab sources)
-| id | question | who | default |
-|---|---|---|---|
-| Q-57 | Kernel calibration with other training / test splits, so n stands without the floor n ≥ 5 (also crustal) | Pablo after IS | keep n if one split gives a clear maximum |
-| Q-58 | A large historical event in the pattern without it dominating a cell (79 % of Concepción's in-slab rate from one event in psha_chile6) | Pablo after IS | pattern with and without historical events, share of the largest event per city |
+None open (Q-57: n = 3; Q-58: historical events kept; 27 Nov, in DECISIONS).
 
 ## CR (crustal and faults)
+Closed in CR on 27–30 Nov (in DECISIONS, D-CR-11 to D-CR-18; run `cr-20`). One question left, for the co-authors:
 | id | question | who | default |
 |---|---|---|---|
-| Q-19 | Fault Mmax for long multi-fault ruptures: Leonard alone, or Thingbaijam / Shaw on the Liquiñe–Ofqui scenarios | Pablo after CR | Leonard; trial of the others |
-| Q-20 | Seismogenic thickness 20 km against D90 per class | Pablo after CR | trial 15 / 20 / 25 km |
-| Q-21 | Fault excess over the catalogue fit (arc 3.6× at Mw 6, Patagonia 3×): accept and discuss, or a lever (fault Mmin, partial ruptures) | Pablo | accept and discuss; Mmin 6.0 / 6.5 as a stated option, never tuned to the catalogue |
-| Q-22 | ψ per class (lower in the arc), and ψ constrained by the fault count test | Pablo | 0.6 / 0.8 / 1.0 everywhere; trial per class |
-| Q-23 | Slip rates: Liquiñe–Ofqui (class 3.0 against 14–19 mm/yr measured), Fagnano (5.9 against 7.8–15.7), the CHAF-added faults (0.5 against MASCSN26) | Pablo | release values; compare |
-| Q-28 | 1879 Magallanes (Mw 7.0) in the Patagonia background | Pablo | through the pattern (D-MF-04) |
-| Q-62 | Crustal Mmax and pad in the joint fault–background MFD | Pablo after CR | quick fits and hazard at the fault cities |
-| Q-63 | Multi-fault rupture set: jumps, subsection length, the whole-fault rule | Pablo after CR | trials |
-| Q-64 | Background near faults: a taper above Mw 6 near the traces, and the background Mmax | Pablo after CR | no taper; trial 10–20 km |
-| Q-65 | Magallanes–Fagnano: the joined main trace or the published traces | Pablo after CR | joined trace; CR compares |
-Checks for CR (defaults, no question): Fagnano Mmax 8.2 in the old table against 7.7 (Q-34); the forearc record above its fit, reported with the join (Q-35); join per ψ or one background (Q-24), report first; the psha_chile8 multi-fault files in OpenQuake 3.26.2 (Q-70).
+| Q-23 | The slip rate of the Liquiñe–Ofqui: the class value 3 mm/yr per trace against 6.5–25 mm/yr published for the master fault, and whether one arc rate is shared among the strands that cross a latitude (`trials/partition/latitude.png`). The catalogue supports about 1 mm/yr | co-authors, through Pablo | the release values; the inversion applies the implied coupling, SHERIFS spends what it can |
+Stated as limitations: no source for the Patagonia Mw ≥ 6 events away from Fagnano (Q-28); all Mw ≥ 6 of the Liquiñe–Ofqui region on mapped faults; the Aysén 1960 location sensitivity waits for the next base update.
 
 ## HAZ (hazard runs)
 | id | question | who | default |
@@ -45,7 +39,11 @@ Checks for CR (defaults, no question): Fagnano Mmax 8.2 in the old table against
 | Q-66 | Vs30 of the CSN and GEM maps, and a matching run of ours | Pablo | read both reports; one extra run |
 Check for the tornado stage: it calls upstream stages with overrides and keeps the results in its own run folder (Q-47).
 
-## Catalogue (frozen)
+## Catalogue (closed)
 | id | question | who | default |
 |---|---|---|---|
-| Q-84 | Potin depth errors: note to Sergio Ruiz (`trials/depth_error/nonlinloc/note_sergio.md`) | Pablo sends it; S. Ruiz | reopen the catalogue only if the answer moves the class totals |
+| Q-89 | Antarctic interface class: decided 29 Nov (D-CLS-14): classified against a plane from 46.2° S, dip 15°, to 50 km; applied at the next base update | – | prepared (overlay), not applied |
+
+| id | question | who | default |
+|---|---|---|---|
+| Q-84 | Potin depth errors: note to Sergio Ruiz (`trials/depth_error/nonlinloc/note_sergio.md`) | Pablo sends it; S. Ruiz | the NonLinLoc row (`cat-25`, `stats-12`) carries it in the tornado; the answer explains the row, it does not reopen the catalogue |
