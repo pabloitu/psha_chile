@@ -1,17 +1,16 @@
-"""Interface MFDs: bin lists from the fit parameters of STATS (D-STA-11), the (a, b) pairs (D-IF-07), rule H (D-IF-01)
-and the b options of the segments (D-IF-09).
+"""Interface MFDs: bin lists from the fit parameters of STATS (D-STA-11), the (a, b) pairs (D-IF-07), rule H (D-IF-01,
+D-IF-13) and the record check of rule H.
 
-Ported from psha_chile8 model/interface/if_mfd.py, if_build.margin_b and fits/run_declustered.shared. The lists are
+Ported from psha_chile8 model/interface/if_mfd.py. The lists are
 those of the STATS moment code (`psha9.stats.geodetic.mlist`): bin rates are differences of the fitted cumulative
 function at the bin edges, centres from Mw 5.0, the tapered tail in the last bin, so a list holds the moment STATS
 reports. Moments at bin centres with the constant 9.05 (`gr.moment`).
 """
-from multiprocessing import Pool
-
 import numpy as np
 import pandas as pd
+from scipy.optimize import brentq
+from scipy.stats import truncnorm
 
-from ..stats import extend as E
 from ..stats import geodetic as GD
 from ..stats import gr as G
 from ..stats import run as R
@@ -28,23 +27,60 @@ def fit(r, ab="ml", pre=""):
     return f if ab == "ml" else R.branch(f, float(r[f"{pre}a_{ab}"]), float(r[f"{pre}b_{ab}"]))
 
 
-def rule_h(r):
-    """Fit dict of a construction-H row of fits_geodetic.csv: the tapered line and the characteristic part on the cap,
-    the list to the larger of Mmax and the last bin of the cap's Gaussian (as `geodetic.construct`)."""
-    k = GD.X["mw_area"]["cut"] * GD.X["mw_area"]["sigma"]
-    cap, char = float(r["cap"]), float(r["char"]) if pd.notna(r["char"]) else 0.0
+def rule_h(r, up, lo, k=1.0):
+    """
+    Fit dict of a construction-H row of fits_geodetic.csv: the tapered line and the Gaussian on the cap.
+
+    The Gaussian (sigma of STATS) is cut at cap - lo sigma and cap + up sigma, and the list runs to the larger of Mmax
+    and the last bin of the Gaussian. Its rate is set so that the list's moment equals the row's budget times k (as
+    `geodetic.construct`); where the line alone reaches that budget, the corner is solved below the cap and there is
+    no Gaussian. With the cut of STATS (± 2 sigma) and k = 1 the row as STATS wrote it (the lists of if-03).
+    """
+    sd, cut = GD.X["mw_area"]["sigma"], GD.X["mw_area"]["cut"]
+    cap, g = float(r["cap"]), float(r["budget"]) * k
     f = dict(shape="taper", b=float(r["b"]), rate=float(r["rate_mlo"]), m_lo=float(r["m_lo"]), mmax=float(r["mmax"]) + DM / 2,
-             corner=float(r["corner"]))
-    if np.isfinite(cap):
-        f.update(cap_m=cap, char=char, top=max(round(float(r["mmax"]), 1), round(np.floor((cap + k) / DM + 1e-9) * DM, 1)))
-    return f
+             corner=float(r["corner"]), budget=g)
+    if not np.isfinite(cap):
+        return f
+    top = max(round(float(r["mmax"]), 1), round(np.floor((cap + up * sd) / DM + 1e-9) * DM, 1))
+    f.update(cap_m=cap, top=top, lo=lo, up=up)
+    if up == lo == cut and k == 1:
+        return dict(f, char=float(r["char"]) if pd.notna(r["char"]) else 0.0)
+    c = np.round(np.arange(GD.F["floor"], top + 1e-6, DM), 1)
+    h = lambda x: GD.mdot(dict(f, corner=x), top) - g
+    if h(cap) >= 0:
+        return dict(f, corner=brentq(h, cap - 1.5, cap), char=0.0)
+    return dict(f, corner=cap, char=float(-h(cap) / (gauss(c, cap, lo, up) * G.moment(c)).sum()))
+
+
+def gauss(c, mu, lo, up):
+    """Weights of the characteristic Gaussian on the bin centres c, cut at mu - lo sigma and mu + up sigma, summing
+    to 1 (`geodetic.gauss` with its two sides apart)."""
+    sd = GD.X["mw_area"]["sigma"]
+    w = truncnorm.pdf(c, -lo, up, loc=mu, scale=sd) * ((c - mu >= -lo * sd - 1e-9) & (c - mu <= up * sd + 1e-9))
+    return w / w.sum()
 
 
 def bins(f, mmin):
     """Bin centres and yearly rates of a fit dict from mmin (a bin centre)."""
-    c, n = GD.mlist(f)
+    c, n = GD.mlist({k: v for k, v in f.items() if k != "char"})
+    if f.get("char"):
+        n = n + f["char"] * gauss(c, f["cap_m"], f["lo"], f["up"])
     k = c >= mmin - 1e-9
     return c[k], np.asarray(n)[k]
+
+
+def record(c, n, x, span, M=(7.5, 8.5)):
+    """Events of Mw >= m in the record (weighted; x the unit's rows of STATS fmd_counts.csv) against the count the list
+    expects over each bin's complete years (7.5 from 1830, 8.5 from 1550, D-STA-03; bins above 7.0 that the counts do not
+    hold take `span`, the years of the highest step), as `geodetic.record`."""
+    T = np.array(x.set_index(x.mw.round(1)).years.reindex(np.round(c, 1)).fillna(0.0), float)
+    T[(T == 0) & (c > 7.0)] = span
+    o = {}
+    for m in M:
+        o[f"n{m * 10:.0f}_obs"] = float(x["count"][x.mw > m - DM / 2 + 1e-6].sum())
+        o[f"n{m * 10:.0f}_exp"] = float((n * T)[c > m - DM / 2 + 1e-6].sum())
+    return o
 
 
 def moment(c, n):
@@ -54,52 +90,3 @@ def moment(c, n):
 def n_ge(c, n, m):
     """N(>= m) of a list, m an edge."""
     return float(n[c > m].sum())
-
-
-def shrink(b, s):
-    """Random-effects pooling of the b of the units of a family (DerSimonian and Laird 1986): family mean,
-    between-unit variance and the b of every unit pulled toward the mean by its own error (psha_chile8 fits/gr.py)."""
-    b, s = np.asarray(b, float), np.asarray(s, float)
-    w = 1 / s ** 2
-    mu = (w * b).sum() / w.sum()
-    tau2 = max(0.0, ((w * (b - mu) ** 2).sum() - (b.size - 1)) / (w.sum() - (w ** 2).sum() / w.sum()))
-    ws = 1 / (s ** 2 + tau2)
-    mu = (ws * b).sum() / ws.sum()
-    k = tau2 / (tau2 + s ** 2)
-    return mu, tau2, mu + k * (b - mu)
-
-
-def refit(arg):
-    """Segment fits of one catalogue, b option and shape with the b fixed: `margin` the b of the margin's line cut at
-    Mmax, `shared` the random-effects mean of the segments' b (the cut lines); in every bootstrap replicate the margin's
-    replicate b or the same mean of the replicate b. Rows as the STATS fit tables."""
-    base, conv, opt, sh, segs = arg
-    _, _, _, U, D, te, T, dec = E.setup(base)
-    tops = {u: R.top(D, u) for u in U}
-    d = E.declustered(D, E.keep(D, dec, conv))
-    x = pd.read_csv(base / ("fits.csv" if conv == "full" else "fits_declustered.csv"))
-    x = x[(x["shape"] == "trunc") & ((x.method == conv) if "method" in x else True)].set_index("unit")
-    z = np.load(base / "fits_boot.npz")
-    if opt == "margin":
-        b, bb = float(x.loc["interface", "b"]), z[f"{conv}|trunc|interface|b"]
-    else:
-        bs = np.array([z[f"{conv}|trunc|{u}|b"] for u in segs])
-        s = np.nanstd(bs, 1)
-        b, tau2, _ = shrink(x.loc[segs, "b"], s)
-        w = 1 / (s ** 2 + tau2)
-        bb = (w[:, None] * bs).sum(0) / w.sum()
-    done = {"fam": dict(b=b, bb=bb)}
-    rows = []
-    for u in segs:
-        q = dict(U[u], b_from="fam")
-        f = R.fit(d, u, q, te, T, sh, done, tops=tops)
-        f1 = R.fit(d, u, q, te, T, sh, done, split=False, nboot=0, tops=tops)
-        rows.append(dict(convention=conv, b_option=opt, b_family=b, **R.row(d, u, q, f, f1, te, T)))
-    return pd.DataFrame(rows)
-
-
-def b_options(base, segs, shapes, procs):
-    """Shared b under the full and the declustered (nearest-neighbour) catalogue, margin b under the full one."""
-    jobs = [(base, c, o, sh, segs) for c, opts in (("full", ("shared", "margin")), ("nn", ("shared",))) for o in opts for sh in shapes]
-    with Pool(min(len(jobs), procs)) as p:
-        return pd.concat(p.map(refit, jobs), ignore_index=True)

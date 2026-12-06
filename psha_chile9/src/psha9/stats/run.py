@@ -9,6 +9,7 @@ Usage: python -m psha9.stats.run [out_dir] [quick]
 import datetime
 import json
 import sys
+from functools import lru_cache
 
 import numpy as np
 import pandas as pd
@@ -62,6 +63,53 @@ def segment(lon, lat, lim, area):
     return np.where((lat >= lim[0]) & (lat < lim[-1]), k, 0)
 
 
+def master(seg, lat, lim):
+    """Master unit (1 south to n north, 0 for none) of interface events from their segment (D-IF-03): the unit that
+    holds the segment, or, for a segment cut by a master limit, the unit of the epicentre (at the limit, the southern
+    one)."""
+    c = np.array(sorted(S["interface"]["master"]["limits"]))
+    lo, hi = np.searchsorted(c, np.array(lim[:-1]) + 1e-3), np.searchsorted(c, np.array(lim[1:]) - 1e-3)
+    s = np.clip(seg, 1, None) - 1
+    return np.where(seg > 0, np.clip(np.searchsorted(c, lat), lo[s], hi[s]) + 1, 0)
+
+
+@lru_cache(None)
+def masters(dat):
+    """Fault surface (km2) of every master unit, its footprint and the magnitude whose median rupture fills it. The
+    surface is that of the segments' footprints to the slab depth of the budget (D-IF-02); a segment cut by a master
+    limit counts on each side by the map area of its footprint there. The magnitude inverts the scaling relation
+    `master.fill` of OpenQuake, to 0.1 (as the area check of IF)."""
+    from openquake.hazardlib.valid import mag_scale_rel
+    from scipy.optimize import brentq
+    from .geodetic import X, area
+    M = S["interface"]["master"]
+    lim = geometry(dat)[0]
+    A = area(dat)[0]
+    fp = {f["properties"]["segment"]: shapely.geometry.shape(f["geometry"]) for f in json.loads((dat / "interface_footprints.geojson").read_text())["features"]
+          if f["properties"]["bottom"] == X["bottom"]}
+    c = np.array(sorted(M["limits"]))
+    lo, hi = np.searchsorted(c, np.array(lim[:-1]) + 1e-3), np.searchsorted(c, np.array(lim[1:]) - 1e-3)
+    e = np.r_[-90.0, c, 0.0]
+    ar = lambda g: shapely.area(g) * np.cos(np.radians(g.centroid.y)) if not g.is_empty else 0.0
+    out = {f"master{i + 1}": dict(area_km2=0.0, parts=[]) for i in range(c.size + 1)}
+    for j in range(len(lim) - 1):
+        g = fp[f"seg{j + 1}"]
+        for i in range(lo[j], hi[j] + 1):
+            q = g.intersection(shapely.box(-180, e[i] if i > lo[j] else -90, 180, e[i + 1] if i < hi[j] else 0)) if lo[j] < hi[j] else g
+            out[f"master{i + 1}"]["area_km2"] += A[(f"seg{j + 1}", X["bottom"])] * ar(q) / ar(g)
+            out[f"master{i + 1}"]["parts"].append(q)
+    msr = mag_scale_rel(M["fill"])
+    for o in out.values():
+        o["m_fill"] = round(brentq(lambda x: np.log10(msr.get_median_area(x, 90.0)) - np.log10(o["area_km2"]), 5.0, 11.0), 1)
+        o["footprint"] = shapely.union_all(o.pop("parts"))
+    return out
+
+
+def fills():
+    """`masters` of the DATA run of the settings."""
+    return masters(ROOT / S["data"] if S.get("data") else newest("data")) if "master" in S["interface"] else {}
+
+
 def units(lim):
     """The units of the fits (D-STA-06): class or classes, family, latitude band, first year, the unit b is taken
     from, the Mc(t) series of its instrumental steps."""
@@ -70,6 +118,10 @@ def units(lim):
     for i, (a, b) in enumerate(zip(lim, lim[1:])):
         U[f"seg{i + 1}"] = dict(cls="interface", family="interface", lat=(a, b), series=S["interface"]["series"][f"seg{i + 1}"],
                                 name=f"interface, {-a:g}–{-b:g}° S")
+    if "master" in S["interface"]:
+        e = [lim[0]] + sorted(S["interface"]["master"]["limits"]) + [lim[-1]]
+        for i, (a, b) in enumerate(zip(e, e[1:])):
+            U[f"master{i + 1}"] = dict(cls="interface", family="interface", lat=(a, b), series="margin", name=f"interface master unit, {-a:g}–{-b:g}° S")
     for c in S["inslab"]["units"]:
         U[c] = dict(cls=c, family="in-slab", since=S["inslab"]["since"], series="margin", name=CLASS[c][0])
     cr = S["crustal"]
@@ -105,9 +157,11 @@ def load(cat, lim, area, U, mlow=G.M0):
     d["in_area"] = ins["crustal"] | ins["inslab"]
     seg, k = np.zeros(len(d), int), (d.w_interface > 0).to_numpy()
     seg[k] = segment(lon[k], lat[k], lim, area)
+    ms = master(seg, lat, lim) if "master" in S["interface"] else seg
     for u, s in U.items():
         if s["family"] == "interface":
-            w = d.w_interface * (d.sub_interface == S["interface"]["sub"]) * (seg > 0 if u == "interface" else seg == int(u[3:]))
+            q = seg > 0 if u == "interface" else ms == int(u[6:]) if u.startswith("master") else seg == int(u[3:])
+            w = d.w_interface * (d.sub_interface == S["interface"]["sub"]) * q
         elif s["family"] == "in-slab":
             w = d.w_inslab * (d.sub_inslab == u) * ins["inslab"]
         else:
@@ -138,10 +192,12 @@ def table_of(s, T, floor=F["floor"]):
 
 def top(d, u, pad=None):
     """First magnitude bin above the Mmax of the unit: its largest event of class weight mmax_weight, any year, + pad
-    (by default the class's own pad of `pad_of`, else `pad`); a regional unit takes the Mmax of its class."""
+    (by default the class's own pad of `pad_of`, else `pad`); a regional unit takes the Mmax of its class; a master
+    unit at least the magnitude that fills it (IF_07)."""
     c = S["crustal"].get("regions", {}).get(u, {}).get("cls", u)
     pad = F.get("pad_of", {}).get(c, F["pad"]) if pad is None else pad
-    return round(float(d.mw[d["W_" + c] >= F["mmax_weight"] - 1e-3].max()) + pad + G.DM, 1)
+    t = round(float(d.mw[d["W_" + c] >= F["mmax_weight"] - 1e-3].max()) + pad + G.DM, 1)
+    return max(t, round(fills()[u]["m_fill"] + G.DM, 1)) if u.startswith("master") else t
 
 
 def fit(d, u, s, te, T, shape="taper", done=None, split=True, nboot=F["nboot"], floor=F["floor"], tops=None):
@@ -200,6 +256,8 @@ def row(d, u, s, f, f1, te, T):
              a=a, a_sd=np.sqrt(c[0, 0]), var_a=c[0, 0], var_b=c[1, 1], cov_ab=c[0, 1],
              corr_ab=c[0, 1] / np.sqrt(c[0, 0] * c[1, 1]) if c[1, 1] > 0 else np.nan, rate_mlo=f["rate"], m_lo=f["m_lo"], steps=TB.text(tb),
              n_complete=s.get("n_complete", np.nan), b_rule="family" if "b_from" in s else "own")
+    if u.startswith("master"):
+        o.update(area_km2=fills()[u]["area_km2"], m_fill=fills()[u]["m_fill"])
     for M in F["ref"]:
         o[f"N{M:g}"] = G.n_ge(f, M)
         o[f"N{M:g}_lo"], o[f"N{M:g}_hi"] = np.nanpercentile(G.n_ge(q, M), [5, 95])

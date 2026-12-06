@@ -1,6 +1,6 @@
 # CLASSIFICATION: tectonic class of every event
 
-Method note for the class weights of the frozen catalogue `runs/catalog/cat-16` (= `cat-17`; classes on the build `cat-15` and the geometry `data-08`, 22 Nov 2026). It replaces the draft of 18 Nov. Rules: D-CLS-01 to 13, D-CAT-22, D-CAT-23 in `orchestration/DECISIONS.md`; settings `classify` in `config/catalog.yaml`; code `src/psha9/catalog/classify.py`. Columns in `docs/CATALOGUE_README.md`.
+Method note for the class weights of the frozen catalogue `runs/catalog/cat-16` (= `cat-17`; classes on the build `cat-15` and the geometry `data-08`, 22 Nov 2026). It replaces the draft of 18 Nov. The final catalogue is `cat-27` (6 Dec, on the build `cat-26` and `data-09`); what it changes is in the last section, "Final run (6 Dec, `cat-27`)", and in rule 2 below. Rules: D-CLS-01 to 13, D-CAT-22, D-CAT-23 in `orchestration/DECISIONS.md`; settings `classify` in `config/catalog.yaml`; code `src/psha9/catalog/classify.py`. Columns in `docs/CATALOGUE_README.md`.
 
 ## 1. Method
 
@@ -12,7 +12,7 @@ The catalogue (epicentre; depth with its σ, at least 5 km; mechanism; literatur
 
 ### Rules, in order
 1. **Known class, weight 1.** A class stated in the literature (Ruiz and Madariaga, ruiz_2018; the class hints of the overrides file, each with reference and page) overrides every rule below. An event a source flags as a non-earthquake is `non-earthquake`. An event west of the western edge, whatever its depth, is outer rise; so is a shallow event (not measured deeper than 50 km) in the sea between the edge and the crustal area (the Chile Rise inset, the sea south-west of Patagonia) or nearest to the Scotia–Antarctic boundary (no slab, outside the crustal area, south of 45.55° S, nearer to SC/AN than to the Antarctic trench and the Magallanes–Fagnano traces).
-2. **Antarctic interface.** South of 45.55° S, within 150 km east of the AN\SA trench, not deeper than 60 km and without a mechanism other than reverse: interface, weight 1.
+2. **Antarctic interface** (from `cat-27`, D-CLS-14). South of the Nazca interface the slab top is a plane on the PB2002 AN\SA trench from 46.2° S (about the triple junction), dip 15°, 5 km on the trench to 50 km. Rules 5 and 6 apply to it as to Slab2 (± 15 km band, mechanism test, shares); below the band is interface, not in-slab ("dont model inslab, just interface / crustal"; Pablo, 29 Nov). Until `cat-23`: within 150 km east of the trench, not deeper than 60 km, no mechanism other than reverse, weight 1.
 3. **Great events without a depth.** An event of Mw ≥ 8 without a measured depth is interface: no in-slab or crustal event in Chile reaches Mw 8 (largest in-slab 7.8, Chillán 1939 and Tarapacá 2005; crustal 7.7, Aysén 1960; ruiz_2018).
 4. **No slab under the event.** Crustal, with or without a depth, down to 300 km; a measured depth below 300 km is deep-focus in-slab.
 5. **Over the shallow slab** (slab top not deeper than 60 km), with a measured depth, the scores of Haynie et al. (haynie_2026): interface within ± 15 km of the Slab2 top, the same band everywhere and no offset; crustal above the slab top and in-slab below it, the boundary sharp at the slab top. The scores are averaged over the event's depth error, a normal distribution cut at the ground (61 quantiles); Haynie et al. use exact depths. The band ends sharply where the slab top passes 60 km: the interface class is one band on the slab top from the western edge down to a slab top of 60 km. The crustal score also fades to zero between 40 km (a fixed Moho) and the slab top.
@@ -21,7 +21,7 @@ The catalogue (epicentre; depth with its σ, at least 5 km; mechanism; literatur
 8. **No usable depth** (none reported, an agency default, a locator-fixed depth). Where the slab top is deeper than 60 km and every rejected depth is 70 km or more, in-slab. Otherwise the event takes the class shares of the classified events of the same bin: slab top 0–60, 60–100 or more than 100 km; latitude 15.5–24, 24–30, 30–38 or 38–58° S; Mw below or from 5.5; events from 1976 and of Mw ≥ 4.5, at least 30 per bin (else the other magnitude range, then the neighbouring latitude bands). The mechanism rule applies to the shares. Before 1904, over the shallow slab or in the forearc, an event without a hint takes no crustal share: a forearc crustal event large enough for the historical record is rare, and the crustal shares of great interface events had made most of the forearc's Mw ≥ 7. No depth is assigned: a default depth would class the event by the agency's habit, while the shares are the best estimate of what such an event is and keep the total rate.
 
 ### Sub-classes, by position
-- Interface: Nazca, or Antarctic south of 45.55° S, where Slab2 ends.
+- Interface: Nazca, or Antarctic south of 45.55° S, where Slab2 ends (on the plane of rule 2 from `cat-27`).
 - In-slab: shallow where the slab top at the epicentre is not deeper than 50 km, else intermediate; the Jujuy nest (within 0.8° of 66.9° W, 24.0° S, measured depth 150–320 km); deep-focus (measured deeper than 300 km outside the nest; Frohlich 2006, not read). The double seismic zone is not a class.
 - Crustal: forearc, arc, backarc or Patagonia by the polygon that holds the epicentre (DATA); `outside` beyond the crustal area, which nothing reads.
 
@@ -44,7 +44,7 @@ With depth errors of 5–10 km, a narrower band moves interface events into the 
 Events of Mw ≥ 4.5 (15 749): interface 4 972.6, in-slab 8 793.8, crustal 1 292.7, outer rise 688.0, non-earthquake 2.0 (summed weights); 2 783 events are split. Rules: depth 11 440, depth split 1 696, shares 1 429, outer rise 685, deep slab without depth 215, literature 122, no slab 112, Antarctic 47, non-earthquake 2, great event without a depth 1.
 
 ### Limitations
-Depth σ are partly table values; offshore depths are one-sided (5–12 km shallow); Slab2 is partly built from earthquake locations, so the band around it is partly circular, and Riedel-Hornig is the independent check; the crustal / in-slab boundary sits at the slab top; mechanisms exist mostly from Mw 5 and from 1976. Sixteen events of Mw ≥ 4.5 with a depth σ ≥ 50 km lean to in-slab, because the depth density below the slab is unbounded. The Antarctic band (150 km from the trench) is wider than the Antarctic plane, so 22 events lie beyond the plane.
+Depth σ are partly table values; offshore depths are one-sided (5–12 km shallow); Slab2 is partly built from earthquake locations, so the band around it is partly circular, and Riedel-Hornig is the independent check; the crustal / in-slab boundary sits at the slab top; mechanisms exist mostly from Mw 5 and from 1976. Sixteen events of Mw ≥ 4.5 with a depth σ ≥ 50 km lean to in-slab, because the depth density below the slab is unbounded. Until `cat-23` the Antarctic band (150 km from the trench) was wider than the Antarctic plane, so 22 events lay beyond it; from `cat-27` the class and the source share one plane. The triple-junction events with ridge-like strike-slip mechanisms stay forearc crustal, and Slab2 ends short of 50 km south of 44.1° S (D-CLS-14).
 
 ## 2. Rules
 
@@ -109,3 +109,33 @@ Every row kept, except:
 - Flag 5: the check figures use the seven segment limits of D-IF-03.
 - Flag 6: `cat-23` has 1 429 events of Mw ≥ 4.5 with shares.
 - Class totals at Mw ≥ 4.5: interface 4 972.6, in-slab 8 781.0, crustal 1 304.4, outer rise 688.0.
+
+## Final run (6 Dec, `cat-27`): the base update
+`cat-27` classifies the build `cat-26` (the four overrides of the catalogue note) on `data-09`, with every rule above and the Antarctic plane of rule 2 (D-CLS-14) in place of the 150 km rule. Settings `classify` in `config/catalog.yaml`; the overlay `config/catalog_antarctic.yaml` is kept as the record of CAT_08 and is not run.
+
+**Class totals** (summed weights; `cat-23` → `cat-27`):
+
+| class / sub-class | Mw ≥ 4.5 | Mw ≥ 5 | Mw ≥ 6 | Mw ≥ 7 |
+|---|---|---|---|---|
+| interface, Nazca | 4 925.6 → 4 926.9 | 2 110.1 → 2 111.0 | 394.7 → 395.2 | 88.5 → 88.6 |
+| interface, Antarctic | 47.0 → 30.3 | 21.0 → 14.9 | 4.0 → 3.2 | 0 → 0 |
+| in-slab, shallow | 1 747.9 → 1 744.7 | 663.6 → 661.6 | 90.9 → 89.6 | 15.0 → 13.9 |
+| in-slab, intermediate | 5 739.1 → 5 740.0 | 1 961.2 → 1 962.2 | 263.9 → 264.9 | 49.8 → 50.8 |
+| in-slab, Jujuy nest / deep focus | 1 044.0 / 250.0 | 242.0 / 146.0 | 20.0 / 59.0 | 1.0 / 7.0 |
+| crustal, forearc / arc / backarc / Patagonia / outside | 588.6 / 234.7 / 261.2 / 47.6 / 189.9 | 232.2 / 99.1 / 138.6 / 21.9 / 89.6 | 39.9 / 13.8 / 22.0 / 8.1 / 11.3 | 3.5 / 2.1 / 3.0 / 3.0 / 0.1 |
+| outer rise | 688.0 | 326.0 | 59.0 | 6.0 |
+| **all: interface / in-slab / crustal** | 4 957.2 / 8 778.8 / 1 322.0 | 2 125.9 / 3 011.8 / 581.4 | 398.4 / 433.5 / 95.1 | 88.6 / 72.7 / 11.7 |
+
+The crustal sub-classes and the outer rise in the table are the `cat-27` values; the changes from `cat-23` are: forearc +1.7 %, arc +1.0 %, Patagonia +13.4 % (at Mw ≥ 4.5), all from events south of 45.8° S.
+
+- 15 748 events of Mw ≥ 4.5, 2 798 split. Rules: depth 11 452, depth split 1 711, shares 1 442, outer rise 685, deep slab without depth 215, literature 123, no slab 117, non-earthquake 2, no slab deep 1; the rule `antarctic` is gone (those events go by depth, shares or no slab on the plane). 46 events of Mw ≥ 7 keep a class by rule (`m7_by_rule.csv`).
+- 29 events of Mw ≥ 4.5 change class or sub-class weight by more than 0.1: 28 south of 45° S (the plane), and 1647 (to Santiago, intermediate in-slab at 97 km; the catalogue note). The Antarctic interface loses weight only to crustal (17.2 events); every Mw ≥ 6 event keeps ≥ 0.84 interface except Taitao 1960-06-02 (interface 0.44, crustal 0.56); 2024-11-08 (Mw 6.3) 0.97. The list: `trials/base_update/check_cat-27_changed.csv`.
+
+**Twins** (tornado rows, not the model):
+- `cat-29`: Potin depths and errors from the NonLinLoc relocation (`config/catalog_nll.yaml`, on its build `cat-28`). Against its old twin `cat-25` it moves as `cat-27` moves against `cat-23` (the same 29 events). Against `cat-27` at Mw ≥ 4.5: interface −1.5 %, in-slab +1.0 %, crustal −1.5 %, as `cat-25` against `cat-23`.
+- `cat-30`: the interface band at ± 20 km of the slab top (on the Antarctic plane too), a bound (`config/catalog_band20.yaml`, on `cat-26`; Pablo, 6 Dec: "I agree the 20km twin just to test, but TBH, 20km buffer is insanely generous. Only thing it can be improved is either localization or classification method."). Against `cat-27`: interface +14.5 % at Mw ≥ 4.5 (+7.0 % at Mw ≥ 6), shallow in-slab −26.4 % (−18.2 %), forearc crustal −38.8 % (−25.9 %); under 26–34° S the shallow in-slab −27.7 % at Mw ≥ 5 and −18.1 % at Mw ≥ 6.5; 33 of 429 events of Mw ≥ 6.5 move by more than 0.1, all towards interface (`trials/base_update/check_band20_m65.csv`).
+
+**Flags of this run**
+- D-CLS-14 still reads "Decided for the next base update, not in the current catalogue"; it is applied from `cat-27`.
+- No entry of DECISIONS states the 150 km rule any more (D-CLS-07 names only the sub-class); D-IF-10 still describes the old Antarctic plane (dip 30°, 66 065 km²), which IF replaces in `if-07`.
+- The NonLinLoc numbers against `cat-27` above are those of `cat-25` against `cat-23` (CAT_06); `cat-29` was checked against `cat-25` only, not against `cat-27`.

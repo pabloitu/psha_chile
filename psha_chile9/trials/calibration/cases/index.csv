@@ -1,0 +1,41 @@
+figure,event_id,time,mw,lat,lon,d_km,m,m_r100,w_interface,w_inslab,w_crustal,verdict,note
+case1.png,cl20071117030731,2007-11-17,5.5,-22.99,-70.37,4.9,0.23,0.22,1.0,0.0,0.0,"interface, correct",textbook pass
+case2.png,cl19880521142838,1988-05-21,6.1,-33.01,-71.88,-0.3,0.84,0.84,1.0,0.0,0.0,"interface, correct","flat 4 deg plane (shallow GCMT dip poorly resolved), still passes"
+case3.png,cl19780415134933,1978-04-15,5.6,-16.49,-73.48,11.4,1.14,1.26,0.0,1.0,0.0,"probably interface, lost","plane 23 deg steeper, slip and P fit convergence; in-slab 1.0"
+case4.png,cl19870315060305,1987-03-15,5.5,-24.12,-70.65,7.4,1.23,1.22,0.0,0.7057,0.2943,"probably interface, lost",flat plane turned in strike; in-slab 0.71 / forearc 0.29
+case5.png,cl19671115213155,1967-11-15,6.3,-28.79,-71.18,0.5,2.23,2.28,0.0,0.5744,0.4256,"probably interface, lost","1967 literature mechanism, P fits, planes 42 deg off; forearc 0.43"
+case6.png,cl20180922131400,2018-09-22,5.4,-25.99,-70.78,12.8,1.92,1.96,0.0,1.0,0.0,"in-slab, correct",steep oblique thrust 13 km into the slab
+case7.png,cl20150919050647,2015-09-19,6.0,-29.68,-72.12,0.6,1.05,0.85,0.0,0.5549,0.4451,"interface, lost (near-pass)",m 1.05; passes with the 100 km plane; forearc 0.45
+case8.png,cl20180114091845,2018-01-14,7.1,-15.76,-74.65,7.6,1.06,1.13,0.0,0.7833,0.2167,"interface, lost (near-pass)","Acari 2018 Mw 7.1, m 1.06; in-slab 0.78 / crustal 0.22"
+random1.png,cl20100305114703,2010-03-05,6.6,-36.72,-73.36,-10.8,0.33,0.33,1.0,0.0,0.0,"interface, correct",
+random2.png,cl20071114154050,2007-11-14,7.7,-22.3,-70.07,1.2,0.1,0.12,1.0,0.0,0.0,"interface, correct","Tocopilla 2007, hint"
+random3.png,cl20140401235804,2014-04-01,7.0,-20.1,-70.88,-9.9,0.62,0.54,1.0,0.0,0.0,"interface, correct",separate GCMT event 12 min after Iquique
+random4.png,cl19870305091704,1987-03-05,7.5,-24.41,-70.12,-6.0,0.3,0.34,1.0,0.0,0.0,"interface, correct","Antofagasta 1987, hint"
+random5.png,cl20150921173957,2015-09-21,6.6,-31.75,-71.54,-6.1,0.35,0.41,1.0,0.0,0.0,"interface, correct",
+random6.png,cl19850319040107,1985-03-19,6.6,-33.22,-71.73,-1.7,0.34,0.37,1.0,0.0,0.0,"interface, correct",
+random7.png,cl20010705135350,2001-07-05,6.5,-16.05,-73.76,20.3,2.63,2.48,0.0,1.0,0.0,not reviewed,
+random8.png,cl19740818104411,1974-08-18,6.9,-38.45,-73.66,-2.0,0.31,0.34,1.0,0.0,0.0,not reviewed,
+notfull1.png,cl20010705135350,2001-07-05,6.5,-16.05,-73.76,20.3,2.63,2.48,0.0,1.0,0.0,"in-slab, correct",normal fault 20 km below the top
+notfull2.png,cl19650223221148,1965-02-23,7.0,-25.68,-70.74,12.4,1.54,1.48,0.0,1.0,0.0,"in-slab, correct","Taltal 1965, normal sense"
+notfull3.png,cl19811107032951,1981-11-07,6.9,-32.25,-71.41,16.8,1.46,1.35,0.0,1.0,0.0,"in-slab, likely correct","flat/vertical pair, 17 km below the top"
+notfull4.png,cl20100311143944,2010-03-11,6.9,-34.34,-71.95,-18.1,3.5,3.48,0.0,0.0,1.0,"crustal, correct","Pichilemu 2010, hint"
+notfull5.png,cl19850304003224,1985-03-04,7.4,-33.22,-71.75,11.4,3.01,3.04,0.0,1.0,0.0,doubtful mechanism,Mw 7.4 1 h 45 min after Valparaiso 1985; early-aftershock GCMT; literature check
+notfull6.png,cl19930315160857,1993-03-15,6.5,-26.69,-70.97,-3.5,1.56,1.59,0.0,0.4262,0.5738,"not interface, correct; split honest","normal at the slab top, crustal 0.57 / in-slab 0.43"
+notfull7.png,cl20231031123343,2023-10-31,6.6,-28.78,-71.51,18.8,1.29,1.28,0.0,1.0,0.0,"in-slab, reasonable",local seismicity 10-20 km below Slab2 here
+notfull8.png,cl19700619105615,1970-06-19,6.5,-22.26,-70.51,24.3,1.19,1.21,0.0,1.0,0.0,"in-slab, correct","normal, 24 km below the top"
+notfull9.png,cl20190120013251,2019-01-20,6.6,-30.08,-71.21,19.8,3.38,3.21,0.0,1.0,0.0,"in-slab, correct",Coquimbo 2019 normal fault
+notfull10.png,cl20180114091845,2018-01-14,7.1,-15.76,-74.65,7.6,1.06,1.13,0.0,0.7833,0.2167,see case8,
+notfull11.png,cl19980401224255,1998-04-01,6.7,-40.4,-75.06,7.2,2.55,2.78,0.0,0.7042,0.2958,"in-slab, crustal share doubtful","normal near the trench, forearc 0.30 from the crustal fade (item e)"
+notfull12.png,cl20140316211627,2014-03-16,6.7,-19.98,-70.85,-12.8,1.25,1.25,0.0,0.0,1.0,"crustal, correct","Iquique foreshock 2014, hint"
+notfull13.png,cl20130925164245,2013-09-25,7.0,-15.82,-74.5,29.2,0.89,0.94,0.0,1.0,0.0,"interface, lost (depth outlier)","Acari 2013 Mw 7.0: EHB 63 km vs ISC-GEM 46, PDE 46, ComCat 40, ISC 38; overrides candidate"
+notfull14.png,cl20071216080916,2007-12-16,6.7,-22.99,-70.22,9.9,3.52,3.55,0.0,1.0,0.0,"in-slab, correct","Michilla 2007, hint, vertical reverse"
+notfull15.png,cl19880814175310,1988-08-14,6.6,-27.34,-71.11,6.3,1.1,1.12,0.0,0.6575,0.3425,"probably interface, lost (near-pass)","m 1.10, oblique slip; forearc 0.34"
+notfull16.png,cl19880222191318,1988-02-22,6.6,-20.95,-69.76,9.8,2.08,1.99,0.0,1.0,0.0,"in-slab, correct",normal at the band's down-dip end; mechanism must keep removing interface
+notfull17.png,cl19780803181118,1978-08-03,6.8,-26.56,-70.61,19.2,2.28,2.14,0.0,1.0,0.0,"in-slab, correct","normal, 19 km below the top"
+notfull18.png,cl20240628053636,2024-06-28,7.1,-15.86,-74.4,-16.0,0.16,0.28,0.7559,0.008,0.2361,"mostly interface, crustal 0.24","perfect mechanism, ISC depth just above the band; ComCat 24 km would put it inside"
+notfull19.png,cl20010626041832,2001-06-26,6.7,-17.84,-71.52,-17.7,0.53,0.49,0.7167,0.0059,0.2774,"mostly interface, forearc 0.28","good mechanism, 18 km above Slab2; local seismicity also above Slab2"
+notfull20.png,cl20201227213915,2020-12-27,6.7,-39.33,-75.02,4.4,2.76,3.0,0.0,0.6611,0.3389,"in-slab, crustal share doubtful","normal near the trench, forearc 0.34 from the crustal fade (item e)"
+notfull21.png,cl20020418160836,2002-04-18,6.6,-27.55,-70.37,4.6,3.17,3.31,0.0,1.0,0.0,"in-slab, correct",strike-slip at the band's down-dip end
+notfull22.png,cl19971015010334,1997-10-15,7.1,-30.9,-71.2,8.8,3.64,3.81,0.0,1.0,0.0,"in-slab, correct","Punitaqui 1997, hint"
+notfull23.png,cl19650328163316,1965-03-28,7.4,-32.49,-71.24,19.2,3.75,3.87,0.0,1.0,0.0,"in-slab, correct","La Ligua 1965, hint"
+notfull24.png,cl20100311145523,2010-03-11,7.0,-34.22,-72.35,2.2,3.87,3.89,0.0,0.0,1.0,not reviewed,"Pichilemu 2010 second event, hint crustal"

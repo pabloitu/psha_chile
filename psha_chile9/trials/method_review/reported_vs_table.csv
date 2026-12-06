@@ -1,0 +1,9 @@
+src,off,n,share_reported,rep_n,rep_med_sigma,rep_within_1sigma,rep_med_absz,rep_loglik,tab_n,tab_med_sigma,tab_within_1sigma,tab_med_absz,tab_loglik
+csn,False,2421,0.0,0.0,,,,,0.0,,,,
+csn,True,1096,0.0,0.0,,,,,0.0,,,,
+ehb2,False,34,0.0,0.0,,,,,0.0,,,,
+ehb2,True,55,0.0,0.0,,,,,0.0,,,,
+isc,False,467,0.0,0.0,,,,,0.0,,,,
+isc,True,782,0.0,0.0,,,,,0.0,,,,
+potin,False,5104,0.0,0.0,,,,,0.0,,,,
+potin,True,2667,0.0,0.0,,,,,0.0,,,,

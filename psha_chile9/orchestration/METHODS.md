@@ -140,3 +140,35 @@ Other sessions:
 
 ### Left to do
 - Nothing for METHODS. D-STA-08 (the uncertainty of the fits) is left to STATS (Requests).
+
+## Brief METHODS_02 (6 Dec): method notes of the final model, every step after the base, and the base notes brought up to date
+
+**Goal (Pablo, 6 Dec: "Have we worked through the methods? ... every method step we have done (on the final run)?"; "yes please. Let's go"):** every step of the final run has a method note in `docs/methods/`, in the format of METHODS_01, describing what the final runs do. Then Pablo reviews them rule by rule, as on 24 Nov (a second step, not in this brief). Nothing is rerun.
+
+**The final runs:** `data-09`; `cat-26` / `cat-27`; `stats-13` (twins `cat-28` / `cat-29` / `stats-14`, `cat-30` / `stats-15`); `if-07`; `is-06`; `cr-22`; `gmm-03`; `haz-08` (tornado, trees) and `haz-09` (grid).
+
+**Format of every note (as METHODS_01):**
+- **Method:** plain text that could become the paper's method section, with citations by key and page ("not read" where so), the numbers from the final runs.
+- **Flags**, at the top of the rules table: any rule where the description and the code disagree; any number in DECISIONS the runs do not reproduce; any claim resting on a citation marked "not read".
+- **Rules table:** one row per rule: id (D-…), the rule in one line, why (one clause), whose call ("Pablo" with his words and date; "session default"; "inherited"; "orchestrator"), implemented in (config key or `file:function`, or "not found"), effect (what it moves, if a report or tornado row measured it; else "not measured").
+- **Tried and not used:** one line per path dropped, pointing to its entry in `docs/methods/TRIED_AND_DROPPED.md` (do not copy the entries).
+- **Review with Pablo:** an empty section, filled in the second step.
+
+**Read first (every session):** `psha_chile9/CLAUDE.md`; `orchestration/DECISIONS.md` (first block, then your stage); `docs/methods/TRIED_AND_DROPPED.md` (your area); METHODS_01 above and one of its notes (`docs/methods/STATS.md`) as the model of the format; your own reports in `orchestration/<SESSION>.md` and `orchestration/archive/`.
+
+**Who writes what:**
+
+| session | notes | what each must cover |
+|---|---|---|
+| IF | `docs/methods/INTERFACE.md` (new); keep `INTERFACE_SEGMENTATION.md` as the record of the segmentation, linked | the full margin geometry (footprint, top at the western edge, bottom 50 km, 60 km row); the seismic fits read from `stats-13`; the moment-constrained model (construction H, the cap, χ 0.8, the taper, the char rate spread); the (a, b) branches; Mmax; Strasser / Allen–Hayes and how ruptures are placed; the Antarctic plane and its coupling rule; how sources and files are built; the 28 tornado rows and why each; `master_own` as the segmented alternative |
+| IS | `docs/methods/INSLAB.md` (new) | the area and sub-classes; rates as `w / (t_end − T_c(m))`; the kernel (n 7, power 2.0, floor 2.5 km) and how it was chosen (IS_05: learning and targets, the gain surface, the flat ridge); together against pooled; the depth model; nodal planes; Mmax; scaling; the source build; the tornado rows (with `crop_from50`) |
+| CR | `docs/methods/CRUSTAL.md` (new); keep `SHERIFS_setup.md`, linked | background classes, fits, pattern, Mmax, planes; the fault databases (A; B restricted, never named in figures); slip rates and ψ; SHERIFS and the inversion; the multi-fault system and its laws; the coupling analysis of the Liquiñe–Ofqui region (D-CR-19, BEM) as analysis, not tree; the tornado rows |
+| GMM | `docs/methods/GROUND_MOTION.md` (new) | the flatfile (Bastías 2026); candidates; the residual decomposition (bias, δB, δS2S, δWS); scores (LLH, EDR, bias) per Mw band; rules R1–R3; the sets `proposed` and `csn_exact`, weights; Contreras & Boroschek as a local GSIM and its soil issue at Vs30 800; the Arteta flag; Montalva 2017 out and why |
+| CAT | update `docs/methods/CATALOGUE.md` and `CLASSIFICATION.md` | the four overrides applied (1751, 1575, 1647); the Antarctic plane class (D-CLS-14) replacing the 150 km rule; the class totals of `cat-27`; the twins (`cat-29` NonLinLoc, `cat-30` ± 20 km band, a bound) |
+| IF session as STATS | update `docs/methods/STATS.md` and `SEGMENTATION.md` | the six master units (limits, own fits, Mmax rule); the Antarctic plane rows; the numbers of `stats-13`; the nearest-neighbour margin check at Mw ≥ 8; SEGMENTATION: the seven segments as the record and a tornado alternative only, the model is the full margin |
+
+The hazard note (`docs/methods/HAZARD.md`: sites, Vs30, integration distance, Mmin, truncation, the tornado and the tree, the grid) is written by HAZ after `haz-09`, in a separate brief.
+
+**Out of scope:** no code, config, data or run changes; no new trials. If a rule cannot be checked without running code, say so in the table.
+
+**Report:** each session writes a short report (notes written, flags found) in its own `orchestration/<SESSION>.md`, under "Report METHODS_02". Last chat line: "Method note written: docs/methods/<NOTE>.md."

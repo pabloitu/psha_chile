@@ -1,0 +1,22 @@
+# Machines for OpenQuake jobs (D-HAZ-08): one OpenQuake job at a time per machine; sessions only run jobs and fetch
+# results there, inside `dir` (this repo's layout) and `oqdata`. Each needs OpenQuake 3.26.2 (D-ENV-01).
+# ssh: the address (null: this machine); dir: the copy of the repo, relative to the home directory or absolute;
+# oqdata: where OpenQuake writes the datastores; cores: OpenQuake's worker count (OQ_NUM_CORES; null: all; about
+# half of each machine, Pablo 30 Nov); env: the command that sets up the environment. On the remote machines the
+# conda environment psha9 is made from psha9-linux64.lock and OpenQuake reads config/openquake_remote.cfg last (its
+# own database in ~/oqdata/psha9).
+local: {ssh: null, dir: /data/PyCharmProjects/psha_chile/psha_chile9, oqdata: ~/oqdata, cores: 8,
+        env: "export PATH=/data/miniforge3/envs/psha9/bin:$PATH"}
+rs1: {ssh: rs1.gfz.de, dir: psha_chile9, oqdata: oqdata/psha9, cores: 64,
+      env: "mkdir -p ~/oqdata/psha9; export OQ_CONFIG_FILE=~/psha_chile9/config/openquake_remote.cfg OQ_DATADIR=~/oqdata/psha9; source ~/miniforge3/bin/activate psha9"}
+rs28: {ssh: rs28.gfz.de, dir: psha_chile9, oqdata: oqdata/psha9, cores: 96,
+       env: "mkdir -p ~/oqdata/psha9; export OQ_CONFIG_FILE=~/psha_chile9/config/openquake_remote.cfg OQ_DATADIR=~/oqdata/psha9; source ~/miniforge3/bin/activate psha9"}
+# rs80 (Pablo's desktop, 24 cores, 125 GB; set up 4 Dec, Pablo: "get Ares 80 ready"): env psha9_lock built from
+# psha9-linux64.lock with the machine's /opt/miniforge3 (its env psha9 of 25 Nov differs from the lock, left as it is)
+rs80: {ssh: rs80.gfz.de, dir: psha_chile9, oqdata: oqdata/psha9, cores: 12,
+       env: "mkdir -p ~/oqdata/psha9; export OQ_CONFIG_FILE=~/psha_chile9/config/openquake_remote.cfg OQ_DATADIR=~/oqdata/psha9; source /opt/miniforge3/bin/activate psha9_lock"}
+# not set up yet (no psha9 environment checked)
+rs37: {ssh: rs37.gfz.de, dir: psha_chile9, oqdata: oqdata/psha9, cores: null,
+       env: "mkdir -p ~/oqdata/psha9; export OQ_CONFIG_FILE=~/psha_chile9/config/openquake_remote.cfg OQ_DATADIR=~/oqdata/psha9; source ~/miniforge3/bin/activate psha9"}
+pansito: {ssh: pansito, dir: psha_chile9, oqdata: oqdata/psha9, cores: null,
+          env: "mkdir -p ~/oqdata/psha9; export OQ_CONFIG_FILE=~/psha_chile9/config/openquake_remote.cfg OQ_DATADIR=~/oqdata/psha9; source ~/miniforge3/bin/activate psha9"}

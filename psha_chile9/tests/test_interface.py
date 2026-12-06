@@ -18,12 +18,24 @@ def test_lists_hold_the_fitted_cumulative():
 
 
 def test_rule_h_list_holds_char_on_the_cap():
-    r = pd.Series(dict(b=1.0, rate_mlo=10.0, m_lo=4.95, mmax=9.0, corner=8.5, cap=8.8, char=0.01))
-    f = F.rule_h(r)
+    r = pd.Series(dict(b=1.0, rate_mlo=10.0, m_lo=4.95, mmax=9.0, corner=8.8, cap=8.8, char=0.01, budget=np.nan))
+    f = F.rule_h(r, 2.0, 2.0)
     c, n = F.bins(f, 5.0)
     g = F.bins(dict(f, char=0.0), 5.0)[1]
     k = np.abs(c - 8.8) <= 2 * 0.286 + 1e-9
     assert abs((n - g).sum() - 0.01) < 1e-12 and np.all((n - g)[~k] == 0) and c[-1] >= 9.3
+
+
+def test_rule_h_cut_holds_the_budget():
+    line = F.moment(*F.bins(dict(shape="taper", b=1.0, rate=10.0, m_lo=4.95, mmax=9.05, corner=8.8, top=9.0), 5.0))
+    r = pd.Series(dict(b=1.0, rate_mlo=10.0, m_lo=4.95, mmax=9.0, corner=8.8, cap=8.8, char=0.01, budget=line))
+    for k in (1.3, 0.7):
+        h = F.rule_h(r, 0.5, 2.0, k)
+        c, n = F.bins(h, 5.0)
+        d = n - F.bins(dict(h, char=0.0), 5.0)[1]
+        assert abs(F.moment(c, n) / (k * line) - 1) < 1e-9 and c[-1] == 9.0
+        assert np.all(d[(c > 8.8 + 0.5 * 0.286 + 1e-9) | (c < 8.8 - 2 * 0.286 - 1e-9)] == 0)
+        assert (h["char"] > 0) if k > 1 else (h["char"] == 0 and h["corner"] < 8.8)
 
 
 def test_cut_pieces_tile_the_margin():
@@ -39,3 +51,13 @@ def test_cut_pieces_tile_the_margin():
 def test_tree_weights_add_up():
     w = [x for _, x in B.tree()]
     assert abs(sum(w) - 1) < 1e-12 and min(w) > 0 and len({B.bid(s) for s, _ in B.tree()}) == len(w)
+
+
+def test_antarctic_coupling_by_the_rule(tmp_path):
+    from scipy.stats import poisson
+    pd.DataFrame([dict(unit="antarctic", construction="seismic", shape="taper", chi_an=0.5, N6=0.31681, obs6_1964=1.0, events6_1964=1,
+                       area_km2=66065.0, b=0.861)]).to_csv(tmp_path / "fits_geodetic.csv", index=False)
+    (tmp_path / "run.yaml").write_text("found: {end: 2026.8592}\n")
+    chi, q = B.coupling(tmp_path)
+    # the 0.12 of D-IF-10 (stats-11): one event allowed on the 5 % tail of the Poisson count
+    assert abs(q["chi_exact"] - 0.1191) < 2e-4 and abs(poisson.cdf(1, q["expected_at_stats"] * q["chi_exact"] / 0.5) - 0.05) < 1e-9

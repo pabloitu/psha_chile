@@ -170,3 +170,12 @@ def test_segment_by_footprint_and_nearest():
     lat = np.array([-37.0, -32.0, -32.0, -36.0, -29.0, -41.0])
     # inside seg1, inside seg2, west of seg2 (nearest seg2), east of seg1 (nearest seg1), north and south of the margin
     assert list(R.segment(lon, lat, lim, area)) == [1, 2, 2, 1, 0, 0]
+
+
+def test_master_unit_of_segment_and_split(monkeypatch):
+    monkeypatch.setitem(R.S["interface"], "master", dict(limits=[-37.0, -29.9, -25.5, -23.3, -19.1], fill="StrasserInterface"))
+    lim = [-45.55, -37.0, -32.0, -29.9, -26.0, -23.3, -19.1, -15.5]
+    seg = np.array([1, 2, 3, 4, 5, 5, 5, 5, 6, 7, 0])
+    lat = np.array([-40.0, -36.9, -30.0, -26.2, -25.5, -25.4, -26.3, -23.0, -20.0, -16.0, -10.0])
+    # seg2 and seg3 one unit; seg5 split at 25.5 S by the epicentre, the limit to the south, beyond its ends to the near side
+    assert list(R.master(seg, lat, lim)) == [1, 2, 2, 3, 3, 4, 3, 4, 5, 6, 0]

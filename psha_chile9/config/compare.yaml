@@ -1,0 +1,36 @@
+# COMPARE stage: other hazard models run on our setup (Q-66). Nothing here changes our model or its runs.
+
+# MASCSN26, the CSN model (brief CSN_01; bravo_2026), as distributed (data/restricted/mascsn26/README.md)
+csn:
+  run: csn-01
+  input: data/restricted/mascsn26/github_73b5a8d/Openquake/SOURCES
+  results: data/restricted/mascsn26/csn/MASCSN26.csv
+  interface: [Interplate_CSN25_Leonard14.xml]
+  # faults: branch id: [file, factor on the rates, weight] (bravo_2026 Figure 74, p. 129); SCC 0.75 is not
+  # distributed and is exactly 0.75 x SCC 1 (SCC 0.5 is 0.5 x SCC 1 in every bin); ids made unique per branch
+  faults:
+    scc10: [DBCSN_OQ_FAULTS_SCC1_leonard.xml, 1.0, 0.25]
+    scc075: [DBCSN_OQ_FAULTS_SCC1_leonard.xml, 0.75, 0.5]
+    scc05: [DBCSN_OQ_FAULTS_SCC05_leonard.xml, 1.0, 0.25]
+  # 4 of the 7 zones of Table 35 (p. 122): Noroeste, Centro oeste, Sureste, Austral; Noreste, Central and Centro este
+  # are not distributed. The in-slab sources are not distributed either.
+  background: [Smooth_crustal_NO_EXCL.xml, Smooth_crustal_CO_EXCL.xml, Smooth_crustal_SE_EXCL.xml,
+               Smooth_crustal_AU_EXCL.xml]
+  # their run as published: rock Vs30 900 m/s (p. 2), PGA, SA(0.3), SA(1.0), SA(3.0) (p. 131), their GMM set
+  # without Contreras & Boroschek (2015) (set csn of config/model.yaml)
+  theirs: {vs30: 900.0, imts: [PGA, SA(0.3), SA(1.0), SA(3.0)], gmm: csn}
+  # our setup (D-HAZ-01, brief CSN_01): Vs30 800, the 21 sites, their GMMs and our fitted set, one run
+  ours: {vs30: 800.0, imts: [PGA, SA(0.2), SA(1.0)], gmm: [csn, fit]}
+  # the 0.05 deg grid of haz-05 (PGA), in chunks north to south
+  grid: {imts: [PGA], chunks: 4}
+  # settings the CSN does not state (truncation, distances, mesh, bins, levels, poes): ours, from config/hazard.yaml
+  # and config/model.yaml
+  host: local
+  # our runs it is set against
+  cities: haz-03
+  gridrun: haz-05
+  rates: runs/interface/if-05
+  inslab: runs/inslab/is-04
+  # the coast looked at closely (brief CSN_01): our segments seg4 26-29.9 and seg3 29.9-32 deg S (D-IF-03)
+  coast: [[-26.0, -29.9], [-29.9, -32.0]]
+  mags: [7.0, 8.0, 8.5]

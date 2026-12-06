@@ -1,0 +1,15 @@
+variant,cls,normal,reverse,strike-slip,oblique,planes
+oblique own,intraslab_shallow,0.2,0.45,0.0,0.35,no 190/35/-85; re 185/60/95; ob 255/30/-55
+oblique own,intraslab_intermediate,0.41,0.0,0.0,0.59,no 345/60/-90; ob 350/80/-100
+oblique own,jujuy_nest,0.53,0.0,0.0,0.47,no 195/30/-70; ob 345/75/-110
+oblique own,forearc,0.19,0.48,0.0,0.33,no 190/50/-90; re 350/35/85; ob 165/80/-105
+oblique own,arc,0.0,0.22,0.43,0.35,re 185/45/115; st 95/85/-5; ob 280/60/-20
+oblique own,backarc,0.0,0.67,0.14,0.19,re 190/40/90; st 240/80/180; ob 45/70/150
+oblique own,patagonia,0.0,0.6,0.0,0.4,re 25/35/115; ob 15/90/-90
+largest plunge,intraslab_shallow,0.4,0.5,0.1,0.0,no 205/25/-75; re 185/60/95; st 65/70/175
+largest plunge,intraslab_intermediate,0.84,0.0,0.16,0.0,no 345/70/-95; st 145/70/-160
+largest plunge,jujuy_nest,1.0,0.0,0.0,0.0,no 350/70/-100
+largest plunge,forearc,0.33,0.54,0.13,0.0,no 195/45/-85; re 350/35/80; st 70/75/170
+largest plunge,arc,0.14,0.21,0.65,0.0,no 290/30/-95; re 185/45/115; st 100/80/-5
+largest plunge,backarc,0.0,0.74,0.26,0.0,re 5/55/90; st 225/75/165
+largest plunge,patagonia,0.2,0.6,0.2,0.0,no 35/90/-90; re 25/35/115; st 85/55/180

@@ -1,8 +1,8 @@
 # IS stage: in-slab sources (brief IS_01; D-IS-01 to D-IS-12)
-run: is-03
-# final base (D-ORC-05); named, so a new upstream run does not change this one
-stats: runs/stats/stats-11
-catalog: runs/catalog/cat-23
+run: is-06
+# the updated base (CAT_09, STATS_09, 6 Dec); named, so a new upstream run does not change this one
+stats: runs/stats/stats-13
+catalog: runs/catalog/cat-27
 data: runs/data/data-09
 compare: ../psha_chile8/model/inslab/nrml/2026-11-18i
 procs: 8
@@ -31,8 +31,8 @@ fits:
   ab_m: 8.8
   ab_below_mmax: 0.3
   uncertainty: {sequences: "", nb: "nb_", poisson: "poisson_"}
-  # rate convention (D-IS-09): full / declustered 0.5 / 0.5, the declustered rows of the reference method
-  rates: {full: 0.5, declustered: 0.5}
+  # rates from the full catalogue only (D-STA-07); the declustered fits are tornado rows, `declustered` the method of
+  # the row rates_declustered
   declustered: nn
 
 pattern:
@@ -41,13 +41,14 @@ pattern:
   patterns: [nn, gk, gk_gruenthal, gk_uhrhammer]
   reference: nn
   mlow: 5.0
-  # Helmstetter et al. (2007): 1 / (r^2 + h^2)^power, h the distance to the n-th neighbour, at least floor km (D-IS-01)
-  kernel: {power: 1.5, floor_km: 5.0, dmax_km: 500.0}
+  # Helmstetter et al. (2007): 1 / (r^2 + h^2)^power, h the distance to the n-th neighbour, at least floor km (D-IS-01);
+  # IS_05 (Pablo 5 Dec): power 2 and n 7 at the maximum of the information gain over n and power (pooled, learn
+  # 1964-2010, Mw >= 6 targets from 2010, trials/pattern_large/surface.py); floor half the epicentral error of about 5 km
+  kernel: {power: 2.0, floor_km: 2.5, dmax_km: 500.0}
   # n by the S-test log-likelihood, training before split, test after; the first local maximum from n_min; a class
-  # with less test weight than min_test takes the family n. n_fixed (Q-57, Pablo 27 Nov: "ok, lets do n=3"): the
-  # maximum on four splits and two declusterings without the floor (trials/inslab_q57), for every sub-class and
-  # pattern; the calibration is still scored and written
-  calibration: {split: 2010.0, cands: [1, 2, 3, 4, 5, 7, 10, 15, 25, 50, 100], n_min: 5, min_test: 20.0, n_fixed: 3}
+  # with less test weight than min_test takes the family n. n_fixed: 7 (IS_05, Pablo 5 Dec: "build the map using n=7
+  # and p=2"; before 3, Q-57), for every sub-class and pattern; the calibration is still scored and written
+  calibration: {split: 2010.0, cands: [1, 2, 3, 4, 5, 7, 10, 15, 25, 50, 100], n_min: 5, min_test: 20.0, n_fixed: 7}
   # the nest region (catalogue sub-class rule)
   nest: {lon: -66.9, lat: -24.0, radius_deg: 0.8}
 
@@ -70,8 +71,10 @@ sources:
   drop: 1.0e-8
   guard: {km: 50.0, m: 7.0, w: 0.5}
 
-# NonLinLoc catalogue row (D-ORC-05): the same build from these runs
-nll: {stats: runs/stats/stats-12, catalog: runs/catalog/cat-25}
+# catalogue rows (D-LT-09): the same build from these runs; the NonLinLoc twin and the interface band at +- 20 km (a bound)
+catalogues:
+  nll: {stats: runs/stats/stats-14, catalog: runs/catalog/cat-29}
+  band20: {stats: runs/stats/stats-15, catalog: runs/catalog/cat-30}
 
 checks:
   cities: data/raw/shapes/cities.geojson

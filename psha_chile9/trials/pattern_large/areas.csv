@@ -1,0 +1,13 @@
+rule,area,region,N5
+present,shallow top <= 50 km,all,8.6789
+present,shallow top <= 50 km,26-32 S,3.6197
+present,intermediate,all,25.597
+present,intermediate,26-32 S,5.1224
+proposed,shallow top <= 50 km,all,8.5192
+proposed,shallow top <= 50 km,26-32 S,3.408
+proposed,intermediate,all,25.757
+proposed,intermediate,26-32 S,5.3076
+pooled,shallow top <= 50 km,all,7.7023
+pooled,shallow top <= 50 km,26-32 S,3.1548
+pooled,intermediate,all,26.574
+pooled,intermediate,26-32 S,5.3155

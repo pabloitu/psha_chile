@@ -22,10 +22,10 @@ FT = CFG["fits"]
 
 
 def runs(cat="ref"):
-    """Paths of the runs read: the reference base, or the NonLinLoc catalogue row ("nll")."""
+    """Paths of the runs read: the reference base, or a catalogue row of `catalogues` ("nll", "band20")."""
     r = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
-    if cat == "nll":
-        r.update({k: ROOT / v for k, v in CFG["nll"].items()})
+    if cat != "ref":
+        r.update({k: ROOT / v for k, v in CFG["catalogues"][cat].items()})
     return r
 
 

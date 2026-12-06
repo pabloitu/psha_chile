@@ -1,7 +1,7 @@
 # STATS stage: declustering, completeness, magnitude-error weight and the reference fits (T1-T4, T10)
-run: stats-11
+run: stats-13
 # catalog and data: named, so a new CAT run does not change this one (STATS_04)
-catalog: runs/catalog/cat-23
+catalog: runs/catalog/cat-27
 data: runs/data/data-09
 compare: ../psha_chile8/fits/tables/fits_2026-11-18.csv
 named: data/raw/catalog/manual/named_events.csv
@@ -81,6 +81,11 @@ interface:
   # segment events and their Mc(t) series by the footprints of DATA to this slab depth (PLAN, final run 1); an
   # interface event outside every footprint, inside the margin's latitudes, goes to the nearest one
   footprint: 60.0
+  # six master units (D-IF-03; IF_07, IF_12; the tornado row master_own), each with its own fit on the margin's
+  # completeness table: the margin cut at these limits; a segment cut by a limit (seg5 at 25.5 S) is split by the
+  # epicentre. Mmax the larger of the largest event + pad and the magnitude whose median rupture fills the unit (`fill`,
+  # an OpenQuake scaling relation, as the area check of IF; the surface of the budget, D-IF-02)
+  master: {limits: [-37.0, -29.9, -25.5, -23.3, -19.1], fill: StrasserInterface}
 inslab:
   since: 1964
   units: [intraslab_shallow, intraslab_intermediate, jujuy_nest]
@@ -100,8 +105,8 @@ crustal:
 # T5 and T6 (STATS_02): a new run from a finished one, its files plus the declustered fits and the pad tables
 extend:
   # base == run: the declustered fits and pads are added to the same run folder
-  base: stats-11
-  run: stats-11
+  base: stats-13
+  run: stats-13
   # declustered fits: the full-catalogue table and Mmax (D-STA-13); great mainshocks: Mw from
   great: 7.5
   compare: ../psha_chile8/fits/tables/fits_declustered_2026-11-18.csv
@@ -111,8 +116,8 @@ extend:
 
 # T8 and T9 (STATS_03): nodal planes, the class of the crustal cells, the in-slab depth model (entry psha9.stats.planes)
 planes:
-  run: stats-11
-  stats_in: stats-11
+  run: stats-13
+  stats_in: stats-13
   compare: ../psha_chile8/model/mechanisms/npd_2026-11-18.csv
   mlow: 4.5
   # Frohlich (1992) plunge limits; oblique goes to the type of its largest plunge (Pablo, item a)
@@ -171,8 +176,8 @@ depth:
 
 # STATS_06: moment rates and the geodetic branch of the interface (entry psha9.stats.geodetic)
 geodetic:
-  base: stats-11
-  run: stats-11
+  base: stats-13
+  run: stats-13
   units: [interface, seg1, seg2, seg3, seg4, seg5, seg6, seg7]
   catalogues: [full, nn]
   # budget chi mu A v: mu in Pa, v in m/yr, A the edge-50 and edge-60 footprints of DATA (D-IF-02, D-IF-03)
@@ -191,14 +196,17 @@ geodetic:
   mw_area: {a: 4.441, b: 0.846, sigma: 0.286, cut: 2}
   # recurrence of Mw >= m on a unit, against Cisternas et al. (2005): about 300 yr on the Rio Maullin record
   cisternas: {unit: seg1, m: 9.0, years: 300}
-  # Antarctic interface (D-IF-10): v from the PB2002 Euler poles of AN and SA (bird_2002 p. 6, Table 1, Pacific frame)
-  antarctic: {chi: 0.5, v: 0.0182, mmax: 8.5, b_from: seg1, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]}}
+  # Antarctic interface (D-IF-10): v from the PB2002 Euler poles of AN and SA (bird_2002 p. 6, Table 1, Pacific frame); the
+  # surface is the plane of the catalogue's Antarctic class (D-CLS-14), else the plane of DATA; the events of the class
+  # counted for its coupling (D-IF-10, Pablo's rule: one Mw >= 6 since 1964)
+  antarctic: {chi: 0.5, v: 0.0182, mmax: 8.5, b_from: seg1, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]},
+              count: {mw: [5.0, 6.0], since: 1964}}
 
 # STATS_07: three bands for every fit, full and declustered (D-STA-08, Pablo 27 Nov): whole nearest-neighbour
 # sequences resampled (the fit tables' own columns), the negative binomial from counts in windows of `window` years
 # (prefix nb), the Poisson covariance of the fit (prefix poisson); each with its (a, b) branches (D-IF-07)
 uncertainty:
-  base: stats-11
-  run: stats-11
+  base: stats-13
+  run: stats-13
   # 90 % of the largest instrumental sequence (Maule 2010) above its background within 1.3-1.7 yr (trial omori.py)
   window: 2

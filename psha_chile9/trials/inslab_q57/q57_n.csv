@@ -1,0 +1,17 @@
+unit,split,train,test,n_floor,n_no_floor,n_max,margin
+family,2000,1389,1144.8,5,3,3,3.72
+family,2005,1601,970.1,5,3,3,2.22
+family,2010,1899,714.4,5,4,4,0.43
+family,2015,2231,444.5,5,3,3,0.8
+intraslab_intermediate,2000,787,804.4,5,2,2,1.98
+intraslab_intermediate,2005,913,681.2,5,2,2,3.88
+intraslab_intermediate,2010,1103,496.7,5,2,2,2.49
+intraslab_intermediate,2015,1286,314.5,5,3,3,1.52
+intraslab_shallow,2000,519,212.4,5,3,3,2.35
+intraslab_shallow,2005,593,172.9,5,3,3,0.7
+intraslab_shallow,2010,665,137.8,5,4,4,0.35
+intraslab_shallow,2015,779,85.0,5,3,3,0.1
+jujuy_nest,2000,83,128.0,5,1,1,1.86
+jujuy_nest,2005,95,116.0,5,1,1,0.25
+jujuy_nest,2010,131,80.0,5,1,1,0.79
+jujuy_nest,2015,166,45.0,5,1,1,0.21

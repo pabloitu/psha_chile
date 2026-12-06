@@ -2,8 +2,8 @@
 
 Ported from psha_chile8 model/interface/if_figs.py with paths only: the psha_chile8 palette and the pituPLOTS darkgrid
 and fmd style replaced by psha9.common.plots (pituPLOTS is not a dependency; the fmd style values copied), the outline
-and trenches from data/raw, the observed rates from the STATS fmd_counts.csv; the content is the seven segments, the
-DATA limit lines and rule H.
+and trenches from data/raw, the observed rates from the STATS fmd_counts.csv; the content is the full margin, the six
+master units of the row master_own, their limit lines and rule H.
 """
 import json
 
@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt
 
 from . import geom as GE
 from . import mfd as F
-from .build import C, ROOT
+from .build import C, REF, ROOT
 from ..common.plots import CLASS_COLOR, INK, SERIES, apply, darkgrid
 
 # pituPLOTS style "fmd" (pituplots.style.defaults.resolve("fmd"), 27 Nov)
@@ -29,13 +29,16 @@ FIG = None
 
 
 def names():
+    import yaml
     lim = sorted(x["properties"]["lat"] for x in json.loads((ROOT / C["data"] / "interface_segment_limits.geojson").read_text())["features"])
+    cut = sorted(yaml.safe_load((ROOT / C["stats"] / "run.yaml").read_text())["settings"]["interface"]["master"]["limits"])
+    e = [lim[0], *cut, lim[-1]]
     n = {"interface": "full margin", "antarctic": "Antarctic interface"}
-    n.update({f"seg{i + 1}": f"{-a:g}–{-b:g}° S" for i, (a, b) in enumerate(zip(lim, lim[1:]))})
+    n.update({u: f"{-a:g}–{-b:g}° S" for u, a, b in zip(C["units"][1:], e, e[1:])})
     return n
 
 
-def geometry_map(g):
+def geometry_map(g, lines):
     import shapefile
     NAME = names()
     f, ax = plt.subplots(figsize=(6.2, 10))
@@ -53,7 +56,7 @@ def geometry_map(g):
         ax.fill(np.r_[e[0][:, 0], e[-1][::-1, 0]], np.r_[e[0][:, 1], e[-1][::-1, 1]], color=c, alpha=0.25, lw=0)
         ax.plot(e[0][:, 0], e[0][:, 1], color=c, lw=1.2, label=None if k == "antarctic" else "western edge")
         ax.plot(e[-1][:, 0], e[-1][:, 1], color=c, lw=1.2, ls="--", label=None if k == "antarctic" else "50 km")
-    for x in GE.limits(ROOT / C["data"] / "interface_segment_limits.geojson", 0.0)[1:-1]:
+    for x in lines:
         ax.plot(*np.array(x.coords).T, color=INK, lw=0.7, ls=":")
     for k in [*C["units"][1:], "antarctic"]:
         e = g[k]
@@ -65,7 +68,7 @@ def geometry_map(g):
     ax.set_xlabel("longitude")
     ax.set_ylabel("latitude")
     ax.legend(loc="lower right")
-    ax.set_title("Interface sources, Slab2 top, western edge to 50 km")
+    ax.set_title("Interface sources, Slab2 top, western edge to 50 km; master units (row master_own)")
     f.tight_layout()
     f.savefig(FIG / "geometry.png", dpi=200)
     plt.close(f)
@@ -97,20 +100,23 @@ def mfds(br, mf, fx, st, units):
     nan = lambda y: np.where(y > 0, y, np.nan)
     sets = [("full", "seismic", "-"), ("gk", "seismic, declustered GK", "--"), ("nn", "seismic, declustered NN", ":")]
     f, axs = plt.subplots(2, len(units), figsize=(3.8 * len(units), 8.6), sharex=True)
+    plain = ((br.convention == "full") & (br.rate == "seis") & (br.b_option == "own") & (br.uncertainty == "seq") & (br.catalogue == "ref")
+             & (br.pad == REF["pad"]) & (br.bottom == REF["bottom"]) & (br.aspect == REF["aspect"]))
     for j, u in enumerate(units):
-        geo = br.geometry == ("margin" if u == "interface" else "seg")
+        geo = br.geometry == ("margin" if u == "interface" else "master")
         tr = geo & br.tree
         r = fx[("full", "own", u, "taper")]
         tb = [(float(a), int(y)) for a, y in (q.split(" from ") for q in r["steps"].split(", "))]
         m, o = observed(st, u)
-        top = 3 * max(o.max(), float(np.nanmax(nan(mean(tr, u)))))
+        k = geo & plain & (br["shape"] == "taper")
+        y = {a: cum[br[k & (br.ab == a)].id.iloc[0], u] for a in ("p05", "ml", "p95") if (k & (br.ab == a)).any()}
+        top = 3 * max(o.max(), float(np.nanmax(nan(mean(tr, u) if tr.any() else y["ml"]))))
         ax = axs[0, j]
-        k = tr & (br.convention == "full") & (br.rate == "seis") & (br.b_option == "own")
-        y = {a: cum[br[k & (br.ab == a)].id.iloc[0], u] for a in ("p05", "ml", "p95")}
-        ax.fill_between(grid, nan(np.minimum(y["p05"], y["p95"])), nan(np.maximum(y["p05"], y["p95"])), color="black", alpha=0.15, lw=0,
-                        label="(a, b) range")
+        if "p05" in y:
+            ax.fill_between(grid, nan(np.minimum(y["p05"], y["p95"])), nan(np.maximum(y["p05"], y["p95"])), color="black", alpha=0.15, lw=0,
+                            label="(a, b) range")
         ax.plot(grid, nan(y["ml"]), color=ST["fit_color"], lw=ST["fit_lw"], label="tapered")
-        t = geo & (br["shape"] == "trunc") & (br.b_option == "own") & (br.convention == "full") & (br.rate == "seis") & (br.ab == "ml")
+        t = geo & plain & (br["shape"] == "trunc") & (br.ab == "ml")
         if t.any():
             ax.plot(grid, nan(cum[br[t].id.iloc[0], u]), color=ST["fit_color"], lw=1.0, ls="--", label="cut at Mmax")
         ax.plot(m, o, color=ST["colors"][0], label="observed", **obs)
@@ -120,13 +126,17 @@ def mfds(br, mf, fx, st, units):
         ax.set_title(f"{NAME[u]}\nb {r['b']:.2f} ± {r['b_sd']:.2f}, Mmax {r['mmax']:.1f}", fontsize=10.5)
         ax.set_ylim(1e-5, top)
         ax = axs[1, j]
+        if not tr.any():
+            ax.axis("off")
+            continue
         for conv, lab, ls in sets:
             if not (tr & (br.convention == conv)).any():
                 continue
             ax.plot(grid, nan(mean(tr & (br.rate == "seis") & (br.convention == conv), u)), color=ST["colors"][0], lw=1.3, ls=ls, label=lab)
-        ys = [mean(tr & (br.rate == g), u) for g in ("geo07", "geo08", "geo09")]
-        ax.fill_between(grid, nan(ys[0]), nan(ys[2]), color=ST["colors"][3], alpha=0.35, lw=0)
-        ax.plot(grid, nan(ys[1]), color=ST["colors"][3], lw=1.3, label="moment-constrained")
+        if (tr & br.rate.str.startswith("geo")).any():
+            ys = [mean(tr & (br.rate == g), u) * np.ones_like(grid) for g in ("geo07", "geo08", "geo09")]
+            ax.fill_between(grid, nan(ys[0]), nan(ys[2]), color=ST["colors"][3], alpha=0.35, lw=0)
+            ax.plot(grid, nan(ys[1]), color=ST["colors"][3], lw=1.3, label="moment-constrained")
         ax.plot(grid, nan(mean(tr, u)), color=ST["fit_color"], lw=ST["fit_lw"] + 0.4, label="mean")
         ax.plot(m, o, color="0.6", label="observed", **obs)
         ax.set_ylim(1e-5, top)
@@ -148,7 +158,7 @@ def mfds(br, mf, fx, st, units):
 def closure(cl):
     NAME = names()
     f, ax = plt.subplots(figsize=(11, 4.8))
-    us = C["units"]
+    us = [u for u in C["units"] if u in set(cl.source)]
     x = np.arange(len(us))
     for i, (k, lab) in enumerate(CONV.items()):
         v = cl[cl.convention == k].set_index("source").loc[us, "chi_seismic"]
@@ -167,21 +177,19 @@ def closure(cl):
 
 
 def n8(rt):
-    t = rt[rt.source != "antarctic"].groupby(["id", "geometry", "convention", "b_option", "shape", "ab", "rate", "tree"],
+    t = rt[rt.source != "antarctic"].groupby(["id", "geometry", "convention", "catalogue", "shape", "ab", "rate", "tree"],
                                              as_index=False).N8.sum()
-    fac = [("geometry", {"margin": "full margin", "seg": "seven segments"}),
+    fac = [("geometry", {"margin": "full margin", "master": "six master units"}),
            ("convention", CONV), ("rate", {"seis": "seismic", "geo07": "moment-constrained χ 0.7", "geo08": "moment-constrained χ 0.8",
                                            "geo09": "moment-constrained χ 0.9"}),
            ("ab", {"p05": "(a, b) 5th percentile", "ml": "(a, b) maximum likelihood", "p95": "(a, b) 95th percentile"}),
            ("shape", {"taper": "tapered", "trunc": "cut at Mmax"}),
-           ("b_option", {"own": "b of each segment", "shared": "b shared by the segments", "margin": "b of the margin fit"})]
+           ("catalogue", {"ref": "reference catalogue", **{k: v["name"] for k, v in C["catalogues"].items()}})]
     rows = [(k, v, lab) for k, d in fac for v, lab in d.items()]
     f, ax = plt.subplots(figsize=(9, 8.5))
     rng = np.random.default_rng(0)
     for i, (k, v, lab) in enumerate(rows):
         s = t[t[k] == v]
-        if k == "b_option":
-            s = s[s.geometry == "seg"]
         ax.scatter(s.N8, i + rng.uniform(-0.25, 0.25, len(s)), s=6, color=np.where(s.tree, SEIS, OFF), lw=0, zorder=2)
         ax.plot(s.N8.median(), i, "|", color=MEAN, ms=14, mew=2, zorder=3)
     ax.set_yticks(range(len(rows)), [r[2] for r in rows])
@@ -195,13 +203,13 @@ def n8(rt):
     plt.close(f)
 
 
-def run(out, geo, br, mf, rt, cl, T, st):
+def run(out, geo, br, mf, rt, cl, T, st, lines):
     global FIG
     apply()
     FIG = out
     FIG.mkdir(exist_ok=True)
     fx = T["ref"][0]
-    geometry_map(geo[50.0])
+    geometry_map(geo[50.0], lines)
     mfds(br, mf, fx, st, C["units"])
     closure(cl)
     n8(rt)

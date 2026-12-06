@@ -1,0 +1,46 @@
+set,ref,method,n,med_sigma,within_1sigma,med_absz,loglik,spearman
+all,GCCEL,table (cat-08),611,5.0,0.663,0.581,-5.13,0.409
+all,GCCEL,linearized a priori,611,1.613,0.452,1.124,-7.428,0.381
+all,GCCEL,linearized a posteriori,611,1.768,0.475,1.074,-8.116,0.402
+all,GCCEL,NonLinLoc p1,611,5.071,0.655,0.652,-3.911,0.394
+all,GCCEL,NonLinLoc p2,611,4.875,0.655,0.664,-3.92,0.402
+all,GCCEL,NonLinLoc p3,611,3.138,0.578,0.831,-4.675,0.335
+all,GCCEL,NonLinLoc p4,611,4.823,0.65,0.675,-3.947,0.399
+all,Riedel-Hornig,table (cat-08),22110,7.435,0.792,0.479,-3.677,0.148
+all,Riedel-Hornig,linearized a priori,22110,2.754,0.538,0.916,-3.8,0.396
+all,Riedel-Hornig,linearized a posteriori,22110,1.733,0.463,1.094,-4.084,0.428
+all,Riedel-Hornig,NonLinLoc p1,22110,5.977,0.783,0.555,-3.43,0.48
+all,Riedel-Hornig,NonLinLoc p2,22110,5.923,0.781,0.559,-3.428,0.482
+all,Riedel-Hornig,NonLinLoc p3,22110,3.781,0.609,0.784,-3.531,0.435
+all,Riedel-Hornig,NonLinLoc p4,22110,5.842,0.77,0.574,-3.424,0.479
+all,Sippl 2018 (no error),table (cat-08),13221,7.435,0.799,0.475,-4.119,0.181
+all,Sippl 2018 (no error),linearized a priori,13221,2.152,0.344,1.554,-11.239,0.233
+all,Sippl 2018 (no error),linearized a posteriori,13221,1.434,0.232,2.337,-17.057,0.316
+all,Sippl 2018 (no error),NonLinLoc p1,13221,6.025,0.746,0.566,-3.458,0.3
+all,Sippl 2018 (no error),NonLinLoc p2,13221,6.007,0.743,0.568,-3.464,0.303
+all,Sippl 2018 (no error),NonLinLoc p3,13221,3.172,0.478,1.061,-4.89,0.285
+all,Sippl 2018 (no error),NonLinLoc p4,13221,5.925,0.733,0.58,-3.485,0.298
+bootstrap sample,GCCEL,table (cat-08),16,5.0,0.75,0.745,-3.324,0.769
+bootstrap sample,GCCEL,linearized a priori,16,1.353,0.375,1.313,-5.878,0.406
+bootstrap sample,GCCEL,linearized a posteriori,16,2.131,0.5,1.009,-6.064,0.441
+bootstrap sample,GCCEL,bootstrap (p2 settings),16,3.043,0.5,1.0,-6.748,0.197
+bootstrap sample,GCCEL,NonLinLoc p1,16,4.914,0.75,0.612,-3.961,0.418
+bootstrap sample,GCCEL,NonLinLoc p2,16,4.749,0.688,0.615,-3.989,0.424
+bootstrap sample,GCCEL,NonLinLoc p3,16,2.958,0.562,0.826,-4.873,0.294
+bootstrap sample,GCCEL,NonLinLoc p4,16,4.966,0.688,0.619,-4.073,0.409
+bootstrap sample,Riedel-Hornig,table (cat-08),585,7.435,0.79,0.497,-3.615,0.12
+bootstrap sample,Riedel-Hornig,linearized a priori,585,2.7,0.504,0.998,-3.753,0.392
+bootstrap sample,Riedel-Hornig,linearized a posteriori,585,1.699,0.432,1.181,-4.022,0.418
+bootstrap sample,Riedel-Hornig,bootstrap (p2 settings),585,2.008,0.47,1.083,-3.784,0.398
+bootstrap sample,Riedel-Hornig,NonLinLoc p1,585,5.893,0.773,0.583,-3.43,0.479
+bootstrap sample,Riedel-Hornig,NonLinLoc p2,585,5.827,0.769,0.582,-3.428,0.482
+bootstrap sample,Riedel-Hornig,NonLinLoc p3,585,3.658,0.578,0.822,-3.472,0.419
+bootstrap sample,Riedel-Hornig,NonLinLoc p4,585,5.79,0.762,0.592,-3.416,0.482
+bootstrap sample,Sippl 2018 (no error),table (cat-08),3,5.0,1.0,0.298,-2.856,-0.866
+bootstrap sample,Sippl 2018 (no error),linearized a priori,3,3.486,0.667,0.427,-3.842,-1.0
+bootstrap sample,Sippl 2018 (no error),linearized a posteriori,3,0.837,0.333,1.781,-4.773,-1.0
+bootstrap sample,Sippl 2018 (no error),bootstrap (p2 settings),3,1.526,0.667,0.976,-3.193,-1.0
+bootstrap sample,Sippl 2018 (no error),NonLinLoc p1,3,4.791,1.0,0.311,-2.934,-1.0
+bootstrap sample,Sippl 2018 (no error),NonLinLoc p2,3,4.81,1.0,0.31,-2.948,-1.0
+bootstrap sample,Sippl 2018 (no error),NonLinLoc p3,3,3.995,0.667,0.373,-2.862,-1.0
+bootstrap sample,Sippl 2018 (no error),NonLinLoc p4,3,4.796,1.0,0.311,-2.94,-1.0

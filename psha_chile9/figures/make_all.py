@@ -1,5 +1,5 @@
-"""Redraw every approved figure of the registry (docs/FIGURES.md: the rows with an ok date) and refresh its final copy.
-Run from the repository root in conda psha9: python figures/make_all.py [topic number ...]."""
+"""Redraw every approved figure of the registry (docs/FIGURES.md: the rows with an ok date) and refresh its final copy (a
+folder output is copied whole). Run from the repository root in conda psha9: python figures/make_all.py [topic number ...]."""
 import shutil
 import subprocess
 import sys
@@ -32,6 +32,9 @@ if __name__ == "__main__":
             subprocess.run([sys.executable, script], cwd=ROOT, check=True, env={"PYTHONPATH": "src", **__import__("os").environ})
             done.add(script)
         for o, f in zip(out, final):
+            if (ROOT / o).is_dir():
+                shutil.copytree(ROOT / o, ROOT / f, dirs_exist_ok=True)
+                continue
             for ext in (".png", ".pdf"):
                 src = (ROOT / o).with_suffix(ext)
                 if src.exists():

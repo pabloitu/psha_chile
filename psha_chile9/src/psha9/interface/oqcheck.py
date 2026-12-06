@@ -72,6 +72,7 @@ def compare(job, rates):
     for g in csm.src_groups:
         for s in g:
             u, bid = s.source_id.split("!")[0].split(";")[0].split("_", 1)
+            bid = bid.rsplit("_", 1)[0]
             m, r = np.array(s.get_annual_occurrence_rates()).T
             t = rt.loc[(bid, u)]
             out.append(dict(id=bid, source=u, n_rup=s.num_ruptures, N5_oq=r.sum(), N5=t.N5, N8_oq=r[m > 7.95].sum(), N8=t.N8,

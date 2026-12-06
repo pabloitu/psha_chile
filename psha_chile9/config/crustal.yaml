@@ -1,10 +1,14 @@
 # CR stage: crustal background, fault sources and the join (brief CR_01; D-CR-01 to D-CR-16, D-MF-01 to D-MF-04)
-run: cr-20
+run: cr-22
 # frozen inputs (D-ORC-05); named, so a new upstream run does not change this one
-stats: runs/stats/stats-11
-catalog: runs/catalog/cat-23
+stats: runs/stats/stats-13
+catalog: runs/catalog/cat-27
 data: runs/data/data-09
 compare: ../psha_chile8/model/crustal/nrml/2026-11-18b
+# catalogue tornado rows (D-LT-09): the reference path rebuilt on another base (`build.py --cat <row>` before the run)
+catalogues:
+  nll: {stats: runs/stats/stats-14, catalog: runs/catalog/cat-29, label: "NonLinLoc depths for Potin (cat-29, stats-14)"}
+  band20: {stats: runs/stats/stats-15, catalog: runs/catalog/cat-30, label: "interface band at +/- 20 km (cat-30, stats-15), a bound"}
 procs: 8
 
 # magnitude grid of the source lists: 0.1 bins, centres from the source Mmin (D-CR-04, D-HAZ-03)

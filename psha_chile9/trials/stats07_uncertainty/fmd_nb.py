@@ -1,0 +1,64 @@
+"""STATS_07 trial, not used: cumulative MFDs of `stats-06` (tapered) with the 5-95 % band of (a), whole sequences
+resampled, and of the negative binomial from yearly and 5-yr counts (`nb_window.py`); units in rows.
+
+Usage: python trials/stats07_uncertainty/fmd_nb.py
+"""
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from psha9.common.plots import CLASS_COLOR, CLASS_NAME, INK, SERIES, apply, darkgrid, tones
+
+OUT = Path(__file__).parent
+COLS = {"a": ("Whole sequences resampled\n(now)", "needs the sequences\n(nearest-neighbour links)", SERIES[0]),
+        "nb1": ("Negative binomial,\nyearly counts", "no sequences needed\n(kagan_2010 eq. 32); b Poisson", SERIES[3]),
+        "nb5": ("Negative binomial,\n5-yr counts", "no sequences needed\n(kagan_2010 eq. 32); b Poisson", SERIES[3])}
+LIM = {"seg1": "37–45.55", "seg2": "32–37", "seg3": "29.9–32", "seg4": "26–29.9", "seg5": "23.3–26", "seg6": "19.1–23.3",
+       "seg7": "15.5–19.1"}
+SETS = {"fmd_nb_interface": ["interface", "seg7", "seg6", "seg5", "seg4", "seg3", "seg2", "seg1"],
+        "fmd_nb_classes": ["intraslab_shallow", "intraslab_intermediate", "jujuy_nest", "forearc", "arc", "backarc", "patagonia"]}
+
+
+def main():
+    bd = pd.concat([pd.read_csv(OUT / "bands.csv").query("method == 'a'"), pd.read_csv(OUT / "nb_bands.csv")])
+    ob = pd.read_csv(OUT / "fmd_obs.csv")
+    x = pd.concat([pd.read_csv(OUT / "methods.csv").query("method == 'a'"), pd.read_csv(OUT / "nb.csv")])
+    x = x.set_index(["unit", "method"])
+    apply(7)
+    for name, units in SETS.items():
+        fig, ax = plt.subplots(len(units), 3, figsize=(5.0, 1.08 * len(units) + 0.8), sharex=True, sharey=True)
+        darkgrid(ax, minor=False)
+        for i, u in enumerate(units):
+            col = CLASS_COLOR.get(u, CLASS_COLOR["interface"])
+            o = ob[ob.unit == u]
+            for j, (m, (title, ref, c)) in enumerate(COLS.items()):
+                a, q, r = ax[i, j], bd[(bd.unit == u) & (bd.method == m)], x.loc[(u, m)]
+                a.fill_between(q.mw, q.lo, q.hi, color=c, alpha=0.35, lw=0)
+                a.plot(q.mw, q.ml, color=INK, lw=0.8)
+                a.plot(o.mw, o.cum_rate, "o", color=tones(col)[0], mec="white", mew=0.3, ms=2.2, zorder=5)
+                a.axvline(r.mc, color=INK, lw=0.5, ls=":")
+                d = r.phi5 if m == "a" else r.D
+                a.text(0.96, 0.94, f"×{r.ratio:.3g} at {r.mc:.1f}\nN(≥5) ×{r.N5_hi / r.N5_lo:.2g}\ndispersion {d:.0f}",
+                       transform=a.transAxes, ha="right", va="top", fontsize=5.2, linespacing=1.1)
+                a.set_yscale("log")
+                if i == 0:
+                    a.set_title(f"{title}\n", fontsize=6.5, pad=8)
+                    a.text(0.5, 1.03, ref, transform=a.transAxes, ha="center", va="bottom", fontsize=5.2, color="0.3")
+            nm = "margin" if u == "interface" else f"{u}, {LIM[u]}° S" if u in LIM else CLASS_NAME[u].replace("crustal, ", "")
+            ax[i, 0].set_ylabel(nm, fontsize=6.5)
+        q = bd[bd.unit.isin(units)]
+        ax[0, 0].set_ylim(max(q.lo.min(), 1e-6) * 0.7, q.hi.max() * 1.5)
+        ax[0, 0].set_xlim(4.9, q.mw.max() + 0.2)
+        for a in ax[-1]:
+            a.set_xlabel("$M_\\mathrm{w}$")
+        fig.tight_layout(h_pad=0.2, w_pad=0.2)
+        fig.savefig(OUT / "figs" / f"{name}.png", dpi=200)
+        plt.close(fig)
+        print(OUT / "figs" / f"{name}.png")
+
+
+if __name__ == "__main__":
+    main()

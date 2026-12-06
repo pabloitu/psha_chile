@@ -1,5 +1,5 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
-run: cat-22
+run: cat-26
 compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
 
 inputs:
@@ -221,8 +221,8 @@ checks:
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
-  run: cat-23
-  catalog: runs/catalog/cat-22
+  run: cat-27
+  catalog: runs/catalog/cat-26
   data: runs/data/data-09
   compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
@@ -253,9 +253,14 @@ classify:
     near: 2.0
     # half-length (km) of a fade of the band around `top`; 0 is the sharp end (CAT_04 item b)
     fade: 0.0
-    # Antarctic interface (D-CLS-07): south of south_lat, within `width` km east of the AN\SA trench, not deeper than
-    # z, no mechanism other than reverse (rake range)
-    antarctic: {name: "AN\\SA", south_lat: -45.55, width: 150.0, z: 60.0, rake: [45.0, 135.0]}
+    # Antarctic interface against a plane (D-CLS-14, from cat-27): the plane is the slab top south of the Nazca
+    # interface, so the rules of D-CLS-03, 04, 06 apply to it; no in-slab under it. Plane: PB2002 AN\SA south of
+    # lat_north (about the triple junction), z0 on the trench, dip of the Slab2 top to 50 km on seg1 44.10-43.10 S;
+    # slip SA relative to AN from the PB2002 poles (bird_2002 p. 6, Table 1, Pacific frame; as stats.yaml antarctic.poles)
+    antarctic:
+      name: "AN\\SA"
+      south_lat: -45.55
+      plane: {lat_north: -46.2, dip: 15.0, z0: 5.0, bottom: 50.0, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]}}
 
   # crustal: above cap; scores after Haynie et al. (2026): fading from diff[0] above to diff[1] below the slab top
   # (no Moho fade, D-CLS-03); nq quantiles of the depth error

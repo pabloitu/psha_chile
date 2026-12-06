@@ -17,6 +17,15 @@ ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "crustal.yaml").read_text())
 MODEL = yaml.safe_load((ROOT / "config" / "model.yaml").read_text())["crustal"]
 RUNS = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
+
+
+def runs(cat="ref"):
+    """Paths of the runs read: the reference base, or a catalogue row of `catalogues` (the NonLinLoc twin "nll", the
+    interface band "band20"), the row's stats and catalogue runs over the reference ones."""
+    r = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
+    if cat != "ref":
+        r.update({k: ROOT / v for k, v in CFG["catalogues"][cat].items() if k in ("stats", "catalog", "data")})
+    return r
 CLASSES = tuple(CFG["classes"])
 DM = CFG["grid"]["dm"]
 CENTRES = np.round(CFG["grid"]["mmin"] + DM * np.arange(CFG["grid"]["n"]), 2)

@@ -1,0 +1,25 @@
+event,mw_cat,model,kind,S_struct,L,W,S,A_kept,dmax,mw_mu30
+Antofagasta 1995,8,"USGS (Hayes, NEIC)",USGS,1.838e+04,184.1,97.74,1.799e+04,1.41e+04,5.373,7.959
+Tocopilla 2007,7.7,"USGS (Hayes, NEIC)",USGS,1.043e+04,132.7,78.83,1.046e+04,6825,3.675,7.645
+Maule 2010,8.8,"USGS (Hayes, NEIC)",USGS,8.698e+04,516.8,146.2,7.555e+04,6.878e+04,16.96,8.772
+Iquique 2014,8.1,"USGS (Hayes, NEIC)",USGS,2.352e+04,168.3,142.9,2.405e+04,1.116e+04,7.242,7.996
+Illapel 2015,8.3,"USGS (Hayes, NEIC)",USGS,2.703e+04,192.3,141.6,2.723e+04,1.975e+04,7.983,8.185
+Valparaíso 1985,7.9,Mendoza et al. 1994,independent,,240.4,118.8,2.856e+04,2.138e+04,3.286,7.967
+Tocopilla 2007,7.7,Béjar-Pizarro et al. 2010 (1),independent,,175.3,55.99,9814,9016,2.05,7.591
+Tocopilla 2007,7.7,Béjar-Pizarro et al. 2010 (2),independent,,266.4,55.99,1.492e+04,1.156e+04,1.9,7.636
+Tocopilla 2007,7.7,Béjar-Pizarro et al. 2010 (3),independent,,192.8,62.99,1.215e+04,1.058e+04,2.12,7.631
+Tocopilla 2007,7.7,Motagh et al. 2010,independent,,230,90.12,2.073e+04,1.514e+04,2.618,7.767
+Tocopilla 2007,7.7,Sladen (Caltech),independent,,162.3,114.6,1.86e+04,1.166e+04,3.8,7.788
+Tocopilla 2007,7.7,Zeng et al. 2007 (USGS online),independent,,137.7,89.96,1.239e+04,9200,4.048,7.742
+Maule 2010,8.8,Delouis et al. 2010,independent,,390.8,120.5,4.71e+04,4.32e+04,21.29,8.681
+Maule 2010,8.8,Lorito et al. 2011 (1),independent,,518.1,126.3,6.544e+04,5.812e+04,18.8,8.76
+Maule 2010,8.8,Lorito et al. 2011 (2),independent,,541.9,148.8,8.063e+04,6.375e+04,20,8.751
+Maule 2010,8.8,Luttrell et al. 2011,independent,,520.9,118.3,6.162e+04,5.91e+04,19.03,8.732
+Maule 2010,8.8,Pollitz et al. 2011,independent,,501.2,115.8,5.802e+04,5.408e+04,19.98,8.732
+Maule 2010,8.8,Shao et al. (UCSB),independent,,435.8,187.6,8.177e+04,7.293e+04,12.9,8.723
+Maule 2010,8.8,Sladen (Caltech),independent,,541.1,180.7,9.774e+04,7.605e+04,8.25,8.532
+Iquique 2014,8.1,"Wei (Caltech, preliminary)",independent,,157.8,75.02,1.184e+04,1.335e+04,4.21,7.94
+Illapel 2015,8.3,Okuwaki et al. 2016,independent,,160.6,130.2,2.091e+04,1.8e+04,10.43,8.254
+Valdivia 1960,9.5,Moreno et al. 2009,independent,,889.2,160.8,1.429e+05,1.151e+05,43.56,9.203
+Valparaíso 1985,7.9,Bravo et al. 2019,independent,,123.3,90.24,1.113e+04,1.015e+04,4.2,7.793
+Maule 2010,8.8,Moreno et al. 2012,independent,,488.9,153.5,7.503e+04,6.725e+04,16.15,8.768

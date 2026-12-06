@@ -1,0 +1,19 @@
+setting,lit_diff,lit_p05,lit_p95,mech_diff,mech_p05,mech_p95
+band ± 10 km,0.034,0.0093,0.0626,0.009,-0.0008,0.019
+band ± 12.5 km,0.0176,0.002,0.0374,-0.004,-0.0095,0.0013
+band ± 20 km,-0.0081,-0.0309,0.0162,0.0236,0.0163,0.0315
+mechanism: hard cut at m = 1,0.0289,-0.0048,0.072,0.0,0.0,0.0
+mechanism: no mechanism,0.0666,0.022,0.1224,0.0,0.0,0.0
+mechanism factor 2,0.0147,0.0026,0.033,0.0,0.0,0.0
+mechanism factor 8,-0.0073,-0.0146,-0.0017,0.0,0.0,0.0
+crustal: fade ± 20 km,-0.0016,-0.0031,-0.0003,-0.0002,-0.0007,0.0001
+crustal: Moho 30 km,0.0,-0.0005,0.0005,0.0,0.0,0.0
+crustal: Moho 50 km,-0.0004,-0.0006,-0.0002,0.0,0.0,0.0
+depth sigma floor 3 km,0.0,0.0,0.0,0.0002,-0.0002,0.0008
+depth sigma floor 8 km,-0.0039,-0.0132,0.0018,-0.0049,-0.0075,-0.0026
+no rounding (weights as computed),0.0013,-0.0012,0.0031,-0.0173,-0.0205,-0.0142
+rounding at 0.9,0.0004,-0.0008,0.0014,-0.0113,-0.0142,-0.0084
+depths debiased by source (against Riedel-Hornig),0.0219,0.0006,0.0475,0.0165,0.0098,0.0231
+depth sigma = bias and spread by source,-0.0048,-0.0168,0.002,-0.0045,-0.0086,-0.001
+Slab2 shifted to the Riedel-Hornig interface mode,0.0673,0.0143,0.1278,0.021,0.012,0.0294
+sigma by source + no rounding,-0.0025,-0.0142,0.0056,-0.019,-0.0237,-0.0144

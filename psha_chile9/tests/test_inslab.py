@@ -29,3 +29,16 @@ def test_tree_and_rows_sum_to_one():
     assert np.isclose(sum(p["weight"] for p in paths), 1) and len(paths) == np.prod([len(s["options"]) for s in sets.values()])
     for r in rows:
         assert np.isclose(sum(w for _, w in r["branches"]), 1)
+
+
+def test_crop_keeps_the_rate_below_the_cut():
+    import pandas as pd
+    D = pd.DataFrame(dict(h1=[20.0, 60.0, 30.0], h2=[55.0, 80.0, 40.0], h3=[90.0, 120.0, 45.0], w1=[0.5, 0.2, 0.3],
+                          w2=[0.3, 0.3, 0.3], w3=[0.2, 0.5, 0.4], lsd=[150.0] * 3, top=[10.0] * 3, thk=[80.0] * 3))
+    o = dict(B.REF, crop="from50")
+    h, w, lsd, f = B.hypo(D, o)
+    assert np.allclose(f, [0.5, 1.0, 0.0])
+    assert np.allclose(w.sum(1), [1, 1, 0]) and (w[h < 50] == 0).all()
+    assert np.allclose(w[0], [0, 0.6, 0.4])
+    h0, w0, _, f0 = B.hypo(D, dict(B.REF))
+    assert np.allclose(f0, 1) and np.allclose(w[1], w0[1])

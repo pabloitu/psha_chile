@@ -1,0 +1,129 @@
+# GMM stage: residuals of the subduction GMMs on the Bastías et al. (2026) records (G1; ported from psha_chile8 gmm/)
+run: gmm-03
+catalog: runs/catalog/cat-23
+flatfiles:
+  events: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanEvents_v11.csv
+  stations: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanSiteStation_v7.csv
+  records: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanRecord_v10.csv
+# the arc polygon gives backarc stations (east of the arc)
+arc: data/raw/shapes/crustal_classes.geojson
+# the GM1 tables of 15 Nov, for the comparison
+compare: ../psha_chile8/gmm/tables
+compare_date: "2026-11-15"
+procs: 16
+
+# matching: nearest catalogue event in time inside the windows of pass 1, then pass 2 for the rest
+match:
+  - {dt: 90.0, km: 150.0, dmw: null}
+  - {dt: 330.0, km: 50.0, dmw: 0.3}
+
+# screening (as GM1)
+screen:
+  mw_tol: 0.5
+  mw_review: 5.5
+  mw_min: 5.0
+  rrup_max: 300.0
+  loc_km: 30.0
+  loc_dz: 20.0
+  # SA(T) used only for T <= 1 / (f_lc fac)
+  lc_fac: 1.25
+
+imts: {PGA: 0.01, SA(0.1): 0.1, SA(0.2): 0.2, SA(0.5): 0.5, SA(1.0): 1.0, SA(2.0): 2.0}
+# the periods of the hazard maps and sites (haz-03: PGA, SA(0.2), SA(1.0)): the ranking and the choice use these
+map_imts: [PGA, SA(0.2), SA(1.0)]
+
+# subsets scored (GMM_02): all events, Mw >= 6.0, Mw >= 6.5
+subsets:
+  all: {label: all events}
+  m60: {label: Mw ≥ 6.0, mw_min: 6.0}
+  m65: {label: Mw ≥ 6.5, mw_min: 6.5}
+
+# ranking: mean of the LLH, EDR and |bias| ranks over map_imts; event bootstrap
+rank:
+  scores: [llh, edr, abs_bias]
+  top: 4
+  nboot: 1000
+  seed: 1
+  boot_seed: 2
+
+# Idini et al. (2017) soil classes by predominant period TG = 1/f0 (s); flat H/V: sI with Vs30 >= 900, else sII
+idini: {tg: [[0.2, 2], [0.4, 3], [0.8, 4], [.inf, 6]], hv_flat: 2.0}
+
+# per class: no-mechanism dip and rake, magnitude scaling for the width, candidates; successor: a later model of
+# the same authors or group among the candidates (Question 5, shown, not applied in the scores); congress: not peer
+# reviewed
+classes: [interface, inslab, crustal]
+interface:
+  mech0: [20.0, 90.0]
+  msr: ThingbaijamInterface
+  gmms:
+    AG20_GLO: {name: "Abrahamson & Gülerce (2020), global", gsim: {AbrahamsonGulerce2020SInter: {region: GLO}}, group: AG20}
+    AG20_SAM: {name: "Abrahamson & Gülerce (2020), South America", gsim: {AbrahamsonGulerce2020SInter: {region: SAM}}, group: AG20}
+    P20_GLO: {name: "Parker et al. (2020), global", gsim: ParkerEtAl2020SInter, group: P20}
+    P20_SA: {name: "Parker et al. (2020), South America", gsim: {ParkerEtAl2020SInter: {region: SA, saturation_region: SA_S}}, group: P20}
+    K20_GLO: {name: "Kuehn et al. (2020), global", gsim: {KuehnEtAl2020SInter: {region: GLO}}, group: K20}
+    K20_SAM: {name: "Kuehn et al. (2020), South America", gsim: {KuehnEtAl2020SInter: {region: SAM}}, group: K20}
+    M17: {name: "Montalva et al. (2017)", gsim: MontalvaEtAl2017SInter}
+    M16: {name: "Montalva et al. (2016)", gsim: MontalvaEtAl2016SInter, deprecated: true, successor: M17}
+    I17: {name: "Idini et al. (2017)", gsim: IdiniEtAl2017SInter}
+    Y97: {name: "Youngs et al. (1997)", gsim: YoungsEtAl1997SInter}
+    Z16: {name: "Zhao et al. (2016)", gsim: ZhaoEtAl2016SInter}
+    Z06: {name: "Zhao et al. (2006)", gsim: ZhaoEtAl2006SInter, successor: Z16}
+    A15: {name: "Abrahamson et al. (2015)", gsim: AbrahamsonEtAl2015SInter, successor: AG20_SAM}
+    S20: {name: "Si et al. (2020)", gsim: SiEtAl2020SInter}
+    A21: {name: "Arteta et al. (2021)", gsim: ArtetaEtAl2021InterVs30}
+    AB03: {name: "Atkinson & Boore (2003)", gsim: AtkinsonBoore2003SInter}
+    CB15: {name: "Contreras & Boroschek (2015)", gsim: ContrerasBoroschek2015SInter, congress: true}
+inslab:
+  mech0: [45.0, -90.0]
+  msr: StrasserIntraslab
+  gmms:
+    AG20_GLO: {name: "Abrahamson & Gülerce (2020), global", gsim: {AbrahamsonGulerce2020SSlab: {region: GLO}}, group: AG20}
+    AG20_SAM: {name: "Abrahamson & Gülerce (2020), South America", gsim: {AbrahamsonGulerce2020SSlab: {region: SAM}}, group: AG20}
+    P20_GLO: {name: "Parker et al. (2020), global", gsim: ParkerEtAl2020SSlab, group: P20}
+    P20_SA: {name: "Parker et al. (2020), South America", gsim: {ParkerEtAl2020SSlab: {region: SA, saturation_region: SA_S}}, group: P20}
+    K20_GLO: {name: "Kuehn et al. (2020), global", gsim: {KuehnEtAl2020SSlab: {region: GLO}}, group: K20}
+    K20_SAM: {name: "Kuehn et al. (2020), South America", gsim: {KuehnEtAl2020SSlab: {region: SAM}}, group: K20}
+    M17: {name: "Montalva et al. (2017)", gsim: MontalvaEtAl2017SSlab}
+    M16: {name: "Montalva et al. (2016)", gsim: MontalvaEtAl2016SSlab, deprecated: true, successor: M17}
+    I17: {name: "Idini et al. (2017)", gsim: IdiniEtAl2017SSlab}
+    Y97: {name: "Youngs et al. (1997)", gsim: YoungsEtAl1997SSlab}
+    Z16: {name: "Zhao et al. (2016)", gsim: ZhaoEtAl2016SSlab}
+    Z06: {name: "Zhao et al. (2006)", gsim: ZhaoEtAl2006SSlab, successor: Z16}
+    A15: {name: "Abrahamson et al. (2015)", gsim: AbrahamsonEtAl2015SSlab, successor: AG20_SAM}
+    S20: {name: "Si et al. (2020)", gsim: SiEtAl2020SSlab}
+    A21: {name: "Arteta et al. (2021)", gsim: ArtetaEtAl2021SlabVs30}
+    AB03: {name: "Atkinson & Boore (2003)", gsim: AtkinsonBoore2003SSlab}
+    CB15: {name: "Contreras & Boroschek (2015)", gsim: ContrerasBoroschek2015SSlab, congress: true}
+# crustal: a bias check only on the few crustal events (Question 8); mechanism default strike-slip; the models of
+# the crustal sets of config/model.yaml
+crustal:
+  mech0: [90.0, 0.0]
+  msr: WC1994
+  gmms:
+    ASK14: {name: "Abrahamson et al. (2014)", gsim: AbrahamsonEtAl2014}
+    BSSA14: {name: "Boore et al. (2014)", gsim: BooreEtAl2014}
+    CB14: {name: "Campbell & Bozorgnia (2014)", gsim: CampbellBozorgnia2014}
+    CY14: {name: "Chiou & Youngs (2014)", gsim: ChiouYoungs2014}
+    A23: {name: "Arteta et al. (2023)", gsim: ArtetaEtAl2023_Vs30}
+    AK14: {name: "Akkar et al. (2014)", gsim: AkkarEtAlRjb2014}
+    B14: {name: "Bindi et al. (2014)", gsim: BindiEtAl2014Rjb}
+
+# check figures: the models of the sets, one colour each (as GM1); the example model and measure
+figs:
+  models: [M17, Z16, AG20_SAM, Y97, P20_SA, K20_SAM, I17, A15]
+  example: [M17, PGA]
+  # marked * in the figures: the psha_chile6 tree (set 1r)
+  tree: [AG20_SAM, P20_SA, K20_SAM, M17]
+
+# bins of the residual trends: event terms against Mw and depth, within-event residuals against Rrup and Vs30
+trends:
+  mw: [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 9.5]
+  hypo_depth: [0, 20, 40, 60, 80, 100, 125, 150, 200]
+  rrup: [0, 30, 60, 100, 150, 200, 300]
+  rhypo: [0, 30, 60, 100, 150, 200, 300]
+  # within-event residuals against distance per Mw band
+  mw_bands: [5.0, 6.0, 6.5, 9.5]
+  # near-source records for the bias (Addendum 3): distance below this, Rrup interface and crustal, Rhypo in-slab
+  near_km: 60
+  vs30: [100, 200, 300, 400, 500, 600, 800, 1000, 1500, 2500]

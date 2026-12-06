@@ -1,6 +1,6 @@
 # CATALOGUE: sources, matching, locations, depths and magnitudes
 
-Method note for the frozen catalogue: the build `runs/catalog/cat-15` and its classification `cat-16` (= `cat-17`), 22 Nov 2026. Rules: D-CAT and D-MAG in `orchestration/DECISIONS.md`; classes in `docs/methods/CLASSIFICATION.md`; columns in `docs/CATALOGUE_README.md`; source files in `data/raw/README.md`.
+Method note for the frozen catalogue: the build `runs/catalog/cat-15` and its classification `cat-16` (= `cat-17`), 22 Nov 2026. The final catalogue is the build `cat-26` and its classification `cat-27` (6 Dec); what changed since is in "Final run (6 Dec, `cat-26`)" at the end. Rules: D-CAT and D-MAG in `orchestration/DECISIONS.md`; classes in `docs/methods/CLASSIFICATION.md`; columns in `docs/CATALOGUE_README.md`; source files in `data/raw/README.md`.
 
 ## 1. Method
 
@@ -119,3 +119,81 @@ Every row kept; to change in DECISIONS (wording) or in the final run (reproducib
 - Row 40: Aysén 1960 at the Centennial epicentre (73.502° W, 45.700° S), 3.2 km from Canal Costa (D-CAT-25).
 - D-MAG-02: `mech_mw` uses the moment constant 9.05 from `cat-22`.
 - Tornado row: `cat-24` / `cat-25`, Potin depths and errors from the NonLinLoc relocation; everything else as `cat-22` / `cat-23`.
+
+## 4. Four homogenisations compared: ours, Cabello, Candia and the CSN (3 Dec)
+This section uses the final catalogue `cat-23`; the sections above describe `cat-15` / `cat-16`. Compared by method, as Cabello et al. (cabello_2025) and Candia and Macedo (candia_2026) are throughout: each catalogue makes its own reasonable choices, and the comparison shows what those choices do to our rates. The CSN catalogue is that of the CSN hazard model (bravo_2026, ch. 3; `CAT_MASCSN26.csv` version 3, column `MWconv`). Trials: `trials/csn_homogenisation/` (this section), `trials/csn_magnitudes/` (the CSN in detail; D-CAT-26), HAZ's `trials/interface_bridge/` and `trials/tornado_rows/`.
+
+### What each chooses near Mw 5
+Most events of Mw 4.8–5.2 have no measured moment, so each catalogue chooses a native scale and a conversion. Events of MWconv / mw 4.8–5.2 from 1990, in the collection box (`scale_near5.csv`):
+
+| Catalogue | Rule | Most frequent value behind Mw 4.8–5.2 |
+|---|---|---|
+| ours (cat-23) | measured Mw first; else one value converted from the scale with the smallest scatter on Chilean pairs, our own inverse regressions (D-MAG-02, D-MAG-07) | GUC ML converted 23 %, ISC mb converted 19 %, GCMT Mw 16 %, NEIC Mww 13 %, ISC MS converted 12 % |
+| CSN (bravo_2026) | a hierarchy by scale and agency: Mw ISC-GEM, GCMT ≥ 5.4, GUC, NEIC ≤ 7.0 …, then Ms, then mb ISC, NEIC … (Table 7, p. 26); orthogonal regressions to GCMT / GUC Mw per scale and agency (Table 6, p. 25) | ISC mb converted 49 %, ISC-GEM Mw 22 %, GUC Mw 12 %, NEIC Mw 5 % |
+| Candia and Macedo | their hierarchy and relations (candia_2026, Table 6) | ComCat (NEIC) mb converted 62 %, ComCat Mw 14 %, SARA Mw 12 % |
+| Cabello et al. | their hierarchy and relations (cabello_2025) | not recorded per event in our copy of their catalogue |
+
+The conversions differ most for mb, the scale behind most of these events. An mb of 4.8 becomes:
+- Mw 4.88 by the CSN's ISC relation (1.07 mb − 0.26) and 4.79 by its NEIC relation (1.15 mb − 0.73);
+- 4.95 by Candia's NEIC relation (0.994 mb + 0.179);
+- 4.93 by Cabello's ISC relation (0.87 mb + 0.75).
+
+Ours depends on depth and period (`figures/catalog/mw_relations_compare.py`). For an event that has both an ISC mb and an ISC MS, we convert the MS (smaller scatter on Chilean pairs) and the CSN converts the mb (its hierarchy). No test decides between the choices for these events, since none has a measured Mw.
+
+### b against the fit floor, each catalogue on its own events
+Aki b over fit floors 4.7–5.8 (`b_floor.csv`), the test of `figures/catalog/mw_b_floor.py` with the CSN added:
+
+| Catalogue | 1976 on: b range (spread) | 2011 on: b range (spread) |
+|---|---|---|
+| ours (cat-23) | 0.955–1.034 (0.08) | 0.924–1.054 (0.13) |
+| CSN | 0.970–1.142 (0.17) | 0.909–1.090 (0.18) |
+| Candia and Macedo | 1.066–1.204 (0.14) | 0.924–1.339 (0.42) |
+| Cabello et al. | 1.127–1.365 (0.24) | 1.009–1.561 (0.55) |
+
+A homogenisation whose b stays flat over the floors has no break in its magnitude scale near the floor. Ours is the flattest, the CSN next. The other two rise to b 1.2–1.6 between Mw 4.7 and 5.2, where converted mb and ML dominate.
+
+### The effect on our tables: their Mw on our events
+Each catalogue's Mw put on our matched events (matching of `trials/interface_bridge/catalogue.py`), with our classes, our margin fit (tapered, own b) and the stats-11 completeness tables held (`effect.csv`). Ours: b 0.959.
+
+| Mw of | events matched | b | N(≥ 5) | N(≥ 7) | N(≥ 8) | N(≥ 8.5) |
+|---|---|---|---|---|---|---|
+| Cabello et al. | 40 594 | 1.035 | +26 % | −11 % | −25 % | −31 % |
+| Candia and Macedo | 32 893 | 1.107 | +31 % | −34 % | −53 % | −60 % |
+| CSN | 30 303 | 1.005 | +11 % | −11 % | −19 % | −23 % |
+| Cabello, Mw ≥ 6 only | 927 | 0.960 | 0 % | −1 % | −1 % | −1 % |
+| Candia, Mw ≥ 6 only | 850 | 0.956 | 0 % | +1 % | +2 % | +3 % |
+| CSN, Mw ≥ 6 only | 838 | 0.961 | 0 % | −1 % | −1.5 % | −1 % |
+
+On the events of Mw ≥ 6, the four catalogues give our fit the same rates within 3 %. Each of the other three, put on our events below Mw 6, adds events at the fit floor and steepens b, and our rate at Mw ≥ 8 falls by 19–53 %. With the CSN magnitudes, the interface PGA of 475 years on the coast drops 7 % (HAZ_02 Q6; 12 % with Mc(t) re-measured on their magnitudes). The CSN magnitudes are a catalogue tornado row; ours are kept (D-CAT-26).
+
+### The great events
+The five historical events where the CSN and our values differ are listed with their sources in `orchestration/CAT.md` (report of 3 Dec). Two are corrected from `cat-26` (override rows of `overrides_A6.csv`, `accepted` since 6 Dec; D-CAT-26):
+- 1751 to Mw 8.5 (lomnitz_2004 p. 371): our 9.0 is not in Ruiz and Madariaga;
+- 1575 to Mw 9.0 (hocking_2021 pp. 2, 8; "Mw > 9", the bound taken as the value).
+
+Santiago 1647 moves to Santiago, the place of its damage (lomnitz_2004 p. 370), from Cabello's coarse point offshore of Valparaíso (72.0° W, 33.0° S). With the class of ruiz_2018 p. 52 (in-slab, intermediate depth) and the depth rule for historical in-slab events (97 km there), it becomes intermediate in-slab; the shallow in-slab Mmax falls from 8.2 to 7.9 (1913, Mw 7.7, + 0.2), the intermediate stays 8.2. Applied from `cat-26` (two rows, lon and lat; D-CAT-27).
+
+1730 stays at 9.0: ruiz_2018 p. 47 gives "larger than M 9.0", and the bound is the value, by the same rule. Stated as limitations: 1513, 1877 and the 1960 foreshock. Effect of the two corrections: about +1 % at Mw ≥ 8.
+
+### Caveats
+- The completeness tables held were measured on our magnitudes.
+- ISC-GEM versions differ between the CSN file and our download (up to ±0.2 on shared events). 77 ISC-GEM supplementary events of 1904–1963 have an Mw in the CSN file and none in our download (Mw < 7 before 1964, outside the fit windows).
+- Cabello's and Candia's Mw are used as published, not re-homogenised; the matching needs |ΔMw| ≤ 1.
+
+## Final run (6 Dec, `cat-26`): the four overrides
+The build `cat-26` is `cat-22` with four rows of `overrides_A6.csv` switched from `proposed` to `accepted` (Pablo, 6 Dec: "Let's update then"); nothing else changed (settings `config/catalog.yaml`, the same frozen sources).
+
+| event | property | `cat-22` → `cat-26` | source | decision |
+|---|---|---|---|---|
+| Concepción 1751-05-25 | Mw (σ) | 9.0 (0.3) → 8.5 (0.5) | lomnitz_2004 p. 371, Table 1 | D-CAT-26 (Pablo, 3 Dec: "Correct both") |
+| Valdivia 1575-12-16 | Mw (σ) | 8.25 (0.5) → 9.0 (0.3) | hocking_2021 pp. 2, 8 | D-CAT-26 |
+| Santiago 1647-05-14 | lon, lat | 72.0° W, 33.0° S → 70.65° W, 33.44° S | lomnitz_2004 p. 370, Table 1 (place of the damage) | D-CAT-27 (Pablo, 4 Dec: "Hay que sacar a Santiago de ese lugar") |
+
+- 1647 keeps its class (in-slab, ruiz_2018 p. 52); its depth comes from the rule for historical in-slab events, 97.3 km under Santiago (slab top 75.8 km), so it is intermediate (was shallow at 43 km).
+- Magnitude kinds at Mw ≥ 4.5: `a6` 12 → 14, `rm18` 26 → 25 (1751), `cabello` 152 → 151 (1575); 15 748 events of Mw ≥ 4.5, as `cat-22`.
+- The overrides file now holds 172 rows: 164 accepted, 8 superseded, none proposed (123 class hints, 22 magnitudes, 13 locations, 6 depths, 6 mechanism angles, one added event, one time).
+- Effect on the fits (`stats-13` against `stats-11`): interface margin N(≥ 8) +1.0 %, seg1 +13 % (1575), seg2 −3.2 % (1751), shallow in-slab Mmax 8.2 → 7.9 and N(≥ 8) −74 % (1647); every other unit unchanged.
+- The NonLinLoc twin is rebuilt on the same recipe: `cat-28` (build) / `cat-29` (classified).
+- Stated as limitations, unchanged: 1730 at 9.0 (the bound of ruiz_2018 p. 47); 1513; 1877; the 1960 foreshock; the coarse historical points of 1784, 1520 and 1817 (no Mmax or fit depends on them; CAT report of 5 Dec). 1647: Udías et al. 2012, which may give an epicentre, is not read.
+
+**Flag of this run:** the count of override rows in "Single events" above (167) is that of `cat-15`; the file now holds 172.

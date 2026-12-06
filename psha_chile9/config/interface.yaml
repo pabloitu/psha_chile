@@ -1,14 +1,23 @@
-# IF stage: interface sources (D-IF-01 to D-IF-11), entry psha9.interface.build; options and weights in model.yaml
-run: if-03
+# IF stage: interface sources (D-IF-01 to D-IF-16), entry psha9.interface.build; options and weights in model.yaml
+run: if-08
 data: runs/data/data-09
-stats: runs/stats/stats-11
-# the NonLinLoc catalogue row (D-ORC-05)
-stats_nll: runs/stats/stats-12
+stats: runs/stats/stats-13
+# the rows of the tornado built on another STATS run (D-LT-09): the run each reads, what it changes, and its level
+catalogues:
+  nll: {stats: runs/stats/stats-14, name: "NonLinLoc depths for Potin (cat-29)"}
+  band20: {stats: runs/stats/stats-15, name: "interface band ± 20 km of the slab top (cat-30), a bound"}
+  mags: {stats: runs/stats/stats-11, name: "1575 Mw 8.25 and 1751 Mw 9.0, the magnitudes before D-CAT-26 (cat-23)"}
+  # Pablo, 3 Dec: "The other row, is to stick faithfully to HG2012 results in the historical period"; 6 Dec: "leave th HG for the tornado"
+  hg: {stats: runs/stats/stats-16, level: completeness, name: "historical completeness of Hakimhashemi–Grünthal: 7.0 from 1904, 7.5 from 1834, 8.0 from 1730, no 8.5 step"}
 slab: data/raw/slab2/sam_slab2_dep_02.23.18_2026-11-15.xyz
-units: [interface, seg1, seg2, seg3, seg4, seg5, seg6, seg7]
+# the full margin (D-IF-03) and the six master units of STATS, south to north (the row master_own; their limits are
+# those of the STATS run, stats.yaml interface.master)
+units: [interface, master1, master2, master3, master4, master5, master6]
 geometry:
   # complex faults on the Slab2 top from the western edge to the bottom (D-IF-03, D-CLS-08); one node per Slab2 row
-  # every lat_step degrees; rows whose slab does not reach zmin are left out (psha_chile8 if_geom)
+  # every lat_step degrees; rows whose slab does not reach zmin are left out (psha_chile8 if_geom); the margin cut at the
+  # end lines of DATA, the master units at DATA's limit line where one lies at their limit, else along the parallel
+  # (25.5 S, as the trial of IF_07)
   lat_step: 0.25
   edges: 9
   zmin: 20.0
@@ -16,10 +25,18 @@ geometry:
   extend: 1.0
 # files hold the bins from Mw 5.0 (final run, D-HAZ-03); the tornado jobs read them from 5.5 (minimum_magnitude)
 mmin: 5.0
+# rule H: the characteristic Gaussian on the cap (sigma 0.286 of STATS) cut at cap - lower sigma and cap + upper sigma,
+# its rate set so the list holds the budget (D-IF-13; + 0.5 sigma as pagani_etal_2021, "Interface sources")
+rule_h: {lower: 2.0, upper: 0.5}
 trt: Subduction Interface
 rake: 90.0
 mu: 3.0e+10
-# rupture scaling relations (D-IF-05), OpenQuake names
+# rupture scaling relations, OpenQuake names: a file per branch and relation; the tree's relations and weights in
+# model.yaml (D-IF-05: Thingbaijam a tornado row only)
 msr: {strasser: StrasserInterface, thingbaijam: ThingbaijamInterface, allenhayes: AllenHayesInterfaceBilinear}
+# Antarctic plane (D-IF-10): the surface of the STATS run (antarctic_plane_edges.csv, the plane of D-CLS-14) and the
+# lists of STATS scaled to the coupling of Pablo's rule: the largest coupling at which the list allows the class's
+# events of Mw >= mw since `since` (the weighted count, rounded) on the `tail` of the Poisson count; to `digits` decimals
+antarctic: {mw: 6.0, since: 1964, tail: 0.05, digits: 3}
 # OpenQuake parse check (psha_chile8 if_oqcheck)
 check: {site: [Valparaíso, -71.62, -33.04], gsim: AbrahamsonGulerce2020SInter, region: SAM, mesh: 20.0, mode: preclassical}

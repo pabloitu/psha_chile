@@ -163,8 +163,8 @@ def fit_all(a):
 
 def area(dat):
     """Areas, km2, per unit and bottom: the map area of the footprint (DATA) and, with `area: surface`, the fault
-    surface (each Slab2 node inside the footprint counts 1 / cos(dip)); the Antarctic plane from its edges, as
-    triangles. Returns the areas used, the map areas and the surface factors."""
+    surface (each Slab2 node inside the footprint counts 1 / cos(dip)). Returns the areas used, the map areas and the
+    surface factors."""
     s = pd.read_csv(ROOT / X["slab2_dip"], header=None, names=["lon", "lat", "dip"]).dropna()
     lon, lat = np.where(s.lon > 180, s.lon - 360, s.lon), s.lat.to_numpy()
     w, k = np.cos(np.radians(lat)), 1 / np.cos(np.radians(s.dip.to_numpy()))
@@ -174,7 +174,23 @@ def area(dat):
         i = shapely.contains_xy(shapely.geometry.shape(g["geometry"]), lon, lat)
         M[key], K[key] = g["properties"]["area_km2"], float((w[i] * k[i]).sum() / w[i].sum())
         A[key] = M[key] * (K[key] if X["area"] == "surface" else 1.0)
-    e = pd.read_csv(dat / "antarctic_plane_edges.csv")
+    return A, M, K
+
+
+def plane(cat, dat):
+    """The Antarctic plane: the plane of the catalogue's Antarctic class where it has one (D-CLS-14), built with the
+    functions, edge count and step of DATA, else the plane of DATA. Returns its edges and its surface (km2, as
+    triangles)."""
+    c = yaml.safe_load((cat / "run.yaml").read_text())["settings"]["interface"]["antarctic"].get("plane")
+    if c:
+        from ..data_processing.build import plane as edges, trench
+        a = yaml.safe_load((dat / "run.yaml").read_text())
+        q = a["settings"]["interface"]["antarctic"]
+        pb = json.loads((ROOT / a["reads"]["pb2002"]).read_text())
+        g = edges(trench(pb, q["name"], c["lat_north"], q["step"]), c["dip"], c["z0"], c["z0"], c["bottom"], q["n"])
+        e = pd.DataFrame([dict(edge=i, lon=x, lat=y, depth=z) for i, v in enumerate(g) for x, y, z in v]).round(4)
+    else:
+        e = pd.read_csv(dat / "antarctic_plane_edges.csv")
     xyz = lambda q: np.c_[(6371 - q.depth) * np.cos(np.radians(q.lat)) * np.cos(np.radians(q.lon)),
                           (6371 - q.depth) * np.cos(np.radians(q.lat)) * np.sin(np.radians(q.lon)), (6371 - q.depth) * np.sin(np.radians(q.lat))]
     P = [xyz(q) for _, q in e.groupby("edge")]
@@ -182,7 +198,7 @@ def area(dat):
     for p, q in zip(P, P[1:]):
         for i in range(len(p) - 1):
             s += np.linalg.norm(np.cross(p[i + 1] - p[i], q[i] - p[i])) / 2 + np.linalg.norm(np.cross(q[i + 1] - q[i], p[i + 1] - q[i])) / 2
-    return A, M, K, s, e[e.edge == 0]
+    return e, s
 
 
 def plate_rate(tr):
@@ -302,8 +318,13 @@ def geodetic(fx, ev, A, name, bottoms=None, kinds=("A", "B", "C", "H")):
 
 def antarctic(x, A_an, v):
     """The Antarctic interface per construction and chi of the branch: b of `b_from` in that row, Mmax 8.5, the corner
-    by the Kagan rule, the rate at Mw 5.0 set by chi mu A v (D-IF-10)."""
+    by the Kagan rule, the rate at Mw 5.0 set by chi mu A v (D-IF-10); with the events of the Antarctic class since
+    `count.since` (weighted and their number), for the coupling of D-IF-10."""
     P = X["antarctic"]
+    K = P["count"]
+    e = D[(D.sub_interface == "antarctic_interface") & (D.w_interface > 0) & (D.t >= K["since"])]
+    obs = {f"obs{m:g}_{K['since']}": float(e.w_interface[e.mw >= m - 1e-6].sum()) for m in K["mw"]} | \
+          {f"events{m:g}_{K['since']}": int((e.mw >= m - 1e-6).sum()) for m in K["mw"]}
     rows = []
     g = budget(A_an, P["chi"], P["v"])
     q = x[(x.unit == P["b_from"]) & (x.bottom == X["bottom"]) | (x.unit == P["b_from"]) & (x.construction == "seismic")]
@@ -316,7 +337,7 @@ def antarctic(x, A_an, v):
         rows.append(dict(catalogue=r.catalogue, unit="antarctic", construction=r.construction, bottom=X["bottom"], chi=r.chi, budget=g,
                          shape=r.shape, b=r.b, rate_mlo=f["rate"], m_lo=r.m_lo, mmax=P["mmax"], list_end=P["mmax"], corner=f["corner"],
                          mdot=g, area_km2=A_an, v=P["v"], v_pb2002=v[0], vn_pb2002=v[1], chi_an=P["chi"],
-                         **{f"N{m:g}": float(cum(f, m - DM / 2)) for m in (5.0, 6.0, 7.0, 8.0)}))
+                         **{f"N{m:g}": float(cum(f, m - DM / 2)) for m in (5.0, 6.0, 7.0, 8.0)}, **obs))
     return pd.DataFrame(rows)
 
 
@@ -464,9 +485,11 @@ def main(quick=False):
     jobs += [(c, F["pad"], "taper", nboot, True) for c in X["catalogues"]]
     with Pool(min(len(jobs), S["procs"])) as p:
         Fx = dict(p.map(fit_all, jobs))
-    A, Am, Ak, A_an, tr = area(dat)
+    A, Am, Ak = area(dat)
     print({k: (Am[k], round(Ak[k], 4), round(A[k])) for k in A})
-    v = plate_rate(tr)
+    ed, A_an = plane(cat, dat)
+    ed.to_csv(out / "antarctic_plane_edges.csv", index=False)
+    v = plate_rate(ed[ed.edge == 0])
     print(f"Antarctic plane {A_an:.0f} km2; PB2002 AN-SA {v[0] * 100:.2f} cm/yr, trench-normal {v[1] * 100:.2f} cm/yr")
     mr = moment_rates(Fx, A)
     mr.round(6).to_csv(out / "moment_rates.csv", index=False)

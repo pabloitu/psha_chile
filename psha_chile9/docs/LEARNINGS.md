@@ -161,6 +161,27 @@ What earlier rounds (psha_chile4–8) taught us: methods tried and why they were
 - Crustal (CR_01): the original SHERIFS never seeds its sampler; identical inputs differ by a few per cent to ± 10 %. Average several runs.
 - Hazard (CR_01): OpenQuake 3.26.2 recurses without end on a multi-fault source name with a character beyond latin-1 (an en dash).
 - Process (CR_01): a blind audit by readers without the session's conclusions found three wrong statements in the report; do one before a method is published.
+- Interface (IF_02): cutting the characteristic Gaussian lower while holding the budget moves moment into smaller, more frequent events; check the record at Mw ≥ 7.5, not only at the top. A tail above what a surface holds can hide a budget too high for the record.
+- Interface (IF_02): a budget "from 10 km" removes only about 8 % of the interface surface (the western edge is 6.5–11 km deep); the 23 % growth against psha_chile8 was mostly the extension to 15.5° S.
+- Hazard (HAZ_01): OpenQuake keeps the source branch ids but renames the GMM branches; match GMMs by their model text. Section ids must be unique across sections files in one job.
+- Hazard (HAZ_01): writing poes with four decimals turns 0.002105 into 0.0021; write six significant digits.
+- Hazard (HAZ_01): Arteta et al. (2023) does not saturate above Mw 6.75 (σ 0.88): on long multi-fault ruptures it gives several times the NGA-West2 hazard far from the faults. OpenQuake 3.26 sets the volcanic path distance to zero.
+- Hazard (HAZ_01): a row measured against the ML fit shows the width of the percentiles, not the effect of the method; measure a method against its matching row.
+- In-slab (check, 30 Nov): a city-level change between versions can come from a handful of relocated events (deep to interface at Concepción, −21 %) while the margin rates agree within 5 %.
+- Pattern (IS_02, IS_03): window declustering removes persistent intermediate-depth clusters (Calama) and recurring swarms (Aysén 1991, 2007) as aftershocks; later events land there, so nearest neighbour scores better where the choice matters. The S-test fails first for the sharpest pattern; the paired gain per event says more.
+- Crustal (CR_02): the coupling at which a fault model meets the catalogue is a property of the region (the fit's moment over the budget's), not of the method; the methods differ in what they leave unspent. SHERIFS's unspent share does not move with ψ and sits on the fast traces that join few ruptures.
+- Crustal (CR_02): with four observed events the 16–84 % interval of the count spans a factor of 3.5; say what it excludes and what it does not.
+- Hazard (HAZ_02): OpenQuake's `width_of_mfd_bin` acts only on parametric MFDs; incremental lists need rebinned files.
+- Process: a tree trimmed after the tornado is a selection; rebuild it from the same fits and check the kept files byte for byte.
+- Comparison (HAZ, 3 Dec): to compare two source models, put both on one frame (same GMMs, site, settings) and swap one ingredient at a time from both ends; five binary ingredients are 32 combinations in one job, and the Shapley shares show the interactions.
+- Comparison (HAZ, 3 Dec): a refit on a changed catalogue re-measures Mc(t); to isolate the catalogue, hold the completeness tables.
+- Catalogue (CAT, 3 Dec): another catalogue's magnitudes can move the interface rates through the events at the fit floor (conversions near Mw 5), not the great events. Compare conversions at Mw 4.5–5.5 first.
+- Catalogue (CAT, 3 Dec): a value in a raw literature table needs its page; our `rm2018` table carried values for 1751 and 1730 that the paper does not give.
+- Classification (HAZ, 3 Dec): class weights put a third of each split event into the in-slab at shallow depth under the coast, where the in-slab GMMs are strongest: 16 % of the in-slab rate carried 18–57 % of the coastal in-slab hazard. Check where a family's rate sits against the sites before reading its share.
+- Interface (HAZ, 3 Dec): Leonard (2014) is a crustal relation ("interplate" means crustal faults in active regions); on 24 Chilean slip models Thingbaijam (2017) overstates the ruptures from Mw 8.1 up, Strasser (2010) and Allen–Hayes (2017) cannot be told apart.
+- Hazard (HAZ): OpenQuake mixes sources that share an id across the branches of one job; test a tree job by setting one of its paths against the same path run alone.
+- Hazard (HAZ): size a grid from per-job start-up plus per-site cost; the strip estimate gave 14 h, the grid took 5 h.
+- CSN model (CSN_01): its OpenQuake input is `github.com/frabravo/MASCSN26` (interface, faults, 4 of 7 background zones; no in-slab, no logic trees); `MASCSN26.csv` stops at the top of their levels, so it is a lower bound where it shows that value.
 - Process: a tornado row of an upstream stage is built in the same pass as the reference, or it forces a return to that stage.
 
 ## Pitfalls

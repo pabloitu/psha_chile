@@ -611,3 +611,292 @@ The inland forearc (`count_test.csv`): the single faults of A give 0.047–0.068
 In `figs/mf_arc.png` the observed LOFS rates in the bins 6.0–6.3 (about 0.02 per bin and year) lie on the ψ 0.8–1.0 curves, above the regional fit: against its own region the multi-fault model with the class slip rates is not a bulge but the observed rate.
 
 What changes against cr-02: the LOFS comparison is now against 0.058 instead of the whole arc's 0.130, so the multi-fault LOFS is 1.4–2.2 × its region's fit (it was 0.7–1.2 × the class fit), and the region has no background above 6 by construction; the forearc faults are compared with 0.127 inland instead of 0.298.
+
+
+## Brief CR_02 (1 Dec): single faults at four couplings, and where the unspent slip comes from
+
+**Kind:** analysis rows and trials for a paper section on multi-fault ruptures. `cr-20` stays the model; nothing in the tree changes here. One session, end to end.
+
+**Read first:** `psha_chile9/CLAUDE.md`; `orchestration/DECISIONS.md` (D-CR-11 to D-CR-18, D-STA-07, D-LT-08); `orchestration/HAZ.md`, Report HAZ_01, "Decisions with Pablo" (Q2e and the budget) and the two CR requests; `refs/field_2014.pdf` p. 1149 (implied coupling coefficient, the four Fault Moment Rate Fix options); `refs/chartier_2019.pdf`, "NMS slip".
+
+**Words (keep them apart in every table and figure):** ψ, the input share of the slip rate declared seismic; unspent slip, the budget a method could not turn into earthquakes (SHERIFS's NMS; an output); effective coupling c = ψ × (1 − unspent), the share of the database slip rate that becomes earthquakes.
+
+**Since `cr-20` (decided 1 Dec, for your information, no rebuild here):** rates from the full catalogue only, in every family (no declustered paths); the method comes first in the tree and ψ sits under SHERIFS only. The pruned source run comes later, with its own brief.
+
+**Part A, one table and one figure: the effective coupling per method.** Liquiñe–Ofqui region (and Fagnano where it applies), database A, 15 km:
+- single faults, SHERIFS (ψ 0.6 / 0.8 / 1.0, the three laws) and the inversion: ψ, unspent share, c, the moment released, N(Mw ≥ 6) against the regional fit and against the count observed since 1976, P(Mw ≥ 7.7 since 1830);
+- for single faults and for SHERIFS, the ψ at which N(Mw ≥ 6) equals the fit, with an interval from the uncertainty of the observed count, and the c that goes with it.
+
+**Part B, the single-fault rows for HAZ** (database A; Mmax from each fault's own geometry, no class Mmax pad; the same seismicity model below Mw 6 as the reference):
+1. assumed: ψ 0.8 (the `segmented` row, rebuilt without the pad if it had one; say which);
+2. fitted: the ψ of Part A that matches the Mw ≥ 6 count (UCERF3's implied coupling applied to single faults);
+3. as SHERIFS: the c of the SHERIFS reference branch;
+4. as the inversion: the c of the inversion (0.26 on the full fit).
+Rows 2 and 4 may be the same number: say so and keep one. Write them as tornado rows of a new run (`cr-21`, the tree files identical to `cr-20`), with the note for HAZ. HAZ runs them at the 21 sites; the reading is at Pucón, Hornopirén and Puerto Aysén: at equal coupling the difference from the multi-fault model is linkage alone.
+
+**Part C, a trial (`trials/sherifs_shared_rate/`, not used): where the unspent slip comes from.** Pablo's question: ψ scales every budget alike, so it should move the level and not the unspent share; is the unspent share then set by the relative slip rates between faults, which are class values (3.0 mm/yr on each of 34 main traces, 0.5 on the others)?
+- show it from the runs that exist: unspent share against ψ (the three ψ, the three laws), and per trace against its slip rate, its length and how many of the largest ruptures it takes part in;
+- one new SHERIFS run of the reference branch with the arc rate shared among the strands that cross each latitude (the rule of `trials/partition/latitude.py`): the unspent share, N(Mw ≥ 6), the top magnitudes, against the reference;
+- three lines: what sets the unspent share here (relative rates, the rupture set, the target shape), and what the data cannot separate.
+
+**One question for Pablo, only if it arises:** a result that changes the tree (for example the shared-rate run removing most of the unspent slip). Otherwise defaults, listed.
+
+**Out of scope:** changing `cr-20`'s tree, the inversion's settings, slip rates in the model (Q-23 is with the co-authors), paper figures.
+
+**Report:** below this brief, with the headings of CLAUDE.md. Last chat line: "Report written to `orchestration/CR.md`."
+
+### Addendum to Brief CR_02 (1 Dec, after the brief was written)
+
+**Part A, one more column (Pablo):** the completeness counter-argument. "The bump exists because Mw 6 events of the last century are missing" can be tested: give the Mw ≥ 6 count and rate of the Liquiñe–Ofqui region, and the ψ fitted to it, on the crustal table (from 1976) and on the longer complete periods of the margin table (each magnitude from its own step, back to 1905 where complete). Counts only, from `cat-23` and the `stats-11` table; no fit is rerun (the base is closed). Say whether the longer record lifts the rate, and by how much, with the events that carry it (class weight, depth quality).
+
+**Part C stays as written** (the shared-rate run). A slip distribution from the BEM model as the relative rates is noted for later (PLAN, "Crustal fault analysis"); not in this brief.
+
+**Part D: the crustal tree after the tornado, in the same run `cr-21`.**
+- Tree (D-LT-08, D-CR-12, D-STA-07): the seismicity model at full rates; method first, SHERIFS / inversion at 0.5 / 0.5; under SHERIFS ψ 0.6 / 0.8 / 1.0 and the three scaling laws; under the inversion the three scaling laws only (its files at ψ 0.8; the declustered inversion files leave the tree); the spatial pattern as DECISIONS D-STA-13 says when you build (nearest neighbour unless the crustal test of IS_03 has changed it; if D-STA-13 still says the test is pending, build with nearest neighbour and say so).
+- Tornado rows: all of `cr-20`, the single-fault rows of Part B, the declustered background rates, the window patterns.
+- Two requests of HAZ, while you write the files: section ids unique across the SHERIFS and the inversion sections files (they share the Fagnano ids), so the crustal tree runs as one OpenQuake job; and every source name within latin-1 (the en dash in the 66 single-fault names replaced by a hyphen).
+- Checks: weights sum to 1; parse check; the one-site OpenQuake job on a SHERIFS path and an inversion path; the kept files identical to `cr-20` apart from names and ids (say so).
+
+## Report CR_02 (1 Dec)
+
+### Done
+- Part D first (Pablo): `cr-21`, the crustal tree after the tornado (full rates, method first, ψ under SHERIFS only, 12 paths) with every tornado row of cr-20, the single-fault rows of Part B, unique section ids across the two sections files and every name within latin-1; the kept files identical to cr-20 apart from names and ids (checked: 115 of the 116 files common to both runs are byte-identical once the en dash and the `u3_` id prefix are normalised; the one that differs is `lt_crustal_tree.xml`, the tree itself). Checks: 22 figures, parse check (129 files of the tree and tornado, 491 173 sources, none missing, max relative dN 2.9e-5, m_top equal), 29 tests, the one-site jobs on the SHERIFS reference path (calc 708, 0.40 g) and on the inversion path (calc 709, 0.37 g), both complete and equal to cr-20's, as the files are.
+- Part A: `cr-21/tables/coupling.csv`, `coupling_fit.csv`, `lofs_counts.csv`, `lofs_events_m6.csv`; figure `cr-21/figs/coupling.png`.
+- Part B: the single-fault rows `segmented` (ψ 0.8), `single_fitted` (ψ 0.11), `single_as_sherifs` (c 0.46), `single_as_u3` (c 0.26) in `cr-21/nrml/tornado.json`.
+- Part C: `trials/sherifs_shared_rate/` (trial, not used): `unspent.py` → `cr-20_unspent.png`, `cr-20_per_trace.csv`, `cr-20_shared_rate.csv`, the shared-rate SHERIFS run in its `sherifs/` folder.
+
+### Outputs (run ids, paths)
+- `runs/crustal/cr-21/`: cr-20 with Part D (the tree of D-LT-08: 4 branch sets, 12 paths at weights 1/18 (SHERIFS × ψ × law) and 1/6 (inversion × law), the sum 1; the seismicity model at full rates in the tree, the declustered fits the row `rates_declustered`; the inversion's files at ψ 0.8, no declustered inversion files), Part B (the rows `single_fitted` c 0.11, `single_as_sherifs` c 0.46, `single_as_u3` c 0.26, each six shapes at 20 km, database A, fault pad 0, the segmented background; `segmented` is the ψ 0.8 row, built without a pad as before) and Part A (`tables/coupling.csv`, `coupling_fit.csv`, `lofs_counts.csv`, `lofs_events_m6.csv`, `figs/coupling.png`): 26 tornado rows, 134 files in `nrml/` (18 single-fault files at a coupling more than cr-20, 9 declustered inversion files fewer); section ids unique across the three sections files (777 ids, none twice; the inversion's carry `u3_`); no character beyond latin-1 in any file (the en dash of 66 single-fault names a hyphen, `nrml.lat1`); the SHERIFS runs and the inversion solutions copied from cr-20 (inputs and settings unchanged, the solution files check their settings). Logs `runs/crustal/cr-21.log` (three false starts of mine: a shadowed variable name, a leftover name, the path check not yet knowing sets that apply to a method; fixed in code), `cr-21_figs.log`, `cr-21_oqcheck.log`, `cr-21_tests.log`, `cr-21_oq.log` (calc 708, the SHERIFS reference path: mean PGA at 475 years 0.40 g at Puerto Aysén, Vs30 800, ASK14, 106 s), `cr-21_oq_u3.log` (calc 709, the inversion path with its own background and sections: 0.37 g, 147 s); proof that the files run, not hazard.
+
+### Figures to look at (paths, and what to compare with)
+- `cr-21/figs/coupling.png`: N(≥ 6) against ψ per method with the fit and the observed band, and c against ψ; against the table `tables/coupling.csv`.
+- `trials/sherifs_shared_rate/cr-20_unspent.png`: the unspent share against ψ (flat), per trace against its slip rate (reference and shared rate), and the region's fault MFD for both runs against the fit.
+
+### Part A: the effective coupling per method (Liquiñe–Ofqui region, database A, 15 km; Fagnano does not enter: it is one SHERIFS system with its own target)
+The words of the brief: ψ the input share, unspent the output share a method could not turn into earthquakes, c = ψ × (1 − unspent). The fit N(≥ 6) of the region is 0.0581 / yr; the count observed on the crustal table (Mw ≥ 6 from 1976, 7.5 from 1905) is 3.79 weighted events, 0.0643 / yr (1.11 of the fit); its 16–84 % Poisson interval is 0.033–0.117 / yr.
+
+| method | ψ | unspent | c | moment released, N m/yr | N(≥ 6) | / fit | / observed | P(≥ 7.7 since 1830) |
+|---|---|---|---|---|---|---|---|---|
+| single faults, 6 shapes | 0.6 / 0.8 / 1.0 | 0 | 0.6 / 0.8 / 1.0 | 1.9e18 / 2.6e18 / 3.2e18 | 0.31 / 0.41 / 0.52 (shapes 0.16–0.89 at 0.8) | 5.4 / 7.1 / 8.9 | 4.8 / 6.4 / 8.1 | 0.002–0.003 |
+| SHERIFS, Le2010 | 0.6 / 0.8 / 1.0 | 0.42 | 0.35 / 0.46 / 0.58 | 0.85e18 / 1.13e18 / 1.41e18 | 0.077 / 0.102 / 0.127 | 1.32 / 1.76 / 2.19 | 1.20 / 1.59 / 1.98 | 0.03 / 0.04 / 0.05 |
+| SHERIFS, WC1994 | 0.6 / 0.8 / 1.0 | 0.46 | 0.33 / 0.43 / 0.54 | 0.81e18 / 1.07e18 / 1.35e18 | 0.066 / 0.087 / 0.109 | 1.13 / 1.49 / 1.88 | 1.02 / 1.35 / 1.70 | 0.04 / 0.05 / 0.07 |
+| SHERIFS, HB08 | 0.6 / 0.8 / 1.0 | 0.47 | 0.32 / 0.43 / 0.53 | 0.79e18 / 1.07e18 / 1.32e18 | 0.052 / 0.069 / 0.085 | 0.89 / 1.19 / 1.47 | 0.80 / 1.07 / 1.33 | 0.08 / 0.11 / 0.13 |
+| inversion, three laws | any | 0.57 / 0.68 / 0.74 | 0.26 | 0.63e18 | 0.042–0.044 | 0.73–0.75 (the fit from 6.1; 1.00 with the 6.0 bin of the background) | 0.66–0.68 | 0.03 |
+
+The ψ at which N(≥ 6) meets the fit (N(≥ 6) is linear in ψ for single faults, and a straight line through the three ψ for SHERIFS), with the interval from the 16–84 % bounds of the observed count, and the c that goes with it (`coupling_fit.csv`):
+
+| method | ψ at the fit (interval) | c | ψ at the observed count (interval) | c |
+|---|---|---|---|---|
+| single faults | 0.11 (0.06–0.20) | 0.11 | 0.12 (0.06–0.23) | 0.12 |
+| SHERIFS, Le2010 | 0.45 (0.23–0.83) | 0.26 | 0.50 (0.25–0.92) | 0.29 |
+| SHERIFS, WC1994 | 0.53 (0.27–0.97) | 0.29 | 0.59 (0.30–1.08) | 0.32 |
+| SHERIFS, HB08 | 0.68 (0.34–1.24) | 0.36 | 0.75 (0.38–1.37) | 0.40 |
+| inversion | c set by the fit: 0.26 | 0.26 | | |
+
+Reading. (1) Single faults need ψ 0.11 to sit on the fit: the single-fault model spends the whole budget in a GR shape on each trace, so its N(≥ 6) is the budget's, seven times the catalogue at ψ 0.8. (2) SHERIFS at the fit has c 0.26–0.36, and at Le2010 exactly the inversion's 0.26: the share of the slip rate the catalogue supports is a property of the region (the fit's moment over the budget's), not of the method; the methods differ in how much of ψ they leave unspent on the way (SHERIFS 0.42–0.47 whatever ψ, the inversion whatever is needed). (3) The observed count is 3.8 weighted events, so its interval is wide: ψ 0.25–0.92 for SHERIFS at Le2010, which does not exclude the branch set 0.6–1.0; it does exclude the single-fault model at every ψ above 0.23. (4) P(≥ 7.7 since 1830) is 0.03–0.13 for SHERIFS and the inversion, 0.002 for single faults (no trace reaches 7.7).
+
+**The completeness counter-argument (addendum).** On the margin table (Mw 6.0 from 1964, 7.0 from 1905, 7.5 from 1830, 8.5 from 1550) the region holds 5.42 weighted events, 0.0699 / yr: the longer record lifts the rate by 9 % over the crustal table (0.0643) and puts it 1.20 above the fit. The events (`lofs_events_m6.csv`): 1927 Mw 7.0 (ISC-GEM, depth assigned, complete from 1905), 1960 Mw 7.7 (Aysén, a6, from 1830), 1965 Mw 6.2 (ISC-GEM, measured 25 km, the one event the longer table adds at Mw 6), 1991 Mw 6.0 (ISC), 2007 Mw 6.1 and 6.2 (GCMT, the Aysén sequence); all with class weight 1. The ψ fitted to the longer record is 0.135 for single faults and 0.55–0.82 for SHERIFS (c 0.31–0.43). So a longer record moves the fitted coupling by a tenth, not by the factor of three to seven the single-fault and SHERIFS budgets need: "the bump exists because Mw 6 events of the last century are missing" would need some fifteen Mw ≥ 6 events missing since 1964 in a region where ISC-GEM and the CSN catalogue reach Mw 6 from 1964, and the record shows none.
+
+### Part C: where the unspent slip comes from (trial, not used)
+From cr-20 (`cr-20_unspent.png`, left): the unspent share of the LOFS traces is 0.40 (Le2010), 0.42–0.43 (WC1994), 0.44 (HB08) at every ψ, flat to a hundredth; the 22 other faults leave 0.64–0.79. So ψ moves the level, not the share, as Pablo expected. Per trace (reference branch, mean of five runs; middle panel): the fourteen 0.5 mm/yr traces spend everything (median unspent 0.00, a few 0.4–0.6); the 34 traces at 3 mm/yr leave 0 to 0.97, median 0.48; within them the unspent share falls with the number of scenarios the trace takes part in (correlation −0.65; −0.62 with the largest quarter of the scenarios; −0.39 with length). The shared-rate run (one arc rate of 3 mm/yr shared among the strands that cross each latitude, the traces scaled by the mean factor along their span: the summed rate of the 48 traces 109 → 61 mm/yr, the budget 87 → 49 mm/yr summed; `cr-20_shared_rate.csv`): unspent 0.40 → 0.34 (the 22: 0.64 → 0.56), N(≥ 6) 0.0896 → 0.0625 (1.54 → 1.08 of the fit), N(≥ 7) 0.0074 → 0.0057, top 7.7 in both, the five runs within 3 %.
+
+Three lines. (1) The unspent share is set by the rupture set and the relative rates: a trace spends its budget when the scenarios it joins can carry it; the slow traces always can (0.5 mm/yr against a target shared by all), the fast traces that join few scenarios cannot, and sharing the arc rate halves the budget but leaves 0.34 unspent because the same traces still join few scenarios. (2) The target shape (the regional GR with the SHERIFS target rule) sets the level the system can reach, so it sets how much of the fast traces' budget is excess, and ψ scales budget and excess together. (3) What the data cannot separate: whether the 0.34–0.40 is aseismic slip, a slip rate too high on the traces that join few scenarios, or ruptures the set does not hold (longer jumps, more strands); the count observed (3.8 events) cannot tell the shared-rate run (1.08 of the fit) from the reference (1.54) at the 16–84 % level. The shared rate is a slip-rate change (Q-23, with the co-authors), so no question is put to Pablo from this part; its result (SHERIFS on the fit without a coupling fix) goes to the co-authors through Requests.
+
+### Decisions with Pablo (in his words)
+- (1 Dec) "Start with part D if you want the tree out first; parts A to C can follow." Done in that order: D built first, then A and B in the same run, C as a trial.
+
+### Defaults taken
+- The tree's sets carry `applies` as before, now also a method name (`psi` applies to `sherifs`), and an `under` field for the readers; the `rates` set is gone from the tree (one option, full) and `tree.json` records `background_rates: full` under `fixed`; the `rates_declustered` tornado row stays on the SHERIFS reference.
+- The inversion at ψ 0.6 and 1.0 is still solved (cached from cr-20) for the Part A table; only ψ 0.8 enters the tree and the tornado.
+- The ψ fitted in Part A is linear through the three ψ of each method (exact for single faults; SHERIFS and the inversion are straight to a per cent); the interval is the 16–84 % Poisson interval of the weighted count (3.8 events), chi-square bounds.
+- Part B row 2 takes the ψ fitted to the regional fit (0.11); the ψ fitted to the observed count since 1976 (0.12) is in `coupling_fit.csv` and within a hundredth. Rows 2 and 4 are not the same number (0.11 against 0.26), so both are kept; row 3 is 0.46.
+- The single-fault files at a coupling are the ψ 0.8 files scaled by c / 0.8 (a single-fault MFD is linear in its moment), named `cr_seg_A_c<ccc>_t20_<shape>_fpad00.xml`.
+- Part A's "Fagnano where it applies": the Magallanes–Fagnano system runs on its own SHERIFS target and does not enter the Liquiñe–Ofqui region's coupling; its unspent share is in `mf_branches.csv` (`fagnano_slip_left`) as before.
+- Part C's shared rate: the factor min(1, 3 / summed rate of the traces crossing a latitude), a trace scaled by the mean of its factors along its span (samples every 0.01°); the 22 other faults unchanged; one branch (reference law), five SHERIFS runs averaged as the model does.
+- The spatial pattern of the build: nearest neighbour (D-STA-13 names it for the crustal class).
+
+### Questions for Pablo
+- None of the science kind arose: the shared-rate run does not remove most of the unspent slip (0.40 → 0.34), and the rate it changes is the co-authors' question (Q-23).
+
+### Requests for other sessions
+- HAZ: **the crustal model is `runs/crustal/cr-21/`** (1 Dec): `nrml/tree.json` (12 paths; every path lists its background, its fault file and its sections file; section ids unique across the files, so the tree runs as one job), `nrml/tornado.json` (26 rows: the 23 of cr-20 and `single_fitted`, `single_as_sherifs`, `single_as_u3`, each six files at weight 1/6 with the segmented background); every string within latin-1. The reading of Part B at Pucón, Hornopirén and Puerto Aysén: `segmented` (ψ 0.8) against the reference is linkage plus budget; `single_as_sherifs` (c 0.46) against the reference is linkage alone at equal coupling; `single_as_u3` (c 0.26) against `method_u3` likewise; `single_fitted` (c 0.11) is the single-fault model on the catalogue.
+- Co-authors (through Pablo, Q-23): the shared-rate SHERIFS run (`trials/sherifs_shared_rate/`): one arc rate shared among the strands brings SHERIFS from 1.54 to 1.08 of the fit with no coupling fix and leaves 0.34 unspent; the slip rate per trace is the quantity that decides it.
+- Orchestrator: the three words of the brief (ψ, unspent, c) as used in `tables/coupling.csv` for the method text; D-CR-14 superseded by the cr-21 tree.
+
+### Learnings (proposed lines)
+- The effective coupling at which a fault model meets the catalogue is a property of the region (the fit's moment over the budget's, 0.26 on the Liquiñe–Ofqui), not of the method: SHERIFS fitted to the fit lands on the inversion's c; the methods differ in what they leave unspent on the way.
+- With four observed events the count's 16–84 % interval spans a factor of 3.5 in rate: it excludes the single-fault model at ψ above 0.23 and nothing inside the SHERIFS ψ set.
+- SHERIFS's unspent share does not move with ψ (budget and target scale together); it sits on the traces that join few scenarios, and halving the budget by sharing the arc rate leaves 0.34 of it unspent.
+
+### Left to do
+- Nothing of the brief is open: cr-21 built and checked, Parts A to D done, the HAZ line written. Open elsewhere: the co-authors' Q-23 (the shared-rate result in Requests), the pruned source run when its brief comes.
+
+## Brief CR_03 (1 Dec): the arc slip rate partitioned across all faults, by orientation
+
+**Kind:** trial for the fault analysis of the paper, in `trials/slip_partition/`. Nothing in `cr-21` or in the tree changes. It can run unattended: where something is ambiguous, run both readings as rows and say so; no question to Pablo unless a result would change the model.
+
+**Why (Pablo, 1 Dec):** the shared-rate trial of CR_02 capped the plain sum of the slip rates of the 48 system traces at each latitude and cut every trace by the same factor. Two things are missing. The secondary traces and the faults off the system also take part of the margin-parallel slip, so the sharing runs across all faults. And orientation matters: an oblique or dip-slip fault takes less margin-parallel motion than a parallel strike-slip one.
+
+**Read first:** `orchestration/DECISIONS.md` (D-CR-07, D-CR-08, D-CR-12, D-CR-19); `orchestration/PLAN.md`, "Crustal fault analysis"; `trials/sherifs_shared_rate/unspent.py` (`shared`) and `trials/partition/latitude.py`; `data/raw/faults/` README and the database-A fields.
+
+**Step 0, the inputs, before any run (one table, `faults_orientation.csv`):** for every database-A fault of the Liquiñe–Ofqui region (the 48 traces and the 22 others): strike (from the trace), dip, rake, slip rate, and for each of dip, rake and slip rate whether it is a measured value, a class value or a default (D-CR-08). Say what the slip rate of the database is: net slip, horizontal slip, or the strike-slip component only (from the database documentation; if it does not say, say so and carry both readings, net slip and strike-slip component, through the steps below).
+
+**Step 1, the margin-parallel rate of each fault.** Transects across the arc every 0.1° from 37° to 47° S, normal to the margin (the local strike of the Nazca trench in `data/raw`; say what you took). For a fault crossed by a transect, with slip rate s, rake λ, dip δ and angle θ between its local strike and the margin:
+
+v = s (cos λ cos θ + sin λ cos δ sin θ)
+
+with one sign convention, stated, in which dextral margin-parallel motion is positive. Keep the sign: list any fault that takes motion the other way. Dip enters through the horizontal part of the dip-slip component; it drops out only for pure strike-slip or a fault parallel to the margin.
+
+**Step 2, the profile.** The sum of v over the faults on each transect, against latitude: all faults, and the system's traces alone. Draw it against the arc totals to compare with: 3 mm/yr (the database class rate), 6.5 mm/yr (the GPS sliver rate quoted in psha_chile8 `model/faults/REPORT_D16.md`, not read), and the published geological rates quoted there (not read), marked as such.
+
+**Step 3, the sharing.** On each transect the factor f = min(1, V / Σ v) for an arc total V; a fault takes the mean of its factors along its span and its slip rate is multiplied by it. Two totals: V = 3 and V = 6.5 mm/yr. Report the summed budget before and after, and the factor per fault.
+
+**Step 4, SHERIFS and the inversion on the partitioned rates.** The reference branch (ψ 0.8, Le2010, 15 km, jump 15 km with the Coulomb filter, the 22 inside), mean of five runs, for each V (and each reading of the slip rate, if two): unspent share, N(Mw ≥ 6) against the regional fit, N(Mw ≥ 7), top magnitude, effective coupling, next to the reference and to the rough trial of CR_02 (1.54 and 1.08 of the fit, unspent 0.40 and 0.34). For the inversion, the implied coupling (moment of the target over the moment of the budget) under each. Before the SHERIFS runs: say how long, start in the background with a log.
+
+**Report (short):** `faults_orientation.csv`, the profile figure, one table of Step 4, and three lines: how much of the budget the orientation removes on its own, whether the partitioned model meets the catalogue without a coupling fix, and what rests on defaults (dips, rakes, the meaning of the slip rate). Trial, not used.
+
+**Out of scope:** any change to `cr-21`, to the tree or to the slip rates of the model (Q-23 is with the co-authors); a slip distribution from the BEM model (noted in PLAN, not here).
+
+**Report:** below this brief, with the headings of CLAUDE.md. Last chat line: "Report written to `orchestration/CR.md`."
+
+## Report CR_03 (1 Dec; trial, not used)
+
+### Done
+- `trials/slip_partition/partition.py` (steps 0–4; `--run` for step 4): `faults_orientation.csv`, `crossings.csv`, `profile.csv`, `profile.png`, `sharing_factors.csv`, `step4.csv`, the SHERIFS runs of the four partitioned cases in `trials/slip_partition/<case>/sherifs/` (log `sherifs.log`), `partition.log`.
+
+### Outputs (run ids, paths)
+- No run; nothing in `cr-21` or the tree changed.
+
+### Figures to look at (paths, and what to compare with)
+- `trials/slip_partition/profile.png`: left, the margin-parallel rate summed over the faults each transect crosses (all faults, net-slip and strike-slip readings; the system's traces alone) against the plain sum of the CR_02 rule, the class rate 3, the GPS sliver rate 6.5 and the published geological rates (all marked not read); right, the sharing factor per transect for V = 3 and 6.5 mm/yr.
+
+### Step 0, the inputs (`faults_orientation.csv`)
+70 faults: the 48 traces of the system and the 22 others of the region, database A. Dip: 65 from the release's dip text ("90."), 5 the class value ">60" taken as 72° (D-CR-08); none measured. Rake: all from the kinematic class of the release (dextral 180°: 33 faults; dextral-normal −135°: 16; sinistral-reverse 45°: 21), none measured. Slip rate: all 70 class values (0.1–1 → 0.5 mm/yr: 36; 1–5 → 3.0: 34), none measured. The strike from the trace (the traces ordered so the fault dips to their right). The meaning of the slip rate: the release gives `slip_rate` as the preferred value of an activity class (psha_chile8 `FIELDS.md`); neither the class definition nor santibanez_2019 / costa_2020 (searched, not read in full) says whether it is net slip, horizontal slip or the strike-slip component, so both readings are carried: A, net slip; B, the strike-slip component (net = s / |cos λ|: × 1.41 for the oblique classes, × 1 for the dextral).
+
+### Step 1, the margin-parallel rate
+Transects every 0.1° from 37° to 47° S (the sharing factors from transects every 0.01°, so that no trace falls between two), each through the arc axis (72.5° W) at its latitude and normal to the local strike of the Nazca trench (`data/raw/trenches/nazca_trench_2026-11-21.shp`, the segment at that latitude; the line ends at 45.85° S and its last segment's strike serves south of it; strikes −13° to 25°, pointing north), 300 km each way. For a fault a transect crosses, with its local strike there: v is the margin-parallel part of the horizontal slip of the west block relative to the east, dextral positive: the horizontal slip vector of the hanging wall u = s (cos λ ŝ − sin λ cos δ n̂) (λ the rake as in the database, ŝ the strike direction, n̂ the normal toward the hanging wall), projected on the margin direction, with the sign of the west block; for a vertical fault this is the brief's s cos λ cos θ, for the five 72° faults it adds the dip-slip term with the sign the geometry gives. Faults that take motion the other way (v < 0): the 18 sinistral-reverse faults a transect crosses (the NW-striking faults, 57° to the margin, 0.5 mm/yr each: v −0.03 to −0.32 mm/yr, −3.8 summed; one of them, CL-017, is a system trace); on the dextral traces (11° to the margin) v is 0.96 of s, on the dextral-normal ones (37°) 0.61. Four faults no transect crosses (Wager 006aaa and Las Raíces south of 47° S or along a transect; Riñihue-Choshuenco 020b and Bío-Bío Aluminé along a transect): they keep their rate. Summed over the 62 crossed faults: slip rate 108.5 mm/yr, margin-parallel 87.2 (A) or 88.7 (B): orientation alone takes 20 % off.
+
+### Step 2, the profile (`profile.csv`, `profile.png`)
+The margin-parallel sum across the arc is 3.0 mm/yr at most latitudes (one dextral trace), up to 13 where the strands stack (38–38.5° S, 39.8° S, 45–45.5° S), and −0.3 where only an NW fault is crossed; the system's traces carry nearly all of it. It sits on the class rate 3 and well under the GPS 6.5 and the geological 12–25 wherever those are quoted; the plain sum of the CR_02 rule runs 0.5–3 mm/yr above it where oblique or NW faults add to the stack.
+
+### Step 3, the sharing (`sharing_factors.csv`)
+Factor f = min(1, V / Σ v) per transect, a fault takes the mean of its factors along its span. V = 3: the summed slip rate of the 70 faults goes from 120.0 to 73.3 mm/yr (A; 72.4 B), the system's 48 from 109.0 to 63.6; factors on the system's traces 0.23–1.0 (median 0.55), on the others 0.35–1.0 (median 1.0); 19 faults unchanged; the 3 mm/yr traces end at 0.68–3.0 (median 1.6). V = 6.5: 120.0 → 106.3 (A), factors 0.49–1.0 on the traces, 46 faults unchanged. Against the CR_02 rule (plain sum over the 48 traces, 109 → 61): the orientation-aware rule removes less, because the stacks of margin-parallel rate are lower than the stacks of plain rate.
+
+### Step 4, SHERIFS and the inversion on the partitioned rates (`step4.csv`; the reference branch, ψ 0.8, Le2010, 15 km, jump 15 km with the Coulomb filter, the 22 inside, mean of five runs; the faults of the region as a whole, so the reference reads 1.79 of the fit here against the 1.54 of CR_02 for the system's traces alone)
+
+| case | budget, ψ × rate summed, mm/yr | unspent (system) | N(≥ 6) | / fit | N(≥ 7) | top | c SHERIFS = ψ (1 − unspent) | c inversion (target moment / budget moment) |
+|---|---|---|---|---|---|---|---|---|
+| reference (cr-20) | 96.0 | 0.42 (0.40) | 0.104 | 1.79 | 0.0074 | 7.7 | 0.46 | 0.32 |
+| CR_02 rough trial (48 traces, plain sum, V 3) | 48.5 system | 0.34 | 0.0625 system | 1.08 system | 0.0057 | 7.7 | 0.53 | — |
+| V 3, net slip (A) | 58.7 | 0.37 (0.34) | 0.081 | 1.40 | 0.0059 | 7.7 | 0.51 | 0.47 |
+| V 3, strike-slip reading (B) | 57.9 | 0.36 (0.33) | 0.082 | 1.41 | 0.0060 | 7.7 | 0.51 | 0.48 |
+| V 6.5 (A) | 85.0 | 0.40 (0.38) | 0.100 | 1.72 | 0.0071 | 7.7 | 0.48 | 0.36 |
+| V 6.5 (B) | 84.0 | 0.41 (0.39) | 0.097 | 1.67 | 0.0069 | 7.7 | 0.47 | 0.36 |
+
+The five runs of each case lie within 3 % of each other. The two readings of the slip rate differ by 1–2 % in every column.
+
+### Three lines
+- Orientation on its own removes 20 % of the budget (108.5 → 87.2 mm/yr summed over the crossed faults): the dextral traces lose 4 %, the dextral-normal ones 39 %, and the NW sinistral-reverse faults turn to −0.42 of their rate; sharing at V = 3 then removes 39 % of the whole (120 → 73).
+- The partitioned model does not meet the catalogue without a coupling fix: 1.40 of the fit at V = 3 (unspent 0.37), 1.7 at V = 6.5 (0.40), against 1.79 for the reference; the inversion's implied coupling rises from 0.32 to 0.47 at V = 3, so a third of the slip still has no earthquakes to go to. The rough CR_02 rule reached 1.08 only because it cut the stacked traces harder than the margin-parallel budget warrants.
+- Everything rests on class values and defaults: every dip (65 from a "90." text, 5 a class value), every rake (three kinematic classes), every slip rate (two classes), and the meaning of the slip rate (unknown; the two readings differ by 1–2 %); the trench strike south of 45.85° S is extrapolated. No result changes the model; no question for Pablo.
+
+### Decisions with Pablo (in his words)
+- None asked; the brief ran unattended.
+
+### Defaults taken
+- The transects pass through the arc axis at 72.5° W at their latitude (a transect anchored at the trench crosses the arc 0.4° further south, which mislabels the profile); the brief's 0.1° spacing for the profile and the table, 0.01° for the sharing factors.
+- The sign convention: dextral positive, the dip-slip term with the sign of the geometry (the hanging wall on the right of the trace), rather than a sign fixed by hand; for the 65 vertical faults the two agree with the brief's formula.
+- Faults no transect crosses keep their rate (factor 1); faults outside 37–47° S likewise.
+- Reading B's net slip is s / |cos λ| with |cos λ| floored at 0.1 (no fault reaches the floor).
+- Step 4 counts the faults of the region as a whole (system plus the 22), as `coupling.csv` does, so the reference reads 1.79 of the fit; the system alone is the 1.54 of CR_02.
+- The inversion's implied coupling in Step 4 is computed from the moments (target rows from Mw 6.1, the budget of the subsections at ψ 0.8), not from a new solve.
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- Co-authors (Q-23, through Pablo): the partitioned rates leave SHERIFS at 1.4 of the fit at V = 3 mm/yr; the sharing cuts the 3 mm/yr traces to 0.7–3.0 mm/yr (median 1.6), which is what a per-strand slip-rate decision would have to replace.
+
+### Learnings (proposed lines)
+- The margin-parallel budget of the Liquiñe–Ofqui region is 0.80 of the plain sum of its slip rates: the dextral traces lie within 11° of the margin and lose nothing, the oblique classes lose 40 % and the NW sinistral faults take motion the other way.
+- A sharing rule on the margin-parallel rate removes less budget than the plain-sum rule (120 → 73 against 109 → 61), so the shared-rate result of CR_02 (1.08 of the fit) was an artefact of the cruder rule; with orientation the system stays at 1.4 of the fit.
+
+### Left to do
+- Nothing of the brief; the BEM slip distribution stays in PLAN.
+
+
+## Brief CR_04 (6 Dec): the crustal sources on the updated base
+
+**Start after STATS_09 is reported.**
+
+**Read first:** `orchestration/DECISIONS.md` (first block; D-LT-09, crustal); Report STATS_09 (the crustal units; the base update moves about 17 weighted events of Mw ≥ 4.5 from the Antarctic interface to crustal, south of 45.8° S: forearc and Patagonia).
+
+**Tasks.**
+1. `cr-21` rebuilt on `stats-13` as `runs/crustal/cr-22`, nothing else changed; add the catalogue row for the ± 20 km band (`stats-15`) beside `nll` (`stats-14`).
+2. Against `cr-21`: per class N(≥ 5), N(≥ 6), b, Mmax, and the regional units; say whether any moves outside its bootstrap spread. If none does, HAZ reuses the crustal tornado rows of `haz-02` / `haz-03` (D-LT-09) and runs only the tree.
+
+**Report:** below this brief. Last chat line: "Report written to `orchestration/CR.md`."
+
+## Report CR_04 (6 Dec)
+
+### Done
+- Task 1: `runs/crustal/cr-22`, cr-21 rebuilt on `stats-13` / `cat-27` (every setting of cr-21 kept; the SHERIFS runs and the inversion solved anew, because the fits they target moved), with two catalogue tornado rows, `cat_nll` (`cat-29` / `stats-14`) and `cat_band20` (`cat-30` / `stats-15`), built by a new `--cat` step of the crustal build. Checks: 22 figures, parse check (133 files, 532 903 sources, none missing, max relative dN 6.2e-5, m_top equal), 29 tests, section ids unique (777), no character beyond latin-1, the one-site job of the reference row (calc 770, 0.40 g at Puerto Aysén, as cr-21), tree weights 1.
+- Task 2: the comparison below, from `stats-13` against `stats-11` (the fits the crustal sources read) and from the two runs' tables.
+
+### Outputs (run ids, paths)
+- `runs/crustal/cr-22/`: cr-21 on `stats-13` / `cat-27`: 12 tree paths, 28 tornado rows (the 26 of cr-21 plus `cat_nll` and `cat_band20`), 133 files; `cat_nll/` and `cat_band20/` (each: patterns, class fits, the SHERIFS runs of the reference path, `tables/rates.csv`, `tables/mf_reference.csv`); `tables/coupling*.csv` as in cr-21. Logs `runs/crustal/cr-22_cat_nll.log`, `cr-22_cat_band20.log`, `cr-22_cat_*_sherifs.log`, `cr-22.log` (the main build run twice: the first pass left the catalogue rows' fault files without their sections entry in the manifest, which the parse check needs; fixed in `build.py`, `run.yaml` removed and the build rerun on its cached runs), `cr-22_figs.log`, `cr-22_oqcheck.log`, `cr-22_tests.log`, `cr-22_oq.log` (calc 770).
+
+### Figures to look at (paths, and what to compare with)
+- `cr-22/figs/` against `cr-21/figs/` (the same 22): `lofs_model.png`, `coupling.png`, `join_A.png` move by the per cents of the table below; nothing to look at beyond the Patagonia background (+18 % at Mw ≥ 5 in `mfds.png` / `join_A.png`).
+
+### Task 2: cr-22 against cr-21, per class and regional unit (`stats-13` against `stats-11`, tapered fits; the spread is the bootstrap 16–84 % of `stats-13`)
+
+| unit | events | b (sd) | Mmax | N(≥ 5) | spread | N(≥ 6) | spread | outside the spread |
+|---|---|---|---|---|---|---|---|---|
+| crustal (all classes) | 1130 → 1139 | 1.019 → 1.022 (0.075) | 7.9 | 7.02 → 7.08 (+0.8 %) | 5.97–8.31 | 0.670 → 0.672 (+0.2 %) | 0.44–0.97 | no |
+| forearc | 897 → 899 | 1.033 → 1.036 (0.078) | 7.3 | 3.42 → 3.44 (+0.6 %) | 2.79–4.12 | 0.311 → 0.311 | 0.20–0.44 | no |
+| arc | 90 → 91 | 1.083 → 1.094 (0.143) | 7.7 | 1.58 → 1.59 (+0.5 %) | 1.19–2.02 | 0.130 → 0.128 (−2.0 %) | 0.06–0.21 | no |
+| backarc | 132 → 132 | 0.949 (0.240) | 7.7 | 1.88 (0.0 %) | 1.15–2.91 | 0.210 | 0.04–0.49 | no |
+| Patagonia (the crustal b) | 9 → 15 | 1.019 → 1.022 | 7.9 | 0.169 → 0.200 (+18 %) | 0.10–0.31 | 0.0162 → 0.0190 (+17 %) | 0.009–0.031 | no |
+| arc south of 38° S (Liquiñe–Ofqui region) | 37 → 38 | 1.083 → 1.094 (0.143) | 7.7 | 0.707 → 0.714 (+1.0 %) | 0.41–1.09 | 0.0581 → 0.0573 (−1.4 %) | 0.024–0.103 | no |
+| forearc inland | 252 → 253 | 1.033 → 1.036 (0.078) | 7.3 | 1.528 → 1.529 (0.0 %) | 1.23–1.87 | 0.139 → 0.138 (−0.6 %) | 0.093–0.193 | no |
+
+No class or regional unit moves outside its bootstrap spread; no b moves by more than a fifth of its standard deviation; no Mmax or corner magnitude moves. Patagonia gains six events (+18 % at Mw ≥ 5) from the Antarctic plane class, the one change the base update made to the crustal side, and stays well inside its spread. So by D-LT-09 HAZ reuses the crustal tornado rows of `haz-02` / `haz-03` and runs only the tree (and the two catalogue rows, which are new).
+
+At the run level (cr-22 against cr-21): the class totals of the model (background and faults, multi-fault tree mean) move by at most 1.3 % at Mw ≥ 5 and 2 % at Mw ≥ 6 in every region but Patagonia (+11 % at Mw ≥ 5 from its background, +1 % at Mw ≥ 6, where the Magallanes–Fagnano source carries the rate). The 21 fault branches: N(≥ 6) of the Liquiñe–Ofqui region −2 to +4 %, N(≥ 7) −4 to +2 %, top magnitudes unchanged, unspent slip −3 to +3 %, the inversion's implied coupling −3 % (0.321 → 0.311 on the reference branch: its target fit fell 1.4 %); the SHERIFS reference branch 1.76 → 1.85 of the fit (0.0896 → 0.0933 / yr against a fit of 0.0581 → 0.0573; the five SHERIFS runs of a branch differ by 3 % among themselves). The fitted couplings of CR_02: single faults ψ 0.112 → 0.110, SHERIFS 0.451 → 0.434 at Le2010 (c 0.260 → 0.253). The two catalogue rows, the SHERIFS reference path rebuilt on each twin: `cat_nll` 1.86 of its fit (b 1.093, unspent 0.39), `cat_band20` 1.85 (b 1.090, unspent 0.39), against 1.85 on the reference base: the catalogue variants do not move the crustal side.
+
+### Decisions with Pablo (in his words)
+- None; the brief ran as written.
+
+### Defaults taken
+- The catalogue rows are the reference path rebuilt on the twin base (patterns, class fits, the single faults' b, the SHERIFS reference branch with the 22 inside and Fagnano, the background joined with that branch's fault classes), as the in-slab stage builds its `nll` row; the inversion is not rebuilt for a row (the reference method is SHERIFS). Built in `cr-22/cat_<row>/` by `python -m psha9.crustal.build --cat <row>` before the main build, their files in `nrml/` with the suffix `_cat_<row>`, their rates in the parse-check manifest. `crustal.yaml` `catalogues`, `model.yaml` `tornado.cat`.
+- The sections file of the multi-fault system is shared by the rows (the geometry does not depend on the base).
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- HAZ: **the crustal model is `runs/crustal/cr-22/`** (6 Dec; `nrml/tree.json`, 12 paths; `nrml/tornado.json`, 28 rows). By D-LT-09 the crustal tornado rows of `haz-02` / `haz-03` are reused and the tree is run on cr-22; the two catalogue rows `cat_nll` and `cat_band20` are new (each one branch: its background, fault file and the shared sections file) and go with the catalogue rows of the other families. The reading of the catalogue rows on the crustal side: the twins change the Liquiñe–Ofqui fit by less than 2 % and the SHERIFS reference by less than 1 %, so their hazard effect is the background's.
+
+### Learnings (proposed lines)
+- The base update of 6 Dec moves the crustal fits by at most 2 % at Mw ≥ 6 (Patagonia +17 %, inside its spread); the crustal sources are rebuilt for consistency, not because a number asked for it.
+
+### Left to do
+- Nothing of the brief. cr-21 stays the record of CR_02's tables on the old base; `cr-22` carries the same tables on the new one.
+
+## Report METHODS_02 (6 Dec)
+
+### Done
+- `docs/methods/CRUSTAL.md` written (new): the method of `cr-22` in plain text (background classes and fits, the pattern, nodal planes, the fault databases and their properties, single-fault sources, the multi-fault system with SHERIFS and the inversion, the join, the coupling analysis as analysis, the tree and the 28 tornado rows, the checks), 7 flags, a table of 40 rules in review order (21 not Pablo's, 19 his), the 23 dropped paths of the crustal area pointed to `TRIED_AND_DROPPED.md`, an empty review section. `SHERIFS_setup.md` kept and linked. No code, config, data or run changed.
+
+### Flags found
+- Description and code: D-CR-02 still calls the pattern a branch (D-LT-08 fixes it at nearest neighbour; `cr-22` has no pattern set); D-CR-12's "a rupture is dropped only for an unreasonable length" has no code (no cap, no length rule); D-CR-18's declustered target and "0.22 declustered" are stale since D-STA-07; D-CR-03 does not name the kernel exponent (1.5 in the crustal code, 2.0 in-slab) and in `cr-22` the split test picks the floor n = 5 for every class.
+- Numbers: D-CR-18's implied coupling 0.26 is 0.25 on `stats-13`; D-CR-19's numbers are `cr-21`'s (inside rounding on `cr-22`); D-CR-11's "0.9–2.2 of the fit" is 0.93–2.31; D-CR-12's unspent "0.40–0.44 / 0.05–0.11" is 0.39–0.44 / 0.05–0.10.
+- Citations without a row or not read: Leonard 2014, Wells and Coppersmith 1994, Hanks and Bakun 2008, Page et al. 2014 (PDF in `refs/`), WGCEP 2008 (PDF in `refs/`), Mendoza et al. 2015, Helmstetter et al. 2007, Frohlich 1992, Zaliapin and Ben-Zion 2013, Maldonado et al. 2021, Santibáñez et al. 2019 and Costa et al. 2020 (not read in full), Danciu et al. 2021 and Petersen et al. 2024 (not read for the join forms), the three published Liquiñe–Ofqui rates and Biasi and Wesnousky 2016 (not read).
+
+### Requests for other sessions
+- REFERENCES.md: rows for Leonard 2014, Wells and Coppersmith 1994, Hanks and Bakun 2008, Mendoza et al. 2015, Zaliapin and Ben-Zion 2013, and the two requested earlier (page_2014, ucerf2_2007).
+- Orchestrator: the four stale clauses of DECISIONS (flags 1–3 and the exponent of D-CR-03) when the notes are reviewed.
+
+### Left to do
+- The review of the note with Pablo (the second step of the brief).

@@ -1,8 +1,8 @@
 # alternative catalogue, a tornado row (Pablo, 26-27 Nov): Potin depths and depth errors from the NonLinLoc
-# relocation (trials/depth_error/nonlinloc, pass p4); everything else as catalog.yaml (the final recipe, cat-22 / cat-23).
+# relocation (trials/depth_error/nonlinloc, pass p4); everything else as catalog.yaml (the final recipe, cat-26 / cat-27; first on cat-22 / cat-23 as cat-24 / cat-25).
 # Not the model catalogue. Run with PSHA9_CATALOG_ALT=catalog_nll.yaml (cat-19 / cat-21 were the same on the code of cat-20)
-run: cat-24
+run: cat-28
 frozen_events: {potin: "2026-11-26"}
 classify:
-  run: cat-25
-  catalog: runs/catalog/cat-24
+  run: cat-29
+  catalog: runs/catalog/cat-28

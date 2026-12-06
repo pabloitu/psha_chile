@@ -1,3 +1,4 @@
+# APPLIED in catalog.yaml from cat-27 (CAT_09, 6 Dec): kept as the record of CAT_08; do not run (its run id is taken).
 # Antarctic interface classified against a plane (brief CAT_08, 29 Nov): prepared for the next base update, not the
 # model catalogue. Run with PSHA9_CATALOG_ALT=catalog_antarctic.yaml. The plane is the slab top south of the Nazca
 # interface, so the rules of D-CLS-03, 04, 06 apply to it; the position rule (width, z, rake) goes away.

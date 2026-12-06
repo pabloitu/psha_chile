@@ -32,10 +32,17 @@ def point(i, lon, lat, usd, lsd, hypo, trt, mfd_xml, msr, aspect, npd):
             "</hypoDepthDist></pointSource>\n")
 
 
+def lat1(name):
+    """A name OpenQuake can size: no XML specials, every character within latin-1 (the en dash a hyphen; OpenQuake
+    3.26.2 recurses without end on a string with a character beyond it)."""
+    s = str(name).replace("–", "-").replace("—", "-").replace("≥", ">=").replace("ψ", "psi")
+    return "".join(ch for ch in s if ch not in '<>&"' and ord(ch) < 256)
+
+
 def simple_fault(i, name, trace, usd, lsd, dip, rake, trt, mfd_xml, msr, aspect):
     """trace: [(lon, lat), ...] with the fault dipping to its right."""
     pos = " ".join(f"{x:.5f} {y:.5f}" for x, y in trace)
-    nm = "".join(ch for ch in str(name) if ch not in '<>&"')
+    nm = lat1(name)
     return (f'<simpleFaultSource id="{i}" name="{nm}" tectonicRegion="{trt}"><simpleFaultGeometry><gml:LineString>'
             f"<gml:posList>{pos}</gml:posList></gml:LineString><dip>{dip:.1f}</dip><upperSeismoDepth>{usd:.1f}"
             f"</upperSeismoDepth><lowerSeismoDepth>{lsd:.1f}</lowerSeismoDepth></simpleFaultGeometry><magScaleRel>{msr}"
@@ -46,10 +53,10 @@ def model(path, name, srcs, itime=None, trt="Active Shallow Crust"):
     """Source model; with itime (sources with occurrence probabilities) NRML 0.5 with one source group, which carries
     the investigation time OpenQuake checks against the job."""
     if not itime:
-        write(path, HEAD + f'<sourceModel name="{name}">\n' + "".join(srcs) + "</sourceModel>\n</nrml>\n")
+        write(path, HEAD + f'<sourceModel name="{lat1(name)}">\n' + "".join(srcs) + "</sourceModel>\n</nrml>\n")
         return
     h = HEAD.replace("nrml/0.4", "nrml/0.5")
-    write(path, h + f'<sourceModel name="{name}" investigation_time="{itime:.1f}">\n<sourceGroup name="{trt}" '
+    write(path, h + f'<sourceModel name="{lat1(name)}" investigation_time="{itime:.1f}">\n<sourceGroup name="{trt}" '
           f'tectonicRegion="{trt}">\n' + "".join(srcs) + "</sourceGroup>\n</sourceModel>\n</nrml>\n")
 
 
@@ -76,7 +83,7 @@ def sections(path, name, secs):
         ps = "".join("<planarSurface>" + "".join(f'<{k} lon="{p[0]:.5f}" lat="{p[1]:.5f}" depth="{p[2]:.3f}"/>'
                                                  for k, p in zip(tag, q)) + "</planarSurface>" for q in pl)
         s.append(f'<section id="{i}">{ps}</section>\n')
-    write(path, HEAD.replace("nrml/0.4", "nrml/0.5") + f'<geometryModel name="{name}">\n' + "".join(s) + "</geometryModel>\n</nrml>\n")
+    write(path, HEAD.replace("nrml/0.4", "nrml/0.5") + f'<geometryModel name="{lat1(name)}">\n' + "".join(s) + "</geometryModel>\n</nrml>\n")
 
 
 def multi_fault(i, name, trt, rups):
@@ -87,7 +94,7 @@ def multi_fault(i, name, trt, rups):
         p0 = np.exp(-r)
         s.append(f'<multiPlanesRupture probs_occur="{p0:.10f} {1 - p0:.10e}"><magnitude>{m:.2f}</magnitude>'
                  f'<sectionIndexes indexes="{",".join(idx)}"/><rake>{rake:.1f}</rake></multiPlanesRupture>\n')
-    return f'<multiFaultSource id="{i}" name="{name}" tectonicRegion="{trt}">\n' + "".join(s) + "</multiFaultSource>\n"
+    return f'<multiFaultSource id="{i}" name="{lat1(name)}" tectonicRegion="{trt}">\n' + "".join(s) + "</multiFaultSource>\n"
 
 
 def logic_tree(path, levels, ltid="lt_crustal"):

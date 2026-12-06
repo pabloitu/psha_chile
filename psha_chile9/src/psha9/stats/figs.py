@@ -13,12 +13,13 @@ from scipy import stats
 
 from . import gr as G
 from . import table as TB
-from .run import F, ROOT, S, table_of
+from .run import F, ROOT, S, masters, table_of
 from ..common.plots import CLASS, FAMILY
 
 INK = "0.15"
 CLASSES = S["inslab"]["units"] + S["crustal"]["units"]
 SEGS = ["interface"] + sorted(S["interface"]["series"], key=lambda k: -int(k[3:]))
+MASTER = ["interface"] + [f"master{i}" for i in range(len(S["interface"]["master"]["limits"]) + 1, 0, -1)] if "master" in S["interface"] else []
 SEG_YLIM, CLASS_LIM = (8e-5, 300), dict(y=(2e-4, 300), x=(4.9, 8.35))
 
 
@@ -165,34 +166,37 @@ def fig_classes(out, d, U, T, A, dat):
     save(fig, out / "fmd_classes.png")
 
 
-def fig_segments(out, d, U, T, A, dat):
-    """Interface margin and segments (north to south) with the map of the segment footprints."""
-    nr = -(-(len(SEGS) + 1) // 3)
+def fig_segments(out, d, U, T, A, dat, us=SEGS, file="fmd_interface_segments.png"):
+    """Interface margin and its units (north to south: the segments, or the master units) with the map of their
+    footprints."""
+    nr = -(-(len(us) + 1) // 3)
+    cells = set(range(len(us))) | {3 * nr - 1}
     fig = plt.figure(figsize=(6.9, 2.35 * nr + 0.2))
     gs = matplotlib.gridspec.GridSpec(nr, 3, figure=fig, wspace=0.08, hspace=0.12)
-    for k, u in enumerate(SEGS):
+    for k, u in enumerate(us):
         a = fig.add_subplot(gs[k // 3, k % 3])
-        fmd(a, d, u, U[u], A[u], table_of(U[u], T), (4.9, 9.85), name="Whole margin" if u == "interface" else U[u]["name"].replace("interface, ", ""))
+        nm = U[u]["name"].replace("interface master unit, ", "").replace("interface, ", "")
+        fmd(a, d, u, U[u], A[u], table_of(U[u], T), (4.9, 9.85), name="Whole margin" if u == "interface" else nm)
         a.set(ylim=SEG_YLIM, xticks=[5, 6, 7, 8, 9])
-        a.tick_params(labelleft=not k % 3, labelbottom=k >= len(SEGS) - 2)
+        a.tick_params(labelleft=not k % 3, labelbottom=k + 3 not in cells)
         if not k % 3:
             a.set_ylabel("Annual rate", fontsize=7)
-        if k >= len(SEGS) - 2:
+        if k + 3 not in cells:
             a.set_xlabel(r"$M_\mathrm{w}$", fontsize=7)
     sub = gs[nr - 1, 2].subgridspec(1, 2, width_ratios=[1.25, 1], wspace=0.05)
     m = fig.add_subplot(sub[1])
     m.set_facecolor("none")
     m.grid(False)
-    fp = shapes(dat, "interface_footprints", "segment")
-    outlines(m, [(["#9dc3e0", "#5b9bd5"][i % 2], fp[u]) for i, u in enumerate(SEGS[1:])], [-77.5, -68.5, -46.5, -15.0])
-    for u in SEGS[1:]:
+    fp = shapes(dat, "interface_footprints", "segment") if us is SEGS else {u: v["footprint"] for u, v in masters(dat).items()}
+    outlines(m, [(["#9dc3e0", "#5b9bd5"][i % 2], fp[u]) for i, u in enumerate(us[1:])], [-77.5, -68.5, -46.5, -15.0])
+    for u in us[1:]:
         c = fp[u].representative_point()
-        m.text(-68.8, c.y, u[3:], fontsize=5, va="center", ha="right", color="0.25")
+        m.text(-68.8, c.y, u.removeprefix("seg").removeprefix("master"), fontsize=5, va="center", ha="right", color="0.25")
     lg = fig.add_subplot(sub[0])
     lg.axis("off")
     h, l, kw = handles(U["interface"])
     lg.legend(h, l, loc="lower left", fontsize=6, frameon=False, handlelength=2.8, borderaxespad=0.0, **kw)
-    save(fig, out / "fmd_interface_segments.png")
+    save(fig, out / file)
 
 
 def fig_check(out, U, x):
@@ -367,6 +371,8 @@ def run(out, d, U, te, T, mcs, Fs, x, fl, nodes, ck, dat):
     A = Fs["taper"][0]
     fig_classes(out, d, U, T, A, dat)
     fig_segments(out, d, U, T, A, dat)
+    if MASTER:
+        fig_segments(out, d, U, T, A, dat, MASTER, "fmd_interface_master.png")
     fig_check(out, U, x)
     fig_floor(out, U, x, fl)
     fig_w1(out, U, x)

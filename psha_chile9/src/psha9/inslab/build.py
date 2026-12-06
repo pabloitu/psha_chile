@@ -29,11 +29,12 @@ SHORT = C.CLASSES
 UNC = FT["uncertainty"]
 LEVEL = {"rates": "rate convention", "ab": "(a, b) percentile", "unc": "uncertainty of the fits", "pattern": "spatial pattern",
          "shape": "MFD shape", "pad": "Mmax pad", "layers": "hypocentres", "lsd": "lower zone limit", "msr": "rupture scaling",
-         "cat": "catalogue"}
+         "cat": "catalogue", "crop": "depth of the in-slab sources"}
 VALUE = {"declustered": "declustered fits (nearest neighbour)", "p05": "5th percentile", "p95": "95th percentile",
          "nb": "negative binomial", "poisson": "Poisson", "gk": "Gardner–Knopoff", "gk_gruenthal": "Grünthal",
          "gk_uhrhammer": "Uhrhammer", ("rates", "gk"): "declustered fits (Gardner–Knopoff)",
-         ("rates", "gk_gruenthal"): "declustered fits (Grünthal)", ("rates", "gk_uhrhammer"): "declustered fits (Uhrhammer)", "trunc": "cut at Mmax", "one": "one layer", "nll": "NonLinLoc depths for Potin"}
+         ("rates", "gk_gruenthal"): "declustered fits (Grünthal)", ("rates", "gk_uhrhammer"): "declustered fits (Uhrhammer)", "trunc": "cut at Mmax", "one": "one layer", "nll": "NonLinLoc depths for Potin",
+         "band20": "interface band ± 20 km (a bound)", "from50": "in-slab from 50 km down (the CSN's crop)"}
 
 
 # pattern
@@ -113,10 +114,11 @@ def patterns(d, g, pick):
 # depth
 def depth(R, n):
     """The STATS depth model (D-IS-04) with the slice weights smoothed with the calibrated pattern kernel: the
-    depth events and the grid of the STATS run, the kernel's n set to the pattern's family n."""
+    depth events and the grid of the STATS run, the kernel's n set to the pattern's family n, its power and floor to
+    those of the pattern kernel."""
     ev = SD.pick(pd.read_csv(R["stats"] / "depth_events.csv", low_memory=False), SD.Z["set"])
     g = SD.grid(R["data"])
-    SD.K["nn"] = int(n)
+    SD.K.update(nn=int(n), power=P["kernel"]["power"], hmin=P["kernel"]["floor_km"])
     res, f, f1 = SD.model(ev, g)
     return res, f, f1
 
@@ -144,7 +146,16 @@ def hypo(D, o):
         w[:, 2] = np.round(1 - w[:, 0] - w[:, 1], 3)
         h = D[["h1", "h2", "h3"]].to_numpy()
     lsd = D.lsd.to_numpy() if o["lsd"] == "zone" else (D.top + float(o["lsd"]) * D.thk).to_numpy()
-    return h, w, lsd
+    f = np.ones(len(D))
+    if o.get("crop", "none") != "none":
+        w = w * (h >= float(o["crop"][4:]))
+        f = w.sum(1)
+        w = np.divide(w, f[:, None], out=np.zeros_like(w), where=f[:, None] > 0)
+        w = np.round(w, 3)
+        j = w.shape[1] - 1 - np.argmax(w[:, ::-1] > 0, axis=1)
+        w[np.arange(len(w)), j] = np.round(1 - (w.sum(1) - w[np.arange(len(w)), j]), 3)
+        w[f <= 0] = 0.0
+    return h, w, lsd, f
 
 
 def nps(pl):
@@ -152,7 +163,7 @@ def nps(pl):
 
 
 def point(sid, lon, lat, usd, lsd, h, w, m0, rates, npl, msr):
-    hd = "".join(f'<hypoDepth probability="{p:.3f}" depth="{z:.2f}"/>' for p, z in zip(w, h))
+    hd = "".join(f'<hypoDepth probability="{p:.3f}" depth="{z:.2f}"/>' for p, z in zip(w, h) if p > 0)
     return (f'<pointSource id="{sid}" name="{sid}" tectonicRegion="{SRC["trt"]}">\n<pointGeometry><gml:Point><gml:pos>{lon:.3f} {lat:.3f}'
             f'</gml:pos></gml:Point><upperSeismoDepth>{usd:.2f}</upperSeismoDepth><lowerSeismoDepth>{lsd:.2f}</lowerSeismoDepth>'
             f'</pointGeometry>\n<magScaleRel>{msr}</magScaleRel><ruptAspectRatio>{SRC["aspect"]}</ruptAspectRatio>\n'
@@ -177,13 +188,13 @@ def write(nr, bid, base, o):
     rows of the branch."""
     g, D = base["g"], base["D"]
     L = lists(base, o)
-    h, w, lsd = hypo(D, o)
+    h, w, lsd, fc = hypo(D, o)
     pl = C.planes(base["R"])
     sh = g.top.to_numpy() <= SRC["shallow_top"]
     drop, rates = [], []
     for q, cl in C.CFG["groups"].items():
         cc = max((L[c][0] for c in cl), key=len)
-        part = {c: np.pad(L[c][1], ((0, 0), (0, len(cc) - len(L[c][0])))) for c in cl}
+        part = {c: fc[:, None] * np.pad(L[c][1], ((0, 0), (0, len(cc) - len(L[c][0])))) for c in cl}
         Rq = sum(part.values())
         n0 = Rq.sum(1)
         drop_f = SRC["drop"] if q == "slab" else 0.0
@@ -310,7 +321,7 @@ def main():
                                              '<logicTreeBranchSet uncertaintyType="sourceModel" branchSetID="bs_is">\n' + lt
                                              + "</logicTreeBranchSet>\n</logicTreeBranchingLevel>\n</logicTree>\n</nrml>\n")
     run = dict(date=datetime.date.today().isoformat(), reads={k: str(v.relative_to(C.ROOT)) for k, v in C.runs("ref").items()},
-               reads_nll={k: str(v.relative_to(C.ROOT)) for k, v in C.runs("nll").items()},
+               reads_rows={c: {k: str(v.relative_to(C.ROOT)) for k, v in C.runs(c).items()} for c in C.CFG["catalogues"]},
                depth={c: dict(kernel_n=b["n_depth"], zone_fraction=b["frac"][0], one_layer_fraction=b["frac"][1]) for c, b in bases.items()},
                settings=C.CFG, model=M)
     (out / "run.yaml").write_text(yaml.safe_dump(run, sort_keys=False, allow_unicode=True))

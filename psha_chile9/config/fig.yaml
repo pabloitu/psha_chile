@@ -7,6 +7,10 @@ runs:
   classes: runs/catalog/cat-23
   stats: runs/stats/stats-11
   geodetic: runs/stats/stats-11
+  # source models after the tornado (STATUS 1 Dec; D-IF-12, D-CR-14): files identical to if-04, is-03, cr-20
+  interface: runs/interface/if-05
+  inslab: runs/inslab/is-04
+  crustal: runs/crustal/cr-21
 
 out: figures/out
 

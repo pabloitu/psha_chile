@@ -1,0 +1,35 @@
+gmm,site,ref,cut50,change %
+fit,Arica,0.397,0.39,-1.618
+fit,Iquique,0.545,0.458,-15.948
+fit,Tocopilla,0.493,0.401,-18.534
+fit,Mejillones,0.671,0.375,-44.17
+fit,Antofagasta,0.483,0.36,-25.494
+fit,Taltal,0.461,0.373,-18.989
+fit,Chañaral,0.51,0.392,-23.074
+fit,Caldera,0.537,0.376,-30.013
+fit,Huasco coast,0.972,0.489,-49.698
+fit,La Serena,0.832,0.682,-18.036
+fit,Fray Jorge coast,1.13,0.484,-57.156
+fit,Los Vilos,0.748,0.581,-22.339
+fit,Valparaíso,0.735,0.429,-41.704
+fit,Constitución,0.371,0.25,-32.589
+fit,Concepción,0.351,0.177,-49.698
+fit,Calama,0.578,0.578,-0.016
+fit,Santiago centro,0.391,0.386,-1.359
+csn,Arica,0.376,0.367,-2.293
+csn,Iquique,0.576,0.446,-22.506
+csn,Tocopilla,0.534,0.4,-25.103
+csn,Mejillones,0.804,0.392,-51.31
+csn,Antofagasta,0.546,0.376,-31.156
+csn,Taltal,0.521,0.407,-21.94
+csn,Chañaral,0.584,0.428,-26.808
+csn,Caldera,0.627,0.406,-35.159
+csn,Huasco coast,1.179,0.514,-56.409
+csn,La Serena,0.918,0.718,-21.813
+csn,Fray Jorge coast,1.423,0.507,-64.331
+csn,Los Vilos,0.846,0.618,-27.021
+csn,Valparaíso,0.878,0.455,-48.223
+csn,Constitución,0.434,0.27,-37.867
+csn,Concepción,0.436,0.199,-54.344
+csn,Calama,0.495,0.495,-0.027
+csn,Santiago centro,0.39,0.383,-1.641

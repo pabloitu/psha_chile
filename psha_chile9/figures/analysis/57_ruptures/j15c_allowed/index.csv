@@ -1,0 +1,119 @@
+rank,file,scenario,system,n,L,mw,rate,branch,names,fids,pass_coulomb,min_fwd,min_bwd
+1,001_L0490km_fagnano_7traces.png,0 1 2 3 4 5 6,fagnano,7,489.6,7.8,5.12977e-05,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056b CL-056c CL-056d AR-0056a AR-0056b AR-0056d AR-0056g,True,,
+2,002_L0460km_fagnano_6traces.png,0 1 2 3 4 5,fagnano,6,460.2,7.8,4.24779e-05,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056b CL-056c CL-056d AR-0056a AR-0056b AR-0056d,True,,
+3,003_L0430km_fagnano_5traces.png,0 1 2 3 4,fagnano,5,430.3,7.8,3.45636e-05,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056b CL-056c CL-056d AR-0056a AR-0056b,True,,
+4,004_L0408km_fagnano_4traces.png,0 1 2 3,fagnano,4,407.5,7.72,0.000143792,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano",CL-056b CL-056c CL-056d AR-0056a,True,,
+5,005_L0353km_fagnano_3traces.png,0 1 2,fagnano,3,352.8,7.65,0.00021333,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental",CL-056b CL-056c CL-056d,True,,
+6,006_L0339km_lofs_5traces.png,11 13 12 15 18,lofs,5,338.7,7.67,3.22217e-05,j15c,Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt; Falla Rio Blanco 006kkk,CL-006zz CL-006yy CL-006uu CL-006tt CL-006kkk,True,0.4759,0.3971
+7,007_L0326km_lofs_3traces.png,7 21 8,lofs,3,325.6,7.62,9.58451e-05,j15c,Falla Fiordo Aysen-Puerto Cisnes 006qq; Falla Puerto Cisnes 006oo; Falla Palena 006mm,CL-006qq CL-006oo CL-006mm,True,0.1901,0.0014
+8,008_L0322km_lofs_5traces.png,4 11 13 12 15,lofs,5,321.6,7.65,2.18169e-05,j15c,Falla Wager 006aaa; Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt,CL-006aaa CL-006zz CL-006yy CL-006uu CL-006tt,True,0.2672,0.1672
+9,009_L0316km_lofs_5traces.png,5 14 13 11 4,lofs,5,316.3,7.67,0.000215027,j15c,Falla Canal Costa 006ww; Falla Seno Elefante 006xx; Falla San Rafael 006yy; Falla Golfo de Penas 006zz; Falla Wager 006aaa,CL-006ww CL-006xx CL-006yy CL-006zz CL-006aaa,True,0.1672,0.1894
+10,010_L0309km_fagnano_2traces.png,0 1,fagnano,2,309.2,7.55,0.000239196,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental",CL-056b CL-056c,True,,
+11,011_L0307km_lofs_5traces.png,4 11 13 14 6,lofs,5,307.1,7.6,3.66622e-05,j15c,Falla Wager 006aaa; Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Seno Elefante 006xx; Falla Quitralco 006rr,CL-006aaa CL-006zz CL-006yy CL-006xx CL-006rr,True,0.2672,0.1672
+12,012_L0284km_lofs_4traces.png,11 13 12 15,lofs,4,283.9,7.54,1.68652e-05,j15c,Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt,CL-006zz CL-006yy CL-006uu CL-006tt,True,0.5281,0.3971
+13,013_L0279km_lofs_4traces.png,11 13 14 5,lofs,4,278.6,7.55,0.000109459,j15c,Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Seno Elefante 006xx; Falla Canal Costa 006ww,CL-006zz CL-006yy CL-006xx CL-006ww,True,0.1894,0.2013
+14,014_L0273km_lofs_3traces.png,20 21 8,lofs,3,273.2,7.55,9.72914e-05,j15c,Falla Fiordo Puyuhuapi 006pp; Falla Puerto Cisnes 006oo; Falla Palena 006mm,CL-006pp CL-006oo CL-006mm,True,0.397,0.1765
+15,015_L0269km_lofs_4traces.png,6 14 13 11,lofs,4,269.4,7.55,5.42334e-05,j15c,Falla Quitralco 006rr; Falla Seno Elefante 006xx; Falla San Rafael 006yy; Falla Golfo de Penas 006zz,CL-006rr CL-006xx CL-006yy CL-006zz,True,0.2718,0.3046
+16,016_L0265km_fagnano_6traces.png,1 2 3 4 5 6,fagnano,6,265.3,7.55,0.000158026,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056c CL-056d AR-0056a AR-0056b AR-0056d AR-0056g,True,,
+17,017_L0256km_lofs_4traces.png,12 13 11 4,lofs,4,255.7,7.55,1.35758e-05,j15c,Falla Estero Francisco 006uu; Falla San Rafael 006yy; Falla Golfo de Penas 006zz; Falla Wager 006aaa,CL-006uu CL-006yy CL-006zz CL-006aaa,True,0.1672,0.2672
+18,018_L0246km_lofs_4traces.png,13 12 15 18,lofs,4,246.3,7.44,2.40276e-05,j15c,Falla San Rafael 006yy; Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt; Falla Rio Blanco 006kkk,CL-006yy CL-006uu CL-006tt CL-006kkk,True,0.4759,0.4877
+19,019_L0242km_lofs_4traces.png,14 13 11 4,lofs,4,242,7.5,4.51666e-05,j15c,Falla Seno Elefante 006xx; Falla San Rafael 006yy; Falla Golfo de Penas 006zz; Falla Wager 006aaa,CL-006xx CL-006yy CL-006zz CL-006aaa,True,0.1672,0.2672
+20,020_L0236km_fagnano_5traces.png,1 2 3 4 5,fagnano,5,235.9,7.5,4.6353e-05,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056c CL-056d AR-0056a AR-0056b AR-0056d,True,,
+21,021_L0229km_lofs_2traces.png,8 21,lofs,2,229.1,7.38,0.000774685,j15c,Falla Palena 006mm; Falla Puerto Cisnes 006oo,CL-006mm CL-006oo,True,0.7564,1.0708
+22,022_L0218km_lofs_3traces.png,11 13 12,lofs,3,218,7.44,1.20517e-05,j15c,Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Estero Francisco 006uu,CL-006zz CL-006yy CL-006uu,True,0.5281,0.3971
+23,023_L0213km_lofs_2traces.png,7 21,lofs,2,212.7,7.31,0.000102557,j15c,Falla Fiordo Aysen-Puerto Cisnes 006qq; Falla Puerto Cisnes 006oo,CL-006qq CL-006oo,True,0.1901,0.0014
+24,024_L0207km_lofs_5traces.png,30 29 28 23 10,lofs,5,206.6,7.45,0.000158433,j15c,Falla Caburgua 006p; Falla Caburgua 006q; Falla Liquiñe 006t; Falla Pirihueico-Maihue 006w; Falla Maihue-Anticura 006z,CL-006p CL-006q CL-006t CL-006w CL-006z,True,0.1115,0.1873
+25,025_L0206km_fagnano_4traces.png,1 2 3 4,fagnano,4,206,7.44,0.000158874,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056c CL-056d AR-0056a AR-0056b,True,,
+26,026_L0204km_lofs_3traces.png,11 13 14,lofs,3,204.2,7.45,6.69072e-05,j15c,Falla Golfo de Penas 006zz; Falla San Rafael 006yy; Falla Seno Elefante 006xx,CL-006zz CL-006yy CL-006xx,True,0.3046,0.2718
+27,027_L0194km_lofs_3traces.png,4 11 13,lofs,3,194.1,7.4,5.33769e-05,j15c,Falla Wager 006aaa; Falla Golfo de Penas 006zz; Falla San Rafael 006yy,CL-006aaa CL-006zz CL-006yy,True,0.2672,0.1672
+28,028_L0192km_lofs_3traces.png,13 12 15,lofs,3,191.5,7.33,1.65983e-05,j15c,Falla San Rafael 006yy; Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt,CL-006yy CL-006uu CL-006tt,True,0.5766,0.701
+29,029_L0186km_lofs_3traces.png,5 14 13,lofs,3,186.2,7.31,0.000134754,j15c,Falla Canal Costa 006ww; Falla Seno Elefante 006xx; Falla San Rafael 006yy,CL-006ww CL-006xx CL-006yy,True,0.2013,0.1894
+30,030_L0183km_fagnano_3traces.png,1 2 3,fagnano,3,183.2,7.35,0.000179003,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano",CL-056c CL-056d AR-0056a,True,,
+31,031_L0183km_lofs_4traces.png,10 23 28 29,lofs,4,182.8,7.4,6.59984e-05,j15c,Falla Maihue-Anticura 006z; Falla Pirihueico-Maihue 006w; Falla Liquiñe 006t; Falla Caburgua 006q,CL-006z CL-006w CL-006t CL-006q,True,0.1873,0.1115
+32,032_L0182km_lofs_3traces.png,12 15 18,lofs,3,182.3,7.34,2.45867e-05,j15c,Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt; Falla Rio Blanco 006kkk,CL-006uu CL-006tt CL-006kkk,True,0.4759,0.4877
+33,033_L0180km_fagnano_5traces.png,2 3 4 5 6,fagnano,5,180.4,7.35,0.000215031,j15c,"Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056d AR-0056a AR-0056b AR-0056d AR-0056g,True,,
+34,034_L0177km_lofs_3traces.png,6 14 13,lofs,3,177,7.29,7.16732e-05,j15c,Falla Quitralco 006rr; Falla Seno Elefante 006xx; Falla San Rafael 006yy,CL-006rr CL-006xx CL-006yy,True,0.2718,0.3046
+35,035_L0169km_lofs_3traces.png,10 23 28,lofs,3,168.7,7.35,0.000137252,j15c,Falla Maihue-Anticura 006z; Falla Pirihueico-Maihue 006w; Falla Liquiñe 006t,CL-006z CL-006w CL-006t,True,0.3334,0.2272
+36,036_L0160km_lofs_2traces.png,20 21,lofs,2,160.3,7.32,7.49232e-05,j15c,Falla Fiordo Puyuhuapi 006pp; Falla Puerto Cisnes 006oo,CL-006pp CL-006oo,True,0.397,0.1765
+37,037_L0156km_lofs_2traces.png,11 13,lofs,2,156.4,7.24,0.000109126,j15c,Falla Golfo de Penas 006zz; Falla San Rafael 006yy,CL-006zz CL-006yy,True,0.5281,0.3971
+38,038_L0154km_lofs_2traces.png,10 23,lofs,2,154.4,7.21,0.000270534,j15c,Falla Maihue-Anticura 006z; Falla Pirihueico-Maihue 006w,CL-006z CL-006w,True,0.3334,0.3299
+39,039_L0153km_lofs_2traces.png,1 2,lofs,2,152.8,7.26,0.000348739,j15c,Falla Anticura-Todos los Santos 006dd; Falla Comau 006kk,CL-006dd CL-006kk,True,0.5058,0.5868
+40,040_L0151km_fagnano_4traces.png,2 3 4 5,fagnano,4,151,7.24,0.000172415,j15c,"Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056d AR-0056a AR-0056b AR-0056d,True,,
+41,041_L0137km_fagnano_4traces.png,3 4 5 6,fagnano,4,136.9,7.24,0.000196552,j15c,Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano,AR-0056a AR-0056b AR-0056d AR-0056g,True,,
+42,042_L0135km_lofs_5traces.png,30 29 28 23 46,lofs,5,134.7,7.26,0.000182763,j15c,Falla Caburgua 006p; Falla Caburgua 006q; Falla Liquiñe 006t; Falla Pirihueico-Maihue 006w; Falla Maihue-Anticura 006aa,CL-006p CL-006q CL-006t CL-006w CL-006aa,True,0.1115,0.1052
+43,043_L0130km_lofs_2traces.png,4 11,lofs,2,130.1,7.2,0.000185789,j15c,Falla Wager 006aaa; Falla Golfo de Penas 006zz,CL-006aaa CL-006zz,True,0.2672,0.1672
+44,044_L0128km_fagnano_2traces.png,1 2,fagnano,2,128.5,7.18,0.000292672,j15c,"Falla Lago Fagnano, sección occidental; Falla Lago Fagnano, sección occidental",CL-056c CL-056d,True,,
+45,045_L0128km_lofs_2traces.png,12 15,lofs,2,127.5,7.18,7.16148e-06,j15c,Falla Estero Francisco 006uu; Falla Riesco-Mañihuales 006tt,CL-006uu CL-006tt,True,0.7805,1.2656
+46,046_L0126km_lofs_2traces.png,12 13,lofs,2,125.6,7.16,2.95804e-05,j15c,Falla Estero Francisco 006uu; Falla San Rafael 006yy,CL-006uu CL-006yy,True,0.701,0.5766
+47,047_L0122km_lofs_2traces.png,14 5,lofs,2,122.2,7.1,0.000222548,j15c,Falla Seno Elefante 006xx; Falla Canal Costa 006ww,CL-006xx CL-006ww,True,0.1894,0.2013
+48,048_L0121km_lofs_4traces.png,23 28 29 30,lofs,4,121.3,7.14,7.50172e-05,j15c,Falla Pirihueico-Maihue 006w; Falla Liquiñe 006t; Falla Caburgua 006q; Falla Caburgua 006p,CL-006w CL-006t CL-006q CL-006p,True,0.1873,0.1115
+49,049_L0121km_fagnano_3traces.png,2 3 4,fagnano,3,121.1,7.14,0.00019678,j15c,"Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano; Sistema de fallas Fagnano",CL-056d AR-0056a AR-0056b,True,,
+50,050_L0114km_lofs_2traces.png,37 42,lofs,2,114.2,7.1,0.000327935,j15c,Falla Lolco 006b; Falla Malalcahuello 006b,CL-006gb CL-006b,True,0.4942,0.0069
+51,051_L0113km_lofs_2traces.png,6 14,lofs,2,113,7.09,4.66576e-05,j15c,Falla Quitralco 006rr; Falla Seno Elefante 006xx,CL-006rr CL-006xx,True,1.0525,0.4391
+52,052_L0112km_lofs_2traces.png,13 14,lofs,2,111.9,7.07,6.72596e-05,j15c,Falla San Rafael 006yy; Falla Seno Elefante 006xx,CL-006yy CL-006xx,True,0.3046,0.2718
+53,053_L0111km_lofs_4traces.png,29 28 23 46,lofs,4,111,7.15,0.000125688,j15c,Falla Caburgua 006q; Falla Liquiñe 006t; Falla Pirihueico-Maihue 006w; Falla Maihue-Anticura 006aa,CL-006q CL-006t CL-006w CL-006aa,True,0.1115,0.1052
+54,054_L0107km_fagnano_3traces.png,3 4 5,fagnano,3,107.5,7.08,0.000342162,j15c,Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano,AR-0056a AR-0056b AR-0056d,True,,
+55,055_L0106km_lofs_4traces.png,44 40 35 34,lofs,4,106.4,7.15,3.8984e-05,j15c,Falla Lomin 006f; Falla Troyo 006j; Falla Troyo 006m; Falla Escorial,CL-006f CL-006j CL-006m CL-013,True,-0.0275,0.042
+56,056_L0105km_lofs_4traces.png,44 41 35 34,lofs,4,104.5,7.16,2.96044e-05,j15c,Falla Lomin 006f; Falla Troyo 006k; Falla Troyo 006m; Falla Escorial,CL-006f CL-006k CL-006m CL-013,True,-0.1289,0.0613
+57,057_L0103km_lofs_4traces.png,44 40 35 45,lofs,4,103.3,7.15,6.30294e-05,j15c,Falla Lomin 006f; Falla Troyo 006j; Falla Troyo 006m; Falla Troyo 006n,CL-006f CL-006j CL-006m CL-006n,True,-0.0275,0.042
+58,058_L0101km_lofs_4traces.png,44 41 35 45,lofs,4,101.5,7.14,7.35902e-05,j15c,Falla Lomin 006f; Falla Troyo 006k; Falla Troyo 006m; Falla Troyo 006n,CL-006f CL-006k CL-006m CL-006n,True,-0.1289,0.0613
+59,059_L0101km_lofs_4traces.png,32 40 35 34,lofs,4,100.9,7.14,3.50526e-05,j15c,Falla Ralco 006e; Falla Troyo 006j; Falla Troyo 006m; Falla Escorial,CL-006e CL-006j CL-006m CL-013,True,-0.0275,0.042
+60,060_L0099km_lofs_4traces.png,32 41 35 34,lofs,4,99.1,7.14,4.00732e-05,j15c,Falla Ralco 006e; Falla Troyo 006k; Falla Troyo 006m; Falla Escorial,CL-006e CL-006k CL-006m CL-013,True,-0.1289,0.0698
+61,061_L0098km_fagnano_2traces.png,2 3,fagnano,2,98.3,6.98,0.000357039,j15c,"Falla Lago Fagnano, sección occidental; Sistema de fallas Fagnano",CL-056d AR-0056a,True,,
+62,062_L0098km_lofs_4traces.png,45 35 40 32,lofs,4,97.8,7.1,3.43877e-05,j15c,Falla Troyo 006n; Falla Troyo 006m; Falla Troyo 006j; Falla Ralco 006e,CL-006n CL-006m CL-006j CL-006e,True,0.042,-0.0275
+63,063_L0098km_lofs_3traces.png,39 35 34,lofs,3,97.8,7.09,3.05802e-05,j15c,Falla Cahquilvin; Falla Troyo 006m; Falla Escorial,CL-007 CL-006m CL-013,True,0.0366,0.2096
+64,064_L0098km_lofs_3traces.png,23 28 29,lofs,3,97.6,7.1,2.47641e-05,j15c,Falla Pirihueico-Maihue 006w; Falla Liquiñe 006t; Falla Caburgua 006q,CL-006w CL-006t CL-006q,True,0.1873,0.1115
+65,065_L0097km_lofs_3traces.png,28 23 46,lofs,3,96.9,7.1,5.91591e-05,j15c,Falla Liquiñe 006t; Falla Pirihueico-Maihue 006w; Falla Maihue-Anticura 006aa,CL-006t CL-006w CL-006aa,True,0.2272,0.1052
+66,066_L0096km_lofs_4traces.png,32 41 35 45,lofs,4,96,7.1,3.98805e-05,j15c,Falla Ralco 006e; Falla Troyo 006k; Falla Troyo 006m; Falla Troyo 006n,CL-006e CL-006k CL-006m CL-006n,True,-0.1289,0.0698
+67,067_L0088km_lofs_4traces.png,44 40 35 47,lofs,4,87.5,7.05,3.34366e-05,j15c,Falla Lomin 006f; Falla Troyo 006j; Falla Troyo 006m; Falla Las Raices,CL-006f CL-006j CL-006m CL-011,True,-0.0275,0.042
+68,068_L0086km_lofs_4traces.png,44 41 35 47,lofs,4,85.7,7.05,3.56245e-05,j15c,Falla Lomin 006f; Falla Troyo 006k; Falla Troyo 006m; Falla Las Raices,CL-006f CL-006k CL-006m CL-011,True,-0.1289,0.0613
+69,069_L0083km_lofs_2traces.png,23 28,lofs,2,83.4,7.04,5.52221e-05,j15c,Falla Pirihueico-Maihue 006w; Falla Liquiñe 006t,CL-006w CL-006t,True,0.356,0.2272
+70,070_L0083km_lofs_3traces.png,34 35 40,lofs,3,82.7,7.04,2.99495e-05,j15c,Falla Escorial; Falla Troyo 006m; Falla Troyo 006j,CL-013 CL-006m CL-006j,True,0.042,-0.0275
+71,071_L0083km_lofs_2traces.png,23 46,lofs,2,82.6,7.06,0.000158246,j15c,Falla Pirihueico-Maihue 006w; Falla Maihue-Anticura 006aa,CL-006w CL-006aa,True,0.2616,0.1052
+72,072_L0082km_fagnano_3traces.png,4 5 6,fagnano,3,82.1,6.98,0.00051706,j15c,Sistema de fallas Fagnano; Sistema de fallas Fagnano; Sistema de fallas Fagnano,AR-0056b AR-0056d AR-0056g,True,,
+73,073_L0082km_lofs_4traces.png,32 40 35 47,lofs,4,82.1,7.05,2.96248e-05,j15c,Falla Ralco 006e; Falla Troyo 006j; Falla Troyo 006m; Falla Las Raices,CL-006e CL-006j CL-006m CL-011,True,-0.0275,0.042
+74,074_L0081km_lofs_3traces.png,34 35 41,lofs,3,80.9,7.05,2.50152e-05,j15c,Falla Escorial; Falla Troyo 006m; Falla Troyo 006k,CL-013 CL-006m CL-006k,True,0.0698,-0.1289
+75,075_L0080km_lofs_4traces.png,32 41 35 47,lofs,4,80.2,7.05,3.72256e-05,j15c,Falla Ralco 006e; Falla Troyo 006k; Falla Troyo 006m; Falla Las Raices,CL-006e CL-006k CL-006m CL-011,True,-0.1289,0.0698
+76,076_L0080km_lofs_3traces.png,40 35 45,lofs,3,79.7,7.03,7.00301e-05,j15c,Falla Troyo 006j; Falla Troyo 006m; Falla Troyo 006n,CL-006j CL-006m CL-006n,True,-0.0275,0.042
+77,077_L0079km_lofs_3traces.png,39 35 47,lofs,3,79,6.97,3.3839e-05,j15c,Falla Cahquilvin; Falla Troyo 006m; Falla Las Raices,CL-007 CL-006m CL-011,True,0.0366,0.2096
+78,078_L0079km_lofs_4traces.png,33 35 40 44,lofs,4,78.9,7.04,3.97407e-05,j15c,Falla Sierra Nevada; Falla Troyo 006m; Falla Troyo 006j; Falla Lomin 006f,CL-012 CL-006m CL-006j CL-006f,True,0.042,-0.033
+79,079_L0078km_lofs_2traces.png,17 19,lofs,2,78,7,0.000171873,j15c,Falla Rio Cuervo 006ddd; Falla Rio Cuervo 006bbb,CL-006ddd CL-006bbb,True,2.4076,2.5003
+80,080_L0078km_lofs_3traces.png,41 35 45,lofs,3,77.9,7.05,6.21889e-05,j15c,Falla Troyo 006k; Falla Troyo 006m; Falla Troyo 006n,CL-006k CL-006m CL-006n,True,-0.1289,0.0698
+81,081_L0078km_fagnano_2traces.png,3 4,fagnano,2,77.5,6.94,0.00022847,j15c,Sistema de fallas Fagnano; Sistema de fallas Fagnano,AR-0056a AR-0056b,True,,
+82,082_L0077km_lofs_4traces.png,33 35 41 44,lofs,4,77.1,7,2.16498e-05,j15c,Falla Sierra Nevada; Falla Troyo 006m; Falla Troyo 006k; Falla Lomin 006f,CL-012 CL-006m CL-006k CL-006f,True,0.0613,-0.1289
+83,083_L0073km_lofs_4traces.png,32 40 35 33,lofs,4,73.5,6.94,6.85362e-05,j15c,Falla Ralco 006e; Falla Troyo 006j; Falla Troyo 006m; Falla Sierra Nevada,CL-006e CL-006j CL-006m CL-012,True,-0.033,0.042
+84,084_L0072km_lofs_4traces.png,32 41 35 33,lofs,4,71.7,6.94,5.05623e-05,j15c,Falla Ralco 006e; Falla Troyo 006k; Falla Troyo 006m; Falla Sierra Nevada,CL-006e CL-006k CL-006m CL-012,True,-0.1289,0.0698
+85,085_L0071km_lofs_3traces.png,36 41 44,lofs,3,71.5,6.88,0.000220992,j15c,Falla Lolco 006c; Falla Troyo 006k; Falla Lomin 006f,CL-006gc CL-006k CL-006f,True,0.0613,-0.0339
+86,086_L0071km_lofs_2traces.png,37 44,lofs,2,71.2,6.88,0.000303645,j15c,Falla Lolco 006b; Falla Lomin 006f,CL-006gb CL-006f,True,0.0934,0.1805
+87,087_L0070km_lofs_3traces.png,33 35 39,lofs,3,70.4,6.94,2.75674e-05,j15c,Falla Sierra Nevada; Falla Troyo 006m; Falla Cahquilvin,CL-012 CL-006m CL-007,True,0.1178,-0.033
+88,088_L0070km_lofs_2traces.png,35 34,lofs,2,69.7,6.88,4.73597e-05,j15c,Falla Troyo 006m; Falla Escorial,CL-006m CL-013,True,0.2036,0.2812
+89,089_L0067km_lofs_2traces.png,35 45,lofs,2,66.6,6.82,0.000238575,j15c,Falla Troyo 006m; Falla Troyo 006n,CL-006m CL-006n,True,0.095,0.1117
+90,090_L0066km_lofs_3traces.png,32 41 36,lofs,3,66,6.87,0.000240121,j15c,Falla Ralco 006e; Falla Troyo 006k; Falla Lolco 006c,CL-006e CL-006k CL-006gc,True,-0.0339,0.0828
+91,091_L0065km_lofs_3traces.png,35 40 44,lofs,3,65.1,6.88,0.000101753,j15c,Falla Troyo 006m; Falla Troyo 006j; Falla Lomin 006f,CL-006m CL-006j CL-006f,True,0.042,-0.0275
+92,092_L0065km_lofs_2traces.png,39 36,lofs,2,64.7,6.81,0.000239895,j15c,Falla Cahquilvin; Falla Lolco 006c,CL-007 CL-006gc,True,0.1201,-0.099
+93,093_L0064km_lofs_3traces.png,40 35 47,lofs,3,63.9,6.93,4.74041e-05,j15c,Falla Troyo 006j; Falla Troyo 006m; Falla Las Raices,CL-006j CL-006m CL-011,True,-0.0275,0.042
+94,094_L0063km_lofs_3traces.png,35 41 44,lofs,3,63.3,6.87,9.5034e-05,j15c,Falla Troyo 006m; Falla Troyo 006k; Falla Lomin 006f,CL-006m CL-006k CL-006f,True,0.0613,-0.1289
+95,095_L0063km_lofs_4traces.png,30 29 28 26,lofs,4,63.2,6.94,0.000152519,j15c,Falla Caburgua 006p; Falla Caburgua 006q; Falla Liquiñe 006t; Falla Neltume 006u,CL-006p CL-006q CL-006t CL-006u,True,0.0538,0.0196
+96,096_L0062km_lofs_3traces.png,47 35 41,lofs,3,62.1,6.94,3.98126e-05,j15c,Falla Las Raices; Falla Troyo 006m; Falla Troyo 006k,CL-011 CL-006m CL-006k,True,0.0698,-0.1289
+97,097_L0060km_lofs_3traces.png,32 40 35,lofs,3,59.6,6.84,9.093e-05,j15c,Falla Ralco 006e; Falla Troyo 006j; Falla Troyo 006m,CL-006e CL-006j CL-006m,True,-0.0275,0.042
+98,098_L0059km_fagnano_2traces.png,5 6,fagnano,2,59.3,6.72,0.00105943,j15c,Sistema de fallas Fagnano; Sistema de fallas Fagnano,AR-0056d AR-0056g,True,,
+99,099_L0058km_lofs_3traces.png,32 41 35,lofs,3,57.8,6.85,8.33165e-05,j15c,Falla Ralco 006e; Falla Troyo 006k; Falla Troyo 006m,CL-006e CL-006k CL-006m,True,-0.1289,0.0698
+100,100_L0057km_lofs_2traces.png,39 35,lofs,2,56.5,6.73,0.000106341,j15c,Falla Cahquilvin; Falla Troyo 006m,CL-007 CL-006m,True,0.0366,0.2096
+101,101_L0055km_lofs_3traces.png,33 35 40,lofs,3,55.3,6.85,5.25519e-05,j15c,Falla Sierra Nevada; Falla Troyo 006m; Falla Troyo 006j,CL-012 CL-006m CL-006j,True,0.042,-0.033
+102,102_L0054km_lofs_3traces.png,33 35 41,lofs,3,53.5,6.86,4.7497e-05,j15c,Falla Sierra Nevada; Falla Troyo 006m; Falla Troyo 006k,CL-012 CL-006m CL-006k,True,0.0698,-0.1289
+103,103_L0053km_fagnano_2traces.png,4 5,fagnano,2,52.7,6.72,0.00091222,j15c,Sistema de fallas Fagnano; Sistema de fallas Fagnano,AR-0056b AR-0056d,True,,
+104,104_L0052km_lofs_3traces.png,30 29 28,lofs,3,52.1,6.76,0.000168882,j15c,Falla Caburgua 006p; Falla Caburgua 006q; Falla Liquiñe 006t,CL-006p CL-006q CL-006t,True,0.1115,0.1873
+105,105_L0051km_lofs_2traces.png,47 35,lofs,2,50.8,6.72,7.85418e-05,j15c,Falla Las Raices; Falla Troyo 006m,CL-011 CL-006m,True,0.4932,0.0844
+106,106_L0050km_lofs_2traces.png,47 38,lofs,2,49.5,6.72,3.04284e-05,j15c,Falla Las Raices; Falla Ranquil,CL-011 CL-008,True,0.1102,0.0367
+107,107_L0048km_lofs_2traces.png,36 41,lofs,2,47.9,6.74,0.000157712,j15c,Falla Lolco 006c; Falla Troyo 006k,CL-006gc CL-006k,True,0.1176,-0.0339
+108,108_L0042km_lofs_2traces.png,33 35,lofs,2,42.2,6.7,6.86991e-05,j15c,Falla Sierra Nevada; Falla Troyo 006m,CL-012 CL-006m,True,0.1178,-0.033
+109,109_L0041km_lofs_2traces.png,40 35,lofs,2,41.5,6.67,0.000110101,j15c,Falla Troyo 006j; Falla Troyo 006m,CL-006j CL-006m,True,-0.0275,0.042
+110,110_L0040km_lofs_2traces.png,35 41,lofs,2,39.7,6.69,0.000102443,j15c,Falla Troyo 006m; Falla Troyo 006k,CL-006m CL-006k,True,0.0698,-0.1289
+111,111_L0039km_lofs_3traces.png,26 28 29,lofs,3,39.5,6.67,0.000313374,j15c,Falla Neltume 006u; Falla Liquiñe 006t; Falla Caburgua 006q,CL-006u CL-006t CL-006q,True,0.0196,0.0538
+112,112_L0038km_lofs_2traces.png,29 30,lofs,2,37.9,6.58,0.000251973,j15c,Falla Caburgua 006q; Falla Caburgua 006p,CL-006q CL-006p,True,0.1979,0.3369
+113,113_L0037km_lofs_2traces.png,40 44,lofs,2,36.7,6.6,0.00018789,j15c,Falla Troyo 006j; Falla Lomin 006f,CL-006j CL-006f,True,0.2321,0.4303
+114,114_L0035km_lofs_2traces.png,44 41,lofs,2,34.9,6.59,0.000190967,j15c,Falla Lomin 006f; Falla Troyo 006k,CL-006f CL-006k,True,0.1302,0.0613
+115,115_L0031km_lofs_2traces.png,32 40,lofs,2,31.2,6.53,0.000279568,j15c,Falla Ralco 006e; Falla Troyo 006j,CL-006e CL-006j,True,0.5202,0.4227
+116,116_L0029km_lofs_2traces.png,32 41,lofs,2,29.4,6.49,0.000238264,j15c,Falla Ralco 006e; Falla Troyo 006k,CL-006e CL-006k,True,0.125,0.0828
+117,117_L0028km_lofs_2traces.png,28 29,lofs,2,28.4,6.42,0.000243923,j15c,Falla Liquiñe 006t; Falla Caburgua 006q,CL-006t CL-006q,True,0.1873,0.1115
+118,118_L0025km_lofs_2traces.png,28 26,lofs,2,25.3,6.42,0.000453982,j15c,Falla Liquiñe 006t; Falla Neltume 006u,CL-006t CL-006u,True,0.0538,0.0196

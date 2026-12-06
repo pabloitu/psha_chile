@@ -1,0 +1,113 @@
+# HAZ stage: OpenQuake jobs per family, runs, combination (briefs HAZ_01, HAZ_02; D-HAZ-01 to 09, D-LT-03, D-LT-06)
+run: haz-09
+# published source runs, each with nrml/tree.json and nrml/tornado.json (haz-01, haz-02: if-04, is-03, cr-20;
+# haz-03 to haz-05: if-05; haz-06, haz-07: if-06, the interface tree pruned, D-IF-05, D-IF-14; haz-08: the decided
+# model on the updated base, if-07, is-06, cr-22; haz-09: the same on the grid)
+sources:
+  interface: runs/interface/if-07
+  inslab: runs/inslab/is-06
+  crustal: runs/crustal/cr-22
+cities: runs/data/data-09/sites_cities.csv
+# extra sites, not in data-09 (Pablo, 30 Nov): Talca (Maule 2010) and Valdivia (1960), and the towns at the
+# interface segment limits 23.3, 26.0 and 32.0° S (La Serena and Concepción sit at 29.9 and 37.0° S); town centres
+extra_sites:
+  - {name: Mejillones, lon: -70.45, lat: -23.10}
+  - {name: Chañaral, lon: -70.62, lat: -26.35}
+  - {name: Los Vilos, lon: -71.51, lat: -31.91}
+  - {name: Talca, lon: -71.6554, lat: -35.4264}
+  - {name: Valdivia, lon: -73.2459, lat: -39.8142}
+# from haz-07 (Pablo, 4 Dec: "Add both, and something else you consider worth to put in the coast to settle the
+# interface/inslab scenario"): the grid's two maxima of haz-05 (grid points) and a profile east of Fray Jorge on
+# its latitude, from the coast (interface 25 km below) to Ovalle (town centre), where the CSN in-slab begins (50 km)
+  - {name: Huasco coast, lon: -71.536415178, lat: -28.881588208}
+  - {name: Fray Jorge coast, lon: -71.736415178, lat: -30.631588208}
+  - {name: Fray Jorge 24 km E, lon: -71.486415178, lat: -30.631588208}
+  - {name: Ovalle, lon: -71.1997, lat: -30.6015}
+# the sites of this run, north to south; null: the 16 cities and the extra sites (haz-01: Santiago centro; haz-02,
+# haz-03, haz-06 to haz-08: null); grid: the grid below (haz-04: two strips for the run time of the grid; haz-05,
+# haz-09: the grid)
+sites: grid
+# site grid 0.05° (D-HAZ-05, D-HAZ-07); strips: [[north, south], ...] latitude bands, one job each per tree, null
+# the whole grid in `chunks` jobs per tree of equal size
+# haz-04: strips [[-33.0, -33.25], [-45.0, -45.25]]; haz-05: 12 chunks of about 2 900 sites
+# draws, block, workers: grid.py, the Monte Carlo quantiles (draws of the joint realizations) in blocks of sites,
+# the chunks in a pool of processes
+grid: {file: data/raw/grids/chile_005.csv, strips: null, chunks: 12, draws: 10000, block: 250, workers: 6}
+# the lighter interface settings of the grid (D-HAZ-07): Mmin 6.0, 0.2 bins; the files rebinned into
+# runs/hazard/<run>/sources/
+light: {mmin: 6.0, bin: 0.2}
+# machine of this run (config/hosts.yaml); local: this machine
+# (haz-06: local, rs1 and rs28 not reachable on 3 Dec; haz-07: rs1, Pablo 4 Dec; haz-08: rs1, rs28, rs80 by
+# --host, D-HAZ-08; haz-09: rs28 alone, Pablo 6 Dec: "would prefer to use one machine")
+host: rs28
+
+families:
+  interface: {short: if, trt: Subduction Interface, distance: 600.0}
+  inslab: {short: is, trt: Subduction IntraSlab, distance: 500.0}
+  crustal: {short: cr, trt: Active Shallow Crust, distance: 300.0}
+
+# rock everywhere; Z1.0 and Z2.5 each GMM's own default (D-HAZ-01)
+# soiltype: class sI (rock, no site term) of Idini et al. 2017, read only by that model (psha_chile8
+# gmm/REPORT_GM1.md, section 9)
+site: {vs30: 800.0, z1pt0: -999, z2pt5: -999, soiltype: 1}
+# haz-04 and the grid: PGA first (brief HAZ_02, Pablo); haz-01 to haz-03, haz-06: PGA, SA(0.2), SA(1.0)
+imts: [PGA, SA(0.2), SA(1.0)]
+# max 10 g from haz-09: SA(0.2) at 2475 yr passed 6 g at the coast in haz-08 (haz-01 to haz-08: 6 g)
+levels: {min: 0.001, max: 10.0, n: 45}
+# 475 and 2475 yr in an investigation time of 1 yr (2475 yr in the final runs only, D-HAZ-04; haz-01, haz-02: 475)
+poes: [0.002105, 0.000404]
+investigation_time: 1.0
+mfd_bin: 0.1
+mesh: 10.0
+pointsource_distance: 100.0
+# the full-margin complex fault exceeds OpenQuake's rupture limit (D-HAZ-06)
+strict: false
+# tornado jobs: interface and in-slab from Mw 5.5 (D-HAZ-03); the tree jobs read the files from Mw 5.0
+tornado_mmin: {interface: 5.5, inslab: 5.5}
+quantiles: [0.05, 0.16, 0.5, 0.84, 0.95]
+
+# jobs of this run: trees (the full tree of a family), rows (tornado rows by family and row id; each brings the
+# row it is measured against)
+# haz-01: the three trees and the interface row seg at Santiago centro; haz-02: the tornado (all: every row of
+# tornado.json and the GMM rows); haz-03: the three trees from Mw 5.0 (D-HAZ-03), the interface tree with the
+# lighter settings (Q-33), the single-fault rows and the inversion row with the three references for the total;
+# haz-04: the trees on the two strips, with the union and with fit alone, full and lighter interface (light:
+# [interface], alone: [fit]); haz-05: the trees on the grid, the union, full settings (Q-33 open)
+# gmm_union: the trees run every model of these sets once; each set is read out by its models afterwards (brief
+# HAZ_02, addendum); the rows run the model's set (gmm.model of config/model.yaml)
+# (haz-03 to haz-07: fit, fit65, csn; haz-08: the model, the CSN's exactly, the CSN's subduction with NGA-West2
+# crustal, GEM, the old fit, D-LT-09, D-GMM-03; haz-09: the model and the two CSN readings)
+gmm_union: [proposed, csn_exact, csn_nga]
+# the GMM rows of the tornado, each set against the model (D-LT-09; haz-02 to haz-07: every set of model.yaml); a
+# set with the model's models in a family has no row there
+gmm_rows: [csn_nga, gem, fit]
+# tables of the full trees (tables.compare): psha_chile8's references at its cities, PGA 475 yr; an earlier run at
+# the sites both hold
+# (haz-03: run haz-01; haz-06: haz-03, the trees before the pruning; haz-07: haz-06, the same trees; haz-08: haz-07
+# on the set both ran, fit: the sources alone)
+compare: {psha8: ../psha_chile8/hazard/out/ref_pga475.csv, run: haz-07, gmm: fit}
+# the single-fault rows of the crustal run (tables.single), read at these sites
+single: {rows: [segmented, single_fitted, single_as_sherifs, single_as_u3, method_u3],
+         sites: [Pucón, Hornopirén, Puerto Aysén]}
+
+# light: the families also run with the lighter settings (kind "light")
+# alone: the trees also with one GMM set alone (kind tree_<set>, light_<set>; for run times)
+jobs:
+  trees: [interface, inslab, crustal]
+  light: []
+  alone: []
+  # haz-03: {interface: [ref], inslab: [reference], crustal: [segmented, single_fitted, single_as_sherifs,
+  # single_as_u3, method_u3]}
+  # haz-07: the tornado of the pruned interface (Pablo, 4 Dec: "We can go with the tornado"): every interface
+  # and in-slab row with the GMM rows; the crustal reference for the totals
+  # haz-08 (D-LT-09): every interface and in-slab row with the GMM rows; crustal the reference and the two
+  # catalogue rows, the other crustal rows from haz-02 / haz-03 (CR_04: no fit moved outside its spread)
+  # haz-09: the trees alone on the grid
+  rows: {}
+  # checks: a tornado row from the trees' Mmin (haz-03: {inslab: [reference]}, the in-slab reference path alone,
+  # against its path in tree_is)
+  checks: {}
+# tornado levels taken from earlier runs, per family, in this order, for the levels this run does not hold (tables
+# column run; haz-08: the crustal rows of haz-02 on cr-20 and the single-fault rows of haz-03 on cr-21, 21 sites,
+# D-LT-09; CR_04: the fits moved inside their spread)
+reuse: {crustal: [haz-02, haz-03]}

@@ -1,0 +1,16 @@
+# How SHERIFS builds fault MFDs, step by step
+
+Script: `figures/crustal/sherifs_story.py`. Numbers from the toy runs in `trials/sherifs_toy` (28 Nov; SHERIFS 1.3, not rerun). Toy fault: 100 × 15 km, vertical strike-slip, 3 mm/yr, μ 30 GPa, b 1, Leonard 2010 on area, Mmin 6, dsr 0.001 mm/yr. Orange: SHERIFS; dark grey dashed: truncated GR or target; blue and green: fault 1 and fault 2.
+
+- **01 Schematic.** The whole method in one picture: inputs, Mmax and bins, the budget in increments, the target shape, the loop (draw a bin, draw a rupture, spend one increment), the level fixed by the top bins, the output. SHERIFS works forward: slip goes in, rates come out, and the level comes from the budget alone.
+- **02 Budget and Mmax.** One fault: its 3 mm/yr is cut into 3000 increments of 0.001 mm/yr, each worth μ A dsr of moment; its area gives Mmax 7.16, so bin 7.2, and 13 bins from 6.0 that this fault can fill on its own.
+- **03 One draw.** Bins are drawn by their share of the moment, not by their share of the events (3.5 % at 6.0, 14 % at 7.2). Every event breaks the whole area, so one increment buys dsr / d events per year: many small ones or very few large ones.
+- **04 Draws to GR.** After 30, 300 and 3000 increments: the draws settle on 3000 p_i. Increments × what each buys gives a rate ∝ 10^(−bM). On one fault with R = 1, SHERIFS returns the truncated GR at μ A s and leaves no slip.
+- **05 Share table.** The on-fault share R(M) (a user table, 0.4 at Mw 6, 0.83 at 7.2) multiplies the draw probability. The same increments shift to the high bins, so the fault MFD is a GR bent by R, with the same moment.
+- **06 Background.** SHERIFS then adds a background, fault × (1 − R) / R, so that fault + background is a straight GR again. Its moment (0.48 of the fault's) comes on top of the slip budget.
+- **07 Two faults.** Two faults that are not linked give exactly twice the one-fault run. Linking them adds one rupture that may host only 7.3–7.5. It takes 47 % of each budget and the rate at 6–7.2 drops by 40 %, with no slip written off.
+- **08 Target rule.** With a long fault and a short one, the top bins (7.1–7.3) have only the long fault as host. When it is spent, their mean rate fixes the target for the whole system. The short fault fills its bins up to the target and the rest of its slip is written off (40 % at 3 mm/yr, 69 % at 10 mm/yr). More slip on the short fault cannot raise the level.
+- **09 Table or R = 1.** The same pair with the share table and with R = 1. The table bends the fault MFD and its background adds moment from no slip. R = 1 gives one straight GR on the faults. The slip written off is nearly the same either way: it comes from the target rule, not from the table.
+- **10 Single-fault forms.** The six single-fault forms of the model tree, each with Mmax 7.2 and the whole μ A s, against SHERIFS on one fault (R = 1), which is the truncated GR. SHERIFS differs from these forms only once several faults share ruptures and the target rule (07–09).
+
+Notes: the draws in 04 are a numpy replay with the same probabilities; SHERIFS also corrects bins that run behind or ahead of their share. The rates use the SHERIFS moment constant (10^(1.5 M + 9.1)). The two-fault runs had the share table on, and only the fault rates are shown (09 also shows the background).

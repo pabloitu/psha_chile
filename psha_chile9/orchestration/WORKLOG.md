@@ -38,6 +38,24 @@ The record of how the model got here: sessions, runs and where the reasoning is 
 | 27 Nov | IS_01 | `is-01`, `is-02`, `is-03` | in-slab sources published; n = 3 |
 | 27–29 Nov | FIG_03 | – | base figures final, 63 approved, registry |
 | 29 Nov | CAT_08 | – (trial, overlay) | Antarctic interface against a plane, for the next base update |
+| 30 Nov | IF_02 | `if-04` | moment-constrained lists cut at cap + 0.5 σ (GEM); segments fail the Mw ≥ 7.5 record on 32–23.3° S, kept as a limitation |
+| 30 Nov–1 Dec | HAZ_01 | `haz-01`, `haz-02` | hazard harness on rs1 and rs28; tornado at 21 sites; the tree pruned by its verdicts (D-LT-08) |
+| 1 Dec | review (project conversation) | – | declustering: literature review; rates from the full catalogue, declustering for the pattern only |
+| 1 Dec | IS_02, IS_03 | – (trials) | spatial patterns tested on later events: nearest neighbour alone in both families |
+| 1 Dec | IF_03, IS_04, CR_02 | `if-05`, `is-04`, `cr-21` | the trees after the tornado; coupling analysis and single-fault rows |
+| 1 Dec | HAZ_02 | `haz-03`, `haz-04`, `haz-05` | the model at 21 sites for three ground-motion sets; strip timing; the PGA grid started |
+| 1 Dec | CR_03 | – (trial) | slip rate partitioned across all faults by orientation: 1.40 of the fit at 3 mm/yr |
+| 2 Dec | HAZ_02 (grid) | `haz-05` | the PGA grid for three sets, maps; the maximum traced to the moment-constrained segments |
+| 2 Dec | GMM_01 | `gmm-01` | the ground-motion fit on the final catalogue |
+| 2 Dec | BEM_01 | – (trial; data in `data/raw/faults/bem/`) | BEM slip rates with kinematic loading as partition weights; unspent share rises; class rates kept |
+| 2 Dec | CSN_01 | `runs/compare/csn-01` | the CSN model downloaded and run on our setup; ours 1.6–1.9 × theirs on the coast, from the sources |
+| 2–3 Dec | HAZ (comparison) | – (trials `interface_bridge`, `pruned_tree`, `inslab_coast`, `scaling_chile`) | the interface against the CSN factor by factor; scaling relations tested on Chilean slip models; interface pruned (D-IF-05, D-IF-14); in-slab above 50 km as a row |
+| 3 Dec | CAT (CSN magnitudes) | – (report) | their magnitudes lower our rates through conversions near Mw 5; 1751 entry error found |
+| 3 Dec | IF_04 | `if-06` | the interface tree pruned |
+| 3 Dec | CAT (dossier) | – (`docs/methods/CATALOGUE.md` §4) | four homogenisations compared; 1730 checked; overrides prepared |
+| 3–4 Dec | HAZ | `haz-06`, `haz-07` | the pruned model at the sites and its tornado; seg3 analysed; rs80 environment built |
+| 4 Dec | CSN (addendum) | – | the largest limits of CSN_01: their model has no in-slab below the interface |
+| 2–3 Dec | FIG | – | crustal block closed with the figures as drawn |
 
 ## Lessons about the way of working (23 Nov)
 - Going back upstream after each finding cost more than the findings were worth once the fits were stable; the freeze point ended it.
@@ -45,3 +63,7 @@ The record of how the model got here: sessions, runs and where the reasoning is 
 - Reports given only in a session's chat were lost to the orchestrator; reports go in the session file.
 - No figure registry existed: figures were settled inside many sessions and recorded nowhere, so FIG_01 redrew old versions. A decision made in a session is written into a file when it is made.
 - The orchestrator reads what changed in the repository at every turn, not only the reports it is told about.
+| 4–5 Dec | IS_05 | `is-05` | the kernel calibrated on Mw ≥ 5.5–6.5 targets; n 7, power 2.0, floor 2.5 km |
+| 4–6 Dec | IF_05 to IF_12 | – (trials `segment_rule`, `interface_audit`, `master_segments`) | segmentation explored and closed; full margin alone; Antarctic coupling 0.12 |
+| 5 Dec | GMM_02 | `gmm-03` | Contreras & Boroschek 2015 implemented; residual decomposition; sets `proposed`, `csn_exact` |
+| 5 Dec | CAT (note) | – | 1647 rows; coarse historical points; references |

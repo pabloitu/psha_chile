@@ -569,6 +569,48 @@ def lofs_model(R, me="sherifs"):
     R.save(fig, "lofs_model" if me == RF["method"] else f"lofs_model_{me}")
 
 
+def coupling(R):
+    """
+    Effective coupling per method in the Liquiñe–Ofqui region (CR_02 Part A): N(>= 6) against psi per method with the
+    fit and the observed count, and the effective coupling c = psi x (1 - unspent) against psi.
+    """
+    t = pd.read_csv(R.tab / "coupling.csv")
+    cf = pd.read_csv(R.tab / "coupling_fit.csv")
+    lo, hi = cf[cf.target == "observed_crustal_table_lo"].N6_target.iloc[0], cf[cf.target == "observed_crustal_table_hi"].N6_target.iloc[0]
+    col = {"single": SERIES[0], "sherifs": SERIES[1], "u3": SERIES[3]}
+    name = {"single": "Single faults", "sherifs": "SHERIFS", "u3": "Inversion"}
+    ls = {"Le2010": "-", "WC1994": "--", "HB08": ":"}
+    fig, axs = plt.subplots(1, 2, figsize=(11.5, 5), layout="constrained")
+    ax = axs[0]
+    ax.axhspan(lo, hi, color=CLASS_COLOR["arc"], alpha=0.15, lw=0, label="Observed since the crustal table, 16–84 %")
+    ax.axhline(t.fit_N6.iloc[0], color=CLASS_COLOR["arc"], lw=2, ls="--", label="Fit")
+    ax.axhline(t.obs_N6.iloc[0], color=CLASS_COLOR["arc"], lw=1, label="Observed")
+    s = t[t.method == "single"].sort_values("psi")
+    ax.fill_between(s.psi, s.N6_lo, s.N6_hi, color=col["single"], alpha=0.25, lw=0)
+    ax.plot(s.psi, s.N6, "o-", color=col["single"], label=f"{name['single']}, 6 shapes")
+    for me in ("sherifs", "u3"):
+        for sc, g in t[t.method == me].groupby("scaling"):
+            g = g.sort_values("psi")
+            ax.plot(g.psi, g.N6, "o", ls=ls.get(sc, "-"), color=col[me], label=f"{name[me]}, {sc}")
+    ax.set_xlabel("ψ"); ax.set_ylabel("Events per year, Mw ≥ 6")
+    ax.set_xlim(0.5, 1.05); ax.set_yscale("log"); ax.set_ylim(0.02, 1.2)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2); darkgrid(ax)
+    ax = axs[1]
+    ax.plot([0, 1.05], [0, 1.05], color="0.6", lw=1, ls="--", label="c = ψ, nothing unspent")
+    for me in ("single", "sherifs", "u3"):
+        for sc, g in t[t.method == me].groupby("scaling"):
+            g = g.sort_values("psi")
+            ax.plot(g.psi, g.c, "o", ls=ls.get(sc, "-"), color=col[me], label=f"{name[me]}, {sc}")
+    for me in ("single", "sherifs"):
+        for i, q in enumerate(cf[(cf.method == me) & (cf.target == "fit")].itertuples()):
+            ax.plot(q.psi, q.c, "D", color=col[me], ms=7, mec="k", mew=0.8, label=f"{name[me]}, ψ fitted to the fit" if i == 0 else None)
+            ax.annotate(f"{q.scaling if me != 'single' else ''} ψ {q.psi:.2f}".strip(), (q.psi, q.c), xytext=(6, -4), textcoords="offset points", fontsize=6.5, color=col[me])
+    ax.set_xlabel("ψ"); ax.set_ylabel("Effective coupling c")
+    ax.set_xlim(0, 1.05); ax.set_ylim(0, 1.05)
+    ax.legend(frameon=False, fontsize=7.5, loc="upper left"); darkgrid(ax)
+    R.save(fig, "coupling")
+
+
 def mf_map(R):
     """Map of the Liquiñe–Ofqui traces coloured by the share of their slip budget spent in linked ruptures (reference
     branch), width by slip rate; Mw >= 6.5 arc events as stars."""
@@ -622,7 +664,7 @@ def run(out=None):
     for db in R.fc:
         joins(R, db)
     if (R.tab / "mf_branches.csv").exists():
-        for f in (mf_arc, mf_map, lofs_model):
+        for f in (mf_arc, mf_map, lofs_model) + ((coupling,) if (R.tab / "coupling.csv").exists() else ()):
             print(f.__name__, flush=True)
             f(R)
         for me in C.MODEL["tree"]["method"]["options"]:
