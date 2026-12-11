@@ -1,12 +1,12 @@
-"""Multi-fault sources of the linked systems (D-CR-11; Liquiñe–Ofqui and, since cr-05, Magallanes–Fagnano) by the
+"""Multi-fault sources of the linked systems (D-CR-17, D-MF-01; Liquiñe–Ofqui and Magallanes–Fagnano) by the
 original SHERIFS code, run unchanged in its own environment (docs/methods/SHERIFS_setup.md).
 
 A system: its traces of database A, every trace a single-fault source from Mw 6 to its Mmax, linked by whole-fault
-scenarios: for the Liquiñe–Ofqui the frozen strict UCERF3 set at the jump distance, filtered by the Coulomb change at
-every jump (the frozen stiffness); for the Fagnano the contiguous runs of its measured sections along strike. Each
-branch (thickness, psi, scaling law) is one SHERIFS run per system with the slip budget psi x slip rate per trace and
-a GR target with the class b; SHERIFS spends the budget over the single faults and the scenarios. The rates come back
-per source and 0.1 bin from Mmin.
+scenarios: for the Liquiñe–Ofqui the strict set of the UCERF3 path rules at the jump distance, filtered by the Coulomb
+change at every jump (the frozen stiffness); for the Fagnano the contiguous runs of its measured sections along
+strike. Each branch (thickness, psi, scaling law) is one SHERIFS run per system with the slip budget psi x slip rate
+per trace and a GR target with the regional b; SHERIFS spends the budget over the single faults and the scenarios.
+The rates come back per source and 0.1 bin from Mmin.
 """
 import json
 import os
@@ -60,7 +60,8 @@ def check_order(s, key):
 
 def pair_coulomb(s, key, jump=None):
     """Coulomb change (MPa per metre of slip) at every ordered fault pair (source a -> receiver b) closer than the
-    largest jump: the stiffness of all subsections of a summed on the subsection of b nearest to a."""
+    largest jump (between subsection midpoints, so one subsection length more): the stiffness of all subsections of
+    a summed on the subsection of b nearest to a."""
     jump = jump or max([M["jump"]] + list(M["jump_rows"]))
     z = np.load(C.ROOT / SY[key]["coulomb"]["file"])
     cff, fa, xy = z["cff"], z["fault"], z["xy"]
@@ -73,7 +74,7 @@ def pair_coulomb(s, key, jump=None):
                 continue
             ia, ib = np.flatnonzero(fa == a), np.flatnonzero(fa == b)
             d = np.linalg.norm(mid[ib][:, None] - mid[ia][None], axis=2)
-            if d.min() > (jump + 5.0) * 1e3:
+            if d.min() > (jump + M["paths"]["sub_km"]) * 1e3:
                 continue
             r = ib[np.argmin(d.min(axis=1))]
             out[(a, b)] = float(np.nansum(cff[r, ia]))
@@ -100,8 +101,9 @@ def scenarios(s, key, jump, coulomb=True):
         from . import rupset as RS
         ch = RS.scenarios(RS.ruptures(s, jump)[0])
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(dict(note=f"whole-fault scenarios of {q['name']} ({db_note(s)}) by the path rules {M['paths']} at jump {jump:g} km, "
-                                         f"traces with slip rate >= {q['main_sr']:g} linking; trace indices in the order of multifault.system", scenarios=[list(c) for c in ch])))
+        cache.write_text(json.dumps(dict(note=f"whole-fault scenarios of {q['name']} ({len(s)} traces, {int(s.main.sum())} linking, fids {s.fid.iloc[0]}..{s.fid.iloc[-1]}) "
+                                         f"by the path rules {M['paths']} at jump {jump:g} km, traces with slip rate >= {q['main_sr']:g} linking; "
+                                         "trace indices in the order of multifault.system", scenarios=[list(c) for c in ch])))
     pc = pair_coulomb(s, key)
     rows, keep = [], []
     for c in ch:
@@ -114,19 +116,15 @@ def scenarios(s, key, jump, coulomb=True):
     return keep, pd.DataFrame(rows)
 
 
-def db_note(s):
-    return f"{len(s)} traces, {int(s.main.sum())} linking, fids {s.fid.iloc[0]}..{s.fid.iloc[-1]}"
-
-
 def budget(s, psi):
-    """Slip budget per trace, mm/yr: psi times the slip rate (D-CR-08, D-CR-12)."""
+    """Slip budget per trace, mm/yr: psi times the slip rate (D-CR-08, D-CR-12); `sr_used` where a table carries it."""
     return psi * s.sr_used.to_numpy() if "sr_used" in s else psi * s.sr.to_numpy()
 
 
 def members(s, extra, psi):
     """
-    The members of one SHERIFS run and their budget: the traces of the system and, behind them, the extra single
-    faults (rows of the segmented sources, at their slip rate used), so the scenarios keep indexing the traces.
+    The members of one run and their budget: the traces of the system and, behind them, the extra single faults (rows
+    of the single-fault sources), so the scenarios keep indexing the traces.
     """
     cols = ["fid", "trace", "dip", "rake", "sr"]
     if extra is None or not len(extra):
@@ -156,7 +154,7 @@ def write_run(w, name, tag, s, bud, z, scl, chains, b):
         os.makedirs(w / d, exist_ok=True)
     fs = [dict(type="Feature", geometry=dict(type="LineString", coordinates=[list(map(float, p)) for p in t]),
                properties=dict(si=k, up_s_d=0.0, lo_s_d=float(z), dip=float(s.dip[k]), oriented="E", Domain="Active Shallow Crust",
-                               shear_modulus="30", rake=float(s.rake[k]), sr_min=float(bud[k]), sr_mean=float(bud[k]), sr_max=float(bud[k]), model=tag))
+                               shear_modulus=f"{F.MU / 1e9:g}", rake=float(s.rake[k]), sr_min=float(bud[k]), sr_mean=float(bud[k]), sr_max=float(bud[k]), model=tag))
           for k, t in enumerate(s.trace)]
     json.dump(dict(type="FeatureCollection", features=fs), open(w / f"data/{name}/sections.geojson", "w"))
     xs = [p[0] for q in fs for p in q["geometry"]["coordinates"]]
@@ -174,7 +172,8 @@ def write_run(w, name, tag, s, bud, z, scl, chains, b):
     p["Run_Name"] = name
     p["main"].update(faults_file=f"data/{name}/sections.geojson", rupture_file=f"input/{name}/ruptures.txt", LT_file=f"input/{name}/LT.toml")
     p["main"]["background"].update(option_bg="zone", File_bg=f"data/{name}/bg.geojson", file_prop_bg=f"data/{name}/Background_properties.txt")
-    p["main"]["parameters"].update(dsr=SH["dsr"], Mmin=SH["mmin"], Mmax_range=[0.0, 10.0], nb_sample=1, Random_seed=SH["seed"], fit_quality=SH["fit_quality"])
+    p["main"]["parameters"].update(dsr=SH["dsr"], Mmin=SH["mmin"], Mmax_range=SH["mmax_range"], nb_sample=SH["nb_sample"], Random_seed=SH["seed"],
+                                   fit_quality=SH["fit_quality"])
     p["figures"].update(print="False", part_mfd="False", model_mfd="False")
     toml.dump(p, open(w / f"input/{name}/sherifs_in.toml", "w"))
 
@@ -225,8 +224,8 @@ def branch(out, key, s, chains, z, psi, scl, b, log, jump=None, coulomb=True, ex
     slip left their mean, with the total rate of every run (the sampling spread; the original code never applies its
     seed). Arrays on the fault grid. A contiguous system has one set whatever the jump and filter, so its runs are
     shared by the rows. `extra`: single faults of the region outside the system run as members of the same SHERIFS
-    model, linked by no scenario, their budget spent against the same target (cr-15); their rates and slip left come
-    back apart (extra_rates, extra_left, extra_budget, extra_fid).
+    model, linked by no scenario, their budget spent against the same target (D-CR-17); their rates and slip left
+    come back apart (extra_rates, extra_left, extra_budget, extra_fid).
     """
     jump = M["jump"] if jump is None else jump
     q = SY[key]
@@ -235,7 +234,7 @@ def branch(out, key, s, chains, z, psi, scl, b, log, jump=None, coulomb=True, ex
             + (f"_x{nx}" if nx else ""))
     w = workdir(out)
     s2, bud = members(s, extra, psi)
-    k = int(SH.get("runs", 1))
+    k = SH["runs"]
     res = []
     for i in range(k):
         nm = name if k == 1 else f"{name}_r{i + 1}"

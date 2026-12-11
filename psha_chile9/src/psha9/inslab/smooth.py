@@ -1,7 +1,7 @@
-"""Adaptive power-law kernel of Helmstetter et al. (2007) for the in-slab rate pattern (D-IS-01). Ported from
-psha_chile8 model/inslab/is_smooth.py (itself from psha_chile7/lib/smooth.py): K = 1 / (r² + d²)^power, d the
-distance of the event to its n-th nearest neighbour, at least the floor; each event spreads its weight over the cells
-within dmax, normalised to its weight. The calibration score is the spatial Poisson log-likelihood of the CSEP S-test.
+"""Adaptive power-law kernel of Helmstetter et al. (2007) for the in-slab rate pattern (D-IS-01):
+K = 1 / (r² + d²)^power, d the distance of the event to its n-th nearest neighbour, at least the floor; each event
+spreads its weight over the cells within dmax, normalised to its weight. The calibration score is the spatial Poisson
+log-likelihood of the CSEP S-test.
 """
 import numpy as np
 from scipy.spatial import cKDTree

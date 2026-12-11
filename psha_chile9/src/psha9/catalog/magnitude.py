@@ -28,9 +28,8 @@ COMCAT = {("us", "mww"): "NEIC Mww", ("us", "mwr"): "NEIC Mwr", ("us", "mwb"): "
 ALIAS = {("isc", "GCMT", "MW"): GC, ("gcmt", "GCMT", "Mw"): GC, ("isc", "GUC", "Mww"): "CSN Mww",
          ("csn", "CSN", "Mww"): "CSN Mww", ("csn", "CSN", "Mw"): "CSN web Mw"}
 ABE = f"Cent {C['abe_agency']} mB"
-# Ms of the Centennial catalogue: Di Giacomo et al. (2015); Abe (1982) eqs. 5 and 7 for mB (option abe1982)
+# Ms of the Centennial catalogue: Di Giacomo et al. (2015), eq. 1 (digiacomo_2015_b p. 40)
 MS_DG15 = lambda x: np.exp(-0.222 + 0.233 * x) + 2.863
-MB_A82 = lambda x, deep: (2.4 * x + np.where(deep, 10.0, 9.6) - 16.1) / 1.5
 
 
 # inputs
@@ -92,7 +91,7 @@ def rm18(L):
         fl = [f for f, k in (("rm18_range", len(v) > 1), ("rm18_bound", r.note[0] in "<>"),
                              ("rm18_approx", r.note[0] == "~"), ("rm18_ms", "(Ms)" in r.note)) if k]
         s0 = C["sigma"]["rm"]
-        sig = max(s0, (max(v) - min(v)) / 2) if len(v) > 1 else s0 + 0.1 * bool(fl)
+        sig = max(s0, (max(v) - min(v)) / 2) if len(v) > 1 else s0 + C["sigma"]["rm_flag"] * bool(fl)
         rows.append({"event_id": r.event_id, "src_id": r.src_id, "mag": float(np.mean(v)), "sig": sig, "note": r.note,
                      "flags": ";".join(fl)})
     return pd.DataFrame(rows)
@@ -212,7 +211,7 @@ def fit_inv(y, x, sy, form="linear"):
     only where the slope drops above the knot. Returns p = (a, b1, b2, k), the residual sd s of the native value, sy
     and n.
     """
-    lam = max(1 - sy ** 2 / max(np.var(y), 1e-6), 0.5)
+    lam = max(1 - sy ** 2 / max(np.var(y), 1e-6), C["lam_min"])
     kr = C["kref"]
     c = np.linalg.lstsq(np.c_[np.ones_like(y), y - kr], x, rcond=None)[0]
     best = (np.inf, kr, c[1], c[1])
@@ -316,16 +315,15 @@ def fit_scale(sc, x, y, yr, z, sy, cand=None, boot=None):
             "cv": {f"{a} | {b}": float(np.mean(v)) for (a, b), v in loss.items()}}
 
 
-def relations(M, R, e, floor=None, ref_scales=None, boot=None):
+def relations(M, R, e, ref_scales=None, boot=None):
     """
-    Relations of the converted scales with at least n_line pairs against the reference (pairs below the floor and
+    Relations of the converted scales with at least n_line pairs against the reference (pairs below fit_min and
     pairs on the CSN Mw of the ISC Bulletin left out). ref_scales keeps only pairs whose reference is one of those
     scales (Q-67 trial). CSN web Ml takes the GUC ML relation; CSN web Mlv its own with n_all pairs, otherwise the ML
     relation shifted by its median residual.
     """
     a = e.set_index("event_id")
-    floor = C["fit_min"] if floor is None else floor
-    R = R[R.fit & (R.y >= floor)]
+    R = R[R.fit & (R.y >= C["fit_min"])]
     if ref_scales is not None:
         R = R[R.scale.isin(ref_scales)]
     P = M[M.scale.str.contains(C["proxy"])].join(R[["y", "sig"]], on="event_id", how="inner")
@@ -453,9 +451,9 @@ def assign(e, M, R, F, rm, prio, abe=None):
     One Mw per event (D-MAG-02, 03). From 1976: the reference Mw, else Ruiz and Madariaga, else the first eligible
     scale of prio, else none. Before 1976: Ruiz and Madariaga, the reference Mw, a Centennial Mw, an ISC-GEM direct
     Mw, the preferred Centennial magnitude converted, an ISC-GEM proxy Mw, Cabello before 1904, else the first
-    eligible scale of prio. Centennial: Ms and untyped values (less 0.2) by Di Giacomo et al. (2015); Mw values that are
-    conversions by their authors left out; Abe's mB deeper than sw_z plus the measured offset `abe` (option native),
-    shallower or without depth only where nothing else exists, or by Abe (1982). Returns the mw table in the order of e.
+    eligible scale of prio. Centennial: Ms and untyped values (less cent_untyped) by Di Giacomo et al. (2015); Mw values
+    that are conversions by their authors left out; Abe's mB deeper than sw_z plus the measured offset `abe`, shallower
+    or without depth only where nothing else exists; other mB not converted. Returns the mw table in the order of e.
     """
     n = len(e)
     raw, mw, sig = np.full(n, np.nan), np.full(n, np.nan), np.full(n, np.nan)
@@ -473,13 +471,12 @@ def assign(e, M, R, F, rm, prio, abe=None):
     mb = (cent.ty == 1).to_numpy()
     ab = mb & (cent.scale == ABE).to_numpy()
     deep = ze > C["sw_z"]
-    if C["abe"] == "native":
-        xa = dither(cent.mag.to_numpy(float), ABE, cent.index.to_numpy()) + abe
-        fb = e.event_id.map(pd.Series(np.where(ab & ~deep, xa, np.nan), index=cent.index)).to_numpy(float)
-        k = (yr < C["pre76"]) & np.isfinite(fb)
-        raw[k], mw[k], sig[k], kind[k], rel[k] = fb[k], fb[k], C["abe_sigma_shallow"], "centennial", ""
-        sc[k] = ABE
-        add(k, "abe_mb_shallow_or_no_depth")
+    xa = dither(cent.mag.to_numpy(float), ABE, cent.index.to_numpy()) + abe
+    fb = e.event_id.map(pd.Series(np.where(ab & ~deep, xa, np.nan), index=cent.index)).to_numpy(float)
+    k = (yr < C["pre76"]) & np.isfinite(fb)
+    raw[k], mw[k], sig[k], kind[k], rel[k] = fb[k], fb[k], C["abe_sigma_shallow"], "centennial", ""
+    sc[k] = ABE
+    add(k, "abe_mb_shallow_or_no_depth")
     P = proxies(e, M, F, prio)
     for c in prio[::-1]:
         if c not in P:
@@ -494,11 +491,8 @@ def assign(e, M, R, F, rm, prio, abe=None):
     cab = first([(c, wide(c)) for c in ["Cabello Mw", "Cabello final"]])
     k = (yr < C["cab_before"]) & np.isfinite(cab[0])
     raw[k], mw[k], sig[k], kind[k], sc[k], rel[k], flags[k] = cab[0][k], cab[0][k], S["cabello"], "cabello", cab[1][k], "", ""
-    cv = np.select([cent.ty == 0, mb], [cent.mag, MB_A82(cent.mag, deep)], MS_DG15(cent.mag - 0.2 * (cent.ty == 3)))
-    cs = np.where(mb, S["mb"], S["cent"])
-    if C["abe"] == "native":
-        cv = np.where(ab, np.where(deep, xa, np.nan), cv)
-        cs = np.where(ab, C["abe_sigma"], cs)
+    cv = np.select([cent.ty == 0, ab & deep, mb], [cent.mag, xa, np.nan], MS_DG15(cent.mag - C["cent_untyped"] * (cent.ty == 3)))
+    cs = np.where(ab, C["abe_sigma"], S["cent"])
     cm = e.event_id.map(pd.Series(cv, index=cent.index)).to_numpy(float)
     cs = e.event_id.map(pd.Series(cs, index=cent.index)).to_numpy(float)
     cmw = e.event_id.isin(cent.index[cent.ty == 0]).to_numpy()
@@ -518,7 +512,6 @@ def assign(e, M, R, F, rm, prio, abe=None):
             add(k, "iscgem_proxy")
         if nm == "Centennial converted":
             add(k & e.event_id.isin(cent.index[cent.ty >= 2]).to_numpy(), "converted_from_ms")
-            add(k & e.event_id.isin(cent.index[mb & ~ab]).to_numpy(), "converted_from_mb")
             add(k & e.event_id.isin(cent.index[ab]).to_numpy(), "converted_from_abe_mb")
     # measured Mw
     r = R.reindex(e.event_id)

@@ -1,15 +1,16 @@
-"""Rupture set of a linked system by the UCERF3 plausibility rules (Milner et al. 2013, Appendix T) on fault
-subsections, reduced to whole-fault scenarios (psha_chile8 model/crustal/rupset.py, ported; Pablo, 27 Nov).
+"""Rupture set of a linked system by the UCERF3 plausibility rules (Milner et al. 2013, Appendix T, Table T1) on
+fault subsections, reduced to whole-fault scenarios.
 
-Traces are cut into subsections of sub_km (5 km; the subsection is a resolution for the path rules only, so every
+Traces are cut into subsections of sub_km (the subsection is a resolution for the path rules only, so every
 thickness shares one connectivity). A rupture is a path of subsections: along one trace a contiguous run in one
 direction; between traces a jump from the subsection where the two traces are closest (within the jump distance)
 onto the closest subsection of the next trace, from where the run continues in one of its two directions; each
 trace at most once; at least min_subs subsections of each trace; only main traces link. Filters: azimuth change at
 a jump <= az_junction; azimuth change from the first to the last subsection <= az_total; cumulative azimuth change
 along the path <= az_cum; cumulative rake change <= rake_cum. For a sinistral trace joining a dextral one the
-azimuth is reversed (Appendix T). Strict rule (Pablo, 16 Nov): a linked rupture is kept only if it uses every member
-trace entirely; kept ruptures are merged to whole-fault scenarios (the set of member traces).
+azimuth is reversed (Appendix T, p. 3). Azimuths are those of single subsections, not of the midpoints of two.
+Strict rule: a linked rupture is kept only if it uses every member trace entirely; kept ruptures are merged to
+whole-fault scenarios (the set of member traces).
 """
 import math
 

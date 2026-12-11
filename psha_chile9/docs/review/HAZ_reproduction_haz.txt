@@ -1,0 +1,26 @@
+haz-13 against haz-08: tree_if, tree_is, tree_cr_A_t15 at Santiago centro and Pucón
+largest relative difference of a realization's PoE (PoE >= 1e-6): 0.000955
+largest |change| of the mean ground motion: 475 yr 0.00637 %, 2475 yr 0.00759 %
+
+          job            site     imt  realizations  calc_old  calc_new  max_rel_diff_poe  identical  mean_g_475_old  mean_g_475_new     pct_475  mean_g_2475_old  mean_g_2475_new    pct_2475
+      tree_if Santiago centro     PGA            80        81       782        2.4123e-05      False         0.36693         0.36693  8.0843e-06          0.77406          0.77406 -3.0768e-05
+      tree_if Santiago centro SA(0.2)            80        81       782        2.1168e-05      False         0.89911         0.89911  3.1776e-06           2.0002           2.0002  2.1973e-05
+      tree_if Santiago centro SA(1.0)            80        81       782        3.2494e-05      False         0.28989         0.28989   9.809e-06          0.64568          0.64568  1.4389e-05
+      tree_if           Pucón     PGA            80        81       782        1.9271e-05      False         0.23821         0.23821  -2.043e-05          0.50357          0.50357 -1.7466e-05
+      tree_if           Pucón SA(0.2)            80        81       782         2.215e-05      False         0.57463         0.57463  4.0071e-06           1.2719           1.2719  1.5078e-05
+      tree_if           Pucón SA(1.0)            80        81       782        2.9326e-05      False         0.20436         0.20436 -1.2483e-05          0.46062          0.46062 -2.1995e-07
+      tree_is Santiago centro     PGA            24        82       783        2.0356e-05      False         0.45653         0.45653 -0.00034324          0.87176          0.87176 -0.00014313
+      tree_is Santiago centro SA(0.2)            24        82       783        1.9207e-05      False          1.0927          1.0927 -0.00036418           2.2129           2.2129 -0.00015983
+      tree_is Santiago centro SA(1.0)            24        82       783        7.3077e-05      False         0.17619         0.17619 -0.00052939          0.33982          0.33981 -0.00041201
+      tree_is           Pucón     PGA            24        82       783        0.00042671      False         0.15326         0.15326  -0.0022166          0.31809          0.31808   -0.001576
+      tree_is           Pucón SA(0.2)            24        82       783        0.00068339      False         0.34496         0.34495  -0.0028627          0.75491          0.75488  -0.0028576
+      tree_is           Pucón SA(1.0)            24        82       783         0.0009545      False        0.059715        0.059711  -0.0063733          0.13304          0.13303  -0.0075859
+tree_cr_A_t15 Santiago centro     PGA            63        83       784        2.5359e-06      False          0.1212          0.1212  -1.648e-05          0.27259          0.27259 -1.0363e-06
+tree_cr_A_t15 Santiago centro SA(0.2)            63        83       784         1.992e-06      False         0.28822         0.28822 -1.8968e-05          0.65704          0.65704  6.6915e-07
+tree_cr_A_t15 Santiago centro SA(1.0)            63        83       784        1.8504e-06      False        0.054599        0.054599 -8.0796e-08          0.12111          0.12111 -2.2748e-06
+tree_cr_A_t15           Pucón     PGA            63        83       784         1.461e-06      False         0.30515         0.30515 -1.9922e-07          0.77932          0.77932 -1.3762e-07
+tree_cr_A_t15           Pucón SA(0.2)            63        83       784        1.4144e-06      False         0.73969         0.73969 -1.7232e-06           2.2244           2.2244  7.4607e-08
+tree_cr_A_t15           Pucón SA(1.0)            63        83       784        1.2654e-06      False          0.1705          0.1705 -2.7669e-07          0.46099          0.46099  1.2203e-07
+
+hazard.tables on haz-13 (interface, inslab; sets proposed, csn_exact, csn_nga, gem, fit) against haz-08/tables/hazard.csv:
+120 lines of 120; largest |change| per column (%): mean 0.0124, q05 0.0106, q16 0.0118, q50 0.0125, q84 0.0132, q95 0.0144; values empty in one run only: 0

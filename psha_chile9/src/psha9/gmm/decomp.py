@@ -1,5 +1,5 @@
-"""GMM_02 Part C: the residuals of every candidate decomposed into bias, event, station and within-event terms, their
-trends, and the scores LLH, EDR and |bias| with an event bootstrap of the ranks."""
+"""The residuals of every candidate decomposed into bias, event, station and within-event terms, their trends, and
+the event bootstrap of the mean rank of the scores (LLH, |bias|; EDR on request)."""
 import numpy as np
 import pandas as pd
 from scipy.stats import norm, rankdata
@@ -114,11 +114,10 @@ def trends(t, d, cls, cfg=CFG):
 
 
 def boot(res, stats, imts, nboot=1000, seed=2, scores=("llh", "edr", "abs_bias")):
-    """Event bootstrap of the scores at the periods imts, any of LLH, EDR (as scores.boot_ranks) and |bias| (the
+    """Event bootstrap of the scores at the periods imts, any of LLH, EDR (as scores.score) and |bias| (the
     generalised least-squares mean with the full-sample τ and φ of each model); the mean rank is over the scores
-    and periods. Returns per model the 5, 50, 95 % of
-    its mean rank and place, the share of resamples where it is first, and p_best: the share where its mean rank is at
-    most the full-sample best model's."""
+    and periods. Returns per model the 5, 50, 95 % of its mean rank and place, the share of resamples where it is
+    first, and p_best: the share where its mean rank is at most the full-sample best model's."""
     rng = np.random.default_rng(seed)
     ev = np.unique(res.event_id)
     cnt = np.stack([np.bincount(rng.integers(0, len(ev), len(ev)), minlength=len(ev)) for _ in range(nboot)])

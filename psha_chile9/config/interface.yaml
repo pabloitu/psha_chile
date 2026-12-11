@@ -1,5 +1,5 @@
 # IF stage: interface sources (D-IF-01 to D-IF-16), entry psha9.interface.build; options and weights in model.yaml
-run: if-08
+run: if-09
 data: runs/data/data-09
 stats: runs/stats/stats-13
 # the rows of the tornado built on another STATS run (D-LT-09): the run each reads, what it changes, and its level
@@ -30,7 +30,6 @@ mmin: 5.0
 rule_h: {lower: 2.0, upper: 0.5}
 trt: Subduction Interface
 rake: 90.0
-mu: 3.0e+10
 # rupture scaling relations, OpenQuake names: a file per branch and relation; the tree's relations and weights in
 # model.yaml (D-IF-05: Thingbaijam a tornado row only)
 msr: {strasser: StrasserInterface, thingbaijam: ThingbaijamInterface, allenhayes: AllenHayesInterfaceBilinear}

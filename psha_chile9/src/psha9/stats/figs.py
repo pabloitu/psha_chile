@@ -378,5 +378,4 @@ def run(out, d, U, te, T, mcs, Fs, x, fl, nodes, ck, dat):
     fig_w1(out, U, x)
     fig_mc(out, U, te, T, mcs)
     fig_historical(out, d, U, te)
-    if len(nodes):
-        fig_maps(out, nodes)
+    fig_maps(out, nodes)

@@ -1,4 +1,4 @@
-"""NRML 0.4 written as text; ported unchanged from psha_chile8 model/interface/if_nrml.py (from psha_chile7/lib/nrml.py). OpenQuake validates it when the job reads it."""
+"""NRML 0.4 written as text. OpenQuake validates it when the job reads it."""
 import xml.etree.ElementTree as ET
 
 NS = "http://openquake.org/xmlns/nrml/0.4"

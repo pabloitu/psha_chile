@@ -2,11 +2,10 @@
 three families combined in rate space (mean and quantiles, D-LT-03; a family run in parts is their mixture,
 post.family; the trees run the union of the sets, each set read out by its models, post.gset), the mean of every
 model alone, and the tornado rows against the row each is measured against (D-LT-06), alone and in the total; the
-family shares; psha_chile8 and an earlier run against this one; the lighter interface settings against the full ones
-(Q-33); the single-fault rows; the CSN's published hazard read twice (D-GMM-03). Writes
-runs/hazard/<run>/tables/hazard.csv, hazard_models.csv, tornado.csv, shares.csv, compare.csv, csn.csv, light.csv and
-single.csv. Ported from psha_chile8 hazard/tables.py, tornado_final.py and
-tornado_prelim.py (the numbers only).
+family shares; psha_chile8 and an earlier run against this one; the single-fault rows; the CSN's published hazard read
+twice (D-GMM-03). Writes runs/hazard/<run>/tables/hazard.csv, hazard_models.csv, tornado.csv, shares.csv, compare.csv,
+csn.csv and single.csv. Ported from psha_chile8 hazard/tables.py, tornado_final.py and tornado_prelim.py (the numbers
+only).
 
 Usage: python -m psha9.hazard.tables
 """
@@ -27,12 +26,10 @@ def done(n):
     return b.get("datastore") is not None or bool(b.get("no_sources"))
 
 
-def trees(kind="tree"):
-    """The families whose tree jobs (kind) are all done, each as one set of realizations (post.family)."""
-    sp = J.specs()
-    return {f: P.family(f, kind=kind) for f in J.FAM
-            if all(done(n) for n, j in sp.items() if j["kind"] == kind and j["fam"] == f)
-            and any(j["kind"] == kind and j["fam"] == f for j in sp.values())}
+def trees():
+    """The families whose tree jobs are all done, each as one set of realizations (post.family)."""
+    js = {f: [n for n, j in J.specs().items() if j["kind"] == "tree" and j["fam"] == f] for f in J.FAM}
+    return {f: P.family(f) for f, ns in js.items() if ns and all(done(n) for n in ns)}
 
 
 def bysets(rs):
@@ -253,42 +250,6 @@ def csn(h):
     return o
 
 
-def lighter(ss):
-    """
-    The trees with the lighter settings (kind "light", D-HAZ-07) against the full trees, per GMM set: mean and
-    quantiles of the family and of the three combined (the other families' full trees), every site, IMT and poe
-    (Q-33).
-    """
-    lt = trees("light")
-    if not lt or any(len(rs) < 3 for rs in ss.values()):
-        return pd.DataFrame()
-    sl = bysets(lt)
-    q = J.CFG["quantiles"]
-    out = []
-    for gs, rs in ss.items():
-        r0 = next(iter(rs.values()))
-        for f, rl in sl[gs].items():
-            a = {k: (r["curves"], r["w"]) for k, r in rs.items()}
-            b = a | {f: (rl["curves"], rl["w"])}
-            x = {k: (K.mean(p), K.quantiles(p, q)) for k, p in (("full", [a[f]]), ("light", [b[f]]),
-                                                                 ("all_full", list(a.values())),
-                                                                 ("all_light", list(b.values())))}
-            for i, s in enumerate(r0["names"]):
-                for m, (imt, lv) in enumerate(r0["imtls"].items()):
-                    for poe in J.CFG["poes"]:
-                        for n, st in enumerate(["mean"] + [f"q{int(round(y * 100)):02d}" for y in q]):
-                            g = {k: P.iml(v[0][i, m] if n == 0 else v[1][n - 1, i, m], lv, poe) for k, v in x.items()}
-                            out.append(dict(gmm=gs, family=f, site=s, imt=imt, poe=poe, stat=st,
-                                            family_full_g=g["full"], family_light_g=g["light"],
-                                            family_pct=100 * (g["light"] / g["full"] - 1),
-                                            total_full_g=g["all_full"], total_light_g=g["all_light"],
-                                            total_pct=100 * (g["all_light"] / g["all_full"] - 1),
-                                            calcs=f"{rl['calc_id']}@{rl['host']} / {rs[f]['calc_id']}@{rs[f]['host']}"))
-    d = pd.DataFrame(out)
-    d.to_csv(J.run_dir() / "tables" / "light.csv", index=False, float_format="%.6g")
-    return d
-
-
 def single(t):
     """The crustal rows of config single (the single-fault rows) at its sites, in the family and in the total."""
     c = J.CFG["single"]
@@ -314,7 +275,6 @@ if __name__ == "__main__":
         if {"csn_exact", "csn_nga"} <= set(ss):
             o = csn(h)
             print(o[(o.imt == "PGA") & (o.poe == J.CFG["poes"][0])].round(2).to_string(index=False))
-        lighter(ss)
     t = tornado()
     if len(t):
         print(f"tornado: {t.groupby(['family', 'level']).ngroups} levels, {t.site.nunique()} sites, {len(t)} lines")

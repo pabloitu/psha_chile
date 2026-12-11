@@ -12,12 +12,11 @@ Constructions of the geodetic branch (Q-11), each on the tapered fit and its clu
 Every list runs from Mw 5.0 (bin centre) in 0.1 bins to Mmax (B: to `list_end`), the tapered tail lumped into the last
 bin (D-STA-11), moment 10^(1.5 m + 9.05) at the bin centre.
 
-Usage: python -m psha9.stats.geodetic [quick]
+Usage: python -m psha9.stats.geodetic
 """
 import datetime
 import json
 import shutil
-import sys
 from multiprocessing import Pool
 
 import matplotlib
@@ -471,18 +470,16 @@ def setup(base):
     return cat, dat
 
 
-def main(quick=False):
+def main():
     base, out = (ROOT / "runs" / "stats" / X[k] for k in ("base", "run"))
-    out = ROOT / "trials" / "stats06_geodetic" / "quick" if quick else out
     same = base == out
     if (out / ("fits_geodetic.csv" if same else "run.yaml")).exists():
         raise SystemExit(f"{out} exists; a run is never edited")
     cat, dat = setup(base)
     if not same:
         shutil.copytree(base, out, ignore=shutil.ignore_patterns("run.yaml"), dirs_exist_ok=True)
-    nboot = 100 if quick else F["nboot"]
-    jobs = [(c, p, sh, nboot, False) for c in X["catalogues"] for p in S["extend"]["pads"] for sh in F["shapes"]]
-    jobs += [(c, F["pad"], "taper", nboot, True) for c in X["catalogues"]]
+    jobs = [(c, p, sh, F["nboot"], False) for c in X["catalogues"] for p in S["extend"]["pads"] for sh in F["shapes"]]
+    jobs += [(c, F["pad"], "taper", F["nboot"], True) for c in X["catalogues"]]
     with Pool(min(len(jobs), S["procs"])) as p:
         Fx = dict(p.map(fit_all, jobs))
     A, Am, Ak = area(dat)
@@ -525,4 +522,4 @@ def main(quick=False):
 
 
 if __name__ == "__main__":
-    print(main("quick" in sys.argv))
+    print(main())

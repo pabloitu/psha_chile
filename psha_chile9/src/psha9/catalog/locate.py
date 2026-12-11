@@ -35,7 +35,7 @@ def records(e, L):
                "depth_quality", "agency"]]
         x["agency"] = "ISC-EHB " + x.depth_quality.fillna("L3") if s == "iscehb" else x.agency.fillna(s)
         x["t"] = tsec(x.time)
-        cen =(s == "gcmt") & x.prime.astype(str).eq("True")
+        cen = (s == "gcmt") & x.prime.astype(str).eq("True")
         allo.append(pd.DataFrame({"src": s, "agency": np.where(cen, "GCMT centroid", x.agency), "z": x.depth,
                                   "yr": year(x.t)}))
         if s == "isc":

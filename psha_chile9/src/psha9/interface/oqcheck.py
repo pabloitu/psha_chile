@@ -1,18 +1,15 @@
-"""The smallest OpenQuake jobs that read every interface file (ported from psha_chile8 model/interface/if_oqcheck.py):
-one site, PGA, 475 yr, one job per geometry with all its files (each branch once per scaling relation) in the sourceModel level. The
-check reads each job's sources through OpenQuake (`readinput`, no engine run) and compares the rates OpenQuake stores
-per source with tables/rates.csv.
+"""The smallest OpenQuake jobs that read every interface file: one site, PGA, 475 yr, one job per geometry with all
+its files (each branch once per scaling relation) in the sourceModel level. The check reads each job's sources through
+OpenQuake (`readinput`, no engine run) and compares the rates OpenQuake stores per source with tables/rates.csv.
 
 Usage: python -m psha9.interface.oqcheck (after build)
 """
 import numpy as np
 import pandas as pd
-import yaml
 
 from . import nrml as X
-from ..stats.gr import ROOT
+from .build import C, DIST, ROOT
 
-C = yaml.safe_load((ROOT / "config" / "interface.yaml").read_text())
 K = C["check"]
 
 JOB = """[general]
@@ -43,7 +40,7 @@ gsim_logic_tree_file = gmm_lt.xml
 investigation_time = 50.0
 intensity_measure_types_and_levels = {{"PGA": logscale(0.005, 3.0, 30)}}
 truncation_level = 3.0
-maximum_distance = {{"Subduction Interface": 600.0}}
+maximum_distance = {{"{trt}": {dist}}}
 
 [output]
 individual_rlzs = false
@@ -59,7 +56,7 @@ def jobs(out, br):
     for geo in br.geometry.unique():
         f = [f"{x}_{k}.xml" for x in br[br.geometry == geo].file for k in C["msr"]]
         X.logic_tree(d / f"source_lt_{geo}.xml", [("sourceModel", [(f"b{i:03d}", [f"../nrml/{x}"], 1 / len(f)) for i, x in enumerate(f)])])
-        (d / f"job_{geo}.ini").write_text(JOB.format(mode=K["mode"], geo=geo, lon=K["site"][1], lat=K["site"][2], mesh=K["mesh"]))
+        (d / f"job_{geo}.ini").write_text(JOB.format(mode=K["mode"], geo=geo, lon=K["site"][1], lat=K["site"][2], mesh=K["mesh"], trt=C["trt"], dist=DIST))
 
 
 def compare(job, rates):

@@ -1,5 +1,4 @@
-"""The join of faults and background (D-CR-13) and its checks against the catalogue. Ported from psha_chile8
-model/crustal/join.py, arc.py and large.py.
+"""The join of faults and background (D-CR-13) and its checks against the catalogue.
 
 Per crustal class the background is the catalogue fit below Mw 6.0 and, from the bin 6.0 on, the fit minus the
 summed fault MFD of the class (the mean over the fault branches), bin by bin, never below zero, and zero from the
@@ -57,8 +56,8 @@ def cut(fit, m):
 
 def model_bg(fit, fm, r, m=None):
     """The background of a unit as it goes into the files: in a region with mapped faults (CUTR) the fit cut at CUT, or
-    at m when given (the first bin the faults of the branch fill, decision 17), the faults carrying the rest (Pablo,
-    27 Nov); elsewhere, and for a class as a whole (the checks), the join."""
+    at m when given (the first bin the faults of the branch fill, D-CR-18), the faults carrying the rest; elsewhere,
+    and for a class as a whole (the checks), the join."""
     return cut(fit, CUT if m is None else m) if r in CUTR else background(fit, fm)
 
 
@@ -146,7 +145,7 @@ def tables(ft, fc, obs):
                                      ratio=nge(bg + fm, M) / nge(fit, M), bulge_bins=txt, bulge_N=nge(ex, M),
                                      bulge_mo=mom(np.where(CENTRES >= M - 1e-6, ex, 0.0)),
                                      fit_mo=mom(np.where(CENTRES >= M - 1e-6, fit, 0.0))))
-                i5, i6 = np.argmin(np.abs(CENTRES - 5.9)), np.argmin(np.abs(CENTRES - 6.0))
+                i5, i6 = np.argmin(np.abs(CENTRES - (MJOIN - C.DM))), np.argmin(np.abs(CENTRES - MJOIN))
                 jump.append(dict(db=db, cls=c, shape=sh, fit59=fit[i5], fit60=fit[i6], bg59=bg[i5], bg60=bg[i6],
                                  faults60=fm[i6], total60=bg[i6] + fm[i6], step=(bg[i6] + fm[i6]) / bg[i5] if bg[i5] > 0 else np.nan))
     return pd.DataFrame(rows), pd.DataFrame(jump), pd.DataFrame(mfds)
@@ -246,10 +245,11 @@ def cities(fcs, ft, pat, pts):
 
 
 def count_test(d, c, fit, fb, b, table):
-    """Fault count test of a unit (Q-21): the events of Mw in each band the model expects inside the completeness
-    table (faults of the branch plus the background after the join, rates times the observation time of each bin)
-    against the weighted count observed there; per branch the Poisson probability of observing that few; the weight of
-    the branches that pass; the effective psi that would match the count. fb: branch fault rates (branches, CENTRES)."""
+    """Fault count test of a unit: the events of Mw in each band the model expects inside the completeness table
+    (faults of the branch plus the background after the join, rates times the observation time of each bin) against
+    the weighted count observed there; per branch the Poisson probability of observing that few; the weight of the
+    branches that pass; the effective psi that would match the count (the branch mean stands for the reference psi).
+    fb: branch fault rates (branches, CENTRES)."""
     n, T, cnt = observed(d, c, b, table)
     rows, brs = [], []
     fm = F.W @ fb
@@ -263,8 +263,8 @@ def count_test(d, c, fit, fb, b, table):
         rows.append(dict(cls=c, band=f"{lo:.1f}–{hi:.1f}" if hi < 9 else f"≥ {lo:.1f}", observed=obs,
                          fit=float((fit[s] * T[s]).sum()), expected=float(F.W @ e), faults=ef, background=eb,
                          exp_lo=float(e.min()), exp_hi=float(e.max()), p_mean=float(stats.poisson.cdf(np.round(obs), F.W @ e)),
-                         weight_pass=float(F.W[p >= CK["p_pass"]].sum()), psi_eff=max(obs - eb, 0) / ef * 0.8 if ef > 0 else np.nan))
-        if lo == 6.0 and hi > 9:
+                         weight_pass=float(F.W[p >= CK["p_pass"]].sum()), psi_eff=max(obs - eb, 0) / ef * C.MODEL["reference"]["psi"] if ef > 0 else np.nan))
+        if lo == MJOIN and hi > 9:
             brs += [dict(cls=c, psi=ps, thickness=z, shape=k, weight=F.W[j], expected=e[j], p=p[j]) for j, (ps, z, k) in enumerate(F.BR)]
     return pd.DataFrame(rows), pd.DataFrame(brs)
 

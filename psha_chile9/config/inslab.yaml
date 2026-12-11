@@ -1,10 +1,9 @@
-# IS stage: in-slab sources (brief IS_01; D-IS-01 to D-IS-12)
-run: is-06
+# IS stage: in-slab sources (D-IS-01 to D-IS-13), entry psha9.inslab.build; options and weights in model.yaml
+run: is-07
 # the updated base (CAT_09, STATS_09, 6 Dec); named, so a new upstream run does not change this one
 stats: runs/stats/stats-13
 catalog: runs/catalog/cat-27
 data: runs/data/data-09
-compare: ../psha_chile8/model/inslab/nrml/2026-11-18i
 procs: 8
 
 # sub-classes of the fits and their short names; shallow and intermediate are smoothed over all in-slab cells and
@@ -21,13 +20,11 @@ fits:
   # last bin carrying the whole rate of the line from there up (D-STA-11)
   shape: taper
   taper_end: 0.2
-  # Mmax pad 0.2 in fits.csv; 0.0 / 0.4 tornado rows from fits_pad.csv (D-STA-10)
+  # Mmax pad 0.2 in fits.csv; the pad rows of model.yaml from fits_pad.csv (D-STA-10)
   pad: 0.2
-  pad_rows: [0.0, 0.4]
   # (a, b) branches: 5th, fit, 95th percentile of the rate at the controlling magnitude (8.8, at most Mmax - 0.3),
   # each pair the (a, b) expected there under the covariance of (a, b) (D-IF-07, D-IS-09); the covariance of whole
-  # sequences in the tree, nb_ and poisson_ tornado rows (D-STA-08)
-  ab: {p05: 0.185, ml: 0.63, p95: 0.185}
+  # sequences in the tree, nb_ and poisson_ tornado rows (D-STA-08); the weights in model.yaml
   ab_m: 8.8
   ab_below_mmax: 0.3
   uncertainty: {sequences: "", nb: "nb_", poisson: "poisson_"}
@@ -56,13 +53,10 @@ depth:
   # the slice weights of stats depth_cells smoothed again with the calibrated pattern kernel (D-IS-04): the family
   # n of the reference pattern; events and fractions of the STATS run
   kernel_unit: family
-  # tornado rows (D-IS-05): one layer at the one-layer fraction of the STATS run; lower zone limit 0.65 x thickness
-  lsd_alt: 0.65
 
 sources:
   trt: Subduction IntraSlab
-  msr: StrasserIntraslab
-  msr_alt: AllenHayesIntraslab
+  # the rupture scaling relation is an option of model.yaml (D-IS-10)
   aspect: 1.0
   # nodal planes by the cell's sub-class (D-IS-07): shallow where the slab top is at most shallow_top km
   shallow_top: 50.0
@@ -80,7 +74,7 @@ checks:
   cities: data/raw/shapes/cities.geojson
   ref_m: [5.0, 5.5, 6.0, 7.0, 7.5, 8.0]
 
-# check figures (psha_chile8 figs_s2.py as it was): pituPLOTS, the gray basemap, the Nazca trench, Slab2
+# check figures: pituPLOTS, the gray basemap, the Nazca trench, Slab2
 figs:
   pituplots: /data/PyCharmProjects/pituPLOTS/src
   basemap: data/raw/basemaps/basemap_chile_2026-11-21/basemap_gray.tif

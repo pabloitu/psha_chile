@@ -224,10 +224,6 @@ def pull(names):
 
 
 # reading
-def rp(poe):
-    return int(round(-1 / np.log(1 - poe)))
-
-
 def load(name, s=None):
     """One job read by its labels (hazard.post.load), GMM set s read out of the union."""
     r = P.load(name, RUN)
@@ -263,7 +259,7 @@ def nearest(d, lon, lat):
 
 
 def col(imt, poe):
-    return f"{imt}-{0.1 if rp(poe) == 475 else 0.02}"
+    return f"{imt}-{0.1 if J.rp(poe) == 475 else 0.02}"
 
 
 # tables
@@ -291,7 +287,7 @@ def theirs():
             c = col(imt, poe)
             for k, x in st.iterrows():
                 pub = d[c].iloc[i[k]]
-                o = dict(site=x["name"], lat=x.lat, imt=imt, rp=rp(poe), csn_g=pub, csn_km=km[k],
+                o = dict(site=x["name"], lat=x.lat, imt=imt, rp=J.rp(poe), csn_g=pub, csn_km=km[k],
                          capped=bool(c in cap and np.isclose(pub, cap[c])),
                          interface_g=P.iml(mu["interface"][k], lv, poe), crustal_g=P.iml(mu["crustal"][k], lv, poe),
                          both_g=P.iml(both[k], lv, poe))
@@ -331,14 +327,14 @@ def ours():
             mu["both"] = K.mean([(r["curves"][:, :, [m]], r["w"]) for r in rs.values()])[:, 0]
             for poe in J.CFG["poes"]:
                 for f, c in mu.items():
-                    out += [dict(site=n, imt=imt, rp=rp(poe), family=f, case=f"theirs_{gs}", g=P.iml(c[k], lv, poe))
+                    out += [dict(site=n, imt=imt, rp=J.rp(poe), family=f, case=f"theirs_{gs}", g=P.iml(c[k], lv, poe))
                             for k, n in enumerate(st.name)]
     for _, x in h[h.gmm.isin(["csn", "fit"])].iterrows():
-        out.append(dict(site=x.site, imt=x.imt, rp=rp(x.poe), family=x.model, case=f"ours_{x.gmm}", g=x["mean"]))
+        out.append(dict(site=x.site, imt=x.imt, rp=J.rp(x.poe), family=x.model, case=f"ours_{x.gmm}", g=x["mean"]))
     for imt in ("PGA", "SA(1.0)"):
         for poe in J.CFG["poes"]:
             c = col(imt, poe)
-            out += [dict(site=n, imt=imt, rp=rp(poe), family="all", case="csn_published", g=d[c].iloc[i[k]],
+            out += [dict(site=n, imt=imt, rp=J.rp(poe), family="all", case="csn_published", g=d[c].iloc[i[k]],
                          capped=bool(c in cap and np.isclose(d[c].iloc[i[k]], cap[c])))
                     for k, n in enumerate(st.name)]
     t = pd.DataFrame(out)
@@ -356,8 +352,8 @@ def grid():
         o = pd.read_csv(J.run_dir(CFG["gridrun"]) / "tables" / f"grid_{s}.csv").set_index("name")
         for poe in J.CFG["poes"]:
             for c in ("mean", "interface_mean", "inslab_mean", "crustal_mean"):
-                g[f"ours_{s}_{c.replace('_mean', '').replace('mean', 'all')}_{rp(poe)}"] = \
-                    o.loc[g["name"], f"{c}_{rp(poe)}"].to_numpy()
+                g[f"ours_{s}_{c.replace('_mean', '').replace('mean', 'all')}_{J.rp(poe)}"] = \
+                    o.loc[g["name"], f"{c}_{J.rp(poe)}"].to_numpy()
     done = all("datastore" in json.loads((RD / "jobs" / n / "build.json").read_text())
                for n in specs() if n.startswith("grid_"))
     for s in ("csn", "fit") if done else ():
@@ -369,13 +365,13 @@ def grid():
         mu["both"] = K.mean([(r["curves"][:, :, [0]], r["w"]) for r in rs.values()])[:, 0]
         for poe in J.CFG["poes"]:
             for f, c in mu.items():
-                g[f"theirs_{s}_{f}_{rp(poe)}"] = ims(c[k], lv, poe)
+                g[f"theirs_{s}_{f}_{J.rp(poe)}"] = ims(c[k], lv, poe)
     d, cap = published()
     for poe in J.CFG["poes"]:
         c = col("PGA", poe)
         f = LinearNDInterpolator(np.c_[d.lon, d.lat], d[c])
-        g[f"csn_published_{rp(poe)}"] = f(g.lon, g.lat)
-        g[f"csn_capped_{rp(poe)}"] = np.isclose(g[f"csn_published_{rp(poe)}"], cap[c]) if c in cap else False
+        g[f"csn_published_{J.rp(poe)}"] = f(g.lon, g.lat)
+        g[f"csn_capped_{J.rp(poe)}"] = np.isclose(g[f"csn_published_{J.rp(poe)}"], cap[c]) if c in cap else False
     g.to_csv(RD / "tables" / "grid.csv", index=False, float_format="%.5g")
     return g
 
@@ -446,6 +442,12 @@ def maps():
 
 
 # the coast of 26-32° S: rates of Mw >= 7, 8, 8.5
+def zone6(ms):
+    """Rates of Mw >= ms of the CSN's in-slab zone 6: its truncated Gutenberg-Richter (config zone6)."""
+    z = CFG["zone6"]
+    return [max(0.0, 10 ** (z["a"] - z["b"] * M) - 10 ** (z["a"] - z["b"] * z["mmax"])) for M in ms]
+
+
 def counts(f, msr=None, lats=None, ms=None):
     """Rates of ruptures of Mw >= each of ms (default config mags) whose centre lies in each latitude band of config
     coast, from the ruptures OpenQuake builds out of file f (mesh as ours), and the file's totals."""
@@ -475,7 +477,7 @@ def rates():
     """
     Interface and in-slab rates of Mw >= 7, 8, 8.5 on the bands of config coast (our seg4 and seg3), theirs against
     ours. Theirs: interface zone 2 from the ruptures of their file, by rupture centre; in-slab zone 6 of bravo_2026
-    Table 16 (p. 56; not distributed; the zone covers about 25-31° S on Figure 13, p. 37, read by eye), given whole.
+    Table 16 (p. 56; config zone6; not distributed; the zone is 25-31° S, p. 38), given whole.
     Ours: the segments from if-05 rates.csv (seg4, seg3); the full margin from rates.csv times the share of its rate
     centred in each band (the ruptures of the fit file, msr Strasser); the in-slab from the point sources of the
     is-04 tree in each band.
@@ -491,10 +493,9 @@ def rates():
     for b, t in enumerate(tag):
         rows.append(dict(model="CSN", family="interface", band=t, what="zone 2, ruptures centred in band",
                          **{f"N{M:g}": c[b, j] for j, M in enumerate(ms)}))
-    a, bv, mx = 5.46, 0.97, 7.4
-    n = [max(0.0, 10 ** (a - bv * M) - 10 ** (a - bv * mx)) for M in ms]
+    n = zone6(ms)
     rows.append(dict(model="CSN", family="inslab", band="zone 6 (about 25-31S), whole",
-                     what="Table 16 Weichert a 5.46, b 0.97, Mmax 7.4", **{f"N{M:g}": v for M, v in zip(ms, n)}))
+                     what="Table 16 Weichert a {a}, b {b}, Mmax {mmax}".format(**CFG["zone6"]), **{f"N{M:g}": v for M, v in zip(ms, n)}))
     rc = pd.read_csv(ROOT / CFG["rates"] / "tables" / "rates.csv")
     seg = {"seg4": tag[0], "seg3": tag[1]}
     for _, x in rc[rc.source.isin(seg) & (rc.weight > 0)].iterrows():
@@ -536,7 +537,7 @@ def gr():
     Interface: theirs from the ruptures of zone 2 centred in the band; our segments from the MFD of seg4 and seg3 in
     each segmented branch file; our full margin from the ruptures of its files centred in the band (Strasser
     scaling); the tree mean with the if-05 weights. In-slab on the two bands together: theirs zone 6 of Table 16 over
-    its about 6° (25-31° S by eye, Figure 13); ours the point sources of the is-04 tree in the bands.
+    its 6° (25-31° S, p. 38); ours the point sources of the is-04 tree in the bands.
 
     Returns
     -------
@@ -575,8 +576,7 @@ def gr():
             cm = float(m.get("minMag")) + float(m.get("binWidth")) * np.arange(len(r))
             b = 0 if seg == "seg4" else 1
             add("interface", tag[b], x.id, x.weight, [r[cm >= M - 1e-6].sum() for M in ms], deg[b])
-    a, bv, mx = 5.46, 0.97, 7.4
-    add("inslab", "26-32S", "CSN", 1.0, [max(0.0, 10 ** (a - bv * M) - 10 ** (a - bv * mx)) for M in ms], 6.0)
+    add("inslab", "26-32S", "CSN", 1.0, zone6(ms), CFG["zone6"]["degrees"])
     tr = json.loads((ROOT / CFG["inslab"] / "nrml" / "tree.json").read_text())
     for p in tr["paths"]:
         r = sum(inslab(ROOT / CFG["inslab"] / "nrml" / f, bands, ms) for f in p["files"]).sum(0)

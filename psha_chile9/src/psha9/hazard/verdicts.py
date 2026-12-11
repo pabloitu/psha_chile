@@ -13,7 +13,7 @@ import pandas as pd
 from ..gmm import sets as G
 from . import jobs as J
 
-LINE = 10.0
+LINE = J.CFG["branch_line"]
 IMT = "PGA"
 
 

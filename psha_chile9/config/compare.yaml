@@ -34,3 +34,6 @@ csn:
   # the coast looked at closely (brief CSN_01): our segments seg4 26-29.9 and seg3 29.9-32 deg S (D-IF-03)
   coast: [[-26.0, -29.9], [-29.9, -32.0]]
   mags: [7.0, 8.0, 8.5]
+  # their in-slab zone 6, not distributed: Weichert a, b and Mmax of bravo_2026 Table 16 (p. 56); the zone is
+  # 25-31 deg S (their in-slab zones are divided at 18, 25 and 31 deg S, p. 38), so 6 degrees of latitude
+  zone6: {a: 5.46, b: 0.97, mmax: 7.4, degrees: 6.0}

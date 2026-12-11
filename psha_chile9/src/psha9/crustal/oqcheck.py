@@ -1,6 +1,5 @@
 """OpenQuake parse check of a CR run: every file of branches.json read by OpenQuake's converter, the rates per
-source against tables/rates.csv, and a one-site job folder of the reference row (not run). Ported from psha_chile8
-model/crustal/oqcheck.py.
+source against tables/rates.csv, and a one-site job folder of the reference row (not run).
 
 Usage: python -m psha9.crustal.oqcheck [run_dir]
 """

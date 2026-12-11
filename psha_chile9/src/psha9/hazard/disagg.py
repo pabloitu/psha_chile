@@ -187,7 +187,7 @@ def collect(run=None):
             cur |= {f: 0.0 for f in J.FAM if f not in cur}
             fam["total"] = sum(fam[f] for f in J.FAM)
             tot, tgt = fam["total"].sum(), -np.log1p(-poe)
-            rp = J.RP[poe]
+            rp = J.rp(poe)
             mats[row, st, imt, rp] = ((me, de, ee), fam)
             for f, r in fam.items():
                 rows.append(dict(row=row, site=st, imt=imt, rp=rp, step=x[0]["step"], family=f, iml=x[0]["iml"][imt],

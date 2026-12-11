@@ -120,22 +120,9 @@ def test_union_holds_every_model_once():
             assert {g for g, _ in G.gmms(s, [f])[G.TRT[f]]} <= set(u)
 
 
-def test_light_rebin_keeps_the_rates(tmp_path):
-    """The lighter interface files (D-HAZ-07): from the bin centred at 6.0, 0.2 bins centred between the two 0.1
-    bins they hold; the rate above every 0.2 edge as in the source file, on a file of the newest interface run."""
-    f = J.ROOT / J.CFG["sources"]["interface"] / "nrml" / J.paths("interface")[0][1][0].name
-    g = J.light(f, tmp_path / f.name, 6.0, 0.2)
-    a, b = J.MFD.findall(f.read_text()), J.MFD.findall(g.read_text())
-    assert len(a) == len(b) > 0
-    for x, y in zip(a, b):
-        r0, r1 = np.array(x[3].split(), float), np.array(y[3].split(), float)
-        c0 = float(x[0]) + float(x[1]) * np.arange(len(r0))
-        c1 = float(y[0]) + 0.2 * np.arange(len(r1))
-        assert float(y[1]) == 0.2 and abs(c1[0] - 6.05) < 1e-9
-        for e in c1 - 0.1:
-            assert np.isclose(r0[c0 > e - 1e-6].sum(), r1[c1 > e - 1e-6].sum(), rtol=1e-7)
-    assert g.read_text().replace(" ", "").count("complexFaultSource") == f.read_text().replace(" ", "").count(
-        "complexFaultSource")
+def test_return_periods_of_the_config_poes():
+    assert [J.rp(p) for p in (0.002105, 0.000404)] == [475, 2475]
+    assert np.allclose([1 - 0.9 ** (1 / 50), 1 - 0.98 ** (1 / 50)], [0.002105, 0.000404], atol=5e-7)
 
 
 def joint(parts):

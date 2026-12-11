@@ -1,6 +1,6 @@
-"""G1 step 1: the record table. Flatfiles of Bastías et al. (2026) matched to the catalogue; Mw, hypocentre and class
-from the catalogue, distances, spectra and site data from the flatfiles; rupture parameters the flatfiles do not hold
-(rake, dip, width, ztor) from the catalogue mechanism and the OpenQuake scaling relations. One row per record.
+"""The record table. Flatfiles of Bastías et al. (2026) matched to the catalogue; Mw, hypocentre and class from the
+catalogue, distances, spectra and site data from the flatfiles; rupture parameters the flatfiles do not hold (rake,
+dip, width, ztor) from the catalogue mechanism and the OpenQuake scaling relations. One row per record.
 Ported from psha_chile8 gmm/records.py; the class rule is new (GMM_01).
 """
 import json
@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "gmm.yaml").read_text())
-CLASSES = tuple(CFG.get("classes", ["interface", "inslab"]))
+CLASSES = tuple(CFG["classes"])
 W = ["w_interface", "w_inslab", "w_crustal", "w_outer_rise", "w_nonquake"]
 
 
@@ -78,9 +78,9 @@ def match(e, c, passes=CFG["match"]):
 
 
 def class_of(c):
-    """Class of the residuals: the class of the event's largest weight, kept if one of CLASSES (GMM_01: interface and
-    in-slab; GMM_02 adds crustal), else None. Ties go to the first of interface, in-slab, crustal, outer rise, non-earthquake. Also returns whether
-    the event is split (largest weight below 1)."""
+    """Class of the residuals: the class of the event's largest weight, kept if one of CLASSES, else None. Ties go
+    to the first of interface, in-slab, crustal, outer rise, non-earthquake. Also returns whether the event is split
+    (largest weight below 1)."""
     w = np.nan_to_num(c[W].to_numpy(float), nan=0.0)
     top = np.array(["interface", "inslab", "crustal", "outer_rise", "nonquake"])[w.argmax(1)]
     cls = np.where(np.isin(top, CLASSES) & (w.max(1) > 0), top, None)
@@ -175,6 +175,7 @@ def build(cfg=CFG):
     step that dropped them, and the unmatched events, duplicate pairs and Mw-review events."""
     S, imts = cfg["screen"], cfg["imts"]
     e, c = load_events(cfg), load_catalogue(cfg)
+    n_ev, nodes = len(e), e.set_index("EventID").Rupture_Lat_Lon_Dep_deg_deg_km
     i, dt, how = match(e, c, cfg["match"])
     e["cat_idx"], e["dt"], e["pass"] = i, dt, how
     un = e[i < 0][["EventID", "Latitude_deg", "Longitude_deg", "Depth_km", "Mw", "NoRecords"]]
@@ -227,7 +228,7 @@ def build(cfg=CFG):
     r["cls"], r["split"] = class_of(cc)
 
     # counts and drops at each step
-    steps = [dict(step="flatfile records", cls="all", events=len(load_events(cfg)), records=n_all),
+    steps = [dict(step="flatfile records", cls="all", events=n_ev, records=n_all),
              dict(step="matched to the catalogue", cls="all", events=int((i >= 0).sum()), records=n_match),
              dict(step="after merging duplicate entries", cls="all", events=r.c_event_id.nunique(), records=len(r))]
 
@@ -276,8 +277,7 @@ def build(cfg=CFG):
     p, has = mechanism(r.rename(columns={k: k[2:] for k in r if k.startswith("c_")}), r.cls.to_numpy())
     out["strike"], out["dip"], out["rake"], out["mech"] = p[:, 0], p[:, 1], p[:, 2], has
     out["width"] = width(out.mw.to_numpy(), out.cls.to_numpy())
-    nodes = load_events(cfg).set_index("EventID").Rupture_Lat_Lon_Dep_deg_deg_km
-    zn = r.EventID.map(nodes).map(ztor_nodes).to_numpy(float)
+    zn =r.EventID.map(nodes).map(ztor_nodes).to_numpy(float)
     zc = np.maximum(d - 0.5 * out.width * np.sin(np.radians(out.dip)), 0)
     out["ztor"] = np.where(np.isfinite(zn), zn, zc)
     out["ztor_src"] = np.where(np.isfinite(zn), "rupture nodes", "hypocentre at mid-width")

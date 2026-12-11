@@ -47,29 +47,6 @@ def test_ranks_mean_of_llh_and_edr():
     assert m.set_index("gmm").llh_rank["a"] == 1
 
 
-def test_boot_ranks_resamples_events():
-    rng = np.random.default_rng(3)
-    n_ev, n_rec = 40, 10
-    ev = np.repeat(np.arange(n_ev), n_rec)
-    mu = rng.uniform(-5, -1, len(ev))
-    obs = mu + 0.3 * rng.standard_normal(n_ev)[ev] + 0.5 * rng.standard_normal(len(ev))
-    rows = []
-    for k, off in [("good", 0.0), ("bad", 1.0), ("worse", 2.0)]:
-        m = mu - off
-        rows.append(pd.DataFrame(dict(record_id=np.arange(len(ev)), event_id=ev, gmm=k, imt="PGA", obs=obs, mu=m,
-                                      sig=0.6, mde=S.mde(obs, m, np.full(len(ev), 0.6)))))
-    b = S.boot_ranks(pd.concat(rows), {}, nboot=100, n=1).set_index("gmm")
-    assert b.share_top["good"] == 1.0 and b.share_top["worse"] == 0.0
-    assert b.place_95["good"] == 1 and b.place_5["worse"] == 3
-    # one resample per event set: the weighted EDR equals the plain EDR when every event is drawn once
-    f = rows[1]
-    W = np.ones(len(f))
-    e = S.edr(f.obs.to_numpy(), f.mu.to_numpy(), f.sig.to_numpy(), f.mde.to_numpy())[2]
-    sxy = np.cov(f.mu, f.obs, bias=True)[0, 1]
-    kap = np.sqrt(np.mean((f.obs - f.mu) ** 2) / (np.var(f.obs) - sxy ** 2 / np.var(f.mu)))
-    assert np.sqrt(kap * np.mean(f.mde ** 2 * W)) == pytest.approx(e, rel=1e-9)
-
-
 def test_llh_standard_normal():
     x = np.random.default_rng(0).standard_normal(200_000)
     assert S.llh(x, 0.0, 1.0) == pytest.approx(0.5 * np.log2(2 * np.pi * np.e), abs=0.01)

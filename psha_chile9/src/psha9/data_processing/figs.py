@@ -83,12 +83,6 @@ def axes(fig, rect, ext):
     return ax
 
 
-def layers(run):
-    d = {k: gpd.read_file(run / f"{k}.geojson") for k in ("edge", "crustal_area", "inslab_area", "interface_footprints",
-                                                         "interface_segment_limits", "antarctic_plane")}
-    return d
-
-
 def overview(run, c, d):
     fig = plt.figure(figsize=(6.9, 6.6))
     fp = d["interface_footprints"]
@@ -187,7 +181,9 @@ def classes(run, d, mmin=4.0):
 def main(run):
     run = Path(run)
     (run / "figs").mkdir(exist_ok=True)
-    c, d = catalog(), layers(run)
+    c = catalog()
+    d = {k: gpd.read_file(run / f"{k}.geojson") for k in ("edge", "crustal_area", "inslab_area", "interface_footprints",
+                                                         "interface_segment_limits", "antarctic_plane")}
     overview(run, c, d)
     zoom(run, c, d)
     versus(run, d)

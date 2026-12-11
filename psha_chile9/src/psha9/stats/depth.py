@@ -167,13 +167,8 @@ def events(cat, yr):
 
 
 def pick(ev, which):
-    """Depth set (Q-59): catalogue, rh (Riedel-Hornig inside Chile) or both (an event in both counts once, with the
-    Riedel-Hornig depth)."""
-    if which == "catalogue":
-        return ev[ev.source == "catalogue"].reset_index(drop=True)
-    if which == "rh":
-        return ev[ev.source == "rh"].reset_index(drop=True)
-    return ev[~ev.dup].reset_index(drop=True)
+    """Depth set (Q-59): catalogue or rh (Riedel-Hornig inside Chile)."""
+    return ev[ev.source == which].reset_index(drop=True)
 
 
 def wquant(x, w, q):

@@ -4,11 +4,10 @@ of the fit. Writes a new run: the files of the base run, the fit tables with the
 (prefixes nb_ and poisson_), and for the figures the observed counts, the bands of every method, the replicates and
 the covariances.
 
-Usage: python -m psha9.stats.uncertainty [quick]
+Usage: python -m psha9.stats.uncertainty
 """
 import datetime
 import shutil
-import sys
 from multiprocessing import Pool
 
 import matplotlib
@@ -188,10 +187,9 @@ def fig(out, U, x):
     FG.save(fig, out / "uncertainty_widths.png")
 
 
-def main(quick=False):
+def main():
     global D, DEC, U, TE, TT, TOPS
     base, out = (ROOT / "runs" / "stats" / X[k] for k in ("base", "run"))
-    out = ROOT / "trials" / "stats07_uncertainty" / "quick" if quick else out
     inplace = base == out
     if (out / ("fits_cov.csv" if inplace else "run.yaml")).exists():
         raise SystemExit(f"{out} exists; a run is never edited")
@@ -199,8 +197,7 @@ def main(quick=False):
     TOPS = {u: R.top(D, u) for u in U}
     if not inplace:
         shutil.copytree(base, out, ignore=shutil.ignore_patterns("run.yaml"), dirs_exist_ok=True)
-    nboot = 100 if quick else F["nboot"]
-    jobs = [(c, sh, nboot) for c in E.COL for sh in F["shapes"]]
+    jobs = [(c, sh, F["nboot"]) for c in E.COL for sh in F["shapes"]]
     with Pool(min(len(jobs), S["procs"])) as p:
         res = p.map(one, jobs)
     x = pd.DataFrame([r for rows, *_ in res for r in rows])
@@ -239,4 +236,4 @@ def main(quick=False):
 
 
 if __name__ == "__main__":
-    print(main("quick" in sys.argv))
+    print(main())

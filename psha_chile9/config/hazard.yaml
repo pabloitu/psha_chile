@@ -29,15 +29,13 @@ extra_sites:
 # haz-03, haz-06 to haz-08: null); grid: the grid below (haz-04: two strips for the run time of the grid; haz-05,
 # haz-09, haz-10: the grid; haz-11: null, the jobs name their site)
 sites: null
-# site grid 0.05° (D-HAZ-05, D-HAZ-07); strips: [[north, south], ...] latitude bands, one job each per tree, null
-# the whole grid in `chunks` jobs per tree of equal size
-# haz-04: strips [[-33.0, -33.25], [-45.0, -45.25]]; haz-05: 12 chunks of about 2 900 sites
+# site grid 0.05° (D-HAZ-05, D-HAZ-07): the whole grid in `chunks` jobs per tree of equal size (haz-05, haz-09: 12
+# chunks of about 2 900 sites)
 # draws, block, workers: grid.py, the Monte Carlo quantiles (draws of the joint realizations) in blocks of sites,
-# the chunks in a pool of processes
-grid: {file: data/raw/grids/chile_005.csv, strips: null, chunks: 12, draws: 10000, block: 250, workers: 6}
-# the lighter interface settings of the grid (D-HAZ-07): Mmin 6.0, 0.2 bins; the files rebinned into
-# runs/hazard/<run>/sources/
-light: {mmin: 6.0, bin: 0.2}
+# the chunks in a pool of processes; cities: the run of the sites the grid is checked against; noise: the Monte
+# Carlo noise measured with two seeds on the first `sites` sites of chunk `chunk` (0-based)
+grid: {file: data/raw/grids/chile_005.csv, chunks: 12, draws: 10000, block: 250, workers: 6, cities: haz-08,
+       noise: {chunk: 4, sites: 500}}
 # machine of this run (config/hosts.yaml); local: this machine
 # (haz-06: local, rs1 and rs28 not reachable on 3 Dec; haz-07: rs1, Pablo 4 Dec; haz-08: rs1, rs28, rs80 by
 # --host, D-HAZ-08; haz-09: rs28 alone, Pablo 6 Dec: "would prefer to use one machine"; haz-10: rs80, next to haz-09
@@ -68,14 +66,16 @@ strict: false
 # tornado jobs: interface and in-slab from Mw 5.5 (D-HAZ-03); the tree jobs read the files from Mw 5.0
 tornado_mmin: {interface: 5.5, inslab: 5.5}
 quantiles: [0.05, 0.16, 0.5, 0.84, 0.95]
+# a tornado level is a branch when its options spread by this much (% of PGA 475 yr) at some site (D-LT-01)
+branch_line: 10.0
 
 # jobs of this run: trees (the full tree of a family), rows (tornado rows by family and row id; each brings the
 # row it is measured against)
 # haz-01: the three trees and the interface row seg at Santiago centro; haz-02: the tornado (all: every row of
-# tornado.json and the GMM rows); haz-03: the three trees from Mw 5.0 (D-HAZ-03), the interface tree with the
-# lighter settings (Q-33), the single-fault rows and the inversion row with the three references for the total;
-# haz-04: the trees on the two strips, with the union and with fit alone, full and lighter interface (light:
-# [interface], alone: [fit]); haz-05: the trees on the grid, the union, full settings (Q-33 open)
+# tornado.json and the GMM rows); haz-03: the three trees from Mw 5.0 (D-HAZ-03), the single-fault rows and the
+# inversion row with the three references for the total; haz-05: the trees on the grid, the union
+# (haz-03 and haz-04 also ran the lighter interface settings, two strips of the grid and one set alone: measured and
+# not used, TRIED_AND_DROPPED 108; that code left with REVIEW_01)
 # gmm_union: the trees run every model of these sets once; each set is read out by its models afterwards (brief
 # HAZ_02, addendum); the rows run the model's set (gmm.model of config/model.yaml)
 # (haz-03 to haz-07: fit, fit65, csn; haz-08: the model, the CSN's exactly, the CSN's subduction with NGA-West2
@@ -93,13 +93,9 @@ compare: {psha8: ../psha_chile8/hazard/out/ref_pga475.csv, run: haz-07, gmm: fit
 single: {rows: [segmented, single_fitted, single_as_sherifs, single_as_u3, method_u3],
          sites: [Pucón, Hornopirén, Puerto Aysén]}
 
-# light: the families also run with the lighter settings (kind "light")
-# alone: the trees also with one GMM set alone (kind tree_<set>, light_<set>; for run times)
 jobs:
   # haz-10, haz-11: none
   trees: []
-  light: []
-  alone: []
   # haz-03: {interface: [ref], inslab: [reference], crustal: [segmented, single_fitted, single_as_sherifs,
   # single_as_u3, method_u3]}
   # haz-07: the tornado of the pruned interface (Pablo, 4 Dec: "We can go with the tornado"): every interface

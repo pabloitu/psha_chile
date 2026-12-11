@@ -1,0 +1,24 @@
+gmm-04 against gmm-05
+only in gmm-04: []
+only in gmm-05: []
+boot.csv: identical bytes
+dropped_records.csv: identical bytes
+model_table.csv: identical bytes
+records.csv: identical bytes
+residuals_crustal.csv.gz: same content when read (gzip header differs)
+residuals_inslab.csv.gz: same content when read (gzip header differs)
+residuals_interface.csv.gz: same content when read (gzip header differs)
+scores.csv: identical bytes
+selection_counts.csv: identical bytes
+stats.csv: identical bytes
+tables/resid_distance.csv: identical bytes
+tables/select_boot.csv: identical bytes
+tables/select_steps.csv: identical bytes
+tables/sets.csv: identical bytes
+tables/stability.csv: identical bytes
+terms_crustal.csv.gz: same content when read (gzip header differs)
+terms_inslab.csv.gz: same content when read (gzip header differs)
+terms_interface.csv.gz: same content when read (gzip header differs)
+trends.csv: identical bytes
+trends_bins.csv: identical bytes
+figures: 34 in gmm-04, 34 in gmm-05; same names: True; identical bytes: ['bias_crustal.png', 'bias_inslab.png', 'bias_interface.png', 'bias_mw_crustal.png', 'bias_mw_inslab.png', 'bias_mw_interface.png', 'db_depth_crustal.png', 'db_depth_inslab.png', 'db_depth_interface.png', 'dws_rhypo_crustal.png', 'dws_rhypo_inslab.png', 'dws_rhypo_interface.png', 'dws_rrup_crustal.png', 'dws_rrup_inslab.png', 'dws_rrup_interface.png', 'dws_vs30_crustal.png', 'dws_vs30_inslab.png', 'dws_vs30_interface.png', 'near_scaling.png', 'resid_distance_inslab.png', 'resid_distance_interface.png', 'scores_inslab.png', 'scores_interface.png', 'set_bias_inslab.png', 'set_bias_interface.png', 'sigma_crustal.png', 'sigma_inslab.png', 'sigma_interface.png', 'z_crustal.png', 'z_inslab.png', 'z_interface.png']

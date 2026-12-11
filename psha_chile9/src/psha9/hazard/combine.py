@@ -86,17 +86,3 @@ def exact(parts, q=QUANTILES, nmax=5e6):
 def quantiles(parts, q=QUANTILES, nmax=5e6, **kw):
     """Exact when the product of realizations is at most nmax, else Monte Carlo (fractiles)."""
     return exact(parts, q, nmax) if np.prod([len(w) for _, w in parts]) <= nmax else fractiles(parts, q, **kw)
-
-
-def convergence(parts, q=QUANTILES, ns=(1000, 3000, 10000, 30000), band=(1e-4, 1e-2)):
-    """
-    Monte Carlo noise of the fractiles: largest relative difference between two
-    independent runs at each draw count, over the levels where the mean PoE of
-    the combined model lies in band (the tails below are not reported).
-    """
-    ok = (mean(parts) > band[0]) & (mean(parts) < band[1])
-    out = []
-    for n in ns:
-        a, b = fractiles(parts, q, n, 0), fractiles(parts, q, n, 1)
-        out.append((n, float(np.max(np.abs(a[:, ok] / b[:, ok] - 1)))))
-    return out

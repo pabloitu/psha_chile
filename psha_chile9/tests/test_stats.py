@@ -153,8 +153,7 @@ def test_windows_of_van_stiphout():
 
 
 def test_table_of_crustal_step():
-    from psha9.stats import run as R
-    T = {"margin": [(5.0, 1966), (5.5, 1964), (7.0, 1905)]}
+    T ={"margin": [(5.0, 1966), (5.5, 1964), (7.0, 1905)]}
     s = dict(since=1976, steps=[(7.5, 1905)], series="margin")
     tb = R.table_of(s, T)
     assert tb[0] == (5.0, 1976) and tb[-1] == (7.5, 1905)

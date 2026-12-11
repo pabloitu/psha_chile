@@ -80,12 +80,12 @@ def stability(res, d, stats, cls, cfg=CFG):
     return pd.concat(out, ignore_index=True)
 
 
-def resid_distance(terms, d, cls, models, cfg=CFG, nboot=500, seed=3):
+def resid_distance(terms, d, cls, models, cfg=CFG):
     """Within-event residual δWS and total residual c + δB + δWS (the terms of the all-event decomposition of each
     model) per Rrup bin of select.distance, per model, period and magnitude subset: record mean, its standard error
     by event bootstrap inside the bin, record and event counts."""
     S = cfg["select"]["distance"]
-    rng = np.random.default_rng(seed)
+    nboot, rng = S["nboot"], np.random.default_rng(S["seed"])
     t = terms[terms.gmm.isin(models) & terms.imt.isin(cfg["map_imts"])].merge(d[["record_id", "mw", "rrup"]],
                                                                              on="record_id")
     t["total"] = t.c + t.db + t.dws

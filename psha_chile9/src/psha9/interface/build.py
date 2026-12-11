@@ -1,18 +1,16 @@
 """IF: the interface source model for OpenQuake (D-IF-01 to D-IF-16).
 
-Ported from psha_chile8 model/interface/if_build.py and if_pad.py. Geometry of DATA and Slab2, bin lists from the
-STATS fits for every branch of the tree and every tornado row of config/model.yaml, NRML files, the moment, fit and
-area checks, branches.json (every file), tree.json and tornado.json, the OpenQuake parse jobs and the check figures.
-The tree is the full margin alone (D-IF-03); the six master units of STATS are the tornado row `master_own`; a
-catalogue row is the reference branch built from another STATS run. The Antarctic plane is the surface of the STATS run
-and its lists are scaled to the coupling of Pablo's rule (D-IF-10). The record check of rule H (D-IF-13) for the
-reference cut and its two rows.
+Geometry of DATA and Slab2, bin lists from the STATS fits for every branch of the tree and every tornado row of
+config/model.yaml, NRML files, the moment, fit and area checks, branches.json (every file), tree.json and tornado.json,
+the OpenQuake parse jobs and the check figures. The tree is the full margin alone (D-IF-03); the six master units of
+STATS are the tornado row `master_own`; a catalogue row is the reference branch built from another STATS run. The
+Antarctic plane is the surface of the STATS run and its lists are scaled to the coupling of Pablo's rule (D-IF-10).
+The record check of rule H (D-IF-13) for the reference cut and its two rows.
 
 Usage: python -m psha9.interface.build
 """
 import datetime
 import json
-import sys
 
 import numpy as np
 import pandas as pd
@@ -37,10 +35,13 @@ TM = M["tree"]["msr"]["options"]
 REF = {("b_option" if k == "b" else k): v for k, v in M["reference"].items()} | dict(upper=C["rule_h"]["upper"], budget_top="edge")
 FIELDS = ["geometry", "rate", "convention", "b_option", "shape", "ab", "uncertainty", "bottom", "aspect", "pad", "upper", "budget_top", "catalogue"]
 PRE = {"seq": "", "nb": "nb_", "poisson": "poisson_"}
+CHI = M["tree"]["chi"]["options"][0]
+RH = f"geo{round(CHI * 10):02d}"
+DIST = yaml.safe_load((ROOT / "config" / "hazard.yaml").read_text())["families"]["interface"]["distance"]
 
 
 def bid(s):
-    """Branch id: geometry_convention_b_shape_ab_rate (psha_chile8), then the non-reference factors."""
+    """Branch id: geometry_convention_b_shape_ab_rate, then the non-reference factors."""
     ab = s["ab"] if s["uncertainty"] == "seq" else f"{s['uncertainty']}{s['ab']}"
     x = f"{s['geometry']}_{s['convention']}_{s['b_option']}_{s['shape']}_{ab}_{s['rate']}"
     x += f"_z{s['bottom']:g}" if s["bottom"] != REF["bottom"] else ""
@@ -54,7 +55,7 @@ def bid(s):
 def geometry(dat, st):
     """Edges of every source per bottom: the full margin between the end lines of DATA; the master units cut at the
     limits of the STATS run, on DATA's limit line where one lies at that latitude, else along the parallel; the
-    Antarctic plane of the STATS run (of DATA where the run has none). Also the master cut lines."""
+    Antarctic plane of the STATS run. Also the master cut lines."""
     d = GE.load_slab(ROOT / C["slab"])
     edge, g = pd.read_csv(dat / "edge.csv"), C["geometry"]
     f = dat / "interface_segment_limits.geojson"
@@ -64,12 +65,11 @@ def geometry(dat, st):
     assert len(cut) + 1 == len(UNITS), (cut, UNITS)
     line = lambda q: next((L[i] for i, a in enumerate(lat) if abs(a - q) < 1e-3), shapely.LineString([(-85.0, q), (-60.0, q)]))
     lines = [L[0], *map(line, cut), L[-1]]
-    an = st / "antarctic_plane_edges.csv" if (st / "antarctic_plane_edges.csv").exists() else dat / "antarctic_plane_edges.csv"
     out = {}
     for zb in sorted({REF["bottom"], *M["tornado"]["bottom"]}):
         e = GE.edges(d, edge, L[0].bounds[1] - 0.5, L[-1].bounds[3] + 0.5, zb, g["lat_step"], g["edges"], g["zmin"])
         out[zb] = {"interface": GE.cut(e, L[0], L[-1]), **{u: GE.cut(e, a, b) for u, a, b in zip(UNITS, lines[:-1], lines[1:])},
-                   "antarctic": GE.antarctic(an)}
+                   "antarctic": GE.antarctic(st / "antarctic_plane_edges.csv")}
     a = {(zb, u): GE.area(v) for zb, g_ in out.items() for u, v in g_.items()}
     t = pd.DataFrame([dict(bottom=zb, source=u, lat_s=np.vstack(v)[:, 1].min(), lat_n=np.vstack(v)[:, 1].max(),
                            nodes_top=len(v[0]), area_km2=a[(zb, u)],
@@ -150,7 +150,7 @@ def sources(s, T, mmin, kb, kan):
             f = F.rule_h(fg[("H", u, "taper", int(s["rate"][3:]) / 10, s["bottom"])], s["upper"], C["rule_h"]["lower"], k)
         out.append((u, *F.bins(f, mmin), f))
     g = T["ref"][2]
-    r = g[("H", "antarctic", "taper", 0.8, 50.0)] if s["shape"] == "taper" else g[("A", "antarctic", "trunc", 0.8, 50.0)]
+    r = g[("H", "antarctic", "taper", CHI, REF["bottom"])] if s["shape"] == "taper" else g[("A", "antarctic", "trunc", CHI, REF["bottom"])]
     f = F.rule_h(r, s["upper"], C["rule_h"]["lower"]) if s["shape"] == "taper" else dict(F.fit(r), budget=float(r["budget"]))
     f = dict(f, rate=f["rate"] * kan, budget=f["budget"] * kan)
     out.append(("antarctic", *F.bins(f, mmin), f))
@@ -170,8 +170,8 @@ def tornado():
     tn = M["tornado"]
     rows = [("ref", "reference", "full margin, seismic, full catalogue, own b, tapered, (a, b) ML", {}, None)]
     rows += [(f"{g}_own", "geometry", "six master units, each with its own fit", dict(geometry=g), "ref") for g in tn["geometry"]]
-    rows += [("geo08", "rate model", "moment-constrained (rule H), χ 0.8", dict(rate="geo08"), "ref")]
-    rows += [(f"geo{round(c * 10):02d}", "coupling χ", f"{c:g}", dict(rate=f"geo{round(c * 10):02d}"), "geo08") for c in tn["chi"]]
+    rows += [(RH, "rate model", f"moment-constrained (rule H), χ {CHI:g}", dict(rate=RH), "ref")]
+    rows += [(f"geo{round(c * 10):02d}", "coupling χ", f"{c:g}", dict(rate=f"geo{round(c * 10):02d}"), RH) for c in tn["chi"]]
     rows += [("ab_p05", "(a, b)", "5th percentile", dict(ab="p05"), "ref"),
              ("ab_p95", "(a, b)", "95th percentile", dict(ab="p95"), "ref")]
     nm = {"nb": "negative binomial, 2-yr counts", "poisson": "Poisson covariance", "gk": "Gardner–Knopoff",
@@ -183,11 +183,11 @@ def tornado():
     rows += [(f"pad{round(p * 10):02d}", "Mmax pad", f"{p:g}", dict(pad=p), "ref") for p in tn["pad"]]
     for z in tn["bottom"]:
         rows += [(f"z{z:g}", "source bottom", f"{z:g} km", dict(bottom=z), "ref"),
-                 (f"z{z:g}_geo08", "source bottom", f"{z:g} km, rule H χ 0.8", dict(bottom=z, rate="geo08"), "geo08")]
+                 (f"z{z:g}_{RH}", "source bottom", f"{z:g} km, rule H χ {CHI:g}", dict(bottom=z, rate=RH), RH)]
     rows += [(f"ar{a:g}", "aspect ratio", f"{a:g}", dict(aspect=a), "ref") for a in tn["aspect"]]
     rows += [(c, C["catalogues"][c].get("level", "catalogue"), C["catalogues"][c]["name"], dict(catalogue=c), "ref") for c in tn["catalogue"]]
-    rows += [(f"h_upper_{u:g}s", "rule H upper end", f"Gaussian to cap + {u:g} σ, χ 0.8", dict(rate="geo08", upper=u), "geo08") for u in tn["upper"]]
-    rows += [(f"budget_{z:g}km", "budget area", f"surface from {z:g} km, χ 0.8", dict(rate="geo08", budget_top=z), "geo08") for z in tn["budget_top"]]
+    rows += [(f"h_upper_{u:g}s", "rule H upper end", f"Gaussian to cap + {u:g} σ, χ {CHI:g}", dict(rate=RH, upper=u), RH) for u in tn["upper"]]
+    rows += [(f"budget_{z:g}km", "budget area", f"surface from {z:g} km, χ {CHI:g}", dict(rate=RH, budget_top=z), RH) for z in tn["budget_top"]]
     return rows
 
 
@@ -201,9 +201,9 @@ def checks(br, mf, T, area):
     fill = {}
     for (zb, u), a in area.items():
         for k, m in ms.items():
-            g = lambda x: np.log10(m.get_median_area(x, 90.0)) - np.log10(a)
+            g = lambda x: np.log10(m.get_median_area(x, C["rake"])) - np.log10(a)
             fill[(zb, u, k)] = brentq(g, 5.0, 11.0) if g(11.0) > 0 else np.nan
-    area_ids = {bid(REF), bid(dict(REF, rate="geo08"))} | {bid(dict(REF, geometry=g)) for g in M["tornado"]["geometry"]}
+    area_ids = {bid(REF), bid(dict(REF, rate=RH))} | {bid(dict(REF, geometry=g)) for g in M["tornado"]["geometry"]}
     rows, mc, ac, fc = [], [], [], []
     for b in br.itertuples():
         fx, fp, _ = T[b.catalogue]
@@ -228,7 +228,7 @@ def checks(br, mf, T, area):
                     s = c - F.DM / 2 >= fill[(b.bottom, u, k)]
                     ac.append(dict(id=b.id, source=u, msr=k, area_km2=area[(b.bottom, u)], m_fill=fill[(b.bottom, u, k)],
                                    mmax=f["mmax"] - F.DM / 2, corner=f["corner"], m_top=c[-1], rate_above=n[s].sum(),
-                                   share_rate=n[s].sum() / n.sum(), share_moment=(n[s] * 10 ** (1.5 * c[s] + 9.05)).sum() / mo))
+                                   share_rate=n[s].sum() / n.sum(), share_moment=F.moment(c[s], n[s]) / mo))
     rt = pd.DataFrame(rows).merge(br.drop(columns=["file"]), on="id")
     fc = pd.DataFrame(fc)
     for m in (5, 7, 8):
@@ -236,12 +236,12 @@ def checks(br, mf, T, area):
     return rt, pd.DataFrame(mc), pd.DataFrame(ac), fc
 
 
-def closure(T, area):
+def closure(T):
     """Seismic moment of the own tapered ML list of each unit and convention over μ A v (edge–50, full coupling)."""
     fx, _, fg = T["ref"]
     rows = []
-    for u in [u for u in C["units"] if ("H", u, "taper", 0.8, 50.0) in fg]:
-        g = fg[("H", u, "taper", 0.8, 50.0)].budget / 0.8
+    for u in [u for u in C["units"] if ("H", u, "taper", CHI, REF["bottom"]) in fg]:
+        g = fg[("H", u, "taper", CHI, REF["bottom"])].budget / CHI
         for conv in ["full", *M["tornado"]["convention"]]:
             c, n = F.bins(F.fit(fx[(conv, "own", u, "taper")]), C["mmin"])
             rows.append(dict(source=u, convention=conv, seismic=F.moment(c, n), full_coupling=g, chi_seismic=F.moment(c, n) / g))
@@ -259,20 +259,19 @@ def record_check(T, kb, st, ac, rows, kan):
     """
     x = pd.read_csv(st / "fmd_counts.csv").query("catalogue == 'full' and shape == 'taper'")
     span = x[x.unit.isin(C["units"])].years.max()
-    var = [("rule_h", dict(rate="geo08"))] + [(k, ch) for k, _, _, ch, a in rows if a == "geo08" and {"upper", "budget_top"} & set(ch)]
+    var = [("rule_h", dict(rate=RH))] + [(k, ch) for k, _, _, ch, a in rows if a == RH and {"upper", "budget_top"} & set(ch)]
     hk = next(k for k, ch in var if "upper" in ch)
     rec, L = [], {}
     for k, ch in var:
-        for geo in ("margin",):
-            for u, c, n, f in sources(dict(REF, geometry=geo, **ch), T, C["mmin"], kb, kan)[:-1]:
-                L[k, u] = (c, n, f)
-                rec.append(dict(variant=k, unit=u, budget=f["budget"], cap=f["cap_m"], top=f["top"], corner=f["corner"], char=f["char"],
-                                T_char=1 / f["char"] if f["char"] else np.inf, **F.record(c, n, x[x.unit == u], span)))
+        for u, c, n, f in sources(dict(REF, **ch), T, C["mmin"], kb, kan)[:-1]:
+            L[k, u] = (c, n, f)
+            rec.append(dict(variant=k, unit=u, budget=f["budget"], cap=f["cap_m"], top=f["top"], corner=f["corner"], char=f["char"],
+                            T_char=1 / f["char"] if f["char"] else np.inf, **F.record(c, n, x[x.unit == u], span)))
     rec = pd.DataFrame(rec)
     for m in ("75", "85"):
         rec[f"p{m}_fewer"] = poisson.cdf(rec[f"n{m}_obs"].round(), rec[f"n{m}_exp"])
         rec[f"p{m}_more"] = poisson.sf(rec[f"n{m}_obs"].round() - 1, rec[f"n{m}_exp"])
-    fm = ac[ac.id == bid(dict(REF, rate="geo08"))].pivot_table(index="source", columns="msr", values="m_fill", dropna=False)
+    fm = ac[ac.id == bid(dict(REF, rate=RH))].pivot_table(index="source", columns="msr", values="m_fill", dropna=False)
     up = []
     for u in GEO["margin"]:
         o = dict(unit=u, cap=L["rule_h", u][2]["cap_m"], end_2s=L[hk, u][2]["top"], end_ref=L["rule_h", u][2]["top"],
@@ -288,7 +287,7 @@ def record_check(T, kb, st, ac, rows, kan):
 
 
 def tree_check(tr):
-    """Branch sets of a tree.json whose weights do not add up to 1, or that hold a weight 0 (psha_chile8)."""
+    """Branch sets of a tree.json whose weights do not add up to 1, or that hold a weight 0."""
     bad = [(s["level"], s.get("under")) for s in tr["sets"] if abs(sum(s["values"].values()) - 1) > 1e-9 or min(s["values"].values()) <= 0]
     for k in ("branches", "msr"):
         w = [b["weight"] for b in tr[k]]
@@ -359,7 +358,7 @@ def main():
     print("share of the budget surface below", {z: {u: round(v, 4) for u, v in q.items()} for z, q in kb.items()})
     mf = {i: sources(s, T, C["mmin"], kb, cq["factor"]) for i, s in specs.items()}
     rt, mc, ac, fc = checks(br, mf, T, area)
-    cl = closure(T, area)
+    cl = closure(T)
     rc, ue = record_check(T, kb, st, ac, rows, cq["factor"])
     print(rc.round(4).to_string(index=False))
     print(ue.round(3).to_string(index=False))
@@ -371,7 +370,7 @@ def main():
     print("fit check, list over STATS:", {m: (round(fc[f"ratio_{m}"].min(), 6), round(fc[f"ratio_{m}"].max(), 6)) for m in (5, 7, 8)}, len(fc), "lists")
     print(ac.round(3).to_string(index=False))
     head = dict(date=datetime.date.today().isoformat(), reads=dict(data=C["data"], stats=C["stats"], catalogues={k: v["stats"] for k, v in C["catalogues"].items()}),
-                min_mag=C["mmin"], max_distance_km=600, antarctic_coupling=chi, msr_note="one file per branch and scaling relation (`file`_<msr>.xml): OpenQuake 3.26.2 "
+                min_mag=C["mmin"], max_distance_km=round(DIST), antarctic_coupling=chi, msr_note="one file per branch and scaling relation (`file`_<msr>.xml): OpenQuake 3.26.2 "
                 "accepts setMSRAbsolute for one source only, so the relation is written into the files and weighted in the sourceModel level")
     write(out, br, mf, geo, tr, rows, head, chi)
     oqcheck.jobs(out, br)

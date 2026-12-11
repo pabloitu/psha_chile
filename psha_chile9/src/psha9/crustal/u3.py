@@ -1,16 +1,16 @@
-"""The UCERF3 grand-inversion form on the Liquiñe–Ofqui system (Page et al. 2014, Table 1, characteristic branch; the
-night-2 and run-14 trials of psha_chile8 drafts/crustal/overnight, ported unchanged in their numbers).
+"""The UCERF3 grand-inversion form on the Liquiñe–Ofqui system (D-CR-18; Page et al. 2014, characteristic branch).
 
-Units are the 5 km subsections of the traces; sources are every whole trace (one source at its Mmax), every
-floating run of min_subs or more subsections of a trace (one magnitude), and every subsection path of the rule set
-(jumps to 15 km under the UCERF3 path rules, no negative Coulomb change at a jump), one magnitude each from its area
-by the scaling law of the branch. Rows: the slip rate of every subsection, normalized by its rate (weight wn) and in
-m/yr (weight wu), each source slipping M0 / (mu A) on its subsections; the regional MFD per 0.1 bin up to mtop, the
-LOFS fit times the SHERIFS on-fault share (weight wmfd); a water level (share wl of the on-fault moment on a b = 1
-GR). Solver: exact bounded least squares (one corner of the solution set), or UCERF3's simulated annealing averaged
-over runs (page_2014 p. 1184-1186: zero start, one rupture perturbed per step, Metropolis acceptance with fast
-cooling, rates kept non-negative; the mean of the runs is the branch's solution). For the files the floating runs go
-to their trace and each path to the whole-fault scenario of its members.
+Units are the 5 km subsections of the traces; sources are every whole trace (one source at its Mmax), every floating
+run of min_subs or more subsections of a trace (one magnitude), and every subsection path of the rule set (the UCERF3
+path rules at the jump distance, no negative Coulomb change at a jump), one magnitude each from its area by the
+scaling law of the branch. Rows (page_2014 Table 1, p. 1183): the slip rate of every subsection, normalized by its
+rate (weight wn) and in m/yr (weight wu), each source slipping M0 / (mu A) on its subsections; the regional MFD per
+0.1 bin up to mtop, the fit of the region (weight wmfd); a water level (share wl of the on-fault moment on a b = 1 GR,
+p. 1184). Every budget is scaled by the implied coupling coefficient (field_2014 p. 1149). Solver: simulated annealing
+as UCERF3's (page_2014 pp. 1187-1188: zero start, one rupture perturbed per step, Metropolis acceptance at the
+temperature 1 / step, rates kept non-negative), the mean of the runs the branch's solution (p. 1189); the size of a
+perturbation is ours, and a run returns its last state, not its best. For the files the floating runs go to their
+trace and each path is written on its own subsections.
 """
 import json
 
@@ -26,19 +26,12 @@ from . import faults as F
 
 M = C.CFG["multifault"]
 U = M["u3"]
-SH = M["sherifs"]
 NB, MB = F.NB, C.FC
 _PATHS = {}
 
 
-def paths():
-    """The frozen subsections (fault, k, L) and paths (faults, subs, L) of psha_chile8 (the run-14 reference)."""
-    p = json.loads((C.ROOT / U["paths_frozen"]).read_text())
-    return pd.DataFrame(p["sub"]), p["paths"]
-
-
 def rule_paths(s, jump, coulomb=True):
-    """Subsections and every multi-trace path by the ported rules at a jump distance; with the Coulomb filter a path
+    """Subsections and every multi-trace path by the path rules at a jump distance; with the Coulomb filter a path
     is kept when, walked from one of its ends, no jump lands on a receiver with a negative change (the pair rule of
     multifault.scenarios)."""
     from . import multifault as MF
@@ -57,20 +50,9 @@ def rule_paths(s, jump, coulomb=True):
     return sub[["fault", "k", "L"]].reset_index(drop=True), out
 
 
-def scenario_paths(s, jump, coulomb=True):
-    """Subsections and the whole-fault scenarios of the SHERIFS set as paths: every subsection of every member trace."""
-    from . import multifault as MF
-    from . import rupset as RS
-    sub = RS.subsections(s)
-    ch, _ = MF.scenarios(s, "lofs", jump, coulomb)
-    fa = sub.fault.to_numpy()
-    out = [dict(faults=list(c), subs=[int(i) for f in c for i in np.flatnonzero(fa == f)], L=float(s.L[list(c)].sum())) for c in ch]
-    return sub[["fault", "k", "L"]].reset_index(drop=True), out
-
-
 def area_mag(A, rake, scl):
-    """Mw of a rupture area (km2): Le2010 (Leonard 2014 interplate, the coefficients of Leonard 2010), WC1994 (area,
-    the strike-slip regression 3.98 + 1.02 log A; all types would be 4.07 + 0.98 log A) or HB08 (Hanks and Bakun 2008)."""
+    """Mw of a rupture area (km2): Le2010 (the OpenQuake Leonard 2014 interplate relation), WC1994 (area, the
+    strike-slip regression 3.98 + 1.02 log A) or HB08 (Hanks and Bakun 2008)."""
     A = float(A)
     if scl == "Le2010":
         return F.leonard(A, rake)
@@ -85,8 +67,9 @@ def sources(s, sub, pth, z, scl, cap=None):
     """
     Sources of the system and the subsection areas (km2): whole traces, floating runs of >= min_subs subsections
     (not the whole trace), and the paths (one per set of subsections; magnitude from the area with the rake of the
-    trace with the longest part; dropped above cap; the lowest bin one above the largest single-trace part).
-    Each source: members (subsections), area (m2), lo, hi, faults, L (km), mw, whole (the whole trace).
+    trace with the longest part; dropped above cap, and where the magnitude is not at least one bin above that of
+    its largest single-trace part).
+    Each source: members (subsections), area (m2), faults, L (km), mw, whole (the whole trace).
     """
     W = z / np.sin(np.radians(s.dip.to_numpy()))
     rk = s.rake.to_numpy()
@@ -212,14 +195,14 @@ def _sa(val, idx, ptr, d, amp, runs, iters, t0, seed):
 
 
 def anneal(G, d, xmin, kb, runs=None, iters=None, t0=None, seed=None):
-    """UCERF3's solver on the system of `system`: simulated annealing from a zero start, one rupture moved per step by
-    a multiple (1e-3 to 10, log-uniform, either sign) of its scale (100 times its water level), accepted when the
-    energy falls or with probability exp(-dE / T), T = t0 / step (fast cooling); `runs` independent runs (seeds
-    seed, seed + 1, ...) averaged. Returns the rates per bin of the mean, the mean solution and a record (energy of
-    the mean, energies per run, share of sources above the water level per run and in the mean)."""
-    A = U.get("anneal", {})
-    runs, iters, t0, seed = (A.get("runs", 10) if runs is None else runs, int(A.get("iters", 5e7) if iters is None else iters),
-                             A.get("t0", 1.0) if t0 is None else t0, A.get("seed", 0) if seed is None else seed)
+    """Simulated annealing on the system of `system`: from a zero start, one rupture moved per step by a multiple
+    (1e-3 to 10, log-uniform, either sign) of its scale (100 times its water level), accepted when the energy falls
+    or with probability exp(-dE / T), T = t0 / step; `runs` independent runs (seeds seed, seed + 1, ...) averaged.
+    Returns the rates per bin of the mean, the mean solution and a record (energy of the mean, energies per run, share
+    of sources above the water level per run and in the mean)."""
+    A = U["anneal"]
+    runs, iters, t0, seed = (A["runs"] if runs is None else runs, int(A["iters"] if iters is None else iters),
+                             A["t0"] if t0 is None else t0, A["seed"] if seed is None else seed)
     Gc = sparse.csc_matrix(G)
     amp = np.where(xmin > 0, 100.0 * xmin, 100.0 * xmin[xmin > 0].min() if (xmin > 0).any() else 1e-6)
     X, E = _sa(Gc.data, Gc.indices, Gc.indptr, np.asarray(d, float), amp, int(runs), iters, float(t0), int(seed))
@@ -233,10 +216,9 @@ def anneal(G, d, xmin, kb, runs=None, iters=None, t0=None, seed=None):
 
 
 def solve(G, d, xmin, kb):
-    """Exact bounded least squares (x' >= 0): the source rates per bin (sources, NB) and the solution. When the
-    active-set solver fails on an ill-conditioned free set (a LinAlgError inside its least squares) it is run again
-    with a ridge of 1e-6 on every rate (rows eps I), which conditions the system and leaves the solution within a
-    per cent (reported as `solver`)."""
+    """Exact bounded least squares (x' >= 0), the reference of the tests: the source rates per bin (sources, NB) and
+    the solution. When the active-set solver fails on an ill-conditioned free set it is run again with a ridge of
+    1e-6 on every rate (reported as `solver`)."""
     try:
         r, solver = lsq_linear(G.toarray(), d, bounds=(0, np.inf), method="bvls", max_iter=20000, verbose=0), "bvls"
     except np.linalg.LinAlgError:
@@ -248,24 +230,14 @@ def solve(G, d, xmin, kb):
     return rate, x, dict(energy=float(2 * r.cost), status=int(r.status), solver=solver)
 
 
-def share(shares=None):
-    """The SHERIFS on-fault share of the regional MFD per bin (a table at Mw 4, 4.5, ..., 8, then 1; the run's bg_shares)."""
-    return np.interp(MB, [4, 4.5, 5, 5.5, 6, 6.5, 7, 7.5, 8, 10], list(SH["bg_shares"] if shares is None else shares) + [1.0])
-
-
 def target(fit, oth=None):
-    """Incremental target per bin on MB and the normalization of its rows: the regional fit (rates on C.CENTRES) times
-    the on-fault share, normalized by itself (`share`, run 14); or the fit minus the other single faults of the region,
-    the faults of the system carrying all of it, normalized by the fit (`files`), so a bin the other faults already
-    fill keeps a row that holds the system at zero."""
+    """Incremental target per bin on MB, the regional fit (rates on C.CENTRES) less `oth` when given, and the
+    normalization of its rows, the fit: a bin with a zero target keeps a row that holds the system at zero."""
     inc = np.zeros(NB)
     k = np.rint((C.CENTRES - F.MMIN) / F.DM).astype(int)
     ok = (k >= 0) & (k < NB)
     inc[k[ok]] = np.asarray(fit)[ok]
-    if U.get("target", "share") == "files":
-        return (inc if oth is None else np.clip(inc - np.asarray(oth), 0, None)), inc
-    tg = np.clip(inc * share(), 0, None)
-    return tg, tg
+    return (inc if oth is None else np.clip(inc - np.asarray(oth), 0, None)), inc
 
 
 def collect(s, src, rate, S, x, bud, ua):
@@ -295,81 +267,74 @@ def collect(s, src, rate, S, x, bud, ua):
     return fr, mem, np.array([sr[k] for k in mem]) if mem else np.zeros((0, NB)), left
 
 
-def branch(out, key, s, z, psi, scl, b, fit, log=None, jump=None, coulomb=True, oth=None, extra=None, tag=""):
-    """One branch of the inversion (reused from out/u3 when solved before), in the form of multifault.branch: the
-    trace rates, the whole-fault scenarios of the paths with their rates, the slip left and the budget per trace.
-    `extra`: single faults of the region outside the system as members behind the traces (cr-16), each with its
-    whole-trace and floating-run sources, no path, budget psi times its slip rate, counted in the MFD rows against the
-    regional fit as the one target (`oth` then None); their rates and slip left come back apart. The MFD rows run from the
-    first bin the sources reach (below it the background keeps the fit, decision 17); with `moment_fix: apply` every
-    budget is scaled by the implied coupling coefficient, the moment of the target rows over the moment of the budget
-    (field_2014 p. 1149, "Apply Implied Coupling Coefficient"; decision 20). `tag` names the fit of the target when it
-    is not the full one. Returns also the linked sources path by path (subsections, magnitude, rate) and the
-    subsection end points in lon/lat for the files (decision 19)."""
+def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=True):
+    """
+    One branch of the inversion (reused from out/u3 when solved before), in the form of multifault.branch.
+
+    The members are the traces of the system and, behind them, the single faults of the region outside it (`extra`),
+    each with its whole-trace and floating-run sources and no path, all counted against the regional fit. The MFD
+    rows run from the first bin the sources reach (below it the background keeps the fit) to the last bin of the fit,
+    at most mtop, and no source lies above them. Every budget is scaled by the implied coupling coefficient, the
+    moment of the target rows over the moment of the budget.
+
+    Returns
+    -------
+    dict : the trace rates, the whole-fault scenarios of the paths with their rates, the slip left (of psi x slip
+    rate, and `slip_left_c` of the scaled budget) and the budget per trace, the coupling, the first bin filled, the
+    linked sources path by path (subsections, magnitude, rate) and the subsection end points in lon / lat; the same
+    for the extra faults under `extra_*`.
+    """
     from . import multifault as MF
     from . import rupset as RS
     jump = M["jump"] if jump is None else jump
-    mode = U["paths"]
-    n, nx = len(s), 0 if extra is None else len(extra)
-    name = f"U3_z{z:g}_psi{psi:g}_{scl}" + ("" if mode == "file" else f"_{mode}_j{jump:g}{'c' if coulomb else 'n'}") + (f"_x{nx}" if nx else "") + tag
+    n, nx = len(s), len(extra)
+    name = f"U3_z{z:g}_psi{psi:g}_{scl}_rules_j{jump:g}{'c' if coulomb else 'n'}_x{nx}"
     w = out / "u3"
     w.mkdir(parents=True, exist_ok=True)
-    pk = (mode, tuple(s.fid), jump, coulomb)
+    pk = (tuple(s.fid), jump, coulomb)
     if pk not in _PATHS:
-        _PATHS[pk] = {"rules": rule_paths, "scenarios": scenario_paths}[mode](s, jump, coulomb) if mode != "file" else paths()
+        _PATHS[pk] = rule_paths(s, jump, coulomb)
     sub, pth = _PATHS[pk]
-    sub = sub.copy()
     s2, bud2 = MF.members(s, extra, psi)
-    if nx:
-        s2["cls"] = s.cls[0]
-        sub = pd.concat([sub, RS.subsections(s2.iloc[n:])[["fault", "k", "L"]]], ignore_index=True)
-    tg, nm = target(fit, oth)
-    cap = C.class_mmax()[s.cls[0]] if M["cap"] else (min(float(MB[nm > 0].max()), U["mtop"]) if U.get("cap_fit") else None)
-    src, A = sources(s2, sub, pth, z, scl, cap=cap)
+    msub, xsub = RS.subsections(s2.iloc[:n]), RS.subsections(s2.iloc[n:])
+    sub = pd.concat([sub, xsub[["fault", "k", "L"]]], ignore_index=True)
+    tg, nm = target(fit)
+    src, A = sources(s2, sub, pth, z, scl, cap=min(float(MB[nm > 0].max()), U["mtop"]))
     fa = sub.fault.to_numpy()
-    bud = bud2[fa]
-    kb0 = np.rint((np.array([q["mw"] for q in src]) - F.MMIN) / F.DM).astype(int)
-    reach = np.bincount(kb0, minlength=NB) > 0
+    kb = np.rint((np.array([q["mw"] for q in src]) - F.MMIN) / F.DM).astype(int)
+    reach = np.bincount(kb, minlength=NB) > 0
     tg = np.where(reach, tg, 0.0)
-    mo_b = F.MU * (A * 1e6 * bud * 1e-3).sum()
-    c = float((tg * F.m0(MB)).sum() / mo_b)
-    if U.get("moment_fix") == "apply":
-        bud = bud * c
-    # every source of the system counts against the regional target (the two traces north of 38° S included: a source
-    # left out of the MFD rows is a free outlet for the slip rows and piles rate into one bin, found 27 Nov)
-    mask = np.ones(len(src), bool)
+    c = float((tg * F.m0(MB)).sum() / (F.MU * (A * 1e6 * bud2[fa] * 1e-3).sum()))
+    bud = bud2[fa] * c
     S = slipmat(src, len(sub))
     f = w / f"{name}.npz"
-    stg = json.dumps({k: U.get(k) for k in ("min_subs", "wn", "wu", "wmfd", "wl", "mtop", "cap_fit", "target", "smooth", "solver", "anneal", "moment_fix")} | {"cap": M["cap"]}, sort_keys=True)
+    stg = json.dumps({k: U[k] for k in ("min_subs", "wn", "wu", "wmfd", "wl", "mtop", "anneal")}, sort_keys=True)
     if f.exists():
         zf = np.load(f)
-        if "settings" in zf.files and str(zf["settings"]) != stg:
+        if str(zf["settings"]) != stg:
             raise ValueError(f"{f.name}: the saved solution was made with other settings than the run's")
         x = zf["x"]
-        rate = np.zeros((len(src), NB))
-        kb = np.rint((np.array([q["mw"] for q in src]) - F.MMIN) / F.DM).astype(int)
-        rate[np.arange(len(x)), kb.clip(0, NB - 1)] = x
     else:
-        G, d, xmin, kb = system(src, S, A, bud, tg, mask, smooth=float(U.get("smooth", 0.0)), norm=nm)
-        rate, x, st = (anneal if U.get("solver", "bvls") == "anneal" else solve)(G, d, xmin, kb)
+        G, d, xmin, _ = system(src, S, A, bud, tg, norm=nm)
+        _, x, st = anneal(G, d, xmin, kb)
         np.savez_compressed(f, x=x, energy=st["energy"], status=st["status"], solver=st["solver"], settings=stg,
-                            **({"energies": st["energies"], "above": st["above"], "X": st["X"]} if "X" in st else {}))
+                            energies=st["energies"], above=st["above"], X=st["X"])
         if log:
             with open(log, "a") as lg:
                 print(name, len(src), "sources", "energy %.4g status %d solver %s" % (st["energy"], st["status"], st["solver"]), file=lg)
+    rate = np.zeros((len(src), NB))
+    rate[np.arange(len(x)), kb.clip(0, NB - 1)] = x
     fr, mem, sr, left = collect(s2, src, rate, S, x, bud2[fa], A)
     left_c = collect(s2, src, rate, S, x, bud, A)[3]
     lk = [i for i, q in enumerate(src) if len(q["faults"]) > 1]
-    paths_ = dict(subs=[src[i]["members"] for i in lk], faults=[src[i]["faults"] for i in lk], mw=np.array([src[i]["mw"] for i in lk]), rate=x[lk])
-    np.savez_compressed(w / f"{name}_paths.npz", subs=np.concatenate([np.asarray(q, int) for q in paths_["subs"]]) if lk else np.zeros(0, int),
-                        offsets=np.cumsum([0] + [len(q) for q in paths_["subs"]]), mw=paths_["mw"], rate=paths_["rate"])
-    nm_ = len(sub) - (len(RS.subsections(s2.iloc[n:])) if nx else 0)
-    from_utm = Transformer.from_crs("EPSG:32719", "EPSG:4326", always_xy=True).transform
-    sub_ll = [[from_utm(r.x0, r.y0), from_utm(r.x1, r.y1)] for r in RS.subsections(s2.iloc[:n]).itertuples()]
+    paths = dict(subs=[src[i]["members"] for i in lk], faults=[src[i]["faults"] for i in lk], mw=np.array([src[i]["mw"] for i in lk]), rate=x[lk])
+    np.savez_compressed(w / f"{name}_paths.npz", subs=np.concatenate([np.asarray(q, int) for q in paths["subs"]]) if lk else np.zeros(0, int),
+                        offsets=np.cumsum([0] + [len(q) for q in paths["subs"]]), mw=paths["mw"], rate=paths["rate"])
+    back = Transformer.from_crs("EPSG:32719", "EPSG:4326", always_xy=True).transform
+    sub_ll = [[back(r.x0, r.y0), back(r.x1, r.y1)] for r in msub.itertuples()]
+    nm_ = len(sub) - len(xsub)
     assert len(sub_ll) == nm_
-    out = dict(name=name, key=key, z=z, psi=psi, scl=scl, jump=jump, coulomb=coulomb, fault_rates=fr[:n], members=mem, scenario_rates=sr,
-               slip_left=left[:n], slip_left_c=left_c[:n], budget=bud2[:n], coupling=c, mmin_fill=float(MB[reach].min()), n_sources=len(src), n_paths=len(pth),
-               paths=paths_, sub=sub.iloc[:nm_][["fault", "k", "L"]].reset_index(drop=True), sub_ll=sub_ll)
-    if nx:
-        out.update(extra_fid=extra.fid.to_numpy(), extra_rates=fr[n:], extra_left=left[n:], extra_left_c=left_c[n:], extra_budget=bud2[n:])
-    return out
+    return dict(name=name, key=key, z=z, psi=psi, scl=scl, jump=jump, coulomb=coulomb, fault_rates=fr[:n], members=mem, scenario_rates=sr,
+                slip_left=left[:n], slip_left_c=left_c[:n], budget=bud2[:n], coupling=c, mmin_fill=float(MB[reach].min()), n_sources=len(src), n_paths=len(pth),
+                paths=paths, sub=sub.iloc[:nm_][["fault", "k", "L"]].reset_index(drop=True), sub_ll=sub_ll,
+                extra_fid=extra.fid.to_numpy(), extra_rates=fr[n:], extra_left=left[n:], extra_left_c=left_c[n:], extra_budget=bud2[n:])

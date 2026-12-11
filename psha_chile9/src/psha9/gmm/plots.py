@@ -1,4 +1,4 @@
-"""GMM_02 check figures, per class: bias with intervals, bias per Mw band, event terms against depth, within-event
+"""Check figures of a GMM run, per class: bias with intervals, bias per Mw band, event terms against depth, within-event
 terms against distance per Mw band and against Vs30, data τ φS2S φSS against the models', z against N(0, 1), the
 bootstrap ranks."""
 import matplotlib
@@ -11,10 +11,11 @@ from scipy.stats import norm
 
 from ..common import plots as P
 from .records import CFG, CLASSES
+from .select import Z90
 
 RC = {"axes.titlelocation": "left", "axes.titlesize": 11, "axes.labelsize": 10, "xtick.labelsize": 9,
       "ytick.labelsize": 9, "legend.fontsize": 9}
-Z90 = 1.645
+SCORE = {"llh": "LLH", "edr": "EDR", "abs_bias": "|bias|"}
 SUB = {"all": ("all events", P.INK), "m60": ("Mw ≥ 6.0", P.SERIES[1]), "m65": ("Mw ≥ 6.5", P.SERIES[3])}
 NAMES = {"interface": "interface", "inslab": "in-slab", "crustal": "crustal"}
 
@@ -169,11 +170,11 @@ def ranks(m, cls, out, fl):
         a.hlines(y, f.mean_rank_5, f.mean_rank_95, color=SUB[sk][1], lw=2.2)
         a.scatter(f.mean_rank, y, color=P.INK, s=18, zorder=3)
         for yy, pb in zip(y, f.p_best):
-            a.text(a.get_xlim()[1] if False else f.mean_rank_95.max() + 0.4, yy, f"{pb:.2f}", va="center", fontsize=7.5)
+            a.text(f.mean_rank_95.max() + 0.4, yy, f"{pb:.2f}", va="center", fontsize=7.5)
         a.set_yticks(y, [label(k, fl) for k in f.gmm])
         a.invert_yaxis()
         a.set_title(f"{SUB[sk][0]} ({int(f.n_ev.iloc[0]) if 'n_ev' in f else ''} events)")
-        a.set_xlabel("mean rank (LLH, EDR, |bias|; PGA, SA 0.2, 1.0 s)")
+        a.set_xlabel(f"mean rank ({', '.join(SCORE[k] for k in CFG['rank']['scores'])}; PGA, SA 0.2, 1.0 s)")
         P.darkgrid(a)
     fig.suptitle(f"{NAMES[cls]}: mean rank with its 90 % bootstrap interval; right: p_best, the share of resamples "
                  f"where the model ranks at least as well as the best", x=0.01, ha="left", fontsize=11)
@@ -188,7 +189,7 @@ def main(out, cfg=CFG):
     m = pd.read_csv(out / "model_table.csv")
     tb = pd.read_csv(out / "trends_bins.csv")
     for cls in CLASSES:
-        fl = {k: v for k, v in cfg[cls]["gmms"].items()}
+        fl = cfg[cls]["gmms"]
         ks = order(m, cls)
         t = pd.read_csv(out / f"terms_{cls}.csv.gz")
         bias(m, cls, out, fl)

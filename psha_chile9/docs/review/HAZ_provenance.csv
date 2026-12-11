@@ -1,0 +1,103 @@
+file,line,what,value,source,checked,note
+src/psha9/gmm/gsims.py,24,"C&B 2015 interface Mw >= 6.5: C1-C9 and sigma, PGA and 6 periods",70 values,contreras_boroschek_2015 p. 8 Table 1,yes,all 70 equal (docs/review/HAZ_cb15_coefficients.csv; page image read)
+src/psha9/gmm/gsims.py,35,C&B 2015 interface Mw < 6.5,70 values,contreras_boroschek_2015 p. 8 Table 2,yes,all 70 equal
+src/psha9/gmm/gsims.py,46,C&B 2015 in-slab Mw >= 6.5,70 values,contreras_boroschek_2015 p. 8 Table 3,yes,all 70 equal
+src/psha9/gmm/gsims.py,57,C&B 2015 in-slab Mw < 6.5,70 values,contreras_boroschek_2015 p. 8 Table 4,yes,all 70 equal
+src/psha9/gmm/gsims.py,68,"functional form: log10 Y = C1 + C2 Mw + C3 H + C4 R - g log10 R + C5 Z, R = sqrt(Rrup^2 + D^2), D = C6 10^(C7 Mw), g = C8 + C9 Mw",eq. 1,contreras_boroschek_2015 p. 7 eq. 1,yes,signs read on the page image
+src/psha9/gmm/gsims.py,86,coefficient sets split at Mw 6.5,6.5,contreras_boroschek_2015 p. 7,yes,
+src/psha9/gmm/gsims.py,87,"Rrup from Mw 6, hypocentral distance below",6.0,contreras_boroschek_2015 p. 4,yes,
+src/psha9/gmm/gsims.py,88,"rock is Vs30 >= 900 m/s, else soil (Z = 1)",900,contreras_boroschek_2015 p. 7 (D.S. 61),yes,the paper also takes RQD >= 50 % or qu >= 10 MPa as rock; only Vs30 is used
+src/psha9/gmm/gsims.py,78,geometric mean of the two horizontals,,contreras_boroschek_2015 p. 7,yes,
+src/psha9/gmm/gsims.py,74,no magnitude limit in the code; the regressions cover Mw 5.0-8.8 (interface) and 5.0-7.8 (in-slab),none coded,contreras_boroschek_2015 p. 7,yes,"QUESTION: used to the sources' Mmax in the hazard runs, beyond the paper's data"
+src/psha9/gmm/gsims.py,24,coefficients interpolated in log period between the 6 tabulated periods; error outside 0.04-2 s,,"none (OpenQuake CoeffsTable; the paper tabulates 6 periods, p. 8)",no,"only the residuals at SA(0.5) use an interpolated period; PGA, SA 0.2, 1.0 are tabulated"
+config/gmm.yaml,16,"record match, pass 1: nearest catalogue event within 90 s and 150 km","90 s, 150 km",none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 1),no,
+config/gmm.yaml,17,"record match, pass 2: within 330 s, 50 km, |dMw| <= 0.3","330 s, 50 km, 0.3",none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 1),no,
+config/gmm.yaml,21,event dropped when flatfile and catalogue Mw differ by >= 0.5 with either >= 5.5,"0.5, 5.5",none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 1),no,213 records dropped (gmm-05)
+config/gmm.yaml,23,records from Mw 5.0,5.0,none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 1),no,
+config/gmm.yaml,24,records to Rrup 300 km,300,none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 1),no,
+config/gmm.yaml,25,"flag of a flatfile location far from the catalogue's (a column, drops nothing)","30 km, 20 km",none,no,
+config/gmm.yaml,28,SA(T) used for T <= 1 / (1.25 f_lc),1.25,bastias_2026 p. 13 (Akkar and Bommer 2006),yes,the method note gave no source
+config/gmm.yaml,32,"ranking and choice at PGA, SA(0.2), SA(1.0)",3 periods,D-GMM-01; D-HAZ-10,decision,
+config/gmm.yaml,38,choice on Mw >= 6.5; in-slab check on Mw >= 6.0,"6.5, 6.0","D-GMM-01 (Pablo, 5 Dec)",decision,
+config/gmm.yaml,43,"scores ranked: LLH and |bias|, mean of the six ranks",,"D-GMM-01 (Pablo, 11 Dec, EDR out); the mean rank across scores has no source (GROUND_MOTION.md)",decision,
+config/gmm.yaml,44,event resamples of the ranks,1000,none (GMM_01 default),no,
+config/gmm.yaml,47,bootstrap seed of the choice,2,"D-GMM-06 (Pablo, 11 Dec)",decision,Kuehn 2020 SAM p_best 0.043 0.044 0.041 0.043 0.051 over seeds 2-6
+config/gmm.yaml,54,a model is kept when p_best >= 0.05,0.05,D-GMM-01 R2; no reference,decision,"REVIEW_02: a session's threshold, taken with the set"
+config/gmm.yaml,57,R3 bands: interface Mw 6.5-7.5 and >= 7.5; in-slab check 6.0-6.5 and >= 6.5,,D-GMM-01 R3 names 'its bands'; the edges have no source,no,
+config/gmm.yaml,62,"Rrup bins of the residuals by distance, 3 events minimum, 500 resamples",,"none (GMM_03 task 7; reported, not in the rule)",no,
+config/gmm.yaml,72,"Idini 2017 soil class from the H/V period (0.2, 0.4, 0.8 s), flat H/V under amplitude 2: sI if Vs30 >= 900 else sII",,"none: psha_chile8 REPORT_GM1 item 14, 'from memory and not checked against the paper'",not possible,QUESTION: idini_2017 has no PDF; class sV is never assigned
+config/gmm.yaml,79,"dip and rake without a mechanism: interface 20/90, in-slab 45/-90, crustal 90/0",,none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 2),no,168 of 965 events (gmm-05)
+config/gmm.yaml,80,"rupture width of a record's event: Thingbaijam (interface), Strasser (in-slab), WC1994 (crustal)",,none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 2),no,the relations are OpenQuake's; the interface tree uses Strasser and Allen-Hayes (D-IF-05)
+config/gmm.yaml,89,"superseded: Montalva 2016 by 2017, Zhao 2006 by 2016, Abrahamson 2015 by AG20",,cotton_2006 p. 139 criterion 4; bravo_2026 p. 88,yes,the criterion is on the page; which model supersedes which is the session's reading (model papers not held)
+config/gmm.yaml,98,not peer reviewed: Contreras & Boroschek 2015,,cotton_2006 p. 139 criterion 2; bravo_2026 p. 88,yes,
+config/gmm.yaml,82,global version out where the regional one is a candidate,,none (D-GMM-01 R1; not a criterion of cotton_2006),no,
+config/gmm.yaml,85,Parker 2020 South America with the southern saturation region,SA_S,"parker_2020 p. 26 Table 4.1, pp. 31-32",yes,"mc 8.6 / 7.25 southern, 8.5 / 7.30 northern"
+config/gmm.yaml,151,"near-source records: under 60 km (Rhypo in-slab, Rrup else)",60,none (GMM_01 Addendum 3; brief GMM_02),no,"diagnostic, not in the rule"
+config/gmm.yaml,144,bins of the residual trends,,none (brief GMM_02),no,diagnostic
+src/psha9/gmm/records.py,32,Earth radius,6371 km,standard,,
+src/psha9/gmm/records.py,96,arc edges read in 0.2 deg latitude bins,0.2,none (psha_chile8 catalog/classify.py),no,
+src/psha9/gmm/records.py,86,"class of a record: the event's largest class weight; ties in the order interface, in-slab, crustal",,none (GMM_01 default),no,split events kept: 4 731 of 10 643 records
+src/psha9/gmm/records.py,125,"nodal plane: the shallower one for the interface, the steeper for the others",,none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 2),no,
+src/psha9/gmm/records.py,141,width = sqrt(area) when the relation gives no width,,none,no,
+src/psha9/gmm/records.py,165,"crustal plane through the hypocentre, aspect ratio 1, hypocentre not above 0.5 km","1.0, 0.5 km",none (GMM_02 default),no,no crustal record is above 0.5 km
+src/psha9/gmm/records.py,281,"ztor: hypocentre at mid-width, not above the surface",0.5,none (inherited from psha_chile8 GM1; GROUND_MOTION.md rule 2),no,10 318 of 10 643 records; 50 clipped at 0
+src/psha9/gmm/records.py,294,volcanic path length,0,none,no,
+src/psha9/gmm/residuals.py,48,"Z1.0, Z2.5 left to each model's default",-999,D-HAZ-01,decision,
+src/psha9/gmm/residuals.py,62,event term with the model's tau and phi,,abrahamson_1992 eq. 10 p. 507,yes,
+src/psha9/gmm/residuals.py,94,standard error of the bias,,none (the variance of the generalised least-squares mean; not an equation of abrahamson_1992),no,
+src/psha9/gmm/residuals.py,106,a bin needs 3 values,3,none,no,hard-coded
+src/psha9/gmm/decomp.py,11,"crossed event and station terms by EM, the event-station covariance left out; 500 iterations, tolerance 1e-9",,al_atik_2010 eq. 19 p. 799 for the terms (opened); the algorithm: none (GMM_02 default),no,
+src/psha9/gmm/decomp.py,63,a subset under 5 events is not decomposed,5,none,no,hard-coded
+src/psha9/gmm/decomp.py,67,near-source bias from 3 events,3,none,no,hard-coded
+src/psha9/gmm/decomp.py,104,a trend needs 10 values,10,none,no,hard-coded
+src/psha9/gmm/decomp.py,108,distances under 1 km set to 1 km before the log,1 km,none,no,hard-coded
+src/psha9/gmm/decomp.py,151,|bias| inside the bootstrap: tau and phi fixed at the full sample,,none (GMM_02 default),no,
+src/psha9/gmm/decomp.py,143,"kappa of the EDR, observations regressed on predictions",,kale_2013 eq. 9-10 p. 1075,yes,"MISMATCH (known, GROUND_MOTION.md flag 4): the paper regresses the predictions on the observations; EDR is out of the rule"
+src/psha9/gmm/scores.py,8,bin width of the MDE sum,0.01,kale_2013 p. 1074 Table 1,yes,the paper finds 0.1 sufficient; 0.01 is its finest
+src/psha9/gmm/scores.py,27,MDE summed to |mu_D +- 3 sigma_D|,3,kale_2013 eq. 8 p. 1073,yes,
+src/psha9/gmm/scores.py,41,"kappa, as in decomp.py",,kale_2013 eq. 9-10 p. 1075,yes,"MISMATCH, as above"
+src/psha9/gmm/scores.py,49,EDR^2 = kappa x mean MDE^2,,kale_2013 eq. 11 p. 1075,yes,
+src/psha9/gmm/scores.py,13,LLH = -(1/N) sum log2 g(x),,scherbaum_2009 eq. 1 p. 3235,yes,eq. 1 is the average log-likelihood in base b; the sign and base 2 are the paper's LLH
+src/psha9/gmm/scores.py,17,"LLH weights (a column, not used)",,scherbaum_2009 eq. 14 p. 3244,yes,
+src/psha9/gmm/scores.py,52,"bootstrap of the score ranges (config rank.nboot, rank.seed at run time)","1000, 1",none,no,
+src/psha9/gmm/select.py,17,90 % interval of the set bias,1.645,D-GMM-01 R3 (the level); the normal quantile is standard,decision,
+src/psha9/gmm/select.py,59,R3: drop the kept model with the lowest p_best and test again,,D-GMM-01 R3,decision,no reference
+config/model.yaml,104,ground-motion truncation,3 sigma,"D-GMM-05 (Pablo, 9 Dec)",decision,
+config/model.yaml,136,"the model's set, equal weights","1/3, 1/2, 1/4","D-GMM-01, D-GMM-02, D-LT-04",decision,gmm-05 gives the same sets
+config/model.yaml,144,"the CSN's models and weights: interface 5 x 0.2, in-slab 0.34 / 0.34 / 0.32, crustal Arteta 2023",,bravo_2026 p. 105 Table 27,yes,their Figure 74 (p. 129) writes 'Idini et al. 2016' and 'Arteta et al. 2021': the table is followed
+config/model.yaml,145,"OpenQuake classes taken for the CSN's models (versions, site options)",,none: the CSN report gives no versions,no,
+config/model.yaml,154,"tornado row 'GEM South America': Zhao 2006, Abrahamson 2015 (high), Montalva 2016 / Abrahamson 2015, Montalva 2016 / Akkar 2014, Bindi 2014, Boore 2014, equal weights",,psha_chile8 REPORT_GM1 set D ('SAM v2016.0.0'); gem_sam_doc pp. 17-18 Table 5,yes,"MISMATCH: the GEM document held gives Montalva 2017, Parker 2020, Kuehn 2020 at 0.33 / 0.33 / 0.34 (interface and in-slab) and Boore, Campbell-Bozorgnia, Chiou-Youngs, Cauzzi at 0.25; no source held for the 2016 tree or its weights"
+config/model.yaml,109,tornado row: the old fitted set,,psha_chile8 GM1 (D-LT-09: for the record),decision,
+config/hazard.yaml,16,coordinates of the five added towns and Ovalle,,none (HAZ_01 default: 'town centres'),no,
+config/hazard.yaml,24,the two coast points and the point 24 km east,,"the grid maxima of haz-05 (Pablo, 4 Dec)",decision,"sites chosen from a result, to read it"
+config/hazard.yaml,37,"grid quantiles: 10 000 draws of the joint realizations, blocks of 250 sites",,none (HAZ_02); noise measured <= 3.7 %,no,
+config/hazard.yaml,46,integration distance 600 / 500 / 300 km,,"D-HAZ-02 (no reference, no author)",decision,rate beyond 300 km <= 2 % (haz-11)
+config/hazard.yaml,53,"rock, Vs30 800; Z1.0, Z2.5 defaults",800,D-HAZ-01 (Pablo),decision,
+config/hazard.yaml,53,Idini 2017 site class sI (rock) at Vs30 800,1,none (psha_chile8 REPORT_GM1 section 9),not possible,QUESTION: the residual stage's own mapping gives sII to a flat H/V site under Vs30 900; C&B 2015 at the same Vs30 is soil
+config/hazard.yaml,57,"45 levels, 0.001-10 g",,none (HAZ default; HAZARD.md flag 2),no,
+config/hazard.yaml,59,10 % and 2 % in 50 yr as annual probabilities,,arithmetic,,"1 - 0.9^(1/50), 1 - 0.98^(1/50)"
+config/hazard.yaml,61,"magnitude bin 0.1, rupture mesh 10 km","0.1, 10",none (HAZ_01 default),no,
+config/hazard.yaml,63,point sources collapsed beyond 100 km,100,D-HAZ-02,decision,
+config/hazard.yaml,65,OpenQuake rupture limit off,,D-HAZ-06,decision,
+config/hazard.yaml,67,"tornado rows from Mw 5.5 (interface, in-slab)",5.5,D-HAZ-03,decision,HAZARD.md flag 4
+config/hazard.yaml,70,a level is a branch from a 10 % spread,10,D-LT-01,decision,moved from verdicts.py
+config/hazard.yaml,128,"disaggregation bins: Mw 0.25, 10 km, 12 epsilon",,none (HAZ_04 default),no,
+src/psha9/hazard/jobs.py,324,OpenQuake seed,23,none,no,no effect: the trees are enumerated
+src/psha9/hazard/jobs.py,274,at most 183 source branches in a job,183,"none ('OpenQuake limit', not checked)",no,
+src/psha9/hazard/jobs.py,209,km per degree,111.2,standard,,
+src/psha9/hazard/remote.py,35,the queue waits while other users use more than 8 cores,800 % cpu,none (HAZ_03 default under D-HAZ-08),no,
+src/psha9/hazard/post.py,89,"tolerances of the read-back checks (labels 1e-6, mean 1e-3, sites 1e-4 deg)",,none,no,
+src/psha9/hazard/post.py,102,weighted quantile: cumulative weight minus half the weight,,none (psha_chile8),no,
+src/psha9/hazard/combine.py,14,PoE clipped below 1 before the log,1e-12,none (numerical),no,
+src/psha9/hazard/tables.py,125,"a ground motion below the lowest level is set to that level, flagged",0.001 g,none,no,REVIEW_02
+src/psha9/hazard/tables.py,148,average of a level with mixed bases: the mean of the changes and 0,,none,no,REVIEW_02
+src/psha9/hazard/tables.py,246,Arteta note where it moves the total by more than 5 %,5 %,none (HAZ_03 default),no,
+src/psha9/hazard/grid.py,33,linear colour scale of the 'lin' map,1.1 g,"none (as the Nov 2025 maps, HAZ.md)",no,figure
+src/psha9/hazard/figs.py,32,"tornado figure constants (5 % band, limits)",,psha_chile8 FIGURE_STYLE_tornado.md,,"figure, ported as settled"
+config/compare.yaml,12,CSN fault branches: SCC 1.0 / 0.75 / 0.5 at 0.25 / 0.5 / 0.25,,bravo_2026 p. 129 Figure 74,yes,
+config/compare.yaml,13,the SCC 0.75 rates as 0.75 x the SCC 1 file,0.75,none (CSN_01 default: the file is not distributed),no,
+config/compare.yaml,21,"their site and periods: Vs30 900; PGA, SA(0.3), SA(1.0), SA(3.0)",,"bravo_2026 p. 2, p. 131",yes,
+config/compare.yaml,17,4 of their 7 crustal background zones,,bravo_2026 p. 122 Table 35,yes,7 zones on the page
+config/compare.yaml,39,"their in-slab zone 6: Weichert a 5.46, b 0.97, Mmax 7.4; 6 deg of latitude",,"bravo_2026 p. 56 Table 16; p. 38 (zones divided at 18, 25, 31 deg S)",yes,"was 'about 25-31 deg S by eye, Figure 13' in the code; moved from csn.py"
+src/psha9/compare/csn.py,255,nearest point with one cos(latitude) for the whole country,-35 deg,none,no,
+src/psha9/compare/csn.py,461,our Antarctic plane left out of the band rates,,none,no,REVIEW_02

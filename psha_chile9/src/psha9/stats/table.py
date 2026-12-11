@@ -45,10 +45,9 @@ def mc_bstab(m, w, span=S["bstab"]["span"], nmin=S["bstab"]["nmin"]):
     return np.nan
 
 
-def mc_ks(m, w, p=0.1, nsim=200, ncap=3000, nmin=50, rng=None):
+def mc_ks(m, w, rng, p, nsim, ncap, nmin):
     """Lowest cut where a Kolmogorov-Smirnov test does not reject the binned exponential with the fitted b (Clauset et
     al. 2009); the p-value from simulated samples of the weighted size, capped at ncap."""
-    rng = rng or np.random.default_rng(2)
     for c in np.arange(G.M0, 7.01, G.DM):
         ok = m >= c - 1e-6
         sw = w[ok].sum()
@@ -74,7 +73,7 @@ def mc_ks(m, w, p=0.1, nsim=200, ncap=3000, nmin=50, rng=None):
 def mc(m):
     """Mc of a sample: the larger of b-stability and KS."""
     w = np.ones(m.size)
-    return max(mc_bstab(m, w), mc_ks(m, w, rng=np.random.default_rng(5), **S["ks"]))
+    return max(mc_bstab(m, w), mc_ks(m, w, np.random.default_rng(5), **S["ks"]))
 
 
 def mc_one(a):
@@ -103,7 +102,7 @@ def steps(x, te):
     Mc is above it beyond one bootstrap sd (its point estimate and its 16th percentile above it; a window whose
     estimator fails does not count), from the first window if none is. A step only where the year gets earlier."""
     tb = []
-    for mf in np.round(np.arange(G.M0, x.lo.max() + 0.11, 0.1), 1):
+    for mf in np.round(np.arange(G.M0, x.lo.max() + 1.1 * G.DM, G.DM), 1):
         bad = x[(x.lo > mf + 1e-6) & (x.mc > mf + 1e-6)]
         y = int(np.ceil(np.floor(x.start.min()) if bad.empty else bad.end.max()))
         if y < te and (not tb or y < tb[-1][1]):

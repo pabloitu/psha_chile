@@ -1,4 +1,4 @@
-# STATUS (11 Dec)
+# STATUS (11 Dec, evening)
 
 ## Current runs: the model as it stands
 Everything below is what the model reads now. Any run not in this table is kept on disk as history and is not used (Pablo, 9 Dec: no clean-up of old runs; keep track of the current ones).
@@ -29,16 +29,15 @@ Huasco coast 1.54 g (interface 1.24, in-slab 0.98), Fray Jorge coast 1.46 g (1.1
 ## Method notes (`docs/methods/`)
 Written: DATA, CATALOGUE, CLASSIFICATION, STATS, SEGMENTATION, INTERFACE, INTERFACE_SEGMENTATION, INSLAB, CRUSTAL, GROUND_MOTION, CSN_COMPARISON, TRIED_AND_DROPPED. Missing: the hazard note (HAZ_05). Then Pablo reviews all of them by hand.
 
-## Next (Pablo, 11 Dec; order in DECISIONS "Toward the final version")
-1. GMM_03: the selection rule in the pipeline (`gmm-04`) and the residuals by distance; Pablo judges whether the sets change.
-2. Housekeeping (below, and REV_CR).
-3. REVIEW_01 in five new sessions (`orchestration/REVIEW.md`): provenance of every number, clean-up, Pablo's style, reproduction of each stage's run. REV_HAZ after GMM_03.
-4. Pablo reviews the method notes (13, with HAZARD.md).
-5. The pipeline script and the final run overnight, from a tagged commit; then the maps and spectra.
-6. Pablo writes the introductions of the methods paper and the faults paper; the split (Q-100) judged on introduction, figures and conclusions.
+## Next (11 Dec evening)
+1. REVIEW phase 2 (`orchestration/REVIEW.md`): CAT, STATS, CR, HAZ (existing sessions), MODEL, AUDIT, MOMENT (new); then SRC.
+2. METHODS_03: the notes brought in line with the code and DECISIONS; then Pablo reviews them.
+3. The final run: one chain from `data/raw/`, from a tagged commit, overnight.
+4. Writing: Pablo's introductions (methods paper, faults paper).
 
 ## Pablo
-- Commit (the four commits of 11 Dec).
+- Commit (everything since the morning of 11 Dec).
+- Into `refs/`: Angermann et al. 1999, Quiero et al. 2022, Kostrov 1974, Idini et al. 2017; access to oq-mbtk for REVIEW_MOMENT.
 - The 12 references without a PDF (`orchestration/CAT.md`, Report CAT_12); rename `refs/Toward_a_…pdf` to `refs/boyd_2008.pdf` on rs80 too, or `sync.sh pull` brings it back.
 - `.gitignore`: whitelist `trials/tree_range_split/` and `trials/tornado_tree_levels/` if their scripts should be in git.
 - The Liquiñe–Ofqui slip-rate question for the co-authors (Q-23).

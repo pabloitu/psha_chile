@@ -1,0 +1,127 @@
+file,line,what it is,value,source,checked
+config/data.yaml,18,collection box,"58–15.5° S, 80–60° W",D-CAT-06 / D-DAT-01,yes (decision)
+config/data.yaml,27,eastern closure of the polygon east of the western edge,-55° (edge.east),none (construction only; no side of an area lies on it),no
+config/data.yaml,24-29,"edge.north, south, antarctic, sweep","-15.0, -59.0, AN\SA, 3.0","none (read by trials/data_shapes only, not by the build)",no
+config/data.yaml,35-39,"interface tops, bottoms and segment names","0; 50, 60; seg1–seg7",D-CLS-08 / D-IF-03 (not read by the build: the footprints are data),yes (decision)
+config/data.yaml,42,"Antarctic plane built by DATA","from 45.55° S, dip 30°, 5–50 km, 9 edges, 10 km step","D-IF-10 as it was; superseded by D-CLS-14 (from 46.2° S, dip 15°), which CAT and STATS build themselves; the 30° has no cited source (DATA.md section 3, row 9)",MISMATCH with D-CLS-14
+config/data.yaml,45,step of the source grids,0.1°,DATA.md row 6 (inherited from psha_chile8),yes (note)
+config/data.yaml,48,Vs30 of every site,800 m/s,"D-HAZ-01 (Pablo, 22 Nov)",yes (decision)
+src/psha9/data_processing/build.py,21,Earth radius,6371.0 km,standard constant,no
+src/psha9/data_processing/build.py,80,tolerance for a grid centre on an area boundary,1e-7°,DATA.md row 6 (D-DAT-03),yes (note)
+src/psha9/data_processing/build.py,121,projection of the footprint areas (column area_km2),cylindrical equal area true at 33° S,none (equal area: the parallel does not change the area),no
+config/catalog.yaml,18-20,dates of the frozen source tables,"2026-11-10; GCCEL 2026-11-11; ISF depth errors 2026-11-22",D-CAT-07,yes (decision)
+config/catalog.yaml,23,collection box,"58–15.5° S, 80–60° W",D-CAT-06,yes (decision)
+config/catalog.yaml,24,psha_chile8 17g model domain (column in_domain_17g; the acceptance tests and the comparisons run inside it),"78.5–65° W, 58–17° S",none in DECISIONS (a psha_chile8 leftover that the check figures still use),no
+config/catalog.yaml,28,Cabello is the source before,1904,D-CAT-02,yes (decision)
+config/catalog.yaml,30,IDC mb left out of the largest native magnitude (used for window widths only),"IDC, EIDC mb","none (psha_chile8; ""heaped"" in the config comment)",no
+config/catalog.yaml,35,order of the sources (reference member of an event),potin … cabello,D-CAT-03 (the list); the order inherited from psha_chile8 (CATALOGUE.md row 2),yes (note)
+config/catalog.yaml,39-43,agency solutions that tie a record to its ISC event,"NEIC, USCGS, NEIS, GUC, SJA, LIM; GCMT; CENT",D-CAT-08 (Q-41),yes (decision)
+config/catalog.yaml,44,identity window,1.5 s / 10 km,D-CAT-08,yes (decision)
+config/catalog.yaml,45,narrowest window,10 s / 50 km,D-CAT-08,yes (decision)
+config/catalog.yaml,46,widest window,120 s / 450 km,"CATALOGUE.md, Matching (not in DECISIONS)",yes (note)
+config/catalog.yaml,47,window of a source pair with too few known pairs and no shared source,20 s / 100 km,none (psha_chile8; not in the note),no
+config/catalog.yaml,48,known pairs needed to measure a window,100,"CATALOGUE.md, Matching",yes (note)
+config/catalog.yaml,50,window factor by magnitude,"× 1.5, 2, 3 at M 6, 7, 8","CATALOGUE.md, Matching",yes (note)
+config/catalog.yaml,51,windows before 1964,60 s / 300 km,D-CAT-08,yes (decision)
+config/catalog.yaml,52-53,second-pass window; two records of one source as one earthquake,10 s / 50 km; 2 s,none (psha_chile8; not in the note),no
+config/catalog.yaml,54,source pairs whose nearest pairs count as known pairs,"potin–csn_isc, csn–potin, gcmt–comcat, csn–csn_isc, gccel–isc",none (psha_chile8; not in the note),no
+config/catalog.yaml,56,lone Potin or CSN copy of an ISC event,"≥ 50 km apart, M ≥ 4.5, within 30 s and 150 km",D-CAT-09 names the rule; the numbers none (psha_chile8),no
+config/catalog.yaml,58,single-agency ISC copies,10 s / 100 km,"D-CAT-09 (CATALOGUE.md, Matching)",yes (note)
+config/catalog.yaml,61-63,Ruiz and Madariaga match,"± 1 day, 2° of latitude; event M ≥ 5.5",D-CAT-11; the M ≥ 5.5 is not in the note,yes (note) for day and latitude
+config/catalog.yaml,64-65,six Ruiz and Madariaga dates corrected,"Copiapó 1918-12-04, Arauco 1975-05-10, Copiapó 1983-10-04, Antofagasta 1995-07-30, Copiapó 1859-10-05, Mejillones 1994-12-10",psha_chile8 catalog/NOTE_SRuiz_2026-11-10.md and LITERATURE.md (not in the psha_chile9 docs; no key and page),no
+config/catalog.yaml,68,Cabello check list from 1904,"M ≥ 6; 120 s (wide: 1 day), 300 km",D-CAT-02 (M ≥ 6 in CATALOGUE.md); the windows none; a list only,yes (note) for M ≥ 6
+src/psha9/catalog/match.py,337-341,percentile of the same-event offsets that sets a window,99th,"none (psha_chile8); the note says ""measured on known pairs"" without the percentile",no
+src/psha9/catalog/match.py,64,length of the year for decimal years,365.2425 days,arithmetic constant,no
+src/psha9/catalog/match.py,73,Earth radius,6371.0 km,standard constant,no
+src/psha9/catalog/match.py,640,km per degree (ISC copies),111.2,standard constant,no
+src/psha9/catalog/match.py,628,single-agency ISC copy: one ISC record whose prime origin is not ISC's own,rule,"D-CAT-09 (CATALOGUE.md, Matching)",yes (note)
+src/psha9/catalog/locate.py,16,moment to Mw,"Mw = 2/3 (log10 M0 − 9.05), M0 in N m","D-MAG-02; hanks_1979 p. 2348 (abstract) and eq. 7: M = 2/3 log M0 − 10.7, M0 in dyne cm",yes
+config/catalog.yaml,74,local network first,"18–36° S, from 1982",D-CAT-12,yes (decision)
+config/catalog.yaml,75,flat-slab exception,"27–33° S, local depth ≥ 70 km","D-CAT-12 (CATALOGUE.md, Locations)",yes (note)
+config/catalog.yaml,76,a local depth shallower than this takes the global order,30 km,"D-CAT-14 (CATALOGUE.md, Depths)",yes (note)
+config/catalog.yaml,78,agencies read in the ISC slot,"ISC, NEIC, USCGS, NEIS, GFZ, GUC, SJA, LIM",D-CAT-08 (Q-41),yes (decision)
+config/catalog.yaml,81,low-quality depths,"ISC-GEM C, ISC-EHB L3, reported error > 20 km; σ at least 20 km",D-CAT-14,yes (decision)
+config/catalog.yaml,82,far local record,50 km,D-CAT-13,yes (decision)
+config/catalog.yaml,83,offshore,more than 20 km from the coast,"D-CAT-14 (CATALOGUE.md, Depths)",yes (note)
+config/catalog.yaml,88-92,"source orders: inside the network, outside, offshore depths, 1904–1963, before 1904",lists,D-CAT-12 / D-CAT-14,yes (decision)
+config/catalog.yaml,93-94,period limits,1964; 1904,D-CAT-14 / D-CAT-02,yes (decision)
+config/catalog.yaml,96,depths that count before 1964,"ISC-GEM A, B; Centennial flag DEQ","D-CAT-14 (CATALOGUE.md, Depths); the meaning of the Centennial flag DEQ not checked in engdahl_2002",yes (note); the flag no
+config/catalog.yaml,97,years in which a Centennial EHB location is a slot of its own,1918–1942 and from 1956,none (psha_chile8; not in the note; engdahl_2002 not checked),no
+config/catalog.yaml,100,default-depth spikes (also locate.py 69-76),"1 km bins above 5 × the median of the bins within 5 km, ≥ 10 events, ≥ 0.3 % of the agency's depths, agencies with ≥ 300 depths; −5 to 700 km","CATALOGUE.md, Depths, names the rule; the numbers none (psha_chile8)",no
+config/catalog.yaml,101,periods of the default-depth table,1964 / 1980 / 2000 / 2012,none (psha_chile8),no
+config/catalog.yaml,102-104,documented default depths,"ComCat us 10, 33, 35; ISC 35; ISC-GEM 15, 35; ISC-EHB L1 and L2 10, 15 km","none (""documented"" in the note; no document cited)",no
+src/psha9/catalog/locate.py,162,a Centennial depth of 0 km is not a measured depth,rule,none (not in the note or DECISIONS),no
+src/psha9/catalog/locate.py,36,an ISC-EHB record without a quality class is taken as L3 (also line 54),rule,none (not in the note),no
+src/psha9/catalog/locate.py,114,a depth within this of a default value is that default,0.05 km,none (numerical tolerance),no
+src/psha9/catalog/locate.py,126-127,eastern side of the arc read in latitude steps,0.2°,none (numerical),no
+config/catalog.yaml,112-116,depth-error table: ranges and limits,"< 30, 30–70, ≥ 70 km; ≥ 20 events; X1 σ below 25 km","none (psha_chile8 explorations X1, X3)",no
+data/raw/catalog/depth_sigma/*.csv,all,depth error per source and depth range (the table errors),two tables,"measured in psha_chile8 against the other catalogues (CATALOGUE.md, Depths)",no
+config/catalog.yaml,117,σ of a GCCEL depth without a reported error,3.0 km,none; below the 5 km floor of D-CAT-14; not used in cat-27 (all 489 GCCEL depths carry a reported error),no
+config/catalog.yaml,118-120,depth-error floors,5 km; 10 km offshore; 20 km before 1964,D-CAT-14; sippl_2018 p. 5 (formal errors underestimate the true error); potin_2024 p. 486 (only the rms of each event is published),yes
+config/catalog.yaml,123-125,mechanism order and the limit between listed and tensor moment (locate.py 284-296),"GCMT, ComCat GCMT copies, W-phase, other tensors, nodal planes, ISC-GEM literature; 0.10",D-CAT-16; the 0.10 none (psha_chile8),yes (decision) for the order
+src/psha9/catalog/locate.py,266-268,scalar moment of a tensor,sqrt((Σ diagonal² + 2 Σ off-diagonal²) / 2),standard formula (no key in REFERENCES.md),no
+src/psha9/catalog/magnitude.py,24-29,"names of the scales by source, agency and type (HRV Mwc and Mw are GCMT; the ISC's GUC Mww is CSN Mww)",map,none (naming; psha_chile8),no
+src/psha9/catalog/magnitude.py,32,Centennial Ms to Mw,Mw = exp(−0.222 + 0.233 Ms) + 2.863,digiacomo_2015_b p. 40 eq. 1 (D-CAT-15),yes
+config/catalog.yaml,191,an untyped Centennial value is taken as Ms minus,0.2,"none: D-MAG-04 states the rule, the 0.2 has no recorded reason (CATALOGUE.md flag 2)",no
+config/catalog.yaml,131,CSN coda and duration magnitudes dropped,"md, mc, c of GUC / CSN before 1990",D-MAG-04 (not converted); the 1990 limit none,no
+config/catalog.yaml,133-136,measured Mw: order of the family and limits,"NEIC Mww, GUC Mwr, CSN web Mw, NEIC Mwr, GFZ Mw, CSN Mww; GUC MW last; GCMT from 5.4; CSN Mww last below 5.0","D-MAG-02 / D-MAG-06 (CATALOGUE.md, Magnitudes)",yes (decision)
+config/catalog.yaml,138-139,CSN regional Mw left out,more than 0.3 from the median of ≥ 2 others,D-MAG-06 (a chosen value),yes (decision)
+config/catalog.yaml,140,σ of a measured Mw,GCMT 0.08; W-phase and regional 0.10,"none: CATALOGUE.md row 23 (psha_chile8 MAGNITUDES.md), no reference",no
+config/catalog.yaml,141-145,offsets of the family to NEIC Mww (magnitude.py 119-137),"0.25 bins from 4.5 to 6.5, ≥ 30 pairs, flat within 0.05 and 2 standard errors, differences clipped at 0.5",the method after lolli_2023 (no page; not checked); the numbers none (psha_chile8),no
+config/catalog.yaml,147,GCMT below 5.4 lowered by a line that is zero at 5.4 (magnitude.py 178-182),"fitted from 4.75 (slope 0.162, computed)",D-MAG-02,yes (decision)
+config/catalog.yaml,149,smallest reference Mw of a pair,4.0,D-MAG-07 (CATALOGUE.md row 20),yes (note)
+src/psha9/catalog/magnitude.py,214,inverse regression: slope divided by λ = 1 − σy² / var(y),formula,"D-MAG-07; Hausman and Wise 1977 (hausman_wise_1977.pdf is in refs, still marked not read) and lolli_2014 (no page)",no
+config/catalog.yaml,151,smallest λ,0.5,none (was hard-coded in magnitude.py),no
+config/catalog.yaml,152-159,"relation fits: pairs, time blocks, knots, slope above the knot","≥ 100 pairs for forms other than a line, ≥ 30 for a line, ≥ 20 each side of a knot, 5 time blocks, 200 bootstraps, knots 4.6–6.5 by 0.1, slope above the knot at least 0.3","none (psha_chile8; the note gives the method, not these numbers)",no
+config/catalog.yaml,160-161,σ outside the fitted range,"+ 0.1 per magnitude unit, at most 1.0",CATALOGUE.md row 23,yes (note)
+config/catalog.yaml,162-164,depth and period splits of the relations,"50 km, 150 km; 1990","D-MAG-07 (CATALOGUE.md, Magnitudes)",yes (note)
+src/psha9/catalog/magnitude.py,289,one-standard-error rule for the form of a relation,rule,"CATALOGUE.md, Magnitudes",yes (note)
+src/psha9/catalog/magnitude.py,298,fitted range of a relation,1st to 99th percentile of the native values,none (not in the note),no
+src/psha9/catalog/magnitude.py,300,σ of a relation is evaluated this far below its hinge value,0.5,none (not in the note),no
+src/psha9/catalog/magnitude.py,335-348,"CSN web Ml takes the GUC ML relation; CSN Mlv its own from 100 pairs, else the ML relation shifted by its median residual",rule,none (not in the note or DECISIONS),no
+config/catalog.yaml,172,converted scales,"ISC and NEIC mb, MS, MSZ, Ms_20; GUC ML; CSN Ml, Mlv; SJA ML",D-MAG-04,yes (decision)
+config/catalog.yaml,174-175,surface-wave scales only for events not deeper than,60 km,"D-MAG-05 (digiacomo_2015_b, no page)",yes (decision); the reference no
+config/catalog.yaml,176,order of the converted scales,"NEIC Ms_20, ISC MS, NEIC MS, NEIC MSZ, GUC ML, CSN Ml, CSN Mlv, ISC mb, NEIC mb, SJA ML","D-MAG-02 (""the scale with the smallest scatter""); the run's own order by σ puts ISC mb and NEIC mb before GUC ML (run.yaml, priority_by_sigma)",MISMATCH with the stated rule
+config/catalog.yaml,178-181,before 1976,"Centennial Mw, ISC-GEM direct, Centennial converted, ISC-GEM proxy; Cabello before 1904",D-MAG-03,yes (decision)
+config/catalog.yaml,185-187,Abe mB deeper than 60 km (magnitude.py 352-365),"Mw = mB + offset (−0.08 on 10 deep pairs, computed); σ 0.3; shallower or no depth 0.5",D-CAT-15 (abe_1982: no PDF),yes (decision); the reference not possible
+config/catalog.yaml,189,Centennial Mw values that are conversions by their authors,P&S (Pacheco and Sykes 1992),D-CAT-15 (pacheco_1992.pdf in refs; not checked),yes (decision)
+src/psha9/catalog/magnitude.py,359,flag of an ISC-GEM direct Mw (also line 500),"note contains ""s=d""",none (the ISC-GEM file format; not checked in storchak_2015 or digiacomo_2015_b),no
+config/catalog.yaml,193,σ by kind of Mw,"Ruiz and Madariaga 0.2 (+ 0.1 for a bound, an approximate value or an Ms); ISC-GEM without a listed error 0.2; Centennial 0.25; Cabello 0.5","Cabello: D-MAG-10; the others none: CATALOGUE.md row 23 (psha_chile8), no reference",yes (decision) for Cabello only
+src/psha9/catalog/magnitude.py,88-94,Ruiz and Madariaga values read from their text,"a range by its middle (σ half the range), a bound by its value",D-CAT-26 (the bound as the value); the rest none (docstring only),yes (decision) for the bound
+src/psha9/catalog/magnitude.py,418-423,dither (seed in catalog.yaml 129),"uniform within the 0.1 bin, fixed per event (crc32 of seed 1, scale and event id)",D-MAG-08,yes (decision)
+config/catalog.yaml,234,nearest Slab2 node at the sides of the grid,15 km,"CLASSIFICATION.md, Inputs",yes (note)
+config/catalog.yaml,237,smallest depth σ in the classification,5 km,D-CAT-14,yes (decision)
+config/catalog.yaml,240-241,weights not rounded; the label from a weight of,1.0 (never rounds); 0.8,D-CLS-05,yes (decision)
+config/catalog.yaml,243,no crustal share before,1904,D-CLS-06,yes (decision)
+config/catalog.yaml,249-251,interface band,slab top ≤ 60 km; ± 15 km; no offset,D-CLS-03 / D-CLS-08; haynie_2026 p. 1192 (their flex zone is ± 15 km around the slab surface),yes
+config/catalog.yaml,252-254,mechanism test,20° swing and 45° twist; slip azimuth 257°; odds × 3.9,"D-CLS-04; no reference for the 257° or the tolerances (3.9 measured: CLASSIFICATION.md, Tests)",yes (decision)
+config/catalog.yaml,257,reverse near-pass,1 < m ≤ 2,D-CLS-04,yes (decision)
+config/catalog.yaml,259,fade of the band's end,0 (sharp),D-CLS-03,yes (decision)
+config/catalog.yaml,264-267,Antarctic plane of the classification,"from 46.2° S, dip 15°, 5–50 km; Nazca limit 45.55° S",D-CLS-14 / D-DAT-02,yes (decision)
+config/catalog.yaml,269,"PB2002 Euler poles, Pacific frame (latitude, longitude, rate)","until cat-32: AN 64.315, +83.984, 0.8695; SA 54.999, +85.752, 0.6365; corrected 11 Dec to −83.984 and −85.752 (Pablo: ""Yes, correct"")","bird_2002 p. 6, Table 1: longitudes −83.984 and −85.752 (the PDF is Bird 2003, G-cubed 4(3), 1027: the paper of key bird_2003)",MISMATCH: sign of both longitudes; corrected in the three catalogue configs (config/stats.yaml not)
+src/psha9/catalog/classify.py,77,resampling of the trench for the plane,10 km,none (hard-coded; the same value as step in data.yaml),no
+config/catalog.yaml,272-277,crustal,"cap 50 km; boundary sharp at the slab top ([0, 0]); 61 quantiles; assigned depth 10 km","D-CLS-13 / D-CLS-03 / D-CLS-02; haynie_2026 p. 1193 (their ± 20 km around the slab surface, not used)",yes
+config/catalog.yaml,281-285,in-slab sub-classes,"shallow: slab top ≤ 50 km; nest within 0.8° of 66.9° W 24.0° S at 150–320 km; deep focus below 300 km; assigned depth at 0.30 of the thickness; rejected depths ≥ 70 km",D-CLS-07 / D-CLS-02 / D-CLS-06; the 300 km: Frohlich 2006 (no PDF),yes (decision); the reference not possible
+config/catalog.yaml,290-291,Scotia–Antarctic boundary and the Magallanes–Fagnano traces,SC/AN; 7 trace ids of database A,D-CLS-09 (the ids are not listed in the note),yes (decision)
+config/catalog.yaml,296-301,shares of the events without a depth,"slab top 60 and 100 km; 24, 30, 38° S; Mw 5.5; from 1976; Mw ≥ 4.5; ≥ 30 events",D-CLS-06 / D-CLS-13,yes (decision)
+config/catalog.yaml,302-304,σ of an assigned depth; class by rule,20 km; Mw ≥ 7 with no depth or σ ≥ 20 km,D-CLS-02 (CLASSIFICATION.md) / D-CAT-23,yes (decision)
+src/psha9/catalog/classify.py,168-172,reverse type of a mechanism,the T axis plunges more than the P and B axes,"frohlich_1992 p. 195: thrust if the T axis plunges more than 50°, strike-slip B > 60°, normal P > 60°, the rest ""odd""; the code takes the largest plunge, so it has no ""odd"" class (said in the docstring, not in the note, which marks the paper not read)",DIFFERS from the reference
+src/psha9/catalog/classify.py,195-210,mechanism misfit m,sqrt((swing / 20°)² + (twist / 45°)²) over the four descriptions,"D-CLS-04 (own measure; CLASSIFICATION.md, rule 6)",yes (note)
+src/psha9/catalog/classify.py,345-349,mechanism factor applied to the interface odds,p lr / (p lr + 1 − p),D-CLS-04,yes (note)
+src/psha9/catalog/classify.py,327-342,scores averaged over a normal depth error cut at the ground,61 quantile mid-points,"CLASSIFICATION.md, rule 5 (after haynie_2026)",yes (note)
+src/psha9/catalog/classify.py,401-403,"no slab under the event: crustal to 300 km, deeper deep-focus in-slab",rule,"CLASSIFICATION.md, rule 4",yes (note)
+src/psha9/catalog/classify.py,414-418,no in-slab under the Antarctic plane,rule,D-CLS-14,yes (decision)
+src/psha9/catalog/classify.py,47,longitude scaling of the nearest-node searches and km per degree (also lines 60-61 and 92),cos 30° and cos 48°; 111.195,none (numerical),no
+src/psha9/catalog/classify.py,108,projection for distances,UTM 19S,none (numerical),no
+src/psha9/catalog/build.py,17-19,columns also set by an override row,map,D-CAT-17,yes (decision)
+data/raw/catalog/manual/overrides_A6.csv,all,single-event corrections,"164 accepted rows: 123 class hints, 14 Mw, 13 lon / lat, 6 depths, 6 mechanism angles, 1 added event, 1 time","D-CAT-17: each row its reference and page; 5 class hints have none (Pablo's own criterion: 1513, 1926, 1960-12-02, 2001, 2015); 5 reference strings are not keys of REFERENCES.md",no (the values were not read again against the pages)
+data/raw/catalog/manual/duplicates.csv,all,duplicates merged by hand,22 pairs,D-CAT-09 (a reason per row),no
+data/raw/catalog/rm2018_*.csv,all,"Ruiz and Madariaga events, Mw and class",table,"ruiz_2018, Table 1 (typed in psha_chile8)",no
+src/psha9/catalog/figs.py,49-50,Gardner–Knopoff windows of the acceptance tests,"d = 10^(0.1238 M + 0.983) km; t = 10^(0.032 M + 2.7389) days for M ≥ 6.5, else 10^(0.5409 M − 0.547)",vanstiphout_2012 p. 9 eq. 1 (gardner_knopoff_1974: no PDF),yes
+src/psha9/catalog/figs.py,62-64,Aki b with the half-bin correction,log10(e) / (mean − (Mc − 0.05)),standard formula (no key in REFERENCES.md),no
+src/psha9/catalog/figs.py,78-80,Poisson interval of a count (Garwood),chi-square quantiles,standard formula (no key in REFERENCES.md),no
+config/catalog.yaml,201-224,limits of the acceptance tests,"b range ≤ 0.2 over floors 4.7–5.8; rates within 15 %; 95 % band; converted within 0.1 of regional (≥ 20 pairs); comb |z| ≤ 3","D-MAG-12 names the tests, the floors and the periods; the limits none (psha_chile8 magnitude_check.py)",yes (decision) for the floors and periods
+src/psha9/catalog/figs.py,134-135,comb test of the magnitude histogram,"z = (n − sqrt(n₋ n₊)) / sqrt(1.5 max(g, 1))",none (own statistic; not in the note),no
+src/psha9/catalog/class_figs.py,30-31,robust standard deviation,1.4826 × median absolute deviation,standard constant,no
+config/catalog.yaml,307-313,band check figure,Mw ≥ 4.5; best depths GCCEL and ISC-EHB L1; the seven segment limits; 1 000 bootstraps,"CLASSIFICATION.md (Why ± 15 km) / D-IF-03",yes (note)
+src/psha9/data_processing/figs.py,23-24,the DATA check figures read the 17g catalogue and the psha_chile8 domains,trials/data_qgis/*,none (a pipeline module reading trials/),no

@@ -1,0 +1,92 @@
+Fr 11. Dez 16:45:57 CET 2026
+code: 940b0bd-dirty
+build cat-31: exit 0
+classify cat-32: exit 0
+figs cat-31: exit 0
+class figs cat-32: exit 0
+data figs data-10: exit 0
+
+## data/data-10 against data/data-09: 18 files, 16 byte-identical
+identical tables and sources: antarctic_plane.geojson, antarctic_plane_edges.csv, crustal_area.geojson, crustal_classes.geojson, crustal_grid.csv, edge.csv, edge.geojson, inslab_area.geojson, inslab_grid.csv, interface_footprints.geojson, interface_segment_limits.geojson, sites_cities.csv, sites_grid.csv
+identical figures: 3 of 4
+DIFFERENT figure figs/crustal_classes.png: 0.230 % of pixels differ, largest difference 0.682 (0-1)
+run record run.yaml: code: (none) -> 1e42ce6-dirty; date: 2026-11-22 -> 2026-12-11
+only in the rerun: none
+
+## catalog/cat-31 against catalog/cat-26: 32 files, 28 byte-identical
+identical tables and sources: abe_pairs.csv, acceptance.csv, added_events.csv, cabello_unmatched.csv, catalog.csv, compare_17g_m7_changed.csv, defaults.csv, dropped_records.csv, events_matched.csv, links.csv, magnitudes.csv, merges.csv, mw_offsets.csv, mw_reference_outliers.csv, no_location.csv, outside_box.csv, overrides_applied.csv, relations.csv, relations.json, removed_exists_false.csv, rm_matches.csv, rm_missing.csv, windows.csv
+identical figures: 5 of 7
+DIFFERENT compare_17g_counts.csv: shape (8, 11) -> (8, 11); columns only old ['cat-26', 'cat-26.1', 'cat-26.2', 'cat-26.3', 'cat-26.4'], only new ['cat-31', 'cat-31.1', 'cat-31.2', 'cat-31.3', 'cat-31.4']
+DIFFERENT figure figs/compare_17g_counts.png: 0.015 % of pixels differ, largest difference 0.922 (0-1)
+DIFFERENT figure figs/compare_17g_m7_changed.png: 0.021 % of pixels differ, largest difference 1.000 (0-1)
+run record run.yaml: code: (none) -> 940b0bd-dirty; date: 2026-12-06 -> 2026-12-11; settings.magnitude.abe: native -> (none); settings.magnitude.cent_untyped: (none) -> 0.2; settings.magnitude.lam_min: (none) -> 0.5; settings.magnitude.sigma.mb: 0.3 -> (none); settings.magnitude.sigma.rm_flag: (none) -> 0.1
+only in the rerun: none
+
+## catalog/cat-32 against catalog/cat-27: 29 files, 25 byte-identical
+identical tables and sources: catalog.csv, class_band.csv, class_geometry.csv, class_shares.csv, classes.csv, compare_17g_class_changed.csv, m7_by_rule.csv
+identical figures: 18 of 19
+DIFFERENT compare_17g_classes.csv: shape (5, 11) -> (5, 11); columns only old ['cat-27', 'cat-27.1', 'cat-27.2', 'cat-27.3', 'cat-27.4'], only new ['cat-32', 'cat-32.1', 'cat-32.2', 'cat-32.3', 'cat-32.4']
+DIFFERENT compare_17g_classes_same_events.csv: shape (5, 10) -> (5, 10); columns only old ['cat-27', 'cat-27.1', 'cat-27.2', 'cat-27.3'], only new ['cat-32', 'cat-32.1', 'cat-32.2', 'cat-32.3']
+DIFFERENT figure figs/compare_17g_classes.png: 0.053 % of pixels differ, largest difference 1.000 (0-1)
+run record run.yaml: code: (none) -> 940b0bd-dirty; date: 2026-12-06 -> 2026-12-11; reads.catalog: runs/catalog/cat-26 -> runs/catalog/cat-31; settings.catalog: runs/catalog/cat-26 -> runs/catalog/cat-31; settings.run: cat-27 -> cat-32
+only in the rerun: none
+
+## sign of the PB2002 pole longitudes (config: +83.984, +85.752; bird_2002 p. 6, Table 1: -83.984, -85.752)
+events on the Antarctic plane: 133 | of Mw >= 4.5: 41 | with a mechanism: 8
+slip azimuth on the plane, config: {'min': 274.8, '50%': 274.9, 'max': 275.4} | table sign: {'min': 272.7, '50%': 272.9, 'max': 273.1}
+largest change of the mechanism misfit m: 0.04189156143226391
+events whose weights change by > 1e-4: 0 | by > 0.1: 0 | of Mw >= 4.5: 0
+summed weights at Mw >= 4.5, config sign: {'w_interface': 4957.21, 'w_inslab': 8778.75, 'w_crustal': 1322.03, 'w_outer_rise': 688.0, 'w_nonquake': 2.0}
+summed weights at Mw >= 4.5, table sign : {'w_interface': 4957.21, 'w_inslab': 8778.75, 'w_crustal': 1322.03, 'w_outer_rise': 688.0, 'w_nonquake': 2.0}
+no event changes
+
+## order of the converted scales
+config priority       : ['NEIC Ms_20', 'ISC MS', 'NEIC MS', 'NEIC MSZ', 'GUC ML', 'CSN Ml', 'CSN Mlv', 'ISC mb', 'NEIC mb', 'SJA ML']
+order by sigma (run)  : ['NEIC Ms_20', 'ISC MS', 'NEIC MS', 'NEIC MSZ', 'ISC mb', 'NEIC mb', 'GUC ML', 'CSN Ml', 'CSN Mlv', 'SJA ML']
+sigma of each relation: {'GUC ML': 0.232, 'ISC MS': 0.14, 'ISC mb': 0.232, 'NEIC MS': 0.16, 'NEIC MSZ': 0.208, 'NEIC Ms_20': 0.119, 'NEIC mb': 0.23, 'SJA ML': 0.266, 'CSN Ml': 0.232, 'CSN Mlv': 0.232}
+pairs of each relation: {'GUC ML': 4232, 'ISC MS': 2461, 'ISC mb': 5355, 'NEIC MS': 402, 'NEIC MSZ': 163, 'NEIC Ms_20': 219, 'NEIC mb': 5585, 'SJA ML': 2890, 'CSN Ml': 4232, 'CSN Mlv': 4232}
+Mw >= 4.5: converted from a local magnitude 2747, of them with an ISC or NEIC mb 2477 (from 1976: 2477); all events 15748
+Mw >= 5.0: converted from a local magnitude 477, of them with an ISC or NEIC mb 461 (from 1976: 461); all events 6047
+Mw >= 5.5: converted from a local magnitude 50, of them with an ISC or NEIC mb 48 (from 1976: 48); all events 2217
+Mw >= 6.0: converted from a local magnitude 5, of them with an ISC or NEIC mb 4 (from 1976: 4); all events 986
+compare: exit 0
+
+## tests
+................                                                         [100%]
+16 passed in 2.25s
+
+## lines added, removed (git diff --numstat)
+7	3	psha_chile9/config/catalog.yaml
+2	2	psha_chile9/src/psha9/catalog/build.py
+12	18	psha_chile9/src/psha9/catalog/classify.py
+2	1	psha_chile9/src/psha9/catalog/figs.py
+1	1	psha_chile9/src/psha9/catalog/locate.py
+17	24	psha_chile9/src/psha9/catalog/magnitude.py
+4	1	psha_chile9/src/psha9/catalog/match.py
+7	6	psha_chile9/src/psha9/data_processing/build.py
+3	7	psha_chile9/src/psha9/data_processing/figs.py
+## logs (last lines)
+--- runs/catalog/cat-31.log
+events 200400 | Mw >= 4.5: 15748 in the 17g domain: 14390 | outside the box: 160 | no usable location: 4359 | non-earthquakes: 6
+Mw kinds (>= 4.5): {'proxy': 10119, 'direct': 4690, 'iscgem': 624, 'cabello': 151, 'centennial': 125, 'rm18': 25, 'a6': 14}
+/data/PyCharmProjects/psha_chile/psha_chile9/runs/catalog/cat-31
+--- runs/catalog/cat-32.log
+events 200400 | Mw >= 4.5 15748 | split 2798
+summed weights: {'w_interface': 4957.2, 'w_inslab': 8778.8, 'w_crustal': 1322.0, 'w_outer_rise': 688.0, 'w_nonquake': 2.0}
+rules: {'depth': 11452, 'depth_split': 1711, 'nodepth_share': 1442, 'outer_rise': 685, 'nodepth_deep': 215, 'hint': 123, 'no_slab': 62, 'nodepth_no_slab': 55, 'non_earthquake': 2, 'no_slab_deep': 1}
+assigned depths: 45 | Mw >= 7 by rule: 46
+/data/PyCharmProjects/psha_chile/psha_chile9/runs/catalog/cat-32
+--- runs/catalog/cat-31_figs.log
+1964–1975     767     426     168      50       10     750     424     162      50       10
+1976–1999    2131    1158     371     127       17    2156    1168     370     127       17
+2000–2010    2662     891     236      95        7    2631     917     232      95        7
+2011–2099    3490     955     253     123       10    3443     973     253     123       10
+Mw >= 7 changed against 17g: 56
+--- runs/catalog/cat-32_figs.log
+mw                                                                                                    
+4.5–5.5      3657.6   7115.8     924.7        441.0      3757.4   6964.1     925.6        495.0  12142
+5.5–7.0       674.7    802.9     193.4         97.0       729.0    750.9     180.0        108.0   1768
+≥ 7.0          78.3     56.5      10.2          7.0        82.0     52.8      11.2          6.0    152
+class changed against 17g: 1958 | Mw >= 5.5: 352 | Mw >= 7: 19
+--- runs/data/data-10_figs.log
+done

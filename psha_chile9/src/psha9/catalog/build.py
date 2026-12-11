@@ -11,7 +11,7 @@ import pandas as pd
 import yaml
 
 from . import locate, magnitude, match
-from .match import CFG, ROOT, year
+from .match import CFG, CODE, ROOT, year
 
 # property of the overrides file -> columns also set
 ALSO = {"mw": {"mw_kind": "a6", "mw_src": "a6"}, "depth": {"depth_kind": "measured", "depth_src": "a6", "depth_sigma_kind": "literature"},
@@ -130,7 +130,7 @@ def main(out=None):
     for k, d in files.items():
         d.to_csv(out / f"{k}.csv", index=False)
     json.dump(mg["F"], open(out / "relations.json", "w"), default=float)
-    run = {"date": datetime.date.today().isoformat(), "reads": {k: v for k, v in CFG["inputs"].items()},
+    run = {"date": datetime.date.today().isoformat(), "code": CODE, "reads": dict(CFG["inputs"]),
            "priority_by_sigma": mg["priority_fit"],
            "abe_offset": mg["abe"], "settings": CFG}
     (out / "run.yaml").write_text(yaml.safe_dump(run, sort_keys=False, allow_unicode=True))

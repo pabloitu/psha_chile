@@ -1,7 +1,7 @@
-"""Smoothed seismicity with the adaptive power-law kernel of Helmstetter et al. (2007), and its calibration on a
-train / test split. Ported from psha_chile8 model/crustal/smooth.py (itself from psha_chile7/lib/smooth.py).
+"""Smoothed seismicity with the adaptive power-law kernel of Helmstetter et al. (2007, eq. 1) and its calibration
+on a train / test split.
 
-K = 1 / (r^2 + d^2)^1.5, d the distance of an event to its n-th nearest neighbour (at least the floor), cut at dmax,
+K = 1 / (r^2 + d^2)^power, d the distance of an event to its n-th nearest neighbour (at least the floor), cut at dmax,
 each event normalised over the grid cells it reaches. A test event counts only inside a cell, with its class weight.
 """
 import numpy as np
@@ -12,6 +12,7 @@ from .common import CFG
 R = 6371.0
 K = CFG["background"]["kernel"]
 POWER, FLOOR, DMAX = K["power"], K["floor_km"], K["dmax_km"]
+CELL = CFG["background"]["cell"]
 
 
 def hav(lon1, lat1, lon2, lat2):
@@ -35,11 +36,10 @@ def dist(elon, elat, glon, glat):
                np.asarray(glat)[None, :])
 
 
-def field(D, w, h, power=POWER, dmax=DMAX, kind="power"):
+def field(D, w, h, power=POWER, dmax=DMAX):
     """
-    Smoothed rate on the cells: every event spreads its weight w with K = 1 / (r^2 + h^2)^power (kind "power") or
-    K = exp(-r^2 / 2 h^2) (kind "gauss") over the cells within dmax, normalised there, so the field holds the summed
-    weight of the events that reach a cell.
+    Smoothed rate on the cells: every event spreads its weight w with K = 1 / (r^2 + h^2)^power over the cells within
+    dmax, normalised there, so the field holds the summed weight of the events that reach a cell.
 
     Parameters
     ----------
@@ -49,14 +49,13 @@ def field(D, w, h, power=POWER, dmax=DMAX, kind="power"):
         Weights and bandwidths (km).
     """
     h = np.asarray(h, float)[:, None]
-    k = np.exp(-D ** 2 / (2 * h ** 2)) if kind == "gauss" else 1.0 / (D ** 2 + h ** 2) ** power
-    k = np.where(D <= dmax, k, 0.0)
+    k = np.where(D <= dmax, 1.0 / (D ** 2 + h ** 2) ** power, 0.0)
     s = k.sum(axis=1)
     ok = s > 0
     return (k[ok] * (np.asarray(w, float)[ok] / s[ok])[:, None]).sum(axis=0)
 
 
-def cells(glon, glat, lon, lat, step=0.1):
+def cells(glon, glat, lon, lat, step=CELL):
     """Cell of a regular grid (spacing step) holding each point, -1 outside the grid."""
     t = cKDTree(np.c_[glon, glat])
     _, i = t.query(np.c_[lon, lat])
@@ -77,16 +76,12 @@ def loglik(rate, idx, w):
     return float((n[u] * np.log(lam[u])).sum() - N)
 
 
-def calibrate(train, test, glon, glat, cands, power=POWER, floor=FLOOR, dmax=DMAX, kind="power"):
+def calibrate(train, test, glon, glat, cands):
     """Log-likelihood of the test events for every candidate n, the forecast smoothed from the training events
     (lon, lat, w). Returns a list of (n, log-likelihood)."""
     D = dist(train[0], train[1], glon, glat)
     idx = cells(glon, glat, test[0], test[1])
-    out = []
-    for n in cands:
-        f = field(D, train[2], radii(train[0], train[1], n, floor), power, dmax, kind)
-        out.append((n, loglik(f, idx, test[2])))
-    return out
+    return [(n, loglik(field(D, train[2], radii(train[0], train[1], n)), idx, test[2])) for n in cands]
 
 
 def first_max(n, ll):

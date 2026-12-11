@@ -115,8 +115,8 @@ def iml(curve, lv, poe):
 def family(fam, run=None, kind="tree", chunk=None):
     """
     The full tree of a family as one set of realizations: its tree job, or the parts of jobs.parts joined with each
-    part's weights times its share (kind "light": the tree with the lighter settings; chunk: one chunk of the grid,
-    0-based). The source branches and their weights are checked against the family's tree.
+    part's weights times its share (chunk: one chunk of the grid, 0-based). The source branches and their weights are
+    checked against the family's tree.
     """
     from .jobs import paths, specs
     ns = [n for n, j in specs().items() if j["kind"] == kind and j["fam"] == fam and j.get("chunk") == chunk]

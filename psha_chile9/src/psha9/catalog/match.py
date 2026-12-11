@@ -6,6 +6,7 @@ Ruiz and Madariaga (2018) attached to located events (D-CAT-11). Magnitude never
 Events a source flags as non-earthquakes are kept and marked (D-CAT-10). Ported from psha_chile8 catalog/match.py.
 """
 import os
+import subprocess
 from collections import deque
 from pathlib import Path
 
@@ -23,7 +24,9 @@ CFG = yaml.safe_load((ROOT / "config" / "catalog.yaml").read_text())
 if os.environ.get("PSHA9_CATALOG_ALT"):
     for k, v in yaml.safe_load((ROOT / "config" / os.environ["PSHA9_CATALOG_ALT"]).read_text()).items():
         CFG[k] = {**CFG[k], **v} if isinstance(v, dict) and isinstance(CFG.get(k), dict) else v
-C =CFG["match"]
+C = CFG["match"]
+# the commit the run was made on (-dirty: with uncommitted changes), for run.yaml
+CODE = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 SRC = ROOT / CFG["inputs"]["sources"]
 SOURCES = C["sources"]
 SI = {s: i for i, s in enumerate(SOURCES)}

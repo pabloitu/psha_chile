@@ -1,10 +1,13 @@
-"""G1 step 4: scores of the GMMs: LLH (Scherbaum et al. 2009), LLH weights, EDR (Kale & Akkar 2013), event bootstrap;
-the GM1 ranking rule and the bootstrap of the ranks (GMM_01). Ported from psha_chile8 gmm/scores.py and summary.py."""
+"""Scores of the GMMs: LLH (scherbaum_2009 eq. 1, p. 3235), LLH weights, EDR (kale_2013 eq. 6-11, pp. 1073-1075; not
+in the choice rule) with an event bootstrap; `ranks` and `top` are the GM1 rule of psha_chile8, kept for
+trials/gmm_graeme. Ported from psha_chile8 gmm/scores.py and summary.py."""
 import numpy as np
 import pandas as pd
-from scipy.stats import norm, rankdata
+from scipy.stats import norm
 
 DD = 0.01
+
+
 def llh(obs, mu, sig):
     """LLH = −(1/N) Σ log2 g(x_i), g the normal density of the GMM at the observation (ln units)."""
     return -np.mean(norm.logpdf(obs, mu, sig)) / np.log(2)
@@ -17,7 +20,8 @@ def llh_weights(v):
 
 def mde(obs, mu, sig):
     """Modified Euclidean distance of each record (Kale & Akkar 2013): D = obs − model is normal with mean a − μ and
-    σ; MDE_i = Σ_j |d_j| [P(|D| < |d_j| + dd/2) − P(|D| < |d_j| − dd/2)], bins of width dd up to max |μ_D ± 3σ_D|."""
+    σ; MDE_i = Σ_j |d_j| [P(|D| < |d_j| + dd/2) − P(|D| < |d_j| − dd/2)], bins of width dd (DD, the finest of
+    kale_2013 Table 1, p. 1074) up to max |μ_D ± 3σ_D|."""
     from scipy.special import ndtr
     md, s = np.asarray(obs - mu, float), np.asarray(sig, float)
     dmax = np.maximum(np.abs(md + 3 * s), np.abs(md - 3 * s))
@@ -32,7 +36,8 @@ def mde(obs, mu, sig):
 
 
 def kappa(obs, mu):
-    """κ = DE_orig / DE_corr, the medians corrected by the straight line fitted between observed and predicted."""
+    """κ = DE_orig / DE_corr, the medians corrected by the straight line of the observations on the predictions
+    (kale_2013 p. 1075 regresses the predictions on the observations: GROUND_MOTION.md flag 4)."""
     b1, b0 = np.polyfit(mu, obs, 1)
     return np.sqrt(((obs - mu) ** 2).sum() / ((obs - (b0 + b1 * mu)) ** 2).sum())
 
@@ -111,44 +116,3 @@ def top(m, group, n=4):
     q = o.set_index("gmm").loc[keys[:n + 1], ["mean_rank", "llh_rank"]].to_numpy()
     tie = len(q) > n and (q[n - 1] == q[n]).all()
     return keys[:n], bool(tie)
-
-
-def boot_ranks(res, group, nboot=1000, n=4, seed=2):
-    """Whole events resampled nboot times; in each resample LLH and EDR of every model at every measure, the mean
-    rank, the place by mean rank and the top n of `top`. res: residuals on the common records (every model on every
-    record of a measure). Returns per model the share of resamples in the top n and the 5, 50, 95 % of its place and
-    mean rank."""
-    rng = np.random.default_rng(seed)
-    ev = np.unique(res.event_id)
-    cnt = np.stack([np.bincount(rng.integers(0, len(ev), len(ev)), minlength=len(ev)) for _ in range(nboot)])
-    gm = list(dict.fromkeys(res.gmm))
-    R, L = [], []
-    for imt, f in res.groupby("imt", sort=False):
-        p = f.pivot(index="record_id", columns="gmm")
-        e = f.drop_duplicates("record_id").set_index("record_id").event_id.loc[p.index].to_numpy()
-        o = p["obs"][gm[0]].to_numpy()
-        mu, sg, md = (p[k][gm].to_numpy().T for k in ("mu", "sig", "mde"))
-        lp = -norm.logpdf(o, mu, sg) / np.log(2)
-        Wt = cnt[:, np.searchsorted(ev, e)].astype(float)
-        sw = Wt.sum(1)[:, None]
-        mean = lambda x: Wt @ x.T / sw
-        mx, my = mean(mu), (Wt @ o)[:, None] / sw
-        sxy = mean(mu * o) - mx * my
-        sxx = mean(mu ** 2) - mx ** 2
-        syy = (Wt @ o ** 2)[:, None] / sw - my ** 2
-        kap = np.sqrt(mean((o - mu) ** 2) / (syy - sxy ** 2 / sxx))
-        llh, edr = mean(lp), np.sqrt(kap * mean(md ** 2))
-        r1, r2 = rankdata(llh, "min", axis=1), rankdata(edr, "min", axis=1)
-        R += [r1, r2]
-        L.append(r1)
-    mr, lr = np.mean(R, 0), np.mean(L, 0)
-    place = rankdata(mr, "min", axis=1)
-    intop = np.zeros((nboot, len(gm)), bool)
-    for b in range(nboot):
-        t, _ = top(pd.DataFrame({"gmm": gm, "mean_rank": mr[b], "llh_rank": lr[b]}), group, n)
-        intop[b, [gm.index(k) for k in t]] = True
-    q = lambda x: np.percentile(x, [5, 50, 95], axis=0)
-    p5, p50, p95 = q(place)
-    m5, m50, m95 = q(mr)
-    return pd.DataFrame(dict(gmm=gm, share_top=intop.mean(0), place_5=p5, place_50=p50, place_95=p95,
-                             mean_rank_5=m5, mean_rank_50=m50, mean_rank_95=m95))

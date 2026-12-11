@@ -6,8 +6,8 @@ id, host and run time into each job's build.json.
 The queue stops at the first failed job. Host `local` runs here and leaves the datastores in ~/oqdata. Ported from
 psha_chile8 hazard/remote.sh and run_all.sh.
 
-Usage: python -m psha9.hazard.remote <check|push|run|status|pull|stop> [--host <host>] [job ...]
-(host: default `host` of config/hazard.yaml; jobs: default every job of the run)
+Usage: python -m psha9.hazard.remote <check|push|run|status|pull|stop> [--host <host>] [--run <run>] [job ...]
+(host, run: default `host`, `run` of config/hazard.yaml; jobs: default every job of the run)
 """
 import json
 import os
@@ -168,6 +168,10 @@ def stop(js):
 
 if __name__ == "__main__":
     cmd, js = sys.argv[1], sys.argv[2:]
-    if js[:1] == ["--host"]:
-        HOST, js = js[1], js[2:]
+    while js[:1] == ["--host"] or js[:1] == ["--run"]:
+        if js[0] == "--host":
+            HOST = js[1]
+        else:
+            J.CFG["run"] = js[1]
+        js = js[2:]
     {"check": lambda _: check(), "push": push, "run": run, "status": status, "pull": pull, "stop": stop}[cmd](js)

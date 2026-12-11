@@ -3,11 +3,10 @@ run_pad.py. Writes a new run: the files of the base run, the fits of every unit 
 (the completeness table and Mmax of the full catalogue, D-STA-13) with the scoring for the co-authors, and the fits
 at the Mmax pads of D-STA-10.
 
-Usage: python -m psha9.stats.extend [quick]
+Usage: python -m psha9.stats.extend
 """
 import datetime
 import shutil
-import sys
 from multiprocessing import Pool
 
 import matplotlib
@@ -58,10 +57,9 @@ def keep(d, dec, name):
     return d.event_id.map(dec[name].mainshock).astype("boolean").fillna(False).to_numpy(bool)
 
 
-def one(a):
-    name, nboot = a
+def one(name):
     dd = declustered(D, keep(D, DEC, name))
-    Fs = {sh: R.fits(dd, U, TE, TT, sh, nboot=nboot, tops=TOPS) for sh in F["shapes"]}
+    Fs = {sh: R.fits(dd, U, TE, TT, sh, tops=TOPS) for sh in F["shapes"]}
     rows = [dict(method=name, **R.row(dd, u, U[u], Fs[sh][0][u], Fs[sh][1][u], TE, TT)) for sh in F["shapes"] for u in U]
     return name, rows, {u: {k: v for k, v in Fs["taper"][0][u].items() if k not in ("w", "k", "cl")} for u in U}
 
@@ -187,7 +185,7 @@ def fig_n(out, U, c):
         ax[0].plot(z.b, yy + dy, "o", color=COL[k], ms=3.5, label=NAMES[k])
         ax[0].errorbar(z.b, yy + dy, xerr=z.b_sd, fmt="none", ecolor=COL[k], lw=0.7)
         ax[1].plot(z.r_N5, yy + dy, "o", color=COL[k], ms=3.5)
-        ax[2].plot(z.r_N7, yy + dy, "o", color=COL[k], ms=3.5, mec="k" if False else COL[k])
+        ax[2].plot(z.r_N7, yy + dy, "o", color=COL[k], ms=3.5)
         bad = ~z.ok7.astype(bool)
         ax[2].plot(z.r_N7[bad], (yy + dy)[bad.to_numpy()], "o", mfc="none", mec="k", ms=5.5)
     z = c[c.method == "full"].set_index("unit").loc[us]
@@ -234,7 +232,7 @@ def fig_pad(out, U, p):
     FG.save(fig, out / "pad.png")
 
 
-def main(quick=False):
+def main():
     global D, DEC, U, TE, TT, TOPS
     base, out = (ROOT / "runs" / "stats" / X[k] for k in ("base", "run"))
     same = base == out
@@ -244,9 +242,8 @@ def main(quick=False):
         shutil.copytree(base, out, ignore=shutil.ignore_patterns("run.yaml"), dirs_exist_ok=True)
     info, cat, dat, U, D, TE, TT, DEC = setup(base)
     TOPS = {u: R.top(D, u) for u in U}
-    nboot = 100 if quick else F["nboot"]
     with Pool(len(COL)) as p:
-        res = p.map(one, [(k, nboot) for k in COL])
+        res = p.map(one, list(COL))
     x = pd.DataFrame([r for _, rows, _ in res for r in rows])
     x.round(5).to_csv(out / "fits_declustered.csv", index=False)
     A = {k: a for k, _, a in res}
@@ -281,4 +278,4 @@ def main(quick=False):
 
 
 if __name__ == "__main__":
-    print(main("quick" in sys.argv))
+    print(main())

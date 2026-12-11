@@ -1,7 +1,6 @@
-"""Check figures of an IS run, ported from psha_chile8 model/inslab/figs_s2.py as it was (with the pieces of
-figs.py it uses): pattern maps per declustering option, depth sections through the sources, MFDs of the summed sources
-over the observed series per completeness period, and the kernel calibration. Only the paths and the names of the
-inputs changed (the psha9 runs, the palette of psha9.common.plots, pituPLOTS from config/inslab.yaml).
+"""Check figures of an IS run: pattern maps per declustering option, depth sections through the sources, MFDs of the
+summed sources over the observed series per completeness period, and the kernel calibration. Palette of
+psha9.common.plots; map, section and FMD functions of pituPLOTS (path in config/inslab.yaml).
 Writes runs/inslab/<id>/figs/*.png.
 
 Usage: python -m psha9.inslab.figs [run_dir]

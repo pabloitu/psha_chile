@@ -1,10 +1,9 @@
 """Interface MFDs: bin lists from the fit parameters of STATS (D-STA-11), the (a, b) pairs (D-IF-07), rule H (D-IF-01,
 D-IF-13) and the record check of rule H.
 
-Ported from psha_chile8 model/interface/if_mfd.py. The lists are
-those of the STATS moment code (`psha9.stats.geodetic.mlist`): bin rates are differences of the fitted cumulative
-function at the bin edges, centres from Mw 5.0, the tapered tail in the last bin, so a list holds the moment STATS
-reports. Moments at bin centres with the constant 9.05 (`gr.moment`).
+The lists are those of the STATS moment code (`psha9.stats.geodetic.mlist`): bin rates are differences of the fitted
+cumulative function at the bin edges, centres from Mw 5.0, the tapered tail in the last bin, so a list holds the moment
+STATS reports. Moments at bin centres (`gr.moment`).
 """
 import numpy as np
 import pandas as pd
@@ -34,7 +33,7 @@ def rule_h(r, up, lo, k=1.0):
     The Gaussian (sigma of STATS) is cut at cap - lo sigma and cap + up sigma, and the list runs to the larger of Mmax
     and the last bin of the Gaussian. Its rate is set so that the list's moment equals the row's budget times k (as
     `geodetic.construct`); where the line alone reaches that budget, the corner is solved below the cap and there is
-    no Gaussian. With the cut of STATS (± 2 sigma) and k = 1 the row as STATS wrote it (the lists of if-03).
+    no Gaussian. With the cut of STATS (± 2 sigma) and k = 1 the row as STATS wrote it.
     """
     sd, cut = GD.X["mw_area"]["sigma"], GD.X["mw_area"]["cut"]
     cap, g = float(r["cap"]), float(r["budget"]) * k

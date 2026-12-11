@@ -1,7 +1,7 @@
-"""Shared pieces of the CR stage: the settings, the frozen runs it reads, the catalogue with class weights, the
-completeness tables, the class fits as bin lists on the source grid, the nodal planes and the crustal grid.
-Ported from psha_chile8 model/crustal/background.py (inputs, fits, lists) and fits/gr.py (load)."""
+"""Shared pieces of the CR stage: the settings, the runs it reads, the catalogue with class weights, the completeness
+tables, the class fits as bin lists on the source grid, the nodal planes and the crustal grid."""
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -16,7 +16,6 @@ from ..stats.run import decyear, table_of
 ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "crustal.yaml").read_text())
 MODEL = yaml.safe_load((ROOT / "config" / "model.yaml").read_text())["crustal"]
-RUNS = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
 
 
 def runs(cat="ref"):
@@ -24,8 +23,11 @@ def runs(cat="ref"):
     interface band "band20"), the row's stats and catalogue runs over the reference ones."""
     r = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
     if cat != "ref":
-        r.update({k: ROOT / v for k, v in CFG["catalogues"][cat].items() if k in ("stats", "catalog", "data")})
+        r.update({k: ROOT / v for k, v in CFG["catalogues"][cat].items() if k in r})
     return r
+
+
+RUNS = runs()
 CLASSES = tuple(CFG["classes"])
 DM = CFG["grid"]["dm"]
 CENTRES = np.round(CFG["grid"]["mmin"] + DM * np.arange(CFG["grid"]["n"]), 2)
@@ -46,7 +48,7 @@ def area():
     return shapely.union_all([shapely.geometry.shape(x["geometry"]) for x in f])
 
 
-def catalogue(mlow=5.0):
+def catalogue(mlow=CFG["grid"]["mmin"]):
     """Events of the catalogue from Mw `mlow` in time order, decimal year `t`, a weight `W_<class>` per crustal class
     (class weight inside the crustal area, D-DAT-01); `attrs["te"]` the end of the catalogue."""
     d = pd.read_csv(RUNS["catalog"] / "catalog.csv", low_memory=False)
@@ -144,11 +146,6 @@ def bvals():
     return {c: fit(c)["b"] for c in CLASSES}
 
 
-def class_mmax(pad=None):
-    """Class Mmax (last bin centre) at the main pad, or at a pad row."""
-    return {c: fit(c, pad=pad)["mmax_bin"] for c in CLASSES}
-
-
 def grid():
     return pd.read_csv(RUNS["data"] / "crustal_grid.csv")[["lon", "lat"]]
 
@@ -188,18 +185,19 @@ def hist_count(d, u, b, M, y):
     return float(w[(d.mw.to_numpy() >= M - 0.05) & (d.t.to_numpy() >= y)].sum())
 
 
-# regions: the faults are compared with the seismicity of their own region (Pablo, 26 Nov)
+# regions: the faults are compared with the seismicity of their own region (D-CR-13)
 RG = CFG["regions"]
 REGIONS = {"forearc_inland": "forearc", "forearc_offshore": "forearc", "arc_north": "arc", "lofs": "arc", "backarc": "backarc", "patagonia": "patagonia"}
 UNITS = list(CLASSES) + [r for r in REGIONS if r not in CLASSES]
-_cache = {}
+# the STATS units of the regions, and the regions that are a class minus a unit
+STATS_REGION = {"lofs": "arc_lofs", "forearc_inland": "forearc_inland"}
+REST = {"arc_north": ("arc", "lofs"), "forearc_offshore": ("forearc", "forearc_inland")}
 
 
+@lru_cache(maxsize=None)
 def land():
-    if "land" not in _cache:
-        import geopandas as gpd
-        _cache["land"] = gpd.read_file(ROOT / RG["land"]).union_all()
-    return _cache["land"]
+    import geopandas as gpd
+    return gpd.read_file(ROOT / RG["land"]).union_all()
 
 
 def region_of(cls, lon, lat):
@@ -226,24 +224,18 @@ def weight(d, u):
     return w * (region_of(np.full(len(d), c, object), d.lon.to_numpy(), d.lat.to_numpy()) == u)
 
 
-# the STATS regional units (stats-11, D-ORC-05) of the regions, and the regions that are a class minus a unit
-STATS_REGION = {"lofs": "arc_lofs", "forearc_inland": "forearc_inland"}
-REST = {"arc_north": ("arc", "lofs"), "forearc_offshore": ("forearc", "forearc_inland")}
-
-
-def region_fit(r, shape=None, rates="full", pad=None):
-    """
-    Fit of a region from STATS: the row of its regional unit (the class's b, table, Mmax and corner; the region's own
-    rate), or, for the rest of a class, the class row with the unit's rate and counts taken off.
-    """
-    if r in CLASSES:
-        return fit(r, shape, rates, pad)
-    if r in STATS_REGION:
-        return {**fit(STATS_REGION[r], shape, rates, pad), "unit": r}
-    c, u = REST[r]
-    fc, fu = fit(c, shape, rates, pad), region_fit(u, shape, rates, pad)
-    return {**fc, "rate": fc["rate"] - fu["rate"], "nev": fc["nev"] - fu["nev"], "n": fc["n"] - fu["n"], "unit": r, "row": None}
-
-
 def unit_fit(u, shape=None, rates="full", pad=None):
-    return fit(u, shape, rates, pad) if u in CLASSES else region_fit(u, shape, rates, pad)
+    """
+    Fit of a class or a region from STATS: the class row; the row of a regional unit (the class's b, table, Mmax and
+    corner; the region's own rate); or, for the rest of a class, the class row with the unit's rate and counts taken off.
+    """
+    if u in CLASSES:
+        return fit(u, shape, rates, pad)
+    if u in STATS_REGION:
+        return {**fit(STATS_REGION[u], shape, rates, pad), "unit": u}
+    c, r = REST[u]
+    fc, fu = fit(c, shape, rates, pad), unit_fit(r, shape, rates, pad)
+    return {**fc, "rate": fc["rate"] - fu["rate"], "nev": fc["nev"] - fu["nev"], "n": fc["n"] - fu["n"], "unit": u, "row": None}
+
+
+region_fit = unit_fit

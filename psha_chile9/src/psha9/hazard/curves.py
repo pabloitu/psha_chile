@@ -27,8 +27,9 @@ from .figs import COL, NAME
 POE = J.CFG["poes"][0]
 XLIM, YLIM = (0.005, 3.0), (1e-5, 0.2)
 SHOW = 6.0
-SET = {"fit": "GMMs fitted on all events", "fit65": "GMMs fitted on Mw ≥ 6.5", "csn": "GMMs of the CSN model"}
-FLAG = {"csn": "crustal: Arteta et al. (2023), out of range for long ruptures"}
+SET = {"proposed": "GMMs of the model", "csn_exact": "GMMs of the CSN model",
+       "csn_nga": "GMMs of the CSN, crustal NGA-West2", "fit": "GMMs fitted on all events"}
+FLAG = {"csn_exact": "crustal: Arteta et al. (2023), out of range for long ruptures"}
 
 
 def style(ax):

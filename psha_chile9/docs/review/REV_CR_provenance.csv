@@ -1,0 +1,122 @@
+file,line,what it is,value,source,checked
+config/crustal.yaml,15,magnitude grid of the source lists,"0.1 bins, first centre 5.0, 48 bins","D-CR-04, D-HAZ-03 (source Mmin 5.0); the 0.1 bin in no decision (CRUSTAL.md section 1)",yes
+config/crustal.yaml,24,latitude that splits the arc into the Liquiñe–Ofqui region and the arc north,-38.0,D-CR-13,yes
+config/crustal.yaml,25,land polygon that splits the forearc into inland and offshore,Natural Earth 10 m land,D-CR-13 (the rule); the file by no decision,yes
+config/crustal.yaml,30,reference shape of the class fits,tapered; cut at Mmax a row,D-STA-09,yes
+config/crustal.yaml,31,declustering of the declustered row and of the pattern,nearest neighbour,"D-CR-02, D-STA-13",yes
+config/crustal.yaml,33,class Mmax pad and its rows,"0.2; rows 0.0, 0.4",D-STA-10,yes
+config/crustal.yaml,36,arc Mmax without pad,7.7,D-CR-06,yes
+config/crustal.yaml,38,"how far above Mmax the tapered list runs, the last bin carrying the tail",0.2,"D-STA-11 gives the rule (tail in the last bin), no decision gives 0.2 (CRUSTAL.md section 1)",yes
+config/crustal.yaml,42,spacing of the crustal grid,0.1 degrees,runs/data/data-09/crustal_grid.csv; CRUSTAL.md section 1 says 0.05 degrees (the note is wrong),yes
+config/crustal.yaml,45,declustering options of the pattern,nn (model); three window algorithms (rows),"D-STA-13, D-LT-08",yes
+config/crustal.yaml,46,smallest event of the pattern,Mw 5.0,none (the source Mmin of D-CR-04; the pattern floor itself in no decision),not possible
+config/crustal.yaml,47,kernel exponent,1.5,D-CR-03; helmstetter_2007 p. 3 eq. 1 (preprint),yes
+config/crustal.yaml,47,smallest bandwidth,5 km,D-CR-03 (helmstetter_2007 p. 3 uses 0.5 km: ours is not the paper's),yes
+config/crustal.yaml,47,kernel cut,500 km,D-CR-03,yes
+config/crustal.yaml,48,year that splits the events of the kernel test,2010,"none (session default, CR_01; CRUSTAL.md rule 2)",not possible
+config/crustal.yaml,48,candidate n of the kernel test,"1, 3, 5, 10, 15, 25, 50, 100","none (session default, CR_01)",not possible
+config/crustal.yaml,48,smallest n the test may pick,5,"D-CR-03 names the floor; no source for the value. The test's own best is n = 3 in forearc, arc and backarc (calibration.csv; arc 14 log-likelihood units above n = 5): CRUSTAL.md flag 4",yes
+config/crustal.yaml,49,kernel n of Patagonia,5,D-CR-03,yes
+config/crustal.yaml,51,box and edge width of the grid_outside.csv check,"80.04 to 59.95 W, 0.5 degrees","none (a check table, not the model)",not possible
+config/crustal.yaml,54,depth range and hypocentre of the background point sources,"0 to 30 km, hypocentre 10 km",D-CR-04 (hypocentre); 0 to 30 km in no decision (CRUSTAL.md section 1),yes
+config/crustal.yaml,54,rupture scaling and aspect ratio of the background point sources,"OpenQuake WC1994, aspect 1.0",none (inherited from psha_chile8; in no decision and not in CRUSTAL.md),not possible
+config/crustal.yaml,55,latitude that splits the arc for the nodal planes,-19.1,D-CR-05,yes
+config/crustal.yaml,60,fault database of the model,"faults_A_2026-11-22, 138 faults",D-CR-07,yes
+config/crustal.yaml,61,fault database of the CSN row,"faults_B_2026-11-22 (restricted), slip rates as reported",D-CR-07,yes
+config/crustal.yaml,65,shear modulus,3.0e10 Pa,"none (CRUSTAL.md cites D-CR-08, which does not give it)",not possible
+config/crustal.yaml,66,seismogenic thickness of single faults,20 km,D-CR-12,yes
+config/crustal.yaml,67,share of the slip rate declared seismic,"0.6, 0.8, 1.0",D-CR-12,yes
+config/crustal.yaml,69,fault Mmin,6.0,D-CR-09,yes
+config/crustal.yaml,71,Mmax relation of single faults,"OpenQuake Leonard2014_Interplate: Mw = log A + 3.99 (strike-slip), + 4.00 (dip-slip)",D-CR-10; leonard_2014 pp. 2957-2958 Table 3 (log M0 = 6.087 / 6.098 + 1.5 log A),yes
+config/crustal.yaml,72,rupture aspect ratio of the fault sources,2.0,none (inherited from psha_chile8; in no decision and not in CRUSTAL.md),not possible
+config/crustal.yaml,73,single-fault Mmax pad,"0 in the reference; 0.2, 0.4 rows",D-CR-10; the rows a session default (CRUSTAL.md rule 6),yes
+config/crustal.yaml,79,six MFD shapes of a single fault at 1/6,"al1, al2, al3, yc, tap, u2",D-CR-11 (CRUSTAL.md rule 7),yes
+config/crustal.yaml,80,Youngs-Coppersmith box and step,"box 0.5 wide, at the density 1.0 below the end of the exponential part","youngs_1985 pp. 952-953, Fig. 10",yes
+config/crustal.yaml,80,smallest Mmax - Mmin for the yc and tap shapes (al2 below),0.6 and 0.2,none (inherited from psha_chile8),not possible
+config/crustal.yaml,80,how far above Mmax the single-fault tapered line runs,0.5,none (inherited; stated in CRUSTAL.md section 1),not possible
+config/crustal.yaml,80,"UCERF2 Type-B form: characteristic share, sigma, cut","0.67, 0.12, 2 sigma",ucerf2_2007 p. 41,yes
+config/crustal.yaml,80,UCERF2 Type-B form: start and b of its GR part,fault Mmin 6.0 and the class b,"ours: ucerf2_2007 p. 41 has 6.5 and b 0.8 / 0.0 at 50 % each. Pablo, 28 Nov: ""6.0, regional b"" (CR.md, question 16); not in DECISIONS or CRUSTAL.md",yes
+config/crustal.yaml,82,the measured Magallanes-Fagnano traces joined into one source,one system source,D-MF-01,yes
+config/crustal.yaml,87,first bin of the join (the check),6.0,D-CR-13,yes
+config/crustal.yaml,90,magnitude where the seismicity model ends in regions with mapped faults,6.0; five regions,D-CR-13,yes
+config/crustal.yaml,93,distances of the event and city check tables,"10 km, 50 km",none (check tables),not possible
+config/crustal.yaml,99,bands and pass level of the count test,"Mw 6+, 6-6.9, 7+; p 0.05",none (check),not possible
+config/crustal.yaml,101,historical windows of the Mw 7 counts,"7.0 from 1905, 7.5 from 1830","none (check; D-STA-05 has 7.5 from 1905 for the fit table, these windows are in no decision)",not possible
+config/crustal.yaml,104,thresholds of the large-event and near-fault checks,"Mw 6.5, 10 km, weight 0.5; 20 km; 0.5 degree cells",none (checks),not possible
+config/crustal.yaml,107,two single-fault coupling rows closer than this are one tornado row,0.015,"none (session default, CR_02; decides how many single-fault rows the tornado has)",not possible
+config/crustal.yaml,112,investigation time of the multi-fault files,1 yr,OpenQuake needs it for the occurrence probabilities (CRUSTAL.md section 1),yes
+config/crustal.yaml,113,integration distance,300 km,D-HAZ-02,yes
+config/crustal.yaml,114,"site, GMM and mesh of the one-site check job","Puerto Aysén, AbrahamsonEtAl2014, 5 km","none (check job, not hazard)",not possible
+config/crustal.yaml,126,which Liquiñe-Ofqui traces link,all 48 (slip rate >= 0),D-CR-17,yes
+config/crustal.yaml,126,Coulomb stiffness of the filter,coulomb_stiffness_20km_2026-11-22.npz (frozen),D-CR-17 (CRUSTAL.md rule 9); how the file was computed is not reviewed here,no
+config/crustal.yaml,130,subsection length,5 km,D-CR-18 names it; milner_2013 p. 1 has about half the seismogenic thickness (7 km in page_2014 p. 1182): ours differs,yes
+config/crustal.yaml,130,"UCERF3 path rules: azimuth at a junction, end to end, cumulative; cumulative rake; subsections per trace","60, 60, 560, 180 degrees; 2",milner_2013 p. 2 Table T1,yes
+config/crustal.yaml,134,largest jump,15 km; 10 and 20 km rows,"D-CR-17 (UCERF3 has 5 km, milner_2013 p. 2)",yes
+config/crustal.yaml,137,seismogenic thickness of the linked system,15 km; 20 km a row,D-CR-12,yes
+config/crustal.yaml,139,scaling laws of the linked ruptures at 1/3,"Le2010, WC1994, HB08",D-CR-17,yes
+config/crustal.yaml,144,smallest rupture of the inversion,2 subsections,D-CR-18; milner_2013 p. 2 Table T1,yes
+config/crustal.yaml,145,"inversion weights: slip rows normalized / in m per yr, MFD rows, water level, transition magnitude","1 / 100, 10, 0.01, 7.85",page_2014 p. 1183 Table 1,yes
+config/crustal.yaml,150,annealing: runs averaged,10,D-CR-18; page_2014 p. 1189,yes
+config/crustal.yaml,150,annealing: steps per run and seed,"1e8 steps, seeds 0 to 9","none (UCERF3 stops on run time, page_2014 p. 1188; CRUSTAL.md section 1 states the 1e8)",not possible
+config/crustal.yaml,150,annealing: temperature,1 / step,page_2014 p. 1187 and Fig. 7,yes
+config/crustal.yaml,153,SHERIFS code,"commit 4c12b37, unchanged",D-CR-17; the clone's git log,yes
+config/crustal.yaml,155,SHERIFS slip-rate increment,0.005 mm/yr,none (session default; the SHERIFS Example file has 0.0001),not possible
+config/crustal.yaml,157,SHERIFS Mmax range and samples,0 to 10; 1 sample (the mean parameters),SHERIFS_setup.md (workaround); chartier_2019 p. 1680,yes
+config/crustal.yaml,159,SHERIFS seed,"805, never applied",the Example file; lib/file_writer/Source_Model.py line 74 assigns np.random.seed instead of calling it,yes
+config/crustal.yaml,161,SHERIFS runs averaged per branch,5,D-CR-17,yes
+config/crustal.yaml,162,SHERIFS fit quality,10 %,none (the value of the SHERIFS Example file),yes
+config/crustal.yaml,166,SHERIFS on-fault share,1 at every magnitude,D-CR-17 (CRUSTAL.md rule 10),yes
+config/crustal.yaml,168,magnitude and start year of the large-event test,Mw 7.7 since 1830,D-CR-06 (Aysén 1960); 1830 in no decision,yes
+config/crustal.yaml,11,bases of the two catalogue rows,stats-14 / cat-29; stats-15 / cat-30,D-LT-09,yes
+src/psha9/crustal/common.py,55,end of the catalogue,last event plus one day,none (convention),not possible
+src/psha9/crustal/common.py,60,class weight of an event,crustal weight x class x inside the crustal area,"D-DAT-01, D-CR-01",yes
+src/psha9/crustal/common.py,190,regions of the classes and how their fits are built,"inland / offshore forearc, arc north / Liquiñe-Ofqui, backarc, Patagonia",D-CR-13,yes
+src/psha9/crustal/background.py,42,pattern events as rates over their completeness period,"w / (t_end - T_c(m)), margin table with historical steps","D-IS-03, D-CR-03",yes
+src/psha9/crustal/background.py,63,n of a class: first local maximum of the test log-likelihood from n_min,rule,"D-CR-03 (CRUSTAL.md rule 2, a session default)",yes
+src/psha9/crustal/background.py,124,"nodal-plane probabilities written to 4 decimals, the rest to the largest",format,none (file format),not possible
+src/psha9/crustal/smooth.py,12,Earth radius,6371 km,none (standard value),not possible
+src/psha9/crustal/smooth.py,52,kernel and its bandwidth (distance to the n-th neighbour),K = 1 / (r^2 + d^2)^1.5,helmstetter_2007 p. 3 eq. 1,yes
+src/psha9/crustal/smooth.py,52,kernel normalised over the cells within the cut,rule,none (ours; the paper normalises over the plane),not possible
+src/psha9/crustal/smooth.py,72,"log-likelihood of the test events, forecast scaled to their number","Poisson, weighted events",helmstetter_2007 p. 4 eqs. 6-8 (weights are ours),yes
+src/psha9/crustal/faults.py,28,moment of a magnitude,log M0 = 1.5 Mw + 9.05 (N m),hanks_1979 p. 2349 eq. 7,yes
+src/psha9/crustal/faults.py,33,Leonard relation,the OpenQuake class,leonard_2014 pp. 2957-2958 Table 3; OpenQuake source read,yes
+src/psha9/crustal/faults.py,71,"Anderson-Luco forms 1, 2, 3","e^x, e^x - 1, e^x - 1 - x with x = b ln10 (Mmax - M)",anderson_1983 pp. 473-474 eq. 5,yes
+src/psha9/crustal/faults.py,79,Youngs-Coppersmith density,"exponential to Mmax - 0.5, then a box",youngs_1985 p. 953 Fig. 10,yes
+src/psha9/crustal/faults.py,63,tapered line of a single fault,"10^(-b dM) exp((M0min - M0) / M0c), corner at Mmax","form: helmstetter_2007 p. 5 eq. 10 (kagan_2002 not opened); corner = Mmax: none (the class fits take the corner from Mmax and b, D-STA-10)",yes
+src/psha9/crustal/faults.py,85,UCERF2 Type-B shape,Gaussian on Mmax plus a GR,ucerf2_2007 pp. 41-42,yes
+src/psha9/crustal/faults.py,116,moment rate of a fault,"psi mu L W s, W = thickness / sin dip","D-CR-08, D-CR-12",yes
+src/psha9/crustal/faults.py,150,trace reversed where the fault would dip the wrong way,more than 90 degrees from dip_dir,OpenQuake convention (a fault dips to the right of its trace),not possible
+src/psha9/crustal/faults.py,174,"joined system: dip and slip rate weighted by length, rake and class of the longest member",rule,D-MF-01 (joined); the weighting in no decision,yes
+src/psha9/crustal/faults.py,206,a fault with no trace point in a crustal cell is not a source,rule,D-CR-09,yes
+src/psha9/crustal/join.py,70,"the join: fit minus faults, zero from the first bin the faults reach",rule,D-CR-13 (as US NSHM 2023; petersen_2024 not read for this),no
+src/psha9/crustal/join.py,61,background of the files cut where faults are mapped,rule,"D-CR-13, D-CR-18",yes
+src/psha9/crustal/join.py,266,effective psi of the count test,(observed - background) / faults x reference psi,none (check),not possible
+src/psha9/crustal/multifault.py,28,projection of the traces,UTM zone 19 S,none (the Liquiñe-Ofqui lies partly west of the zone),not possible
+src/psha9/crustal/multifault.py,77,Coulomb change of a fault pair: stiffness of every subsection of the source summed on the nearest receiver subsection,rule,"ours (CRUSTAL.md rule 9, session default CR_01)",yes
+src/psha9/crustal/multifault.py,112,"Coulomb filter: no negative change at a jump, walked from either end",rule,D-CR-17 names the filter; the rule is ours (CRUSTAL.md says so; UCERF3's own is in milner_2013 pp. 6-7),yes
+src/psha9/crustal/multifault.py,156,"SHERIFS input: every trace oriented E, a box one degree around the traces as background zone",workaround,SHERIFS_setup.md; no effect on the rates read back,no
+src/psha9/crustal/multifault.py,171,SHERIFS settings not written by us,"those of the Example file: uniform_spending, resample 3 / 10 / 15, 33 rupture weightings, SR_correl",none (SHERIFS defaults; not listed in SHERIFS_setup.md),yes
+src/psha9/crustal/multifault.py,208,slip left unspent,NMS increments x dsr over the budget,chartier_2019 pp. 1681-1682,yes
+src/psha9/crustal/multifault.py,170,the three laws inside SHERIFS,"WC1994 by mechanism (3.98 + 1.02 log A for strike-slip) and minus 0.13 on single faults; Le2010 the mid-range of Leonard 2010 (log A + 3.983 strike-slip); HB08 log A + 3.98 to 537 km2, then 4/3 log A + 3.07; all rounded to 0.1",SHERIFS lib/core/scalling_laws.py (read). wells_coppersmith_1994 and hanks_bakun_2008: no PDF. Leonard: the ranges are those of leonard_2014 Table 3,not possible
+src/psha9/crustal/u3.py,60,WC1994 of the inversion,3.98 + 1.02 log A (strike-slip),wells_coppersmith_1994: no PDF. Same numbers as OpenQuake's WC1994 and SHERIFS's strike-slip row; without SHERIFS's minus 0.13 on single traces,not possible
+src/psha9/crustal/u3.py,62,HB08 of the inversion,"log A + 3.98 to 537 km2, then 4/3 log A + 3.07",hanks_bakun_2008: no PDF. Same numbers as the SHERIFS code,not possible
+src/psha9/crustal/u3.py,58,Le2010 of the inversion,"OpenQuake Leonard 2014 interplate, not SHERIFS's Le2010: 0.007 (strike-slip) or 0.027 (dip-slip) apart before rounding",leonard_2014 pp. 2957-2958 Table 3,yes
+src/psha9/crustal/u3.py,104,a path is a source only if its magnitude is at least one bin above that of its largest single-trace part,"removes 147 (Le2010), 153 (WC1994), 74 (HB08) of 40 414 paths",none (ported from psha_chile8; not in CRUSTAL.md or DECISIONS),not possible
+src/psha9/crustal/u3.py,113,"slip of a rupture, the same on all its subsections",M0 / (mu A),page_2014 p. 1182 (uniform slip is one of its two options),yes
+src/psha9/crustal/u3.py,133,normalisation of the slip rows of slow subsections,rates below 0.1 mm/yr divided by 1.0,"MISMATCH: page_2014 p. 1182 eq. 1 divides by max(rate, 0.1 mm/yr). No budget is below 0.124 mm/yr in cr-22, so no effect there",yes
+src/psha9/crustal/u3.py,151,water level,"0.01 of the on-fault moment on a b = 1 line, split by the lowest subsection rate",page_2014 p. 1184,yes
+src/psha9/crustal/u3.py,302,no source above the last MFD row,rule,ours: UCERF3 has an inequality row above 7.85 (page_2014 p. 1185 eq. 6); CRUSTAL.md rule 37,yes
+src/psha9/crustal/u3.py,307,implied coupling applied to every budget,target moment / budget moment,"field_2014 p. 1149 (the option has zero weight in UCERF3 itself, same page); D-CR-18",yes
+src/psha9/crustal/u3.py,187,"annealing: zero start, one rupture per step, acceptance exp(-dE / T)",rule,page_2014 pp. 1187-1188,yes
+src/psha9/crustal/u3.py,175,size of an annealing step,"100 x the water level x 10^(-3..1), either sign","none (ours; UCERF3 uses 0.001 x (rand - 0.5) per yr, page_2014 p. 1188 Fig. 7)",yes
+src/psha9/crustal/u3.py,192,an annealing run returns its last state,rule,differs from page_2014 p. 1188 step 3 (the best state); said in the module text,yes
+src/psha9/crustal/rupset.py,46,a trace cut into equal subsections,"round(L / 5 km), at least 1",none (implementation),not possible
+src/psha9/crustal/rupset.py,110,a trace is left-lateral within 45 degrees of rake 0; its azimuth is reversed where it joins another kind,rule,milner_2013 p. 3 (the reversal); the 45 degrees ours,yes
+src/psha9/crustal/rupset.py,52,azimuths of single subsections,rule,differs: milner_2013 p. 3 Fig. T1 takes the midpoints of two subsections,yes
+src/psha9/crustal/rupset.py,173,strict rule: a linked scenario uses every member trace entirely,rule,D-CR-17 (whole-fault scenarios),yes
+src/psha9/crustal/build.py,260,16-84 % interval of the observed count,chi-square bounds of a Poisson count,none (standard interval; no citation in the note),not possible
+src/psha9/crustal/build.py,265,psi at which a method meets the fit,a straight line through the three psi,none (CR_02),not possible
+src/psha9/crustal/build.py,508,"class_mfd.csv: `total` averages full and declustered rates, the seg columns the three pads",0.5 / 0.5; 1/3 each,"none (left from sets no longer in the tree, D-CR-02, D-CR-11; a check table nothing reads)",not possible
+src/psha9/crustal/build.py,568,tree weights,equal inside every set,D-LT-04,yes
+src/psha9/crustal/nrml.py,94,rate of a linked rupture as probabilities of 0 and 1 events in a year,"exp(-rate), 10 decimals",none (file format; read back within 6e-5),not possible
+src/psha9/crustal/oqcheck.py,39,settings of the one-site check job,"Vs30 800, truncation 3, point-source distance 100 km, PGA 475 yr","D-HAZ-01, D-HAZ-02 (a check that the files run, not hazard)",yes

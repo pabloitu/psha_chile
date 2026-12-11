@@ -3,6 +3,7 @@
 Usage: python -m psha9.catalog.figs run_dir
 """
 import json
+import re
 import sys
 import zlib
 
@@ -181,7 +182,7 @@ def fig_relations(run, M, R, F, e):
     bb = np.arange(4.0, 7.6, 0.2)
     for i, s in enumerate(sc):
         p, f = P[P.scale == s], F[s]
-        sw = bool(__import__("re").match(G.C["sw"], s))
+        sw = bool(re.match(G.C["sw"], s))
         g = G.groups(f["split"], p.z.to_numpy(float), p.yr.to_numpy(float))
         conv = G.convert(f, p.mag.to_numpy(float), p.z.to_numpy(float), p.yr.to_numpy(float))[0]
         for q, part in f["parts"].items():

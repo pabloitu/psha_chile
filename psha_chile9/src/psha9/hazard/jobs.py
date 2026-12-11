@@ -3,17 +3,15 @@ from its tornado.json (D-LT-06), each in runs/hazard/<run>/jobs/<name>/ with job
 sites.csv and build.json. The source files stay in the source runs; the trees point to them by relative paths, so a
 machine holding the same layout (remote.py) runs the same folder. Branch ids in the trees are the branch and path ids
 of the manifests (interface: <branch>__<scaling>), read back from the datastore by post.load. On the grid
-(config sites "grid") a tree is one job per chunk of sites; a tree with the lighter settings (config light, D-HAZ-07)
-reads copies of its files rebinned into runs/hazard/<run>/sources/. Ported from psha_chile8 hazard/jobs.py, build.py
-and nrml.py.
+(config sites "grid") a tree is one job per chunk of sites. Ported from psha_chile8 hazard/jobs.py, build.py and
+nrml.py.
 
-Usage: python -m psha9.hazard.jobs
+Usage: python -m psha9.hazard.jobs [--run <run>] [job ...]
 """
 import datetime
 import hashlib
 import json
 import os
-import re
 from pathlib import Path
 
 import numpy as np
@@ -37,17 +35,13 @@ def run_dir(run=None):
 
 def sites(names=None, chunk=None):
     """Name, lon, lat of the sites of this run (config sites), north to south: the DATA run's site file and the extra
-    sites, or the grid (sites "grid": the grid file named by row, split into chunks of equal size, or cut to strips of
-    latitude, one chunk each)."""
+    sites, or the grid (sites "grid": the grid file named by row, split into chunks of equal size)."""
     if CFG["sites"] == "grid":
         g = CFG["grid"]
         d = pd.read_csv(ROOT / g["file"])
         d["name"] = [f"g{i:05d}" for i in d.index]
         d = d.sort_values("lat", ascending=False, kind="stable").reset_index(drop=True)
-        if chunk is not None and g.get("strips"):
-            n, s = g["strips"][chunk]
-            d = d[(d.lat <= n) & (d.lat >= s)].reset_index(drop=True)
-        elif chunk is not None:
+        if chunk is not None:
             d = d.iloc[np.array_split(np.arange(len(d)), g["chunks"])[chunk]].reset_index(drop=True)
         return d[["name", "lon", "lat"]]
     d = pd.concat([pd.read_csv(ROOT / CFG["cities"]), pd.DataFrame(CFG.get("extra_sites") or [])], ignore_index=True)
@@ -165,55 +159,18 @@ def parts(ps):
     return out
 
 
-MFD = re.compile(r'<incrementalMFD minMag="([\d.]+)" binWidth="([\d.]+)">(\s*)<occurRates>([^<]*)</occurRates>')
-
-
-def light(src, dst, mmin, width):
-    """
-    Copy of a source file with every incremental MFD from the bin centred at mmin on, in bins of `width`: the rates
-    of each group of bins summed at the centre of the wider bin (D-HAZ-07; the lighter interface settings of the
-    grid). The rate above every edge of the wider bins is kept.
-    """
-    def f(m):
-        m0, w = float(m[1]), float(m[2])
-        r = np.array(m[4].split(), float)
-        c = m0 + w * np.arange(len(r))
-        k = int(round(width / w))
-        if abs(k * w - width) > 1e-9 or not (c >= mmin - 1e-6).any():
-            raise ValueError(f"{src.name}: bins {m0} + {w} do not group into {width} from {mmin}")
-        r = r[c >= mmin - 1e-6]
-        r = np.pad(r, (0, -len(r) % k)).reshape(-1, k).sum(1)
-        c0 = c[c >= mmin - 1e-6][0] + (k - 1) * w / 2
-        return (f'<incrementalMFD minMag="{c0:.2f}" binWidth="{width:.2f}">{m[3]}<occurRates>'
-                + " ".join(f"{x:.8e}" for x in r) + "</occurRates>")
-    txt = src.read_text()
-    if txt.count("MFD") != 2 * len(MFD.findall(txt)):
-        raise ValueError(f"{src.name}: MFDs other than incremental")
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_text(MFD.sub(f, txt))
-    return dst
-
-
 def specs():
-    """Every job of this run (config jobs): the trees (on the grid one job per chunk), the trees with the lighter
-    settings (config light; kind "light"), the tornado rows, and checks (a tornado row from the trees' Mmin, kind
-    "check"). Config jobs alone: the trees also with one GMM set alone (kind "tree_<set>", for run times). The trees
-    run the union of the GMM sets of config gmm_union, each model once (null: the model's set); the rows run the
-    model's set."""
+    """Every job of this run (config jobs): the trees (on the grid one job per chunk), the tornado rows, and checks
+    (a tornado row from the trees' Mmin, kind "check"). The trees run the union of the GMM sets of config gmm_union,
+    each model once (null: the model's set); the rows run the model's set."""
     out = {}
-    g = CFG["grid"]
-    n = (len(g["strips"]) if g.get("strips") else g["chunks"]) if CFG["sites"] == "grid" else 1
-    gs = [(None, CFG.get("gmm_union"))] + [(s, s) for s in CFG["jobs"].get("alone") or []]
-    for kind, fs in (("tree", CFG["jobs"].get("trees") or []), ("light", CFG["jobs"].get("light") or [])):
-        for f in fs:
-            for k, (ps, w) in parts(paths(f)).items():
-                for c in range(n):
-                    for sx, gm in gs:
-                        nm = "_".join(x for x in (kind, FAM[f]["short"], k, f"c{c + 1:02d}" if n > 1 else "", sx)
-                                      if x)
-                        out[nm] = dict(fam=f, kind="_".join(x for x in (kind, sx) if x), row=None, paths=ps, gmm=gm,
-                                       against=None, part=w, mmin=CFG["light"]["mmin"] if kind == "light" else None,
-                                       chunk=c if n > 1 else None)
+    n = CFG["grid"]["chunks"] if CFG["sites"] == "grid" else 1
+    for f in CFG["jobs"].get("trees") or []:
+        for k, (ps, w) in parts(paths(f)).items():
+            for c in range(n):
+                nm = "_".join(x for x in ("tree", FAM[f]["short"], k, f"c{c + 1:02d}" if n > 1 else "") if x)
+                out[nm] = dict(fam=f, kind="tree", row=None, paths=ps, gmm=CFG.get("gmm_union"), against=None, part=w,
+                               mmin=None, chunk=c if n > 1 else None)
     for f, ids in (CFG["jobs"].get("rows") or {}).items():
         out |= rows(f, ids)
     for f, ids in (CFG["jobs"].get("checks") or {}).items():
@@ -223,7 +180,9 @@ def specs():
     return out | disagg_specs()
 
 
-RP = {0.002105: 475, 0.000404: 2475}
+def rp(poe):
+    """Return period (yr) of an annual probability of exceedance."""
+    return int(round(-1 / np.log(1 - poe)))
 
 
 def targets():
@@ -249,7 +208,7 @@ def targets():
             q = g[g.imt == d.imt[i]]
             km = np.hypot((q.lon - x) * 111.2 * np.cos(np.radians(y)), (q.lat - y) * 111.2)
             j = km.idxmin()
-            d.loc[i, "iml"] = q.loc[j, f"mean_{RP[d.poe[i]]}"]
+            d.loc[i, "iml"] = q.loc[j, f"mean_{rp(d.poe[i])}"]
             d.loc[i, "source"] = f"grid {q.name[j]} {km[j]:.1f} km"
     return d.reset_index(drop=True)
 
@@ -272,7 +231,7 @@ def disagg_specs():
                 for k, (ps, w) in parts(paths(f)).items():
                     slug = n.lower().replace(" ", "_")
                     im = "pga" if s["imts"] == ["PGA"] else "sa"
-                    nm = "_".join(x for x in (f"dis{s['step']}", FAM[f]["short"], k, slug, im, str(RP[s["poe"]])) if x)
+                    nm = "_".join(x for x in (f"dis{s['step']}", FAM[f]["short"], k, slug, im, str(rp(s["poe"]))) if x)
                     out[nm] = dict(fam=f, kind="disagg", row=None, paths=ps, gmm=None, against=None, part=w,
                                    mmin=None, site=n, step=s["step"], poe=s["poe"],
                                    iml={m: float(t[n, m, s["poe"]]) for m in s["imts"]})
@@ -295,7 +254,7 @@ def disagg_specs():
                 gs = r.get("gmm") or (f"alone_{r['id']}" if fam in (r.get("alone") or {}) else None)
                 for k, (p, w) in ps.items():
                     nm = "_".join(x for x in (f"dis{s['step']}", r["id"], FAM[fam]["short"], k, slug, "pga",
-                                              str(RP[s["poe"]])) if x)
+                                              str(rp(s["poe"]))) if x)
                     out[nm] = dict(fam=fam, kind="disagg", row=r["id"], paths=p, gmm=gs, against=None, part=w,
                                    mmin=None, site=n, step=s["step"], poe=s["poe"],
                                    iml={m: float(rt[r["id"], n, m]) for m in s["imts"]})
@@ -397,11 +356,7 @@ def build(name, job, hd=None):
     fam, trt = job["fam"], FAM[job["fam"]]["trt"]
     st = sites([job["site"]]) if job.get("site") else sites(chunk=job.get("chunk"))
     (hd / "sites.csv").write_text("lon,lat\n" + "".join(f"{x},{y}\n" for x, y in zip(st.lon, st.lat)))
-    if job["kind"].startswith("light"):
-        lc, sd = CFG["light"], run_dir() / "sources" / fam
-        job = dict(job, paths=[(k, [light(f, sd / f.name, lc["mmin"], lc["bin"]) for f in fs], w)
-                               for k, fs, w in job["paths"]])
-    ps = [(k, [os.path.relpath(f, hd) for f in fs], w) for k, fs, w in job["paths"]]
+    ps =[(k, [os.path.relpath(f, hd) for f in fs], w) for k, fs, w in job["paths"]]
     source_tree(hd / "source_lt.xml", ps)
     gs = job["gmm"] or G.CFG["model"]
     gmm, ids = G.gmms(gs, [fam]), G.labels(gs, [fam])
@@ -417,7 +372,7 @@ def build(name, job, hd=None):
         (hd / "site_model.csv").write_text("lon,lat," + ",".join(cols) + "\n" + "".join(
             f"{x},{y}," + ",".join(str(val[c]) for c in cols) + "\n" for x, y in zip(st.lon, st.lat)))
     txt = ini("", fam, job["mmin"], model, job.get("iml"))
-    h = hashlib.sha1(txt.encode() + (json.dumps(CFG["light"]).encode() if job["kind"].startswith("light") else b""))
+    h = hashlib.sha1(txt.encode())
     for f in ("source_lt.xml", "gmm_lt.xml", "site_model.csv" if model else "sites.csv"):
         h.update((hd / f).read_bytes())
     desc = f"psha9 {CFG['run']} {name} {h.hexdigest()[:8]}"
@@ -452,4 +407,9 @@ def main(names=None):
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    a = sys.argv[1:]
+    if a[:1] == ["--run"]:
+        CFG["run"] = a[1]
+        a = a[2:]
+    main(a or None)

@@ -1,16 +1,15 @@
-"""In-slab sources (brief IS_01): the rate pattern with its calibrated kernel, the depth model smoothed with that
-kernel, one point source per cell (shallow and intermediate summed) and the Jujuy nest, as NRML files with the tree
-and tornado manifests. Ported from psha_chile8 model/inslab/build.py, is_decl_rates.py and is_tornado.py.
+"""In-slab sources (D-IS-01 to D-IS-13): the rate pattern with its kernel, the depth model smoothed with that kernel,
+one point source per cell (shallow and intermediate summed) and the Jujuy nest, as NRML files with the tree and
+tornado manifests.
 
-Every branch is a set of options (config/model.yaml, inslab): the tree crosses the rate convention with the (a, b)
-percentiles; each tornado row changes one option of the reference. Writes runs/inslab/<id>/ (tables/, nrml/).
+Every branch is a set of options (config/model.yaml, inslab): the tree is the three (a, b) percentiles; each tornado
+row changes one option of the reference. Writes runs/inslab/<id>/ (tables/, nrml/).
 
 Usage: python -m psha9.inslab.build
 """
 import datetime
 import itertools
 import json
-import shutil
 
 import numpy as np
 import pandas as pd

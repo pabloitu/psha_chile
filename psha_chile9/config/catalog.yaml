@@ -147,6 +147,8 @@ magnitude:
   ramp_lo: 4.75
   # relations (D-MAG-07)
   fit_min: 4.0
+  # smallest slope correction 1 - sy^2 / var(Mw) of the inverse regression
+  lam_min: 0.5
   n_all: 100
   n_line: 30
   min_side: 20
@@ -179,14 +181,16 @@ magnitude:
   cab_before: 1904
   # Abe mB of the Centennial catalogue (D-CAT-15, Q-43, Pablo 20 Nov): deeper than sw_z, mB plus the median offset of
   # measured Mw - mB on deep pairs (slope 1); shallower or unknown depth, the next level, and only where nothing else
-  # exists mB plus the offset with sigma abe_sigma_shallow. "abe1982" converts with Abe (1982) eqs. 5 and 7 (17g)
-  abe: native
+  # exists mB plus the offset with sigma abe_sigma_shallow
   abe_agency: ABE1
   abe_sigma: 0.3
   abe_sigma_shallow: 0.5
   # Centennial Mw values that are conversions by their authors (Pacheco and Sykes 1992, from Ms): not native (D-CAT-15)
   cent_not_native: [P&S]
-  sigma: {rm: 0.2, iscgem: 0.2, cent: 0.25, mb: 0.3, cabello: 0.5}
+  # untyped Centennial values are taken as Ms less this (D-MAG-04)
+  cent_untyped: 0.2
+  # rm_flag: added to rm for a Ruiz and Madariaga value given as a bound, an approximate value or an Ms
+  sigma: {rm: 0.2, rm_flag: 0.1, iscgem: 0.2, cent: 0.25, cabello: 0.5}
 
 # C5 overrides (D-CAT-17): property -> column, applied last
 overrides:
@@ -256,11 +260,13 @@ classify:
     # Antarctic interface against a plane (D-CLS-14, from cat-27): the plane is the slab top south of the Nazca
     # interface, so the rules of D-CLS-03, 04, 06 apply to it; no in-slab under it. Plane: PB2002 AN\SA south of
     # lat_north (about the triple junction), z0 on the trench, dip of the Slab2 top to 50 km on seg1 44.10-43.10 S;
-    # slip SA relative to AN from the PB2002 poles (bird_2002 p. 6, Table 1, Pacific frame; as stats.yaml antarctic.poles)
+    # slip SA relative to AN from the PB2002 poles (bird_2002 p. 6, Table 1, Pacific frame): latitude N, longitude E,
+    # degrees per Myr. Both longitudes are west; they were typed positive until cat-32 (corrected 11 Dec, REVIEW_01;
+    # no class changes)
     antarctic:
       name: "AN\\SA"
       south_lat: -45.55
-      plane: {lat_north: -46.2, dip: 15.0, z0: 5.0, bottom: 50.0, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]}}
+      plane: {lat_north: -46.2, dip: 15.0, z0: 5.0, bottom: 50.0, poles: {AN: [64.315, -83.984, 0.8695], SA: [54.999, -85.752, 0.6365]}}
 
   # crustal: above cap; scores after Haynie et al. (2026): fading from diff[0] above to diff[1] below the slab top
   # (no Moho fade, D-CLS-03); nq quantiles of the depth error

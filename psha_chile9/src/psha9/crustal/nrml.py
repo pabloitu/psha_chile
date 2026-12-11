@@ -1,5 +1,4 @@
-"""NRML 0.4 / 0.5 written as text; OpenQuake validates it when a job reads it. Ported from psha_chile8
-model/crustal/nrml.py."""
+"""NRML 0.4 / 0.5 written as text; OpenQuake validates it when a job reads it."""
 import re
 
 import numpy as np

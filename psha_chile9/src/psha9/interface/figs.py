@@ -1,15 +1,14 @@
 """IF check figures: geometry map, MFDs per source over the observed series, moment closure, N(>= 8) per branch.
 
-Ported from psha_chile8 model/interface/if_figs.py with paths only: the psha_chile8 palette and the pituPLOTS darkgrid
-and fmd style replaced by psha9.common.plots (pituPLOTS is not a dependency; the fmd style values copied), the outline
-and trenches from data/raw, the observed rates from the STATS fmd_counts.csv; the content is the full margin, the six
-master units of the row master_own, their limit lines and rule H.
+Style of psha9.common.plots; the outline and trenches from data/raw, the observed rates from the STATS fmd_counts.csv;
+the content is the full margin, the six master units of the row master_own, their limit lines and rule H.
 """
 import json
 
 import numpy as np
 import pandas as pd
 import matplotlib
+import yaml
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -29,7 +28,6 @@ FIG = None
 
 
 def names():
-    import yaml
     lim = sorted(x["properties"]["lat"] for x in json.loads((ROOT / C["data"] / "interface_segment_limits.geojson").read_text())["features"])
     cut = sorted(yaml.safe_load((ROOT / C["stats"] / "run.yaml").read_text())["settings"]["interface"]["master"]["limits"])
     e = [lim[0], *cut, lim[-1]]
@@ -98,7 +96,6 @@ def mfds(br, mf, fx, st, units):
         return sum(wi * cum[i, u] for i, wi in zip(br[sel].id, w[sel])) / w[sel].sum()
 
     nan = lambda y: np.where(y > 0, y, np.nan)
-    sets = [("full", "seismic", "-"), ("gk", "seismic, declustered GK", "--"), ("nn", "seismic, declustered NN", ":")]
     f, axs = plt.subplots(2, len(units), figsize=(3.8 * len(units), 8.6), sharex=True)
     plain = ((br.convention == "full") & (br.rate == "seis") & (br.b_option == "own") & (br.uncertainty == "seq") & (br.catalogue == "ref")
              & (br.pad == REF["pad"]) & (br.bottom == REF["bottom"]) & (br.aspect == REF["aspect"]))
@@ -129,14 +126,8 @@ def mfds(br, mf, fx, st, units):
         if not tr.any():
             ax.axis("off")
             continue
-        for conv, lab, ls in sets:
-            if not (tr & (br.convention == conv)).any():
-                continue
-            ax.plot(grid, nan(mean(tr & (br.rate == "seis") & (br.convention == conv), u)), color=ST["colors"][0], lw=1.3, ls=ls, label=lab)
-        if (tr & br.rate.str.startswith("geo")).any():
-            ys = [mean(tr & (br.rate == g), u) * np.ones_like(grid) for g in ("geo07", "geo08", "geo09")]
-            ax.fill_between(grid, nan(ys[0]), nan(ys[2]), color=ST["colors"][3], alpha=0.35, lw=0)
-            ax.plot(grid, nan(ys[1]), color=ST["colors"][3], lw=1.3, label="moment-constrained")
+        ax.plot(grid, nan(mean(tr & (br.rate == "seis"), u)), color=ST["colors"][0], lw=1.3, label="seismic")
+        ax.plot(grid, nan(mean(tr & (br.rate != "seis"), u)), color=ST["colors"][3], lw=1.3, label="moment-constrained")
         ax.plot(grid, nan(mean(tr, u)), color=ST["fit_color"], lw=ST["fit_lw"] + 0.4, label="mean")
         ax.plot(m, o, color="0.6", label="observed", **obs)
         ax.set_ylim(1e-5, top)

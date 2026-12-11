@@ -1,0 +1,112 @@
+file,line,what it is,value,source,checked,note
+config/interface.yaml,21,edge nodes: one Slab2 row every lat_step degrees,0.25,none,not possible,inherited from psha_chile8 (INTERFACE.md rule 2); edges lie within 1.4 km of the Slab2 top
+config/interface.yaml,22,"number of edges of the complex fault, evenly spaced in depth",9,none,not possible,inherited from psha_chile8 (INTERFACE.md rule 2)
+config/interface.yaml,23,Slab2 rows whose slab does not reach this depth are left out,20 km,none,not possible,inherited from psha_chile8 (INTERFACE.md rule 2)
+config/interface.yaml,25,DATA's limit lines extended at both ends so every edge crosses them,1 degree,none,not possible,geometry helper; does not move the surface
+config/interface.yaml,27,first bin centre of the files,5.0,"D-IF-12, D-HAZ-03",yes,decision text
+config/interface.yaml,30,lower cut of the characteristic Gaussian,cap - 2 sigma,D-IF-13; D-IF-01 cites pagani_etal_2021 p. 230,no,"MISMATCH of the citation: p. 230 read, it says 'double-truncated Gaussian' and gives no cut; stats.yaml names oq-mbtk get_dt_gaussian (code, not in refs/)"
+config/interface.yaml,30,upper cut of the characteristic Gaussian,cap + 0.5 sigma,D-IF-13; pagani_etal_2021 p. 235,yes,"page read: 'from Mw 6.0 to Mchar + 0.5*sigma'; there sigma is that of Thingbaijam's relation, here Strasser's 0.286 on the cap"
+config/interface.yaml,32,rake of the interface ruptures,90,D-IF-05,yes,decision text
+config/interface.yaml,35,"rupture scaling relations, OpenQuake class names","StrasserInterface, AllenHayesInterfaceBilinear, ThingbaijamInterface",D-IF-05,yes,"names resolve in OpenQuake 3.26.2; the coefficients are the library's, none typed here"
+config/interface.yaml,39,Antarctic coupling rule: events of Mw >= 6.0 since 1964 on the 5 % tail of the Poisson count,"mw 6.0, since 1964, tail 0.05","D-IF-10 (Pablo, 5 Dec)",yes,decision text; gives 0.071816
+config/interface.yaml,39,decimals of the stated Antarctic coupling,3 (0.072),none,not possible,rounding; D-IF-10 states 0.072
+config/interface.yaml,41,"parse-check job: site, GMM, mesh, mode","Valparaiso, AbrahamsonGulerce2020SInter, 20 km, preclassical",none,not possible,the job is only read for its sources; no number of it enters a result
+config/interface.yaml,6,STATS runs of the catalogue rows,"stats-14, stats-15, stats-11, stats-16","D-LT-09, D-IF-16",yes,decision text
+config/model.yaml,68,reference path of the interface,"margin, seismic, full, own b, tapered, ML, 50 km, aspect 1, pad 0.2","D-LT-06, D-IF-03, D-IF-06, D-STA-07, D-STA-09, D-STA-10, D-CLS-08",yes,decision text
+config/model.yaml,75,coupling of the moment-constrained branch,0.8,D-IF-02,yes,decision text
+config/model.yaml,76,"weights of the (a, b) percentiles 5 / fit / 95",0.185 / 0.63 / 0.185,D-IF-07; keefer_bodily_1983 p. 598 eq. 15,yes,"page read: 0.185, 0.630, 0.185 at the 0.05, 0.50, 0.95 fractiles; here the middle point is the fit, not the median"
+config/model.yaml,77,"scaling relations of the tree, equal weights","strasser, allenhayes",D-IF-05,yes,decision text
+config/model.yaml,86,tornado: coupling,"0.7, 0.9","D-IF-02, D-IF-16",yes,decision text
+config/model.yaml,90,tornado: Mmax pad,"0.0, 0.4",D-STA-10,yes,decision text
+config/model.yaml,91,tornado: source bottom,60 km,D-CLS-08,yes,decision text
+config/model.yaml,92,tornado: aspect ratio,2,D-IF-06,yes,decision text
+config/model.yaml,96,tornado: Gaussian to cap + 2 sigma,2.0,D-IF-13,yes,decision text
+config/model.yaml,97,tornado: budget counted from this depth,10 km,D-IF-13,yes,decision text
+src/psha9/interface/build.py,37,"column prefixes of the three (a, b) uncertainty methods","'', nb_, poisson_",D-STA-08,yes,the columns exist in fits.csv
+src/psha9/interface/build.py,35,"reference: the budget over the whole surface, the Gaussian's upper cut from the config",edge; 0.5,"D-IF-02, D-IF-13",yes,decision text
+src/psha9/interface/build.py,66,"a master limit is cut on DATA's line where one lies at that latitude, else along the parallel (lon -85 to -60)",tolerance 0.001 degree,none,not possible,session default (INTERFACE.md rule 11); only the row master_own
+src/psha9/interface/build.py,70,Slab2 rows read half a degree beyond the end lines before the cut,0.5 degree,none,not possible,helper; the surface is cut at the end lines
+src/psha9/interface/build.py,105,share of the budget surface below a depth: Slab2 nodes weighted cos(lat) / cos(dip),-,"D-IF-02, D-IF-13",yes,decision text (map area / cos dip); row budget_10km only
+src/psha9/interface/build.py,128,Antarctic rule: the weighted count of the class rounded to an event,1.03 -> 1,D-IF-10,yes,decision text ('the one Mw >= 6 since 1964')
+src/psha9/interface/build.py,129,Antarctic rule: Poisson mean with P(N <= n) = tail,4.744,D-IF-10,yes,reproduced: P(N <= 1) = 0.0495 at 0.072
+src/psha9/interface/build.py,153,Antarctic list: tapered line on its budget; the row `cut` takes the truncated line scaled to the budget (construction A),-,D-IF-10,yes,decision text; the truncated form is in INTERFACE.md only
+src/psha9/interface/build.py,163,"equal weights of the rate models; (a, b) weights under the seismic model",0.5 / 0.5,"D-IF-01, D-LT-04",yes,decision text
+src/psha9/interface/build.py,168,the 29 tornado rows built from model.yaml,29 rows,D-IF-16,yes,row ids of tornado.json equal the list of D-IF-16
+src/psha9/interface/build.py,205,magnitude whose median rupture area fills a source: search range,5 to 11,none,not possible,numerical bracket; check table only
+src/psha9/interface/build.py,213,magnitudes of the rates table,"5, 5.5, 7, 8, 8.5, 9",none,not possible,reporting only
+src/psha9/interface/build.py,271,record check: Mw >= 7.5 and >= 8.5 against the list,"7.5, 8.5","D-IF-13, D-STA-03",yes,"decision text; typed in the code, not in the config"
+src/psha9/interface/build.py,291,tolerance of the weight sums of the tree,1e-9,none,not possible,check threshold
+src/psha9/interface/build.py,308,equal weights of the scaling relations in the sourceModel level,0.5 / 0.5,D-IF-05,yes,decision text
+src/psha9/interface/build.py,367,tolerance of the moment check,0.1 %,none,not possible,check threshold; the lists agree within 7.6e-5
+src/psha9/interface/build.py,40,integration distance written to the manifests and the parse job,600 km,D-HAZ-02; config/hazard.yaml families.interface.distance,yes,decision text; was typed in the code before this review
+src/psha9/interface/mfd.py,24,Mmax of the fit tables is the centre of the top bin; the fit ends at its upper edge,+ 0.05,D-STA-11,yes,the lists give the N of STATS within 0.13 %
+src/psha9/interface/mfd.py,38,sigma of the characteristic Gaussian (config/stats.yaml geodetic.mw_area.sigma),0.286,strasser_etal_2010 p. 944 Table 1,yes,"page read: Mw = 4.441 + 0.846 log10 A, sigma 0.286"
+src/psha9/interface/mfd.py,44,end of a moment-constrained list: the larger of Mmax and the last bin of the Gaussian,-,none,not possible,"STATS_06 construction, in INTERFACE.md, no decision id; on the margin the list ends at Mmax 9.7"
+src/psha9/interface/mfd.py,51,"where the line alone holds the budget the corner is solved below the cap, no Gaussian: search range",cap - 1.5 to cap,D-IF-13,yes,"'ours, without a reference' in D-IF-13; not reached on the margin (the line holds 0.711 of the budget)"
+src/psha9/interface/mfd.py,52,rate of the Gaussian = budget left over / moment of the unit Gaussian,-,"D-IF-01, D-IF-13",yes,"'ours, without a reference' in D-IF-13; the list's moment equals the budget (moment_check.csv)"
+src/psha9/interface/mfd.py,59,"Gaussian on the bins: the density at the bin centres, normalised to 1",-,none,not possible,as STATS geodetic.gauss; bin integrals would differ slightly
+src/psha9/interface/mfd.py,77,record check: bins above 7.0 that the counts do not hold take the years of the highest step,7.0,none,not possible,as STATS geodetic.record; check table only
+src/psha9/interface/mfd.py,86,moment of a magnitude: log10 M0 [N m] = 1.5 Mw + 9.05 (typed in stats/gr.py),9.05,"hanks_1979 p. 2348 (abstract), eq. 7",yes,"page read: M = 2/3 log M0 - 10.7 (dyn cm), so 1.5 Mw + 16.05 dyn cm = 9.05 N m; the copy typed in interface/build.py was removed"
+src/psha9/interface/geom.py,13,Earth radius,6371 km,none,not possible,standard mean radius
+src/psha9/interface/geom.py,63,top node at the western edge of DATA; the other edges evenly spaced in depth to the bottom or the deepest slab of the row,-,"D-DAT-02, D-CLS-08; spacing none",yes,decision text for the top and the bottom; even spacing inherited
+src/psha9/interface/geom.py,81,"pieces cut at lines, crossing nodes interpolated along each edge",-,D-IF-03 (master_own),yes,pieces tile the margin within 1e-4 (test)
+src/psha9/interface/geom.py,109,"surface area: two triangles per cell, each edge resampled to 200 nodes",200,none,not possible,numerical resolution
+src/psha9/interface/geom.py,125,"Antarctic edges read sorted by latitude, which takes out the folds of the deeper edges",114 266 km2 against 116 012,none,not possible,"session default (INTERFACE.md rule 13, flag 3); under the rule only the stated coupling moves"
+src/psha9/interface/nrml.py,20,"precision of the rates, coordinates, depths and weights in the files",8 digits; 1e-5 degree; 1 m; 1e-12,none,not possible,format; OpenQuake reads the rates back within 4e-9
+src/psha9/interface/oqcheck.py,18,"parse-check job: seed, Vs30 800, z1.0 40, z2.5 0.6, PGA levels, truncation 3, 50 yr, 10 %",-,none,not possible,the job is only read for its sources; Vs30 800 is Pablo's default
+src/psha9/interface/oqcheck.py,75,read-back check at N(>= 5) and N(>= 8),7.95,none,not possible,check only
+src/psha9/interface/figs.py,22,"check figures: colours, sizes, axis limits, jitter seed",-,none,not possible,figures only; not listed one by one
+config/inslab.yaml,16,bin width and first bin centre of the in-slab lists,"0.1, 5.0","D-STA-11, D-HAZ-03",yes,decision text
+config/inslab.yaml,22,"the tapered in-slab list ends this far above Mmax, the tail in its last bin",0.2,none,not possible,UNSOURCED: 0.4 to 4.9 % of N(>= 7) and 5 to 6 % of the moment sit above Mmax; D-STA-11 says only 'the tail lumped in the last bin'; the interface lists end at Mmax; inherited from psha_chile8 (INSLAB.md rule 8)
+config/inslab.yaml,24,Mmax pad of the reference,0.2,D-STA-10,yes,decision text
+config/inslab.yaml,28,"controlling magnitude of the (a, b) percentiles","8.8, at most Mmax - 0.3","D-IF-07, D-IS-09",yes,"decision text; for the in-slab it is Mmax - 0.3 (7.6, 7.9, 7.1)"
+config/inslab.yaml,33,declustering of the row rates_declustered,nearest neighbour,"D-STA-13, D-IS-05",yes,decision text
+config/inslab.yaml,38,pattern options; nearest neighbour the reference,"nn, gk, gk_gruenthal, gk_uhrhammer",D-STA-13,yes,decision text
+config/inslab.yaml,40,pattern events from this magnitude,5.0,"D-IF-12 (one floor, Mw 5.0)",yes,decision text; INSLAB.md
+config/inslab.yaml,44,kernel exponent,2.0,"D-IS-01 (Pablo, 5 Dec); form helmstetter_2007 preprint p. 4 eq. 1",yes,"page read: K = C(d) / (r2 + d2)^1.5; the exponent 2.0 is ours by the information gain (D-IS-01), not the paper's 1.5"
+config/inslab.yaml,44,kernel floor,2.5 km,"D-IS-01; helmstetter_2006 p. 91, werner_2011 p. 1631",yes,"pages read: both impose 0.5 km for the location accuracy; 2.5 km is half our epicentral error of 5 km, a catalogue number of Report IS_05, not recomputed"
+config/inslab.yaml,44,cells farther than this from an event get nothing,500 km,none,not possible,UNSOURCED for the in-slab: stated in INSLAB.md without an id; D-CR-03 has it for the crustal kernel; inherited
+config/inslab.yaml,48,"S-test calibration of n: split year, candidates, n_min, min_test",2010; 1-100; 5; 20,none,not possible,"dropped method (TRIED_AND_DROPPED 65), still scored and written; the model takes n_fixed"
+config/inslab.yaml,48,kernel n,7,"D-IS-01 (Pablo, 5 Dec)",yes,decision text
+config/inslab.yaml,50,Jujuy nest region of the pattern,"66.9 W, 24.0 S, 0.8 degree",D-CLS-07; config/catalog.yaml classify.inslab.nest,yes,equal to the catalogue's sub-class rule; the same three numbers are typed in two config files
+config/inslab.yaml,55,the depth model takes the kernel n of the pooled events,family (7),"D-IS-04, D-IS-01",yes,decision text
+config/inslab.yaml,60,aspect ratio of the in-slab ruptures,1,D-IS-10,yes,decision text
+config/inslab.yaml,62,a cell carries the shallow planes where its slab top is at most this deep,50 km,"D-IS-07, D-CLS-07",yes,"decision text; INSLAB.md flag 2 (per cell, not per sub-class)"
+config/inslab.yaml,65,a cell is dropped below this share of the branch total,1e-8,D-IS-06,yes,decision text; no cell dropped
+config/inslab.yaml,66,unless within 50 km of an Mw >= 7 event of in-slab weight >= 0.5,"50 km, 7.0, 0.5",D-IS-06,yes,decision text
+config/inslab.yaml,70,runs of the catalogue rows,"stats-14 / cat-29, stats-15 / cat-30",D-LT-09,yes,decision text
+config/inslab.yaml,79,path of pituPLOTS for the check figures,/data/PyCharmProjects/pituPLOTS/src,none,not possible,an absolute path outside the repository: the check figures do not run on another machine
+config/model.yaml,41,reference path of the in-slab,"full, ML, sequences, nn, tapered, pad 0.2, three slices, zone, Strasser, no crop","D-IS-01 to D-IS-10, D-LT-06",yes,decision text
+config/model.yaml,46,"weights of the (a, b) percentiles",0.185 / 0.63 / 0.185,D-LT-08; keefer_bodily_1983 p. 598 eq. 15,yes,page read
+config/model.yaml,58,tornado: lower zone limit as a share of the slab thickness,0.65,D-IS-05,yes,decision text; the decision gives no reference for 0.65
+config/model.yaml,59,"scaling: StrasserIntraslab in the tree, AllenHayesIntraslab a row",-,D-IS-10,yes,names resolve in OpenQuake 3.26.2; coefficients are the library's
+config/model.yaml,62,tornado: hypocentres from 50 km down,50 km,D-IS-13; bravo_2026 p. 38,yes,page read: the CSN's in-slab zones run from 50 to 160 km between 15 and 38 S; the row takes the 50 km only
+src/psha9/inslab/common.py,44,end of the catalogue: one day after its last event,+ 1 / 366 yr,none,not possible,inherited from psha_chile8
+src/psha9/inslab/common.py,50,sub-class weight: in-slab class weight inside the in-slab area,-,D-IS-11,yes,decision text
+src/psha9/inslab/common.py,59,completeness of the pattern: the margin table with the historical steps,-,D-IS-03,yes,decision text
+src/psha9/inslab/common.py,73,"nest cells: within the radius, longitudes scaled by cos(lat)",0.8 degree,D-IS-02,yes,215 cells
+src/psha9/inslab/common.py,114,"(a, b) at a percentile of log N at the controlling magnitude, from the covariance of (a, b)",-,"D-IF-07, D-IS-09",no,"MISMATCH, small: the same rule as stats/run.py pairs, but computed from the covariance as rounded in fits.csv (5 decimals); on the interface row it gives a within 0.0015 and b within 0.00005 of the STATS columns"
+src/psha9/inslab/common.py,127,list end: Mmax (cut) or Mmax + taper_end (tapered),-,D-STA-11; taper_end none,no,see taper_end
+src/psha9/inslab/common.py,130,the tail of the line goes into the last bin,-,D-STA-11,yes,decision text; the list holds the fit's rate (test)
+src/psha9/inslab/common.py,136,nodal planes and weights from STATS,-,D-IS-07,yes,none typed here
+src/psha9/inslab/smooth.py,11,Earth radius,6371 km,none,not possible,standard mean radius
+src/psha9/inslab/smooth.py,33,"bandwidth: distance to the n-th nearest other event, at least the floor",-,D-IS-01; helmstetter_2007 preprint p. 4,yes,page read
+src/psha9/inslab/smooth.py,59,kernel 1 / (r2 + h2)^power within dmax,-,helmstetter_2007 preprint p. 4 eq. 1; D-IS-01,yes,page read (exponent 1.5 there)
+src/psha9/inslab/smooth.py,61,each event's kernel normalised to its weight over the cells of its domain,-,D-IS-02,yes,"decision text; the paper normalises over an infinite area, here the weight stays inside the in-slab cells"
+src/psha9/inslab/smooth.py,74,S-test log-likelihood of the calibration,1e-300 guard,none,not possible,"dropped method, scored only"
+src/psha9/inslab/build.py,49,an event is complete if it is after the completeness year of its bin,-,D-IS-03,yes,decision text
+src/psha9/inslab/build.py,64,pattern weight as a rate: w / (t_end - T_c(m)),-,D-IS-03,yes,decision text
+src/psha9/inslab/build.py,91,"kernel n: the fixed n, else the calibrated one",7,D-IS-01,yes,the else branch is the dropped method
+src/psha9/inslab/build.py,108,"each pattern sums to 1 over its domain, then scaled to its own fit",-,D-IS-02,yes,decision text
+src/psha9/inslab/build.py,120,"depth model: STATS's events and grid, the pattern kernel (n 7, power 2, floor 2.5 km)",-,"D-IS-04, D-IS-01",yes,decision text; done by overwriting the settings of the STATS module in memory
+src/psha9/inslab/build.py,144,"hypocentre weights rounded to 0.001, the last taking the remainder",0.001,none,not possible,format; every weight sums to 1 in the read-back
+src/psha9/inslab/build.py,147,"lower zone limit: the STATS fraction, or top + 0.65 thickness (row)",0.4387; 0.65,"D-IS-04, D-IS-05",yes,decision text
+src/psha9/inslab/build.py,150,"crop row: weights of hypocentres above 50 km set to 0, the rates times the weight left",50 km,D-IS-13,yes,decision text; test
+src/psha9/inslab/build.py,180,guard events,"Mw >= 7, weight >= 0.5",D-IS-06,yes,decision text
+src/psha9/inslab/build.py,199,the nest is never dropped,0,D-IS-06,yes,decision text ('the nest separate')
+src/psha9/inslab/build.py,192,planes per cell by its slab top,50 km,D-IS-07,yes,INSLAB.md flag 2
+src/psha9/inslab/build.py,216,"precision of rates, coordinates, depths, probabilities",6 digits; 0.001 degree; 10 m; 0.001,none,not possible,format; read back within 3e-7
+src/psha9/inslab/build.py,233,equal weights inside a set unless given,-,D-LT-04,yes,decision text
+src/psha9/inslab/build.py,302,rates per year in tree.json,1 yr,none,not possible,label of the manifest
+src/psha9/inslab/oqcheck.py,22,"read-back converter: mesh 5 km, bins 0.1; checks at N(>= 5.5), N(>= 7)",-,none,not possible,check only
+src/psha9/inslab/figs.py,31,"check figures: sections, strip widths, extents, colours",-,none,not possible,figures only; not listed one by one

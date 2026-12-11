@@ -4,6 +4,7 @@ Usage: python -m psha9.data_processing.build [out_dir]
 """
 import datetime
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -110,10 +111,9 @@ def main(out=None):
         a = clean(gpd.read_file(f[f"{k}_area"]).union_all().intersection(east))
         areas[k] = a
         gpd.GeoDataFrame([{"area": k, "geometry": a}], crs=CRS).to_file(out / f"{k}_area.geojson", driver="GeoJSON")
-    if f["crustal_classes"].exists():
-        c = gpd.read_file(f["crustal_classes"])
-        c["geometry"] = c.geometry.intersection(areas["crustal"]).apply(clean)
-        c.to_file(out / "crustal_classes.geojson", driver="GeoJSON")
+    c = gpd.read_file(f["crustal_classes"])
+    c["geometry"] = c.geometry.intersection(areas["crustal"]).apply(clean)
+    c.to_file(out / "crustal_classes.geojson", driver="GeoJSON")
 
     # interface footprints and segment limits: frozen as data (Pablo, 19 Nov), copied
     ic = cfg["interface"]
@@ -143,8 +143,9 @@ def main(out=None):
         raise SystemExit(f"{f['site_grid'].name}: vs30 is not {v} everywhere")
     s[["lon", "lat"]].round(5).assign(vs30=v).to_csv(out / "sites_grid.csv", index=False)
 
-    run = {"date": datetime.date.today().isoformat(), "reads": {k: str(v.relative_to(ROOT)) for k, v in f.items()
-                                                                if v.exists() and k != "slab_top"}, "settings": cfg}
+    code = subprocess.run(["git", "describe", "--always", "--dirty"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+    run = {"date": datetime.date.today().isoformat(), "code": code,
+           "reads": {k: str(v.relative_to(ROOT)) for k, v in f.items() if k != "slab_top"}, "settings": cfg}
     (out / "run.yaml").write_text(yaml.safe_dump(run, sort_keys=False, allow_unicode=True))
     return out
 

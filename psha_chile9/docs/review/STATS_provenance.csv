@@ -1,0 +1,138 @@
+file,line,what it is,value,source,checked,note
+config/stats.yaml,12,"magnitude grid: bin width, lowest magnitude read, top","0.1, 3.5, 9.7","D-MAG-08 (0.1), D-MAG-01 (3.5); 9.7 the largest Mmax (D-STA-10)",yes,decision read; 9.7 is the margin's Mmax 9.5 + 0.2
+config/stats.yaml,16,declustering from Mw,4.5,D-STA-13,yes,decision read
+config/stats.yaml,18,foreshock window as a share of the aftershock window,1.0,none,not possible,methods/STATS.md rule 9 states it; gardner_knopoff_1974 has no PDF; vanstiphout_2012 gives no foreshock rule on pp. 9-10
+config/stats.yaml,25,nearest neighbour: fractal dimension; threshold fitted on events since,1.6; 1964,zaliapin_benzion_2013 (1.6); D-STA-13 (1964),not possible,no PDF in refs/
+config/stats.yaml,27,clusters drawn whole by the bootstrap,nn,D-STA-08,yes,decision read
+config/stats.yaml,31,instrumental steps measured from,1964,"D-STA-02, D-STA-03",yes,decision read
+config/stats.yaml,33,"Mc(t): events per window, step, bootstraps","250, 50, 30",D-STA-02 (250); step and bootstraps methods/STATS.md rule 2,yes,decision read; 50 and 30 have no reference
+config/stats.yaml,34,"b-stability: span of the mean b, fewest events","0.5, 50",woessner_wiemer_2005 (span 0.5); 50: none,not possible,no PDF in refs/; Cao and Gao 2002 not in REFERENCES
+config/stats.yaml,35,"Kolmogorov-Smirnov: p, simulations, sample cap, fewest events","0.1, 200, 3000, 50","Clauset et al. 2009 (p 0.1), named in the code; the rest none",not possible,Clauset et al. 2009 is not in REFERENCES
+config/stats.yaml,37,historical steps of the fits,"7.0 from 1905, 7.5 from 1830, 8.5 from 1550",D-STA-03,yes,decision read
+config/stats.yaml,39,"automatic historical rule: first year, block, least reach before 1964, bands","1500, 5 yr, 10 yr, 5.0-8.0 by 0.5",D-STA-03; methods/STATS.md,yes,"decision read; our own rule, a check only"
+config/stats.yaml,41,bands of the two published checks,6.0-8.5 by 0.5,methods/STATS.md,no,check only
+config/stats.yaml,42,Hakimhashemi-Gruenthal: confidence of the F-test; intervals not tested,0.8; 10,"hakimhashemi_2012 pp. 2533, 2539 (0.8); p. 2533 (10)",yes,0.8 seen on both pages. 10: the paper says variances rise with fewer than 10 interevent times and that the minimum 'cannot be a rule'; the cut at 10 is our reading
+config/stats.yaml,43,"Albarello: elementary interval, first year","10 yr, 1500",none,no,our settings; check only
+config/stats.yaml,46,"Mc maps: radius, fewest events, node step, windows","250 km, 100, 1 deg, seven windows",none,no,"check figure only (mc_nodes.csv); 'as Wiemer and Wyss 2000' in the code, not in REFERENCES"
+config/stats.yaml,53,"report table of magnitude errors: b, Mw from, periods","0.95, 5.0, seven periods",none,no,sigma_kinds.csv only; no fit reads it
+config/stats.yaml,59,fit floor,5.0,D-STA-04,yes,decision read
+config/stats.yaml,60,two shapes,"taper, trunc",D-STA-09,yes,decision read
+config/stats.yaml,61,resamples of whole sequences,2000,D-STA-08,yes,decision read
+config/stats.yaml,63,resamples of the fits against the floor,300,none,no,"check figure only; was typed in run.py, moved to the config in this review"
+config/stats.yaml,64,seed of the bootstrap,1,none,no,numerical
+config/stats.yaml,66,Mmax = largest weight-1 event + pad,0.2,D-STA-10,yes,decision read
+config/stats.yaml,68,the arc's pad,0.0,D-CR-06,yes,decision read
+config/stats.yaml,69,class weight of the event that sets Mmax,1.0,D-STA-10,yes,decision read
+config/stats.yaml,71,magnitudes of the large-event check,"7.0, 8.0",D-STA-16; methods/STATS.md,yes,decision read
+config/stats.yaml,72,"b-positive check: from year, floor, least difference, resamples","1976, 5.0, 0.2, 1000",vanderelst_2021 (method); values none,not possible,no PDF in refs/; a check of b only
+config/stats.yaml,74,floors of the b-against-floor check,4.5-6.0,D-MAG-12 (4.7-5.8); Q-50,no,check figure only
+config/stats.yaml,76,"(a, b) branches: percentiles, control magnitude, distance below Mmax","5 / 95, 8.8, 0.3",D-IF-07,yes,decision read; the weights 0.185 / 0.63 / 0.185 (config/model.yaml) seen in keefer_bodily_1983 p. 597 eq. 6
+config/stats.yaml,85,segment footprints to the slab depth,60 km,D-DAT-01,yes,decision read
+config/stats.yaml,90,master unit limits; scaling relation of the filling magnitude,"37, 29.9, 25.5, 23.3, 19.1 S; StrasserInterface",D-IF-03; methods/STATS.md rule 18,yes,"decision read. OpenQuake's relation is log10 A = -3.476 + 0.952 Mw, seen in strasser_etal_2010 p. 944 Table 1; rule H uses the other regression of the same table (Mw on A), so the two 'filling' magnitudes differ (margin 9.29 against 9.67)"
+config/stats.yaml,92,in-slab fits from,1964,D-STA-05,yes,decision read
+config/stats.yaml,97,"crustal tables: from 1976, plus 7.5 from 1905",1976; 7.5 from 1905,D-STA-05,yes,decision read
+config/stats.yaml,100,own b with at least this many complete events,30,D-STA-12; danciu_2021 p. 47,yes,seen on PDF p. 47: 'more than 30 complete events'; the code takes 30 or more
+config/stats.yaml,104,regional unit: the arc south of,38.0 S,"D-CR-13, D-STA-06",yes,decision read
+config/stats.yaml,113,great mainshocks listed from Mw,7.5,none,no,report table only
+config/stats.yaml,117,Mmax pads of the tornado rows,"0.0, 0.2, 0.4",D-STA-10,yes,decision read
+config/stats.yaml,124,mechanisms from Mw,4.5,D-MAG-01,yes,decision read
+config/stats.yaml,126,plunge limits of the mechanism types,"T > 50, B > 60, P > 60",D-CR-05; frohlich_1992 p. 195,yes,"seen in the text of p. 195 (B or P within 30 deg of vertical, T within 40 deg); the caption of Fig. 4 on the same page swaps T and P"
+config/stats.yaml,127,oblique mechanisms go to the type of their largest plunge,false,Pablo 20 Nov (item a); TRIED_AND_DROPPED #44,no,option kept: figures/stats/npd_arc.py and trials/stats03 read it
+config/stats.yaml,128,types kept: share at least; at most,0.10; 2,"D-CR-05, D-IS-07",yes,decision read
+config/stats.yaml,132,fewer weighted mechanisms: the fault system's plane,15,D-CR-05,yes,decision read
+config/stats.yaml,137,the arc split for its mechanisms,19.1 S,D-CR-05,yes,decision read
+config/stats.yaml,139,fault plane of the backarc if it had too few mechanisms,10 / 40 / 90,none,no,never used (the backarc has its own mechanisms); no decision or reference names it
+config/stats.yaml,140,plane of Patagonia,110 / 90 / 0,D-CR-05,yes,decision read
+config/stats.yaml,145,"picked planes, in-slab","0/65/-100, 355/35/80; 350/65/-90, 330/80/-130; 350/65/-100",D-IS-07,yes,"decision read, all five equal"
+config/stats.yaml,149,"picked planes, forearc","150/55/-90, 350/35/85",D-CR-05,yes,decision read
+config/stats.yaml,151,"picked planes, arc south","10/90/180, 30/60/-125; reverse 0/55/75",D-CR-05,yes,decision read; the reverse plane is not in D-CR-05 and is not used (reverse is not one of the arc's two types)
+config/stats.yaml,153,"picked planes, arc north","320/45/-75, 120/80/-15",D-CR-05,yes,decision read
+config/stats.yaml,155,"picked planes, backarc","10/55/95, 135/75/-10",D-CR-05,yes,decision read
+config/stats.yaml,157,crustal cell size,0.1 deg,"D-IS-11, D-CR-04 (the grid of DATA)",yes,decision read
+config/stats.yaml,162,depth model: events from,1990,D-IS-04 (methods/STATS.md rule 11),yes,decision and rule read; no reference
+config/stats.yaml,168,depth sources left out; local sources left out east of the border,"isc, csn, csn_isc, comcat; potin, csn",methods/STATS.md rule 11 (D-IS-04b),no,"inherited, no reference"
+config/stats.yaml,170,"Riedel-Hornig set: Ml, depth error, matching time and distance","2.5, 5 km, 10 s, 50 km",none,no,"testing only (depth_cells_rh.csv), D-IS-04"
+config/stats.yaml,172,"kernel of the depth model: neighbour, power, floor, reach","25, 1.5, 5 km, 500 km","D-IS-04 (25); helmstetter_2007 eq. 2 (1.5); D-CR-03 (5 km, 500 km)",yes,power 1.5 seen on PDF p. 4 of helmstetter_etal_2007.pdf; IS applies its own kernel to the model (D-IS-01)
+config/stats.yaml,174,zone bottom at this share of the in-slab weight,95 %,D-IS-04,yes,decision read
+config/stats.yaml,175,slice hypocentre at the slice middle below this many events; kept inside the slice by,5; 0.5 km,none,no,no decision or reference
+config/stats.yaml,186,rigidity,30 GPa,D-IF-02,no,the decision and the method notes give no reference; pagani_etal_2021 p. 230 uses 32 GPa
+config/stats.yaml,187,convergence rate,6.6 cm/yr,D-IF-02,no,the decision and the method notes give no reference
+config/stats.yaml,188,coupling,"0.7, 0.8, 0.9",D-IF-02,yes,decision read
+config/stats.yaml,189,bottoms of the budget's surface; reference,"50, 60 km; 50","D-IF-02, D-CLS-08",yes,decision read
+config/stats.yaml,192,area of the budget: map area / cos(Slab2 dip),surface,D-IF-02,yes,decision read
+config/stats.yaml,195,end of the lists of construction B,10.5,none,no,construction B is a dropped method kept for the record (TRIED_AND_DROPPED #46)
+config/stats.yaml,198,median magnitude of an area and its scatter; cut of the Gaussian,"4.441, 0.846, 0.286; 2 sigma",D-IF-01; strasser_etal_2010 p. 944 Table 1; cut: D-IF-01 ('oq-mbtk get_dt_gaussian' in the config),yes,"a, b, sigma seen in Table 1 (interface, Mw on log10 A, N 85). The cut is not in pagani_etal_2021 p. 230 (a 'double-truncated Gaussian', no numbers); oq-mbtk is not in the environment: not possible"
+config/stats.yaml,202,"Antarctic rows: coupling of the rows, rate, Mmax, b from","0.5, 1.82 cm/yr, 8.5, seg1",D-IF-10; methods/STATS.md rule 16,yes,decision read. The 1.82 cm/yr follows from the poles below
+config/stats.yaml,202,"PB2002 poles of AN and SA (lat, lon, deg/Myr)","AN 64.315, 83.984, 0.8695; SA 54.999, 85.752, 0.6365",bird_2002 p. 6 Table 1,yes,"MISMATCH: Table 1 gives the longitudes in deg E as -83.984 and -85.752. With the table's signs the AN-SA pole is 86.4 N, 40.7 W and the trench-normal rate on the plane's trench 1.97 cm/yr, not 1.80"
+config/stats.yaml,203,events of the Antarctic class counted,"Mw 5 and 6, since 1964",D-IF-10,yes,decision read
+config/stats.yaml,212,window of the negative-binomial dispersion,2 yr,D-STA-08,yes,decision read
+config/stats_hg.yaml,8,historical steps of the row hg,"7.0 from 1904, 7.5 from 1834, 8.0 from 1730",Pablo 3 Dec (in the file); D-IF-16,yes,decision read. 1904 and 1834 are the run's own H&G check; 1730 is not: the check gives 1570 for Mw >= 8.0 in stats-09 to stats-16; 1731 appears in trials/stats_a_e/e_hg.csv for Mw >= 8.1 to 8.3
+src/psha9/stats/decluster.py,24,"Earth radius, km",6371,none,no,plain constant
+src/psha9/stats/decluster.py,32,"Gruenthal window, distance",exp(1.77 + sqrt(0.037 + 1.02 M)),vanstiphout_2012 p. 10 eq. 2,yes,"MISMATCH with the print: the PDF prints (0.037 + 1.02 M)^2, not a square root. The code equals openquake.hmtk GruenthalWindow (3.26.2), opened and compared"
+src/psha9/stats/decluster.py,33,"Gruenthal window, days","10^(2.8 + 0.024 M) for M >= 6.5, else |exp(-3.95 + sqrt(0.62 + 17.32 M))|",vanstiphout_2012 p. 10 eq. 2,yes,MISMATCH with the print: the PDF prints the two cases the other way round (exp form for M >= 6.5) and a square. The code equals openquake.hmtk GruenthalWindow
+src/psha9/stats/decluster.py,35,"Uhrhammer window, km and days","exp(-1.024 + 0.804 M), exp(-2.87 + 1.235 M)",vanstiphout_2012 p. 10 eq. 3,yes,seen; uhrhammer_1986 itself has no PDF
+src/psha9/stats/decluster.py,36,"Gardner-Knopoff window, km and days","10^(0.1238 M + 0.983); 10^(0.032 M + 2.7389) for M >= 6.5, else 10^(0.5409 M - 0.547)",vanstiphout_2012 p. 9 eq. 1,yes,seen; gardner_knopoff_1974 itself has no PDF
+src/psha9/stats/decluster.py,50,days per year,365.25,none,no,plain constant
+src/psha9/stats/decluster.py,68,nearest-neighbour proximity eta = dt r^df 10^(-b m); distance at least 1 km,1.0 km,zaliapin_benzion_2013 (eta); 1 km: none,not possible,no PDF in refs/; the 1 km floor has no source
+src/psha9/stats/decluster.py,79,"threshold of log10 eta: two-Gaussian mixture, equal posterior","2 components, random_state 0, n_init 3, 2000 points",zaliapin_benzion_2013 (two modes); the rest none,not possible,no PDF in refs/; numerical settings
+src/psha9/stats/decluster.py,96,the largest event of a cluster is kept (first on ties),rule,methods/STATS.md rule 9 (D-STA-13b),no,no reference
+src/psha9/stats/decluster.py,107,an event belongs to the family of its largest class weight,rule,methods/STATS.md rule 9 (D-STA-13b),no,no reference
+src/psha9/stats/depth.py,20,"Earth radius, km",6371,none,no,plain constant
+src/psha9/stats/depth.py,40,eastern border of Chile sampled every,"0.05 deg, 56-17 S, 80-60 W",none,no,"typed in the code, not in the config"
+src/psha9/stats/depth.py,53,km per degree,111.195,none,no,plain constant (6371 pi / 180)
+src/psha9/stats/depth.py,81,in-slab weight of Riedel-Hornig events by the catalogue's depth rule,settings of config/catalog.yaml,D-CLS-03,no,REV_CAT's rule; reaches only the testing set
+src/psha9/stats/depth.py,138,days per year,365.2425,none,no,plain constant (decluster.py uses 365.25)
+src/psha9/stats/depth.py,233,slice shares with one event added to each slice,+1 per slice,none,no,"Laplace smoothing, in the docstring only; not in the method note"
+src/psha9/stats/depth.py,249,one-layer depth at the median,50 %,D-IS-05,yes,decision read
+src/psha9/stats/geodetic.py,87,budget,chi mu A v,D-IF-02,yes,decision read
+src/psha9/stats/geodetic.py,95,construction H: cap the larger of the area magnitude and the fitted corner; the rest in a Gaussian,rule,"D-IF-01, D-IF-13",yes,"decision read; D-IF-13 states that the cap at the fitted corner is ours, without a reference"
+src/psha9/stats/geodetic.py,108,"constructions A, B, C: search ranges",corner - 1 to list end + 3; b 0.3-1.8,none,no,dropped methods kept for the record (TRIED_AND_DROPPED #46); numerical
+src/psha9/stats/geodetic.py,193,"Earth radius, km",6371,none,no,plain constant
+src/psha9/stats/geodetic.py,210,"plate rate from the two poles along the trench, and its trench-normal part",method,config key geodetic.antarctic.poles,no,"plain arithmetic on the poles, which are the mismatch above. Written to the run for the record (v_pb2002, vn_pb2002); the budget uses the typed 0.0182"
+src/psha9/stats/geodetic.py,259,record check: bins above the table counted from the first year of the table,"above Mw 7.0; Mw 7.5, 8.5, 9.0",D-STA-03 (the years); the magnitudes none,no,report columns
+src/psha9/stats/geodetic.py,279,"likelihood-ratio test of a construction, divided by a cluster factor",method,none,no,"record columns of fits_geodetic.csv (LR, p_poisson, p_cluster); no decision or reference"
+src/psha9/stats/geodetic.py,298,coupling of the figures and of the fits kept for them,0.8,D-IF-02,yes,"decision read; typed in the code (five places), not read from the config"
+src/psha9/stats/gr.py,50,count of an event with magnitude error,exp(-beta^2 sigma^2 / 2),"D-MAG-09; epri_2012 p. 3-13 eqs 3.3.1-1, 3.3.1-2 (PDF p. 187)",yes,"seen. The equation is for observed magnitudes; for magnitudes that are regression estimates the report uses the opposite sign (eq. 3.3.1-11, PDF p. 190)"
+src/psha9/stats/gr.py,78,"Weichert likelihood, Newton iteration","start 2.0, 60 steps, step <= 1, beta 0.05-12, tolerance 1e-9",weichert_1980 (method); settings none,not possible,no PDF in refs/; numerical settings
+src/psha9/stats/gr.py,94,"Mw to moment, N m",10^(1.5 Mw + 9.05),"D-MAG-02; hanks_1979 p. 2348 (abstract), p. 2349 eq. 7",yes,"seen: M = 2/3 log M0 - 10.7 with M0 in dyn cm, so 16.05 in dyn cm, 9.05 in N m"
+src/psha9/stats/gr.py,102,corner of the tapered line from Mmax and b,M0c = M0x (beta / Gamma(2 - beta))^(1 / (1 - beta)),D-STA-10; kagan_2002_b p. 733 eq. 12,yes,seen
+src/psha9/stats/gr.py,111,truncated line (survivor function),eq. 9,D-STA-09; kagan_2002 p. 523 eq. 9,yes,seen
+src/psha9/stats/gr.py,114,tapered Gutenberg-Richter line,eq. 11,D-STA-09; kagan_2002 p. 523 eq. 11,yes,seen
+src/psha9/stats/gr.py,155,bounds of b in the likelihood of a shape,"0.2-3.0, tolerance 1e-6",none,no,numerical; a fit at a bound would be silent (no fit of stats-13 is near one)
+src/psha9/stats/gr.py,216,iterations of the magnitude-error weight with the fit's own b,6,none,no,numerical
+src/psha9/stats/gr.py,223,bootstrap only with more than two events,2,none,no,numerical
+src/psha9/stats/gr.py,229,bootstrap: each cluster drawn a Poisson(1) number of times,Poisson(1),D-STA-08 (whole sequences); the Poisson form none,no,a standard approximation of drawing with replacement; no reference given
+src/psha9/stats/gr.py,261,dispersion of a count when clusters are independent,"sum c^2 / sum c, at least 1",D-STA-08 ('cluster dispersion'),no,"a derivation (compound Poisson), no reference"
+src/psha9/stats/gr.py,264,band of the large-event check,"5-95 %, negative binomial",methods/STATS.md 'the large-event check',no,no decision id
+src/psha9/stats/gr.py,278,tolerance of the large-event check for weighted counts,half an event,methods/STATS.md; D-CR-16 names it,no,no reference; TRIED_AND_DROPPED #39 has the other bands tried
+src/psha9/stats/gr.py,291,b of binned magnitudes,ln(1 + dm / (mean - mc)) / (dm ln 10),"Tinti and Mulargia 1987, named in the code",not possible,not in REFERENCES (tinti_1985.pdf is another paper)
+src/psha9/stats/gr.py,303,Kijko-Smit b over the periods of a table,N / sum(n_i / b_i),kijko_smit_2012,not possible,no PDF in refs/; a check of b only
+src/psha9/stats/gr.py,311,b-positive from positive differences,estimator,vanderelst_2021,not possible,no PDF in refs/; a check of b only
+src/psha9/stats/mech.py,24,normal and slip vectors of a nodal plane,Aki and Richards convention,none,not possible,"named in the code, not in REFERENCES; tests/test_planes.py checks the round trip"
+src/psha9/stats/mech.py,71,centre of the ternary diagram,35.26 deg,frohlich_1992 p. 195,yes,"seen; the projection (Kaverina et al. 1996, named in the code) is not in REFERENCES; figure only"
+src/psha9/stats/mech.py,84,representative mechanism: best double couple of the summed tensor,method,D-CR-05; kostrov_1974,not possible,no PDF in refs/; not read
+src/psha9/stats/mech.py,97,planes rounded; dip at least,5 deg; 5 deg,none,no,rounding of npd_representative.csv; the model's planes are the picked ones
+src/psha9/stats/mech.py,113,type weights rounded,0.01,none,no,rounding
+src/psha9/stats/mech.py,199,Kagan angle between two double couples,method,none,not possible,no reference named (Kagan 1991); a reported number only
+src/psha9/stats/planes.py,45,psha_chile8 comparison: cells matched within,0.07 deg,none,no,comparison table only
+src/psha9/stats/run.py,62,an interface event outside every footprint goes to the nearest,rule,D-DAT-01,yes,decision read
+src/psha9/stats/run.py,73,"a segment cut by a master limit is split by the epicentre, the limit to the south",rule,methods/STATS.md rule 18,no,"session default (STATS_09), no reference"
+src/psha9/stats/run.py,103,"filling magnitude: search range, rake, rounding","5.0-11.0, rake 90, to 0.1",none,no,numerical; StrasserInterface ignores the rake
+src/psha9/stats/run.py,208,weight-1 events of the check figure,0.999,D-STA-15,yes,decision read; the tolerance is numerical
+src/psha9/stats/run.py,242,"(a, b) expected at a percentile of N under the covariance of (a, b)",normal,D-IF-07,yes,decision read; a derivation
+src/psha9/stats/run.py,313,psha_chile8 comparison: 90 % band,1.645,none,no,comparison table only
+src/psha9/stats/run.py,343,end of the catalogue: one day after the last event,1 / 366 yr,none,no,"typed in three places (run.py twice, extend.py); a setting"
+src/psha9/stats/run.py,388,magnitudes of the kept-events table,"5.5, 7.0",none,no,report table only
+src/psha9/stats/table.py,30,Shi-Bolt error of b,2.3 b^2 sqrt(sum (m - mean)^2 / (n (n - 1))),none,not possible,Shi and Bolt 1982 is neither named in the code nor in REFERENCES
+src/psha9/stats/table.py,36,Mc searched up to Mw,7.0,none,no,"search limit, also in mc_ks"
+src/psha9/stats/table.py,76,Mc = the larger of b-stability and KS; seed of the KS simulations,max; seed 5,D-STA-02; seed none,yes,decision read
+src/psha9/stats/table.py,83,bootstrap percentiles of Mc of a window,"16, 84",none,no,methods/STATS.md 'the step rule' (16th percentile); no decision id
+src/psha9/stats/table.py,95,seed of each window's bootstrap,1000 + window start,none,no,numerical
+src/psha9/stats/table.py,106,step rule: complete from the end of the last window whose Mc and 16th percentile are above the magnitude,rule,methods/STATS.md 'the step rule'; D-STA-02 (used as measured),yes,decision read; the rule itself has no reference
+src/psha9/stats/table.py,188,penalty of a step in the automatic rule (BIC),ln(number of cells),methods/STATS.md ('BIC'),no,"our own rule, a check only"
+src/psha9/stats/table.py,208,"H&G: F-test of consecutive sample variances of interevent times, back from the present",eq. 3; two-sided,"hakimhashemi_2012 p. 2531 eq. 3, p. 2532",yes,eq. 3 and the reverse-time rule seen; the paper does not say one- or two-sided: two-sided is ours
+src/psha9/stats/table.py,226,"Albarello: sign test, span weight, normalisation, median","eqs 2, 5, 6, 7","albarello_2001 pp. 1695-1697 eqs 2, 5, 6, 7",yes,seen
+src/psha9/stats/table.py,238,"H&G run per band [M, M + 0.5), later bands never later",bands,"hakimhashemi_2012 p. 2539 Table 1, p. 2537 Fig. 8",yes,DIFFERS: the paper's classes are M +- 0.25; ours start at M. The monotone rule is the paper's
+src/psha9/stats/uncertainty.py,29,5-95 % band of N from a covariance,1.645,D-STA-08; D-IF-07 (5th / 95th),yes,decision read
+src/psha9/stats/uncertainty.py,54,"Poisson covariance of (log10 rate, b)",H^-1 J H^-1,D-STA-08 (3),no,"a derivation, no reference"
+src/psha9/stats/uncertainty.py,83,dispersion of counts in windows: the 1 + a of the negative binomial; widens the rate variance,variance / Poisson variance,D-STA-08; kagan_2010 p. 1317 eq. 32,yes,"seen (sigma_lambda^2 = lambda (a + 1) / N); kagan_jackson_2010.pdf is this paper (Kagan 2010, GJI 180, 1313-1328)"

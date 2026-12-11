@@ -1,5 +1,4 @@
-"""Single-fault sources and their MFDs (D-CR-07 to D-CR-12, D-MF-01 to D-MF-03). Ported from psha_chile8
-model/faults/rates.py, compare.sources and model/crustal/faults.py.
+"""Single-fault sources and their MFDs (D-CR-07 to D-CR-12, D-MF-01 to D-MF-03).
 
 Moment rate psi mu L W s, W = thickness / sin dip, the fault from the surface to the thickness; Mmax Leonard (2014) on
 the fault area (the system area for a joined system) on the 0.1 grid (centres 6.0, 6.1, ...), plus the single-fault
@@ -20,12 +19,9 @@ F = C.FM
 MU, MMIN, DM, NB = F["mu"], F["mmin"], C.DM, F["nbins"]
 SHAPES = tuple(F["shapes"])
 SP = F["shape_pars"]
-# branches of the fault tree: psi x thickness x shape, equal weights (D-CR-12, D-LT-04)
+# branches of the single-fault rows: psi x thickness x shape, equal weights (D-CR-12, D-LT-04)
 BR = [(p, z, k) for p, z, k in product(F["psi"], F["thickness"], SHAPES)]
 W = np.full(len(BR), 1.0 / len(BR))
-# FaultQuake aspect-ratio rows (Pace and Peruzza 2002) and the row of each scaling relation, for the MASCSN budget
-AR = [[3.0939, 1.2501], [-4.4543, 2.1992], [-7.096, 2.9807], [-2.3725, 1.9354]]
-AR_ROW = {"WC94-N": 0, "WC94-R": 1, "WC94-S": 2, "WC94-A": 3, "LE10-D": 3, "LE10-S": 2, "LE10-SCR": 3}
 
 
 def m0(m):
@@ -46,18 +42,19 @@ def shape(kind, b, mmax):
     """
     Unscaled incremental rates of one MFD shape on the bin centres MMIN..mmax (cut at the edge mmax + DM / 2).
 
-    al1, al2, al3: Anderson and Luco (1983) cumulative forms; yc: Youngs and Coppersmith (1985), box of 0.5 below the
-    top edge (al2 where Mmax < MMIN + 0.6); tap: tapered GR with the corner at Mmax, extended by taper_pad (al2 where
-    Mmax < MMIN + 0.2); u2: the UCERF2 Type-B form (WGCEP 2008, OFR 2007-1437 pp. 41-42): the share u2_char of the
-    moment in a Gaussian centred on Mmax (the magnitude-area magnitude), sigma u2_sig, cut at u2_cut sigma, the rest
-    in a truncated incremental GR from u2_gr_mmin to Mmax; all of it in the Gaussian where Mmax <= u2_gr_mmin.
+    al1, al2, al3: the cumulative forms of Anderson and Luco (1983, eq. 5); yc: Youngs and Coppersmith (1985,
+    Fig. 10), a box of yc_box below the top edge at the density of the exponential part yc_below under its end (al2
+    where Mmax < MMIN + yc_min); tap: tapered GR with the corner at Mmax, extended by taper_pad (al2 where
+    Mmax < MMIN + tap_min); u2: the UCERF2 Type-B form (WGCEP 2008, OFR 2007-1437 pp. 41-42): the share u2_char of
+    the moment in a Gaussian centred on Mmax (the magnitude-area magnitude), sigma u2_sig, cut at u2_cut sigma, the
+    rest in a truncated incremental GR from u2_gr_mmin to Mmax; all of it in the Gaussian where Mmax <= u2_gr_mmin.
 
     Returns
     -------
     (array, array)
         Bin centres and rates.
     """
-    if (kind == "yc" and mmax - MMIN < 0.6 - 1e-9) or (kind == "tap" and mmax - MMIN < 0.2 - 1e-9):
+    if (kind == "yc" and mmax - MMIN < SP["yc_min"] - 1e-9) or (kind == "tap" and mmax - MMIN < SP["tap_min"] - 1e-9):
         kind = "al2"
     bb = b * math.log(10.0)
     if kind == "tap":
@@ -77,11 +74,11 @@ def shape(kind, b, mmax):
     elif kind == "al3":
         cum = np.exp(bb * d) - 1.0 - bb * d
     elif kind == "yc":
-        bx = top - 0.5
+        bx = top - SP["yc_box"]
         f = lambda m: np.exp(-bb * m)
-        cum = (f(e) - f(bx)) / bb + 0.5 * f(bx - 1.0)
+        cum = (f(e) - f(bx)) / bb + SP["yc_box"] * f(bx - SP["yc_below"])
         k = e >= bx - 1e-9
-        cum[k] = (top - e[k]) * f(bx - 1.0)
+        cum[k] = (top - e[k]) * f(bx - SP["yc_below"])
     elif kind == "u2":
         sig, cut, r, m1 = SP["u2_sig"], SP["u2_cut"], SP["u2_char"], SP["u2_gr_mmin"]
         c = np.round(np.arange(MMIN, mmax + cut * sig + 1e-9, DM), 6)
@@ -112,13 +109,11 @@ def grid(c, r, n=NB):
     return out
 
 
-def branch(L, dip, rake, sr, b, z, psi, k, fixed=0.0, Lsr=None, pad=0.0, mx=None):
-    """Rates on the fault grid of one branch, its Mmax and its moment rate (N m / yr): L km, sr mm/yr; `fixed` a
-    moment rate taken as given, carried by the length Lsr that has no slip rate of its own (the MASCSN budget)."""
-    Lsr = L if Lsr is None else Lsr
+def branch(L, dip, rake, sr, b, z, psi, k, pad=0.0):
+    """Rates on the fault grid of one branch, its Mmax and its moment rate (N m / yr): L km, sr mm/yr."""
     W_ = z / math.sin(math.radians(dip))
-    mx = on_grid(leonard(L * W_, rake) + pad) if mx is None else mx
-    mo = psi * (MU * Lsr * 1e3 * W_ * 1e3 * sr * 1e-3 + fixed)
+    mx = on_grid(leonard(L * W_, rake) + pad)
+    mo = psi * (MU * L * 1e3 * W_ * 1e3 * sr * 1e-3)
     return grid(*mfd(k, b, mx, mo)), mx, mo
 
 
@@ -129,17 +124,6 @@ def read(db):
     g = gpd.read_file(f, layer=q["layer"]) if "layer" in q else gpd.read_file(f)
     g = g.set_crs("EPSG:4326") if g.crs is None else g.to_crs("EPSG:4326")
     return g.reset_index(drop=True)
-
-
-def budget(x):
-    """MASCSN moment budget of MASCSN rows (FaultQuake: mu sr min(L, LAR) T / sin dip, their thickness and scaling
-    relation), N m / yr, on the trace as kept in B."""
-    out = 0.0
-    for y in x.itertuples():
-        Wd = float(y.t_fq) / np.sin(np.radians(y.dip))
-        a = AR[AR_ROW[y.scr_fq]]
-        out += MU * float(y.sr) * 1e-3 * min(float(y.length), a[0] + a[1] * Wd) * 1e3 * Wd * 1e3
-    return out
 
 
 def bearing(p, q):
@@ -170,9 +154,9 @@ def trace(x):
 
 def sources(f, split_system=False):
     """
-    One row per fault source of a database: the measured traces of the joined system as one source, every other row
-    alone; L, dip (length-weighted), rake and class (of the longest member), the slip rate (length-weighted) and the
-    MASCSN budget of the MASCSN rows, the trace and the member rows.
+    One row per fault source of a database: the measured traces of the joined system as one source (separate with
+    `split_system`), every other row alone; L, dip and slip rate (length-weighted), rake and class (of the longest
+    member), the trace and the member rows.
     """
     f = f.copy()
     mid = [g.interpolate(0.5, normalized=True) for g in f.geometry]
@@ -185,18 +169,15 @@ def sources(f, split_system=False):
         x = f.loc[g]
         j = int(np.argmax(x["length"].to_numpy()))
         L = float(x["length"].sum())
-        m, o = x[x.src == "MASCSN26"] if "mascsn_id" in x else x.iloc[0:0], x[x.src != "MASCSN26"] if "mascsn_id" in x else x
-        Lo = float(o["length"].sum())
         rows.append(dict(fid="+".join(x.fid) if len(g) > 1 else x.fid.iloc[0],
                          name=f"{F['system']} system" if len(g) > 1 else x["name"].iloc[0], cls=x.cls.iloc[j], L=L,
                          dip=float(np.average(x.dip, weights=x["length"])), rake=float(x.rake.iloc[j]),
-                         sr=float((x.sr * x["length"]).sum() / L), sr_other=float((o.sr * o["length"]).sum() / Lo) if Lo > 0 else 0.0,
-                         L_other=Lo, budget_mascsn=budget(m) if len(m) else 0.0, lon=float(x.lon.mean()), lat=float(x.lat.mean()),
+                         sr=float((x.sr * x["length"]).sum() / L), lon=float(x.lon.mean()), lat=float(x.lat.mean()),
                          system=len(g) > 1, trace=trace(x), members=list(x.fid), geometry=x.geometry.union_all()))
     return pd.DataFrame(rows)
 
 
-def load(db, pad=0.0, split_system=False, mmax=None):
+def load(db, pad=0.0):
     """
     Sources of a database with the rates of every branch.
 
@@ -205,26 +186,19 @@ def load(db, pad=0.0, split_system=False, mmax=None):
     db : a key of `faults` in crustal.yaml ("A", "B")
     pad : float
         Single-fault Mmax pad on Leonard.
-    split_system : bool
-        The measured traces of the joined system as separate sources (the Fagnano comparison).
-    mmax : dict, optional
-        A fixed Mmax per class in place of Leonard (the class-maximum check).
 
     Returns
     -------
     (DataFrame, array (n, len(BR), NB))
-        Sources inside the crustal grid (with b, mmax per thickness, Lsr, sr_used, fixed) and their branch rates.
+        Sources inside the crustal grid (with b, mmax per thickness, sr_used) and their branch rates.
     """
-    s = sources(read(db), split_system)
+    s = sources(read(db))
     b = C.bvals()
-    mm = F[db]["mm"]
     rr, mx = np.zeros((len(s), len(BR), NB)), {}
     for i, q in s.iterrows():
-        fixed, Lsr, sr = (q.budget_mascsn, q.L_other, q.sr_other) if mm else (0.0, q.L, q.sr)
-        s.loc[i, ["fixed", "Lsr", "sr_used"]] = fixed, Lsr, sr
         for j, (p, z, k) in enumerate(BR):
-            rr[i, j], m, _ = branch(q.L, q.dip, q.rake, sr, b[q.cls], z, p, k, fixed, Lsr, pad, None if mmax is None else mmax[q.cls])
-            mx[(i, z)] = m
+            rr[i, j], mx[(i, z)], _ = branch(q.L, q.dip, q.rake, q.sr, b[q.cls], z, p, k, pad)
+    s["sr_used"] = s.sr
     s["b"] = [b[c] for c in s.cls]
     for z in F["thickness"]:
         s[f"mmax{z:g}"] = [mx[(i, z)] for i in s.index]

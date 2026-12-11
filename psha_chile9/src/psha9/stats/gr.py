@@ -16,8 +16,7 @@ from scipy.special import gamma
 
 ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "stats.yaml").read_text())
-# an alternative run: PSHA9_STATS_ALT names a file in config/ whose keys replace those of stats.yaml (dictionaries one
-# level deep), as PSHA9_CATALOG_ALT for the catalogue
+# PSHA9_STATS_ALT names a file in config/ whose keys replace those of stats.yaml (dictionaries one level deep)
 if os.environ.get("PSHA9_STATS_ALT"):
     for k, v in yaml.safe_load((ROOT / "config" / os.environ["PSHA9_STATS_ALT"]).read_text()).items():
         CFG[k] = {**CFG[k], **v} if isinstance(v, dict) and isinstance(CFG.get(k), dict) else v
@@ -305,7 +304,7 @@ def kijko_smit(m, t, w, table, te):
     return num / den if den else np.nan
 
 
-def bpositive(m, w, dmc=0.2):
+def bpositive(m, w, dmc):
     """b-positive (van der Elst 2021): b from the positive magnitude differences of consecutive events (m in time
     order); a pair counts with the product of the two weights."""
     d = np.rint(np.diff(m) / DM) * DM

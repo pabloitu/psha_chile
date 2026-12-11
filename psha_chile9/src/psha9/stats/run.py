@@ -4,7 +4,7 @@ psha_chile8. Ported from psha_chile8 fits/run.py, compare.py and sigma.py.
 
 The fits give parameters (rate above the floor, b, Mmax, corner), not bin lists (D-STA-11).
 
-Usage: python -m psha9.stats.run [out_dir] [quick]
+Usage: python -m psha9.stats.run [out_dir]
 """
 import datetime
 import json
@@ -280,7 +280,7 @@ def row(d, u, s, f, f1, te, T):
     return o
 
 
-def floors(d, U, te, T, nboot):
+def floors(d, U, te, T):
     """b and the rates against the fit floor (Q-50): the line cut at Mmax, the unit's own b, the table cut at each
     floor (below the reference floor the measured steps of the unit's series)."""
     rows = []
@@ -288,7 +288,7 @@ def floors(d, U, te, T, nboot):
         if "b_from" in s:
             continue
         for fl in F["floors"]:
-            f = fit(d, u, s, te, T, "trunc", nboot=nboot, floor=fl)
+            f = fit(d, u, s, te, T, "trunc", nboot=F["nboot_floors"], floor=fl)
             e, o, ok = G.check(f, F["check"][0])
             rows.append(dict(unit=u, name=s["name"], floor=fl, events=f["nev"], counted=f["n"], b=f["b"], b_sd=np.nanstd(f["bb"]) if "bb" in f else np.nan,
                              **{f"N{M:g}": float(G.n_ge(f, M)) for M in F["ref"] if M >= fl}, exp7=e, obs7=o, ok7=ok,
@@ -330,14 +330,13 @@ def sigma(d):
                  count_mean=("count", "mean")).reset_index()
 
 
-def main(out=None, quick=False):
+def main(out=None):
     from . import figs
     out = ROOT / "runs" / "stats" / S["run"] if out is None else ROOT / out
     if (out / "run.yaml").exists():
         raise SystemExit(f"{out} exists; a run is never edited")
     (out / "figs").mkdir(parents=True, exist_ok=True)
     cat, dat = (ROOT / S[k] if S.get(k) else newest(k) for k in ("catalog", "data"))
-    nboot = 100 if quick else F["nboot"]
     lim, area = geometry(dat)
     U = units(lim)
     d = load(cat, lim, area, U)
@@ -345,8 +344,7 @@ def main(out=None, quick=False):
     e = d[d.in_area]
     m, t, lat = e.mw.to_numpy(), e.t.to_numpy(), e.lat.to_numpy()
 
-    # completeness: Mc(t) of the margin and of each interface segment (the events in its footprint), the steps of each
-    # series; or the tables of another run (`completeness_from`, a tornado row)
+    # completeness, measured or from the run `completeness_from`
     band = {"margin": (lim[0], lim[-1])} | {U[u]["series"]: U[u]["lat"] for u in U if u.startswith("seg")}
     ref = S.get("completeness_from")
     if ref:
@@ -378,7 +376,7 @@ def main(out=None, quick=False):
     pd.DataFrame([dict(unit=u, mw_from=a, complete_since=b) for u, s in U.items() for a, b in table_of(s, T)]).to_csv(out / "completeness.csv", index=False)
     ck.to_csv(out / "historical_checks.csv", index=False)
 
-    # declustering, with the b of the catalogue on the margin table
+    # declustering
     bcat = float(G.fit(m, t, np.ones(m.size), inst + hist, te)["b"])
     dec, info = D.run(d, bcat)
     fam = np.array(["interface", "in-slab", "crustal", "outer rise", "non-earthquake"])
@@ -397,14 +395,14 @@ def main(out=None, quick=False):
     c = dec[S["decluster"]["cluster"]].set_index("event_id").cluster
     d["cl"] = pd.factorize(d.event_id.map(c).fillna(d.event_id))[0]
 
-    # magnitude-error weight and the fits
+    # fits
     sigma(d).round(3).to_csv(out / "sigma_kinds.csv", index=False)
-    Fs = {sh: fits(d, U, te, T, sh, nboot=nboot) for sh in F["shapes"]}
+    Fs = {sh: fits(d, U, te, T, sh) for sh in F["shapes"]}
     x = pd.DataFrame([row(d, u, U[u], Fs[sh][0][u], Fs[sh][1][u], te, T) for sh in F["shapes"] for u in U])
     x.round(5).to_csv(out / "fits.csv", index=False)
     pd.set_option("display.width", 300, "display.max_columns", 60)
     print(x[["unit", "shape", "events", "counted", "mmax", "corner", "b", "b_sd", "N5", "N6", "N7", "N8", "exp7", "obs7", "ok7", "exp8", "obs8", "ok8"]].round(3).to_string(index=False))
-    fl = floors(d, U, te, T, 30 if quick else 300)
+    fl = floors(d, U, te, T)
     fl.round(5).to_csv(out / "fits_floor.csv", index=False)
     cp = compare(x)
     cp.round(5).to_csv(out / "compare_psha8.csv", index=False)
@@ -412,7 +410,7 @@ def main(out=None, quick=False):
 
     box = yaml.safe_load((dat / "run.yaml").read_text())["settings"]["box"]
     a = d[["mw", "t", "lon", "lat"]].to_numpy(float).T
-    nodes = (pd.read_csv(ref / "mc_nodes.csv") if ref else TB.mc_nodes(*a, box)) if not quick else pd.DataFrame(columns=["start", "end", "lon", "lat", "n", "mc"])
+    nodes = pd.read_csv(ref / "mc_nodes.csv") if ref else TB.mc_nodes(*a, box)
     nodes.to_csv(out / "mc_nodes.csv", index=False)
     info = {"date": datetime.date.today().isoformat(), "reads": {"catalog": str(cat.relative_to(ROOT)), "data": str(dat.relative_to(ROOT))},
             "found": {"nn": info.get("nn"), "b_catalogue": round(bcat, 4), "end": round(te, 4)}, "settings": S}
@@ -424,4 +422,4 @@ def main(out=None, quick=False):
 
 
 if __name__ == "__main__":
-    print(main(sys.argv[1] if len(sys.argv) > 1 else None, "quick" in sys.argv))
+    print(main(*sys.argv[1:2]))

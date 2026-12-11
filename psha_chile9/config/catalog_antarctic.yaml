@@ -20,4 +20,4 @@ classify:
     antarctic:
       name: "AN\\SA"
       south_lat: -45.55
-      plane: {lat_north: -46.2, dip: 15.0, z0: 5.0, bottom: 50.0, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]}}
+      plane: {lat_north: -46.2, dip: 15.0, z0: 5.0, bottom: 50.0, poles: {AN: [64.315, -83.984, 0.8695], SA: [54.999, -85.752, 0.6365]}}

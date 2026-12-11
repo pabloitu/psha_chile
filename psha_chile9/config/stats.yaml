@@ -59,6 +59,8 @@ fit:
   floor: 5.0
   shapes: [taper, trunc]
   nboot: 2000
+  # bootstrap of the fits against the floor
+  nboot_floors: 300
   seed: 1
   # Mmax = the largest event of class weight mmax_weight + pad (D-STA-10)
   pad: 0.2
@@ -194,8 +196,6 @@ geodetic:
   # median magnitude of the unit's area and its scatter, interface: Mw = a + b log10 A, sigma in Mw (strasser_etal_2010
   # p. 944, Table 1); the characteristic Gaussian of rule H is cut at +-cut sigma (oq-mbtk get_dt_gaussian)
   mw_area: {a: 4.441, b: 0.846, sigma: 0.286, cut: 2}
-  # recurrence of Mw >= m on a unit, against Cisternas et al. (2005): about 300 yr on the Rio Maullin record
-  cisternas: {unit: seg1, m: 9.0, years: 300}
   # Antarctic interface (D-IF-10): v from the PB2002 Euler poles of AN and SA (bird_2002 p. 6, Table 1, Pacific frame); the
   # surface is the plane of the catalogue's Antarctic class (D-CLS-14), else the plane of DATA; the events of the class
   # counted for its coupling (D-IF-10, Pablo's rule: one Mw >= 6 since 1964)

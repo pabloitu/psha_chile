@@ -1,5 +1,7 @@
-# GMM stage: residuals of the subduction GMMs on the Bastías et al. (2026) records (G1; ported from psha_chile8 gmm/)
-run: gmm-04
+# GMM stage: residuals of the candidate GMMs on the Bastías et al. (2026) records and the choice of the sets
+# gmm-05: gmm-04 rerun with the code as reviewed (REVIEW_01, REV_HAZ, 11 Dec)
+run: gmm-05
+code: reviewed, REVIEW_01 (REV_HAZ, 11 Dec)
 # the final base (D-ORC-05; gmm-03 read cat-23)
 catalog: runs/catalog/cat-27
 flatfiles:
@@ -8,10 +10,6 @@ flatfiles:
   records: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanRecord_v10.csv
 # the arc polygon gives backarc stations (east of the arc)
 arc: data/raw/shapes/crustal_classes.geojson
-# the GM1 tables of 15 Nov, for the comparison
-compare: ../psha_chile8/gmm/tables
-compare_date: "2026-11-15"
-procs: 16
 
 # matching: nearest catalogue event in time inside the windows of pass 1, then pass 2 for the rest
 match:
@@ -26,7 +24,7 @@ screen:
   rrup_max: 300.0
   loc_km: 30.0
   loc_dz: 20.0
-  # SA(T) used only for T <= 1 / (f_lc fac)
+  # SA(T) used only for T <= 1 / (f_lc fac): the usable period of the flatfiles (bastias_2026 p. 13)
   lc_fac: 1.25
 
 imts: {PGA: 0.01, SA(0.1): 0.1, SA(0.2): 0.2, SA(0.5): 0.5, SA(1.0): 1.0, SA(2.0): 2.0}
@@ -43,7 +41,6 @@ subsets:
 # "remove kale and akkar criteria"; gmm-03 ranked LLH, EDR and |bias|)
 rank:
   scores: [llh, abs_bias]
-  top: 4
   nboot: 1000
   seed: 1
   # fixed (Pablo, 11 Dec): Kuehn 2020 SAM interface p_best 0.041-0.051 over seeds 2-6, in only at seed 6 (gmm-04)
@@ -65,6 +62,9 @@ select:
     edges: [0, 30, 45, 70, 120, 200, 1000]
     subsets: {all: 0.0, m65: 6.5, m70: 7.0}
     min_events: 3
+    # event bootstrap of the standard errors
+    nboot: 500
+    seed: 3
   scaling: {rrup: 25.0, rjb: 0.0, rx: 20.0, rhypo: 60.0, ztor: 10.0, hypo_depth: 25.0, dip: 15.0, rake: 90.0,
             width: 200.0, vs30: 800.0, mw: [6.5, 9.6, 0.05], record_km: 30.0}
 
@@ -131,7 +131,8 @@ crustal:
     AK14: {name: "Akkar et al. (2014)", gsim: AkkarEtAlRjb2014}
     B14: {name: "Bindi et al. (2014)", gsim: BindiEtAl2014Rjb}
 
-# check figures: the models of the sets, one colour each (as GM1); the example model and measure
+# read by gmm/figs.py only (the GM1 figures of psha_chile8, not drawn by the run; trials/m17_slab imports its
+# colours): the models of the old sets, one colour each; the example model and measure
 figs:
   models: [M17, Z16, AG20_SAM, Y97, P20_SA, K20_SAM, I17, A15]
   example: [M17, PGA]

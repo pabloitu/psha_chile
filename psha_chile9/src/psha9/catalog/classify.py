@@ -1,4 +1,4 @@
-"""C7: tectonic class of every event, as weights (D-CLS-01 to 13, D-CAT-22, 23).
+"""C7: tectonic class of every event, as weights (D-CLS-01 to 14, D-CAT-22, 23).
 
 Each event gets a weight for interface, in-slab, crustal, outer rise and non-earthquake that add up to 1, a sub-class
 by position and the rule that decided. Ported from psha_chile8 catalog/classify.py on the DATA geometry: the western
@@ -22,7 +22,7 @@ from scipy.spatial import cKDTree
 from scipy.special import ndtr, ndtri
 
 from . import locate
-from .match import CFG, ROOT, tsec, year
+from .match import CFG, CODE, ROOT, tsec, year
 
 S = CFG["classify"]
 SI, SC, SS = S["interface"], S["crustal"], S["inslab"]
@@ -231,7 +231,8 @@ def geometry(c, rej):
 
     Returns one row per event: z, sig (measured depths only), known, top, thk, dip, sstr, unc, d (z − top), sea
     (outer rise by position: west of the edge whatever the depth, D-CLS-01; shallow in the inset and on the
-    Scotia-Antarctic boundary, D-CLS-09), zone, south, an (Antarctic interface by position), em (misfit to the interface
+    Scotia-Antarctic boundary, D-CLS-09), zone, south, anp (on the Antarctic plane, D-CLS-14), an (always False since
+    the plane replaced the position rule; figures and trials still read the column), em (misfit to the interface
     mechanism, NaN without mechanism or slab), hint, nonquake, zrej and nrej (smallest and number of the rejected
     depths), yr.
     """
@@ -245,11 +246,9 @@ def geometry(c, rej):
                       "nonquake": c.nonquake.fillna("").ne("").to_numpy()})
     g["top"], g["thk"], g["dip"], g["sstr"], g["unc"] = slab_at(lon, lat)
     g["az"], g["anp"] = SI["az"], False
-    on = A.get("plane") is not None
-    if on:
-        t, dp, st, az = an_at(lon, lat)
-        k = g.top.isna().to_numpy() & np.isfinite(t) & (lat < A["south_lat"])
-        g.loc[k, "top"], g.loc[k, "dip"], g.loc[k, "sstr"], g.loc[k, "az"], g.loc[k, "anp"] = t[k], dp[k], st[k], az[k], True
+    t, dp, st, az = an_at(lon, lat)
+    k = g.top.isna().to_numpy() & np.isfinite(t) & (lat < A["south_lat"])
+    g.loc[k, "top"], g.loc[k, "dip"], g.loc[k, "sstr"], g.loc[k, "az"], g.loc[k, "anp"] = t[k], dp[k], st[k], az[k], True
     g["d"] = g.z - g.top
     sh = shapes()
     slab_, shallow = g.top.notna().to_numpy(), ~(known & (g.z > SC["cap"]).to_numpy())
@@ -271,11 +270,7 @@ def geometry(c, rej):
     g["reverse"] = mech & reverse(c.strike1.fillna(0), c.dip1.fillna(0), c.rake1.fillna(0))
     g["south"] = south
     g["d_an"] = np.where(south, dist(lon, lat, A["name"]), np.nan)
-    if on:
-        g["an"] = False
-    else:
-        rev = mech & (c[["rake1", "rake2"]].ge(A["rake"][0]) & c[["rake1", "rake2"]].le(A["rake"][1])).any(axis=1).to_numpy()
-        g["an"] = south & ~g.sea & (g.d_an <= A["width"]) & ~(g.z > A["z"]).to_numpy() & ~(mech & ~rev)
+    g["an"] = False
     g["hint"] = c.a6_class_hint if "a6_class_hint" in c else None
     g["zrej"], g["nrej"] = c.event_id.map(rej["min"]).to_numpy(), c.event_id.map(rej["count"]).fillna(0).to_numpy()
     return g
@@ -387,7 +382,7 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     near = SI.get("near", 0.0) if near is None else near
     n = len(g)
     z, s, top, mw = g.z.to_numpy(float), g.sig.to_numpy(float), g.top.to_numpy(float), g.mw.to_numpy(float)
-    known, slab_, sea, an = g.known.to_numpy(), np.isfinite(top), g.sea.to_numpy(), g.an.to_numpy()
+    known, slab_, sea = g.known.to_numpy(), np.isfinite(top), g.sea.to_numpy()
     em = g.em.to_numpy(float) if mech else np.full(n, np.nan)
     fz = ramp(top, SI["top"] - fade, SI["top"] + fade, 1.0, 0.0) if fade > 0 else (top <= SI["top"]).astype(float)
     keep = (em <= 1) | ((em <= near) & g.reverse.to_numpy())
@@ -402,7 +397,6 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
 
     put(g.nonquake.to_numpy(), 4, "non_earthquake")
     put(sea, 3, "outer_rise")
-    put(an, 0, "antarctic")
     # no slab under it: crustal, whatever its depth says, down to the deep-focus limit; below it the slab beyond Slab2
     put(known & ~slab_ & (z <= SS["deep"]), 2, "no_slab")
     put(known & ~slab_, 1, "no_slab_deep")
@@ -433,7 +427,7 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     H = np.zeros((n, 5))
     H[hinted, hj[hinted].astype(int)] = 1.0
     B = np.where(hinted[:, None], H, P)
-    base = (hinted | (rule != "")) & slab_ & ~sea & ~an & g.in_box.to_numpy() & (mw >= S["shares"]["m_min"] - 0.05) & \
+    base = (hinted | (rule != "")) & slab_ & ~sea & g.in_box.to_numpy() & (mw >= S["shares"]["m_min"] - 0.05) & \
         (g.yr.to_numpy() >= S["shares"]["from"]) & (B[:, :3].sum(1) > 0)
     T, tab = shares(g, B[:, :3], base)
     m = ~known & (rule == "")
@@ -454,7 +448,7 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
         known & (s < S["review"]["sig"]), "depth", "rule")))
     for i, c in enumerate(COLS):
         out[c.replace("w_", "a_")] = np.round(auto[:, i], 4)
-    out["n_candidates"] = np.where(sea | an | ~slab_, 1, 1 + ifok + (~known | (z <= SC["cap"])))
+    out["n_candidates"] = np.where(sea | ~slab_, 1, 1 + ifok + (~known | (z <= SC["cap"])))
     return out, tab
 
 
@@ -521,7 +515,7 @@ def main(out=None):
     files = {"catalog": cat, "classes": cl, "class_shares": tab.round(4), "class_geometry": geo, "m7_by_rule": review(cat)}
     for name, d in files.items():
         d.to_csv(out / f"{name}.csv", index=False)
-    info = {"date": datetime.date.today().isoformat(), "reads": {"catalog": S["catalog"], "data": S["data"]}, "settings": S}
+    info = {"date": datetime.date.today().isoformat(), "code": CODE, "reads": {"catalog": S["catalog"], "data": S["data"]}, "settings": S}
     (out / "run.yaml").write_text(yaml.safe_dump(info, sort_keys=False, allow_unicode=True))
     x = cl[(c.mw >= 4.45).to_numpy()]
     print("events", len(cl), "| Mw >= 4.5", len(x), "| split", int((x.cls == "split").sum()))

@@ -1,6 +1,5 @@
 """Shared pieces of the IS stage: the settings, the runs it reads, the in-slab events with their sub-class weights,
-the completeness table of the pattern, the cells, the fits as bin lists and the nodal planes. Ported from psha_chile8
-model/inslab/build.py (inputs, fits, mfd) and fits/gr.py (load)."""
+the completeness table of the pattern, the cells, the fits as bin lists and the nodal planes."""
 import json
 from pathlib import Path
 
@@ -67,15 +66,11 @@ def mainshocks(R, method):
     return set(x.event_id[x.mainshock])
 
 
-def nest_r(lon, lat):
-    N = CFG["pattern"]["nest"]
-    return np.hypot((np.asarray(lon) - N["lon"]) * np.cos(np.radians(lat)), np.asarray(lat) - N["lat"])
-
-
 def domain(g, c):
     """Cells of a sub-class: shallow and intermediate over all in-slab cells, the nest its region (D-IS-02)."""
     if c == "jujuy_nest":
-        return nest_r(g.lon, g.lat) <= CFG["pattern"]["nest"]["radius_deg"]
+        N = CFG["pattern"]["nest"]
+        return np.hypot((g.lon - N["lon"]) * np.cos(np.radians(g.lat)), g.lat - N["lat"]) <= N["radius_deg"]
     return g.top.notna().to_numpy()
 
 
@@ -107,7 +102,7 @@ def ab_variant(f, ab, unc=""):
     """
     The (a, b) branch of a fit (D-IF-07): the expected (a, b) given the rate at the controlling magnitude at its 5th
     or 95th percentile, under the covariance of (a, b) of one uncertainty method (columns prefixed `unc`, D-STA-08);
-    the corner is kept. Ported from psha_chile8 model/inslab/build.py (mfd).
+    the corner is kept.
     """
     if ab == "ml":
         return dict(f)

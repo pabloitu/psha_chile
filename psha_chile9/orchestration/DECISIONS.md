@@ -32,6 +32,40 @@ Where an entry below disagrees with this block, this block wins; superseded entr
 - Final hazard run: only if the residuals change something relevant ("we evaluate if 1 changes something relevant"), and from the final repository: "cleaning all code, make it reproducible, review all the code, fit the code to my coding style, and being sure that you didn't made up anything along the way".
 - Method notes: Pablo reviews them. Papers: Pablo writes the introductions of the methods paper and the faults paper; the split is judged on introduction, figures and conclusions together (Q-100).
 
+## After the code review (Pablo, 11 Dec; answers to REVIEW_01 and REVIEW_02, `orchestration/REVIEW_*.md`)
+Pablo's words in Spanish are quoted as he said them. "Ours" means our choice, stated so in the notes and the paper.
+
+Kept or approved:
+- Antarctic coupling stays by the rule of D-IF-10 (0.072): "vuelva al valor original de la Antártica para que no es que estemos cocinando datos, simplemente lo discutimos". The 0.1 of the same day is withdrawn; it is a point for the co-authors.
+- Antarctic plate poles: the longitude sign is corrected (PB2002 Table 1, −83.984 and −85.752): "arregla el error de tipeo de los polos antárticos". Quoted rate 1.97 cm/yr; the source rate stays set by the rule.
+- Ground motion chosen on Mw ≥ 6.5: "no tiene ningún sentido elegir con todos los eventos porque no importan en el hazard"; the paper shows the all-events ranking too ("el paper debiese mostrar todos los eventos de todas maneras"). Kuehn 2020 out of the set ("Que Kun quedara fuera del set está bien"), shown as a bracket (+8 % on the coast).
+- Inversion top Mw 7.7, the class Mmax, not the 7.85 of psha_chile8 run 14: "ponlo a 7.7 y está bien" (1960 was 7.7 on the Liquiñe–Ofqui).
+- Inversion without the implied coupling (ψ 0.6 / 0.8 / 1.0, as SHERIFS) as a tornado row only; the tree keeps the inversion tied to the catalogue.
+- UCERF3 slip-row divisor 0.1 mm/yr as page_2014 eq. 1: "Sí lo puedes cambiar".
+- Catalogue: the fixed order of converted scales, stated ("mientras esté claro en la lectura"); the 32 inherited settings accepted as chosen values, in one table of the note; the near-pass rule kept, with the range 0.58–2.0 of its ratio and the hard cut as the alternative; the second pass of the matching (Pablo checked events by hand: Mw > 6, and down to 5.5 with the second window — the CAT session states which); CSN web Ml converted with the GUC ML relation; the reverse type (largest T plunge) kept with an asterisk: the final run shows its sensitivity against Frohlich's classical classes ("mientras mostremos los resultados y cualquier sensibilidad").
+- Grünthal window as OpenQuake has it (a tornado row only).
+- The `hg` row faithful to HG2012: 8.0 from 1570, the method's own year, not 1730 ("cambiamos entonces el ser fiel a HG 2012").
+- Rigidity 30 GPa (convention) and the convergence cited to Angermann et al. (1999) and Quiero et al. (2022), the references of Cembrano et al. (2026, Andean Geology 53(2)); the session checks that Angermann's Euler vector gives 6.6 cm/yr on our trench (Cembrano gives about 7).
+- Half-event tolerance of the large-event check, stated: "dejémoslo así ... es fácil de explicar".
+- Mc estimator as coded; the final run counts the windows that fall back to one estimate.
+- Kostrov (1974): Pablo gets the paper; a session checks the summation against it.
+- In-slab list ends at Mmax, as the interface. The − 2σ cut: ours (pagani_etal_2021 gives only the upper Mchar + 0.5σ, p. 235).
+- Crustal kernel n = 5: a practical choice, no tornado row ("Decisión práctica"). The 500 km reach of the kernels: a modelling choice. The depth-slice smoothing: practical.
+- SHERIFS's and OpenQuake's own scaling-law forms, documented. The inversion's path-magnitude rule, documented. Magallanes–Fagnano across its 114 km gap, stated; its traces checked against Maldonado et al. (2021) and the CSN report.
+- SHERIFS raw outputs kept with the tagged commit; the paper's numbers come from the final run.
+- EDR, κ and MDE out of the runs. GMM record selection: an inherited modelling criterion. Hazard rules ours: disaggregation at the total's ground motion, zero hazard with no source in range, the tornado floor; the mixed-base level is fixed (all options against one base).
+- The "GEM" tornado row out; the model is compared with GEM's current model directly (Q-66).
+- Constructions A, B, C of the geodetic interface out of the code (they stay in TRIED_AND_DROPPED). `sync.sh push` stays outside the final repository, as a wrapper. The psha_chile8 comparisons out of the pipeline; pituPLOTS into the environment.
+
+To review (sessions, `orchestration/REVIEW.md` phase 2):
+- The moment-constrained interface model: "La regla H al final la vamos a tener que reemplazar por lo que haga gem. No quiero inventar una regla para los geodes": GEM's hybrid (higher rate per bin, double-truncated Gaussian, oq-mbtk) with Strasser instead of Thingbaijam, as a dry test; the cap (Strasser Mw-on-area 9.29, inverted 9.67, fitted corner 9.48); the budget area / cos(dip) (+ 4–6 %).
+- `config/model.yaml` against DECISIONS, and the model end to end across the stage joins.
+- A line-by-line read of the session files for values set after a result.
+- The 39 value rows of the overrides; the equal split of events with no share left ("Esto sí es importante revisar").
+- Punta Arenas: the 19th-century event that the crustal rates do not carry.
+- The ± 12.5 km band (`cat-33`) as a tornado row ("tiene que ir en el tornado").
+- Contreras & Boroschek beyond its data range: for the co-authors, outside our sets. The CSN comparison is not rerun until the collaborators send their files.
+
 ## Orchestration
 - D-ORC-01 Work organisation: `claude/DESIGN_psha_chile9_orchestration.md` (project doc), rules for sessions in `CLAUDE.md`.
 - D-ORC-02 Pablo commits; sessions never change the repository with git. Work is on the branch `psha9`; `main` gets one merge when the paper's model is published.

@@ -1,6 +1,6 @@
 """OpenQuake parse check of an IS run: every NRML file read by OpenQuake's converter (in parallel), its sources,
 N(>= 5.5), N(>= 7), first magnitude, hypocentre weights not summing to 1 and hypocentres outside the zone, against
-tables/rates.csv. Ported from psha_chile8 model/inslab/oqcheck.py (read_one, read_all).
+tables/rates.csv.
 
 Usage: python -m psha9.inslab.oqcheck [run_dir]
 """

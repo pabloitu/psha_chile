@@ -1,7 +1,7 @@
-"""Smoothed background per crustal class (D-CR-03, D-CR-04). Ported from psha_chile8 model/crustal/background.py.
+"""Smoothed background per crustal class (D-CR-03, D-CR-04).
 
 Pattern: the complete declustered events of a class as rates (class weight over the completeness period of the
-magnitude, the full margin table with the historical steps, D-IS-03), Helmstetter et al. (2007) kernel, exponent 1.5.
+magnitude, the full margin table with the historical steps, D-IS-03), Helmstetter et al. (2007) kernel.
 n per class: the S-test log-likelihood on one split (before `split` against after) scored at the candidates, n the
 first local maximum from n_min; Patagonia fixed. One pattern per declustering algorithm, the reference the nearest
 neighbour (D-STA-13); each sums to 1 over the grid. Rates: the class fits as lists on the source grid (common.mfd).
@@ -92,14 +92,15 @@ def patterns(d, g, pick):
 
 def outside(d, g, pick):
     """How much of each final pattern the grid pulls in: the same field on a grid extended to the whole box, the
-    share of it outside the crustal grid, and the share inside the eastern 0.5 degrees with and without the extension."""
-    lo = np.round(np.arange(-80.04, -59.95, 0.1), 3)
-    la = np.round(np.arange(g.lat.min(), g.lat.max() + 1e-6, 0.1), 3)
+    share of it outside the crustal grid, and the share inside the eastern edge with and without the extension."""
+    O = B["outside"]
+    lo = np.round(np.arange(O["lon"][0], O["lon"][1], B["cell"]), 3)
+    la = np.round(np.arange(g.lat.min(), g.lat.max() + 1e-6, B["cell"]), 3)
     X, Y = np.meshgrid(lo, la)
     x = pd.DataFrame({"lon": X.ravel(), "lat": Y.ravel()})
     ing = S.cells(g.lon.to_numpy(), g.lat.to_numpy(), x.lon.to_numpy(), x.lat.to_numpy()) >= 0
     east = g.groupby(np.round(g.lat, 3)).lon.transform("max")
-    edge_g = (g.lon >= east - 0.5).to_numpy()
+    edge_g = (g.lon >= east - O["edge_deg"]).to_numpy()
     rows = []
     for m in B["patterns"]:
         for c in C.CLASSES:

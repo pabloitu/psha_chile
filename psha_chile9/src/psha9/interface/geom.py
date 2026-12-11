@@ -1,10 +1,8 @@
 """Interface geometry: complex-fault edges on the Slab2 top from the western edge to the source bottom, the margin
-cut into the seven segments by the limit lines of DATA, and the Antarctic plane of DATA.
+cut into pieces by limit lines, and the Antarctic plane of the STATS run.
 
-Ported from psha_chile8 model/interface/if_geom.py (edges per Slab2 row, areas). Two changes: the top edge follows the
-western edge of DATA (D-CLS-08), and the segments are cut by the limit lines drawn perpendicular to the trench
-(D-IF-03), not at latitudes, so neighbouring pieces share their crossing nodes. Edges run south to north, so the
-surface dips to the right (east) of each edge, as OpenQuake asks.
+The top edge follows the western edge of DATA (D-CLS-08); pieces are cut by lines, so neighbouring pieces share their
+crossing nodes. Edges run south to north, so the surface dips to the right (east) of each edge, as OpenQuake asks.
 """
 import json
 
@@ -32,7 +30,7 @@ def lon_at(lon, z, zz):
     return None
 
 
-def edges(d, edge, lat0, lat1, zbot, step=0.25, n=9, zmin=20.0):
+def edges(d, edge, lat0, lat1, zbot, step, n, zmin):
     """
     Edges from the western edge to zbot, one node per row of the Slab2 grid every `step` degrees of latitude.
 
@@ -69,7 +67,7 @@ def edges(d, edge, lat0, lat1, zbot, step=0.25, n=9, zmin=20.0):
     return np.transpose(np.array(rows), (1, 0, 2))
 
 
-def limits(f, ext=1.0):
+def limits(f, ext):
     """The limit lines of DATA, south to north, each extended by ext degrees at both ends."""
     out = []
     for x in sorted(json.loads(f.read_text())["features"], key=lambda q: q["properties"]["lat"]):
@@ -122,7 +120,7 @@ def area(e, m=200):
 
 
 def antarctic(f):
-    """Edges of the Antarctic plane of DATA (`edge`, lon, lat, depth), each south to north."""
+    """Edges of the Antarctic plane (`edge`, lon, lat, depth), each south to north."""
     d = pd.read_csv(f)
     return [g.sort_values("lat")[["lon", "lat", "depth"]].to_numpy() for _, g in d.groupby("edge")]
 

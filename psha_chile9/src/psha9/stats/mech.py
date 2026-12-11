@@ -1,9 +1,10 @@
 """T8: nodal planes per class from the catalogue mechanisms and the class of every crustal cell, ported from
 psha_chile8 model/mechanisms/npd.py (D-CR-04, D-CR-05, D-IS-07).
 
-Each mechanism is typed by the plunges of its P, T and B axes (Frohlich 1992). Per class and type one representative
-plane and its auxiliary, each at half the type's weight; types below a share are dropped. A class with too few
-weighted mechanisms takes the mechanism of its dominant fault system.
+Each mechanism is typed by the plunges of its P, T and B axes (Frohlich 1992). Per class the two largest types, each
+above a share; per type the representative mechanism (both planes, for the record) and the one plane chosen for the
+class at the full type weight. A class with too few weighted mechanisms takes the mechanism of its dominant fault
+system.
 """
 import json
 
@@ -143,7 +144,7 @@ def pick(rows, c):
 def events(d, fam, tables):
     """
     Events with a mechanism, one row per class with weight > 0, flagged `inside` the completeness table of the
-    class (stats-02). A class with `parts` gives the events north of each latitude the part's name, so the part
+    class. A class with `parts` gives the events north of each latitude the part's name, so the part
     gets its own nodal-plane table (the rates stay with the class).
     """
     d = d[d.mech_src.notna() & d.strike1.notna()].copy()

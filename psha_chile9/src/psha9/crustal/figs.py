@@ -1,8 +1,7 @@
-"""Check figures of a CR run, ported from psha_chile8 model/crustal/figs_s3.py, figs_checks.py and arc.py as they
-were (the pituPLOTS map calls replaced by psha9.common.plots): rate pattern maps per declustering option, the class
-fits against the catalogue, the kernel calibration, the grid against the complete events, the join per database, the
-arc count test and the arc join, the fault share per cell, the counts by magnitude, the moment rates and the
-near-fault share; with the multi-fault branches the LOFS region as one model. Writes runs/crustal/<id>/figs/*.png.
+"""Check figures of a CR run: rate pattern maps per declustering option, the class fits against the catalogue, the
+kernel calibration, the grid against the complete events, the join per database, the arc count test and the arc join,
+the fault share per cell, the counts by magnitude, the moment rates and the near-fault share; the multi-fault branches
+and the LOFS region as one model. Writes runs/crustal/<id>/figs/*.png.
 
 Usage: python -m psha9.crustal.figs [run_dir]
 """
@@ -26,7 +25,7 @@ from ..common.plots.maps import basemap, outline
 
 PC = ccrs.PlateCarree()
 EXTENT = [-77.0, -65.0, -56.5, -17.0]
-DH = 0.1
+DH = C.CFG["background"]["cell"]
 DBS = (C.FM["model"], *C.FM["rows"])
 DB_COLOR = dict(zip(DBS, SERIES))
 DB_NAME = {db: C.FM[db]["name"] for db in DBS}
@@ -81,7 +80,7 @@ class Run:
         self.fig.mkdir(exist_ok=True)
         self.pats = {m: pd.read_csv(self.tab / f"pattern_{m}.csv") for m in C.CFG["background"]["patterns"]}
         self.ft = J.fits()
-        self.d = C.crustal(C.catalogue(5.0))
+        self.d = C.crustal(C.catalogue())
         self.te = self.d.attrs["te"]
         self.b = {u: C.unit_fit(u)["b"] for u in C.UNITS}
         self.T = C.tables()["fit"]
@@ -442,7 +441,6 @@ def mf_arc(R):
     model in the files (faults + the seismicity model) for each psi, the rows dashed, the fit and the observed
     table-corrected rates (Pablo, 29 Nov: simple labels, only the table-corrected rate)."""
     t = pd.read_csv(R.tab / "mf_branches.csv")
-    t = t[t.rates == "full"] if "rates" in t else t
     z = np.load(R.tab / "mf_rates.npz", allow_pickle=True)
     MF = C.CFG["multifault"]
     m, fit = C.CENTRES, R.ft[("lofs", "taper")]
@@ -501,7 +499,6 @@ def lofs_model(R, me="sherifs"):
     """
     MN = {"sherifs": "SHERIFS", "u3": "Inversion"}.get(me, me)
     t = pd.read_csv(R.tab / "mf_branches.csv")
-    t = t[t.rates == "full"] if "rates" in t else t
     z = np.load(R.tab / "mf_rates.npz", allow_pickle=True)
     MF, RF = C.CFG["multifault"], C.MODEL["reference"]
     m, fit = C.CENTRES, R.ft[("lofs", "taper")]
@@ -620,9 +617,7 @@ def mf_map(R):
     from matplotlib.colors import Normalize
     from . import multifault as MFm
     t = pd.read_csv(R.tab / "mf_branches.csv")
-    t = t[t.rates == "full"] if "rates" in t else t
     z = np.load(R.tab / "mf_rates.npz", allow_pickle=True)
-    MF = C.CFG["multifault"]
     ref = C.MODEL["reference"]
     r = t[(t.scaling == ref["scaling"]) & (t.psi == ref["psi"]) & (t.thickness == ref["mf_thickness"]) & (t.jump == ref["jump"]) & t.coulomb & (t.method == ref["method"])].iloc[0]
     sl = MFm.system("lofs", "A")
