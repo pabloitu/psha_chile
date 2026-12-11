@@ -3,7 +3,6 @@ run: stats-13
 # catalog and data: named, so a new CAT run does not change this one (STATS_04)
 catalog: runs/catalog/cat-27
 data: runs/data/data-09
-compare: ../psha_chile8/fits/tables/fits_2026-11-18.csv
 named: data/raw/catalog/manual/named_events.csv
 basemap: data/raw/basemaps/basemap_chile_2026-11-21/basemap_color_trench.tif
 procs: 16
@@ -111,8 +110,6 @@ extend:
   run: stats-13
   # declustered fits: the full-catalogue table and Mmax (D-STA-13); great mainshocks: Mw from
   great: 7.5
-  compare: ../psha_chile8/fits/tables/fits_declustered_2026-11-18.csv
-  psha8_methods: {gk: gk_family, gk_gruenthal: gk_gruenthal_family, gk_uhrhammer: gk_uhrhammer_family, nn: nn_family}
   # Mmax pads (D-STA-10), maximum likelihood only
   pads: [0.0, 0.2, 0.4]
 
@@ -120,7 +117,6 @@ extend:
 planes:
   run: stats-13
   stats_in: stats-13
-  compare: ../psha_chile8/model/mechanisms/npd_2026-11-18.csv
   mlow: 4.5
   # Frohlich (1992) plunge limits; oblique goes to the type of its largest plunge (Pablo, item a)
   limits: {reverse: 50.0, strike-slip: 60.0, normal: 60.0}
@@ -157,7 +153,6 @@ planes:
   cell: 0.1
 
 depth:
-  compare: ../psha_chile8/model/inslab/tables/depth_cells_2026-11-18.csv
   chile: data/raw/outlines/chile_outline_ne10m_2026-11-22.shp
   since: 1990
   # depth sets (Q-59, item d): the model is the catalogue (Pablo, 20 Nov); Riedel-Hornig only for checks and
@@ -191,15 +186,14 @@ geodetic:
   # area of the budget: map (the footprint km2 of DATA) or surface (map / cos(dip) of Slab2 inside the footprint)
   area: surface
   slab2_dip: data/raw/slab2/sam_slab2_dip_02.23.18_2026-11-15.xyz
-  # source lists from Mw 5.0 (bin centre); corner from the moment (construction B) with the list to this magnitude
-  list_end: 10.5
   # median magnitude of the unit's area and its scatter, interface: Mw = a + b log10 A, sigma in Mw (strasser_etal_2010
   # p. 944, Table 1); the characteristic Gaussian of rule H is cut at +-cut sigma (oq-mbtk get_dt_gaussian)
   mw_area: {a: 4.441, b: 0.846, sigma: 0.286, cut: 2}
-  # Antarctic interface (D-IF-10): v from the PB2002 Euler poles of AN and SA (bird_2002 p. 6, Table 1, Pacific frame); the
-  # surface is the plane of the catalogue's Antarctic class (D-CLS-14), else the plane of DATA; the events of the class
-  # counted for its coupling (D-IF-10, Pablo's rule: one Mw >= 6 since 1964)
-  antarctic: {chi: 0.5, v: 0.0182, mmax: 8.5, b_from: seg1, poles: {AN: [64.315, 83.984, 0.8695], SA: [54.999, 85.752, 0.6365]},
+  # Antarctic interface (D-IF-10): v the trench-normal rate from the PB2002 Euler poles of AN and SA (bird_2002 p. 6,
+  # Table 1, Pacific frame; lat, lon, deg/Myr) on the trench of the plane, 1.97 cm/yr (the run writes it as
+  # pb2002_normal_cm_yr); the surface is the plane of the catalogue's Antarctic class (D-CLS-14), else the plane of DATA;
+  # the events of the class counted for its coupling (D-IF-10, Pablo's rule: one Mw >= 6 since 1964)
+  antarctic: {chi: 0.5, v: 0.0197, mmax: 8.5, b_from: seg1, poles: {AN: [64.315, -83.984, 0.8695], SA: [54.999, -85.752, 0.6365]},
               count: {mw: [5.0, 6.0], since: 1964}}
 
 # STATS_07: three bands for every fit, full and declustered (D-STA-08, Pablo 27 Nov): whole nearest-neighbour

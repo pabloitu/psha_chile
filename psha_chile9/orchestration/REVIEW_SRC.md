@@ -237,3 +237,157 @@ Nothing else in (a) is a science question: each is small or moves only a stated 
 - Not measured, because the brief was reading only: the effect of the 500 km reach and of the normalisation inside the area.
 - IF_05 to IF_10 were read by section; their trials (`trials/segment_rule/`, `interface_audit/`, `master_segments/`) hold no setting of the model, and I did not open their scripts.
 - Nothing is half done. REVIEW_01's "Left to do" is unchanged.
+
+## Report REVIEW_03 REV_SRC (11 Dec)
+
+Brief: `orchestration/REVIEW.md`, Phase 2, REVIEW_03 SRC, and the requests to SRC in `REVIEW_MODEL.md` and `REVIEW_STATS.md`. Code, configs and tests changed; no model run rebuilt. The dry test is in `trials/review2/src/` (trial, not used), read-only on `runs/`.
+
+### Main result
+- **The four items of the brief and the four requests are done**, except one part that waits for STATS: STATS writes the (a, b) pairs for the interface units only (`stats/run.py:row`), so the in-slab cannot read them from the fit table yet. The in-slab now calls STATS's own routine instead of its copy: one routine, the same numbers as before to 10⁻¹⁵.
+- **Nothing in the lists moves except by decision.** On the existing STATS runs the changed interface code rebuilds the 57 lists of `if-09` that it can (26 branches) to the rounding of the stored table. The in-slab tapered lists keep every rate and lose the two bins above Mmax (−2.0 to −2.1 % of the moment).
+- **The Antarctic coupling, for the record:** with the Antarctic rows at 1.97 cm/yr the rule gives 0.0664, written 0.066. The source rate is N(≥ 6) 0.0751 per year against 0.0757 before: −0.8 %, all of it the rounding to three decimals (0.0755 at the unrounded coupling in both cases).
+
+### Done
+1. **In-slab list ends at Mmax** (`config/inslab.yaml` `fits.taper_end` 0.0). On `stats-13` (`inslab_list_end.csv`):
+
+   | sub-class | Mmax | list ended at | ends at | N(≥ 5), N(≥ 7) | last bin before → now, per yr | moment, now / before |
+   |---|---|---|---|---|---|---|
+   | shallow | 7.9 | 8.1 | 7.9 | unchanged | 1.3 × 10⁻⁴ → 9.8 × 10⁻⁴ | 0.979 |
+   | intermediate | 8.2 | 8.4 | 8.2 | unchanged | 1.4 × 10⁻⁴ → 1.03 × 10⁻³ | 0.980 |
+   | Jujuy nest | 7.4 | 7.6 | 7.4 | unchanged | 1.6 × 10⁻⁴ → 1.08 × 10⁻³ | 0.979 |
+
+   The bins below Mmax are the same; the rate that sat above Mmax (4.1 to 4.6 × 10⁻⁴ per year) is now in the Mmax bin. The hazard effect is not measured (no run).
+2. **One routine for the (a, b) pairs.** `inslab/common.py:ab_variant` now calls `stats.run.pairs` and `stats.run.branch` on the covariance columns of the fit table; its own copy of the rule is gone, and so are the two settings that repeated `stats.yaml` `fit.ab` (`inslab.yaml` `fits.ab_m`, `ab_below_mmax`). Against the routine before, on the three sub-classes, both percentiles and the three uncertainty methods (18 pairs, `inslab_ab.csv`): a and b equal to 10⁻¹⁵, bin rates to 6 × 10⁻¹⁵. What is left of REVIEW_01's row 3 is the covariance read at five decimals; it goes when STATS writes the pairs for every unit (Requests).
+3. **The Antarctic list reads the seismic rows of STATS** (`interface/build.py:sources`, the line MODEL and STATS name). Both shapes now: the tapered list read the rule-H row labelled χ 0.8 and the cut list the row of construction A; on `stats-13` the seismic rows hold the same numbers in every column the build reads (largest difference 0, `antarctic_rows.csv`). The Antarctic plane has a budget and no rule H, so the χ label never applied to it (MODEL's note). `fits` keys the seismic rows without χ and bottom (they are empty there).
+4. **The Antarctic coupling stays by the rule; no code change.** The config comment now says the number moves with the plate rate. From the rule's own function, on the rows of `stats-13` and on the same rows at the corrected rate (`antarctic_coupling.csv`):
+
+   | plate rate, cm/yr | coupling, exact | coupling used | N(≥ 6), per yr | P(at most 1 event) |
+   |---|---|---|---|---|
+   | 1.82 | 0.0718 | 0.072 | 0.0757 | 0.0495 |
+   | 1.97 | 0.0664 | 0.066 | 0.0751 | 0.0510 |
+
+5. **Catalogue rows in the two configs.**
+   - `interface.yaml` `catalogues`: `hg` → `stats-18`, named "8.0 from 1570"; `band125` → `stats-19` (new); `mags` out.
+   - `inslab.yaml` `catalogues`: `band125` → `stats-19`, `cat-33` (new); its label in `inslab/build.py` `VALUE`.
+   - `hg` stays an interface row only (DECISIONS).
+   - Rows now, from `config/model.yaml` (`after_edit.log`, MODEL's script run again): interface 29 (`band125` in, `mags` out), in-slab 23 with the base row and `ab_set`; no catalogue row missing in the interface, in-slab or crustal config.
+   - `cat-33` exists; `stats-18` and `stats-19` do not yet (the final run makes them), so neither build runs before that.
+6. **The settings of STATS that the interface reads from `config/stats.yaml`** (σ 0.286, the ± 2σ cut, the fit floor, the Slab2 dip file; MODEL's request): left as they are, and the in-slab now reads `fit.ab` the same way. They sit inside STATS's own functions (`geodetic.mlist`, `gauss`, `run.pairs`), which the two builds call; reading them from the STATS run would mean passing settings into those functions. The same in one chain; `stats.yaml` must not change between STATS and the source builds.
+7. **Other.** The comment of `rule_h` in `interface.yaml` gives the + 0.5σ its page (p. 235) and calls the − 2σ ours, as DECISIONS. The configs name the next run ids (`if-10`, `is-08`).
+- **Dry test** (`trials/review2/src/dry.py`): the lists of every branch of `if-09` rebuilt by the changed code on `stats-13`, `stats-14`, `stats-15` and `stats-16` (`hg` as `if-09` had it): 57 lists of 26 branches, largest relative difference in b, list end, N(≥ 5, 7, 8) and moment 2.2 × 10⁻⁶, the size of the 8-decimal rounding of `rates.csv` on a rate of about 0.002 per year (I did not look up which entry). Not rebuilt: `mags` (out) and `band125` (no STATS run).
+- **Tests:** 13 passed (`tests/test_interface.py`, `tests/test_inslab.py`). Three added: the Antarctic list is the seismic row times the rule's factor, for both shapes (the routine was rewritten and a wrong row would be silent); in each stage, the catalogue rows of `model.yaml` and the `catalogues` of the stage config are the same set (the join that broke today).
+
+### Outputs
+- No run. Changed: `src/psha9/interface/build.py`; `src/psha9/inslab/common.py`, `build.py`; `config/interface.yaml`, `config/inslab.yaml`; `tests/test_interface.py`, `tests/test_inslab.py`.
+- `trials/review2/src/` (trial, not used): `dry.py`, `run.sh`, `dry.log`, `after_edit.log`, `tests.log`, `antarctic_rows.csv`, `interface_lists.csv`, `antarctic_coupling.csv`, `inslab_list_end.csv`, `inslab_ab.csv`.
+
+### Figures to look at
+None made.
+
+### Decisions with Pablo
+None in this session. Applied from DECISIONS, the two blocks of 11 Dec: "In-slab list ends at Mmax, as the interface"; "vuelva al valor original de la Antártica para que no es que estemos cocinando datos, simplemente lo discutimos"; "cambiamos entonces el ser fiel a HG 2012"; "tiene que ir en el tornado"; "Yes, drop it" (`mags`).
+
+### Defaults taken
+- `fits.taper_end` stays a key, at 0.0, as the brief and the crustal config have it.
+- The in-slab calls STATS's routine now rather than waiting for the columns; the two repeated settings left `inslab.yaml`.
+- The Antarctic tapered list also reads the seismic row, not only the cut one that was asked: same numbers, one line instead of two, no χ label.
+- The coupling keeps three decimals (`antarctic.digits`). At 1.97 cm/yr the rounding goes down (P 0.051, on the allowed side); with four decimals N(≥ 6) would be 0.0755.
+- `band125` is named "a bound", as `band20`.
+- Run ids in the configs: `if-10`, `is-08`; `stats: runs/stats/stats-13` and the row runs `stats-14`, `stats-15`, `stats-18`, `stats-19` as the overlays name them. The final-run brief may renumber.
+- The STATS settings stay read from `config/stats.yaml` (Done 6).
+- `docs/review/SRC_provenance.csv` is the table of REVIEW_01 and is not updated: its rows for `taper_end` (now 0), `ab_m` and `ab_below_mmax` (gone) and the in-slab (a, b) routine (now STATS's) describe the code before today.
+- I ran MODEL's `after_edit.py` (read-only), as its "Left to do" asks, with the log in my trial folder.
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- **METHODS_03, `docs/methods/INTERFACE.md`** (REVIEW_01, REVIEW_02 and today, in one list; I did not edit the note):
+  - Antarctic plane: plate rate 1.97 cm/yr (not 1.82 or 1.80); the coupling written with its rate (0.066 at 1.97; 0.072 at 1.82), N(≥ 6) 0.075 per year; the two defaults of the rule (the weighted count 1.03 taken as one event; three decimals); what the rule leaves out (about 33 events of Mw ≥ 5 expected since 1964 against 14 in the class); the window as one row of a table (0.12 to 0.28 on the old plane); its lists are the seismic rows of STATS, a budget and no fit, the same in every branch.
+  - The moment-constrained model as DECISIONS now words it (GEM's hybrid with the budget conserved, two stated differences); + 0.5σ is pagani_etal_2021 p. 235; − 2σ is ours. DECISIONS calls it the default of oq-mbtk's `get_dt_gaussian`; I have not read that function.
+  - The (a, b) branches: the weights are keefer_bodily_1983 p. 598 eq. 15 (held and read); the middle point is the fit, not their median.
+  - Tornado rows: `mags` out, `band125` in, `hg` at 8.0 from 1570; 29 rows.
+  - Stale flags on missing REFERENCES rows.
+  - Ours, to state: a node every 0.25°, nine edges, rows not reaching 20 km left out (the source surface is 1.1 % smaller than the budget surface); the master cut along the 25.5° S parallel; the end of a moment-constrained list; the Gaussian at the bin centres.
+- **METHODS_03, `docs/methods/INSLAB.md`:**
+  - The tapered list ends at Mmax (table in Done 1); D-STA-11's "tail lumped in the last bin" is now the Mmax bin.
+  - Rules 6 and 14 name config keys that are gone: the relation and its row are `model.yaml` `inslab.reference.msr` and `tornado.msr`; the (a, b) weights `tree.ab`; the controlling magnitude `stats.yaml` `fit.ab`, by STATS's routine.
+  - Strasser intraslab is Table 2, p. 945 (the note cites Table 1, p. 944, the interface).
+  - The 500 km reach and the normalisation inside the in-slab area, as a modelling choice (DECISIONS, 11 Dec).
+  - One line with the kernel's history (n 5, n 3, n 7 with power 2.0), each chosen after a result was seen.
+  - Rule 10 ("each scaled to its own fit, then added") has no words of Pablo.
+  - The fits 18 % below the observed rate at Mw ≥ 6.5 (DECISIONS).
+  - Tornado rows: `cat_band125` in; 23 rows with the base row and `ab_set`.
+- **REV_STATS:** write the (a, b) pairs for every unit: drop the test `s["family"] == "interface"` in `stats/run.py:row` and `stats/uncertainty.py:columns`. The in-slab then reads the columns as the interface does (two lines in `inslab/common.py`). The `chi` column on the Antarctic rows is no longer read by anyone.
+- **Orchestrator, DECISIONS:** the first block still says "coupling 0.072" and "29 rows ... `band20`, `mags` and `hg`"; the later blocks are right.
+- **Orchestrator, final-run brief:**
+  - order: `cat-33` and the four STATS overlays (`stats_nll`, `stats_band20`, `stats_band125`, `stats_hg`) before the interface and in-slab builds; set `run`, `stats`, `catalog` and the `catalogues` ids in `config/interface.yaml` and `config/inslab.yaml` to the final ids;
+  - `config/stats.yaml` unchanged between STATS and the source builds (Done 6);
+  - the Antarctic coupling is in `tables/antarctic_coupling.csv` and `run.yaml` of the interface run: expect 0.066, N(≥ 6) 0.0751;
+  - the interface and in-slab check figures and the OpenQuake read-back have not run on the changed code; they run with the builds.
+- **Whoever adds pituPLOTS to the environment** (DECISIONS, 11 Dec): then `config/inslab.yaml` `figs.pituplots` and the path line in `inslab/figs.py` go; tell SRC or take them out with it.
+- **REV_HAZ:** the label of `mags` in `hazard/figs.py` can go (MODEL's request, repeated); the interface row ids are in `after_edit.log`.
+
+### Learnings (proposed lines)
+- A row another stage reads by a label (a construction, a χ) is read by what it is: the Antarctic list was "H at χ 0.8" and "A" only by the accident of how the table was built.
+- A number a rule gives is rounded by the rule too: say which way the rounding went (0.072 left P at 0.0495, just under the rule's 5 %; 0.066 leaves 0.051, just over).
+- A stage config that repeats a list of `model.yaml` gets a test that the two sets are equal.
+
+### Left to do
+- Nothing of the brief is half done.
+- When STATS writes the pairs for every unit: the in-slab reads them (two lines) and row 3 of REVIEW_01 closes.
+- With the final run: the first full build of both stages on the changed code (figures, OpenQuake read-back, the comparison of the new runs with `if-09` and `is-07`: interface expected equal except the Antarctic list at −0.8 %, the `hg` and `band125` rows and no `mags`; in-slab equal below Mmax).
+- `docs/review/SRC_provenance.csv`: four rows to bring up to date (Defaults).
+- Still open from REVIEW_01: the S-test calibration in the in-slab build (kept, not used by the model), the pituPLOTS path.
+
+## REVIEW_03, follow-up
+
+11 Dec. Pablo: read the (a, b) pairs in `inslab/common.py` as the interface does, now that STATS writes them for every unit; update the provenance table. Code, config and a test changed; no run rebuilt. Dry test in `trials/review2/src/` (trial, not used), read-only on `runs/`.
+
+### Main result
+- **The in-slab reads the (a, b) pairs from the fit table of STATS**, as the interface does. Its own computation is gone; row 3 of REVIEW_01 (the last mismatch of the in-slab) is closed.
+- **The in-slab build now needs a STATS run made by the code of 11 Dec.** `stats-13`, `stats-14` and `stats-15` have no in-slab pairs; on them the build stops with a message at the first (a, b) branch. It runs from the final run on.
+- **Size of the change, tapered lists (the tree):** a within 0.0010, b within 0.0001, N at the controlling magnitude within 0.07 %, any bin rate within 0.13 %. Whole sequences only; the two other uncertainty methods have no table to test on yet.
+
+### Done
+- `inslab/common.py:ab_variant`: reads `a_p05`, `b_p05`, `a_p95`, `b_p95` (with the prefix of the uncertainty method) and the controlling magnitude `ab_M` from the row of the fit table; an empty pair stops the build.
+- Dry test (`dry2.py`): the new reader on REV_STATS's dry run of the first stage (`trials/review2/stats/dry_run2/fits.csv`, inputs of `stats-13`) against the route of before (STATS's routine on the covariance printed in `fits.csv`), `inslab_ab_columns.csv`:
+
+  | sub-class | controlling Mw | 5th: a, b before → now | 95th: a, b before → now | bin rates, largest change |
+  |---|---|---|---|---|
+  | shallow | 7.6 | 6.9470, 1.2136 → 6.9461, 1.2135 | 6.2157, 1.0644 → 6.2166, 1.0645 | 0.11 % |
+  | intermediate | 7.9 | 7.4740, 1.2262 → 7.4740, 1.2262 | 6.9896, 1.1274 → 6.9896, 1.1274 | 0.02 % |
+  | Jujuy nest | 7.1 | 7.3001, 1.3669 → 7.2991, 1.3668 | 5.7420, 1.0501 → 5.7430, 1.0502 | 0.13 % |
+
+  The fits themselves (b, rate, Mmax) are equal in the two tables. For the cut line the pairs move more (bin rates up to 0.68 %), but no branch or row combines the cut line with a percentile.
+- Tests: 13 passed. `test_ab_branches_bracket_the_fit` now fills the pairs of its row with STATS's routine, since the STATS run the config names (`stats-13`) has none for the in-slab.
+- `docs/review/SRC_provenance.csv`, the four rows: `taper_end` (0.0, by the decision of 11 Dec), the controlling magnitude (now the row of `stats.yaml` `fit.ab`; the copies in `inslab.yaml` are gone), the in-slab (a, b) pairs (read from STATS; "no" → "yes"), the list end (Mmax for both shapes; "no" → "yes"). The table now has 111 rows: 77 "yes", 1 "no" (the citation of the − 2σ cut), 33 "none".
+
+### Outputs
+- Changed: `src/psha9/inslab/common.py`, `config/inslab.yaml` (a comment), `tests/test_inslab.py`, `docs/review/SRC_provenance.csv`.
+- `trials/review2/src/`: `dry2.py`, `run2.sh`, `dry2.log`, `tests2.log`, `lines.log`, `inslab_ab_columns.csv` (trial, not used).
+
+### Figures to look at
+None.
+
+### Decisions with Pablo
+None.
+
+### Defaults taken
+- An empty pair stops the build with a message (one line); without it the lists would be written as "nan".
+- Three more rows of the provenance table were brought up to date, because the edits of REVIEW_03 made them wrong: the STATS runs of the interface catalogue rows, those of the in-slab, and the Antarctic list (seismic rows).
+- Left as written in REVIEW_01: the rows on the − 2σ citation, the Antarctic coupling (0.0718, "0.072") and the 29 rows of D-IF-16, and the line numbers of every other row.
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- **Orchestrator, final-run brief:** the in-slab build, and its catalogue rows `nll`, `band20` and `band125`, need STATS runs made by the code of 11 Dec (all four chains rebuilt, not only the reference).
+- **METHODS_03, `INSLAB.md`:** the (a, b) pairs are read from the fit table of STATS (rule 14), not computed in the in-slab stage.
+
+### Learnings (proposed lines)
+- A reader of a new column needs a guard while old runs without it are still named in the config.
+
+### Left to do
+- With the final run: the first in-slab build on the new columns, and the pairs of the negative-binomial and Poisson rows (`unc_nb`, `unc_poisson`), which no table holds yet.
+- Closed from the report above: the pairs from STATS; the provenance rows.

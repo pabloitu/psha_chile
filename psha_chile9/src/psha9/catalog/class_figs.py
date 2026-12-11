@@ -1,4 +1,4 @@
-"""C8: check figures of the classification, the band measurement (Q-69) and the comparison with psha_chile8 17g.
+"""C8: check figures of the classification and the band measurement (Q-69).
 
 Usage: python -m psha9.catalog.class_figs run_dir
 """
@@ -173,55 +173,6 @@ def fig_shares(run, c, tab):
     save(fig, run / "figs" / "class_shares.png")
 
 
-# comparison with 17g
-def compare(run, c):
-    """Class totals by family and Mw band in the 17g domain (each catalogue with its own Mw; and the events in both
-    with the new Mw, which shows the classification alone), and the events of Mw >= 4.5 whose class changed (another
-    weight-1 class, or a weight changed by 0.2 or more)."""
-    o = pd.read_csv(ROOT / C.S["compare"], low_memory=False)
-    o = o[o.in_domain & (o.mw >= K["m_min"] - 0.05)]
-    n = c[c.in_domain_17g & (c.mw >= K["m_min"] - 0.05)]
-    bd = K["bands"]
-    lab = [f"{a}–{b}" if b < 10 else f"≥ {a}" for a, b in zip(bd, bd[1:])]
-    tot = lambda d, cols: d.groupby(pd.cut(d.mw + 0.05, bd, right=False, labels=lab), observed=False)[cols].sum()
-    cols = C.COLS[:4]
-    t = pd.concat({"17g": tot(o, cols), run.name: tot(n, cols)}, axis=1).round(1)
-    j = o.merge(n, on="event_id", suffixes=("_17g", ""))
-    same = pd.concat({"17g": tot(j, [k + "_17g" for k in cols]).set_axis(cols, axis=1), run.name: tot(j, cols)}, axis=1).round(1)
-    same[("events", "n")] = j.groupby(pd.cut(j.mw + 0.05, bd, right=False, labels=lab), observed=False).size()
-    t[("17g", "events")] = o.groupby(pd.cut(o.mw + 0.05, bd, right=False, labels=lab), observed=False).size()
-    t[(run.name, "events")] = n.groupby(pd.cut(n.mw + 0.05, bd, right=False, labels=lab), observed=False).size()
-    dw = np.abs(j[cols].to_numpy() - j[[k + "_17g" for k in cols]].to_numpy()).max(1)
-    ch = j[(j.cls != j.cls_17g) | (dw >= 0.2)].assign(dw=dw[(j.cls != j.cls_17g) | (dw >= 0.2)].round(2))
-    ch["dkm"] = (111.2 * np.hypot(ch.lat - ch.lat_17g, (ch.lon - ch.lon_17g) * np.cos(np.radians(ch.lat)))).round(1)
-    ch = ch[["event_id", "time", "lat", "lon", "mw", "dkm", "depth_17g", "depth", "top", "cls_17g", "cls", "rule_17g", "rule", "dw"]
-            + [k + s for k in cols for s in ("_17g", "")]].sort_values("mw", ascending=False)
-    t.to_csv(run / "compare_17g_classes.csv")
-    same.to_csv(run / "compare_17g_classes_same_events.csv")
-    ch.to_csv(run / "compare_17g_class_changed.csv", index=False)
-    fig, ax = plt.subplots(1, 2, figsize=(6.9, 2.4), gridspec_kw={"width_ratios": [1.3, 1]})
-    x = np.arange(len(lab))
-    for i, (f, col) in enumerate(FAMILY.items()):
-        r = 100 * (same[(run.name, WCOL[f])] / same[("17g", WCOL[f])] - 1).loc[lab]
-        ax[0].bar(x + 0.2 * i - 0.3, r, 0.2, color=col, label=f)
-    ax[0].axhline(0, color="k", lw=0.6)
-    ax[0].set_xticks(x, [f"Mw {a}" for a in lab])
-    ax[0].set(ylabel=f"summed weight, {run.name} against 17g (%)\nsame events, new Mw")
-    ax[0].legend(frameon=False, fontsize=5, ncol=4, loc="lower center", bbox_to_anchor=(0.5, -0.32))
-    m = pd.crosstab(ch.cls_17g, ch.cls)
-    order = [k for k in ["interface", "in-slab", "crustal", "outer rise", "split"] if k in m.index or k in m.columns]
-    m = m.reindex(index=order, columns=order, fill_value=0)
-    ax[1].imshow(m, cmap="Greys", vmax=m.to_numpy().max() * 1.5)
-    for (a, b), v in np.ndenumerate(m.to_numpy()):
-        ax[1].text(b, a, v, ha="center", va="center", fontsize=6, color="#c0141c" if a != b else "#555")
-    ax[1].set_xticks(range(len(order)), order, fontsize=5)
-    ax[1].set_yticks(range(len(order)), order, fontsize=5)
-    ax[1].set(xlabel=run.name, ylabel="17g")
-    ax[1].grid(False)
-    save(fig, run / "figs" / "compare_17g_classes.png")
-    return t, same, ch
-
-
 def fig_sections(run, c):
     """E-W sections (X4 style, Pablo): events within `half` degrees of each latitude coloured by class (weight < 1 as
     shared), Slab2 top, land relief times `ex` and the sea floor at true depth, the crustal classes along the line as a
@@ -298,12 +249,8 @@ def main(run):
     fig_depth(run, c)
     fig_shares(run, c, tab)
     fig_sections(run, c)
-    tt, ev, ch = compare(run, c)
     pd.set_option("display.width", 250, "display.max_columns", 40)
     print(t.to_string())
-    print(tt.to_string())
-    print(ev.to_string())
-    print("class changed against 17g:", len(ch), "| Mw >= 5.5:", int((ch.mw >= 5.45).sum()), "| Mw >= 7:", int((ch.mw >= 6.95).sum()))
 
 
 if __name__ == "__main__":

@@ -171,3 +171,232 @@ Not tuned: ψ itself (the catalogue would need 0.11 for single faults, 0.43–0.
 
 ### Left to do
 - Nothing for this brief.
+
+## Report REVIEW_03 REV_CR (11 Dec): phase 2, the crustal items
+
+Six items done. Code, config and tests changed; no run rebuilt. The changed code was tried in a dry replay (trial, not used): the whole crustal build on the raw SHERIFS outputs of `cr-23`, so everything that is not the inversion must come out as in `cr-23`. It does: 116 source files byte-identical, the 9 inversion files changed, 3 new files for the new rows, and the six single-fault files "at the coupling of the inversion" renamed for its new value. Tests: 31 pass (29 before, 2 new).
+
+Four things found on the way that Pablo should see first:
+1. **The inversion without the implied coupling does not behave like SHERIFS.** Its rate does not follow ψ: N(≥ 6) of the region's faults is 0.78 of the fit at ψ 0.6, 0.8 and 1.0 alike (0.73 with the implied coupling). The magnitude rows hold the solution at the catalogue and the slip that does not fit is simply left unspent (61 / 72 / 79 % of the traces' slip). The three rows will be nearly flat in the tornado (Question 1).
+2. **"The 114 km gap" is 67 km.** The unmapped stretch of the Magallanes–Fagnano trace in database A is 67 km (between CL-056b and CL-056c). The 114 km and 16 km of CR_01 are, by my arithmetic, distances between sections that are not neighbours.
+3. **Two parallel strands both carry the full GPS rate.** CL-056c and CL-056d run side by side (5–8 km apart, 38 km of overlap), each at 5.9 mm/yr; six other side strands were removed on 15 Nov for exactly that reason. The joined single-fault source doubles back 38 km between them (Question 3).
+4. **1879 is in no part of the crustal model**, not even the pattern: D-MF-04 says "the Patagonia background takes it through the pattern", but at Mw 7.0 it is older than the pattern's table (7.0 from 1905). And the CSN report puts it on the Magallanes–Fagnano fault, not at Punta Arenas (Question 2).
+
+### Done
+
+**1. Inversion top at the class Mmax.** `mtop: 7.85` is out of `config/crustal.yaml`. `u3.branch` reads the Mmax of the region's fit (`C.unit_fit("lofs")["mmax_bin"]`, 7.7, the arc row of STATS, `fits.mmax_fixed`); the magnitude rows and the path cap end there, and an assert stops the run if any source lies above. `run.yaml` records it (`found.inversion_top`).
+
+Measured (`trials/review2/cr/sizes.txt`, the replay):
+
+| | `cr-23` (top 7.85) | after (top 7.7) |
+|---|---|---|
+| paths kept, Leonard / WC / HB | 38 667 / 35 908 / 24 777 | 34 410 / 31 587 / 20 119 |
+| largest single-trace magnitude | 7.2 / 7.3 / 7.4 | same (no trace touched) |
+| top magnitude of the branch | 7.8 | 7.7 |
+| implied coupling (share of the database slip rate) | 0.249 | 0.238 |
+| moment of the region's faults (N m / yr) | 6.07 × 10¹⁷ | 5.80 × 10¹⁷ (−4.4 %) |
+| N(≥ 6) of the traces | 0.0363 / 0.0368 / 0.0353 | 0.0363 / 0.0367 / 0.0356 |
+| N(≥ 7), region's faults over the fit | 0.995 | 0.983 |
+| P(one Mw ≥ 7.7 since 1830) | 0.028 | 0.019 (the fit: 0.033; SHERIFS reference: 0.044) |
+| total rate of an inversion file | | −0.02 to −0.08 % |
+
+The single-fault row "at the coupling of the inversion" follows: c 0.25 → 0.24.
+
+One consequence to know: the fit list of the region runs to 7.9 (Mmax + 0.2, `fits.taper_end`). Its bins 7.8 and 7.9 hold 6.9 × 10⁻⁵ events / yr (1.7 % of N(≥ 7)) and 6.8 % of the fit's moment above Mw 6. On the inversion paths nothing carries them now (before, only the 7.9 bin was left out). See Question 4.
+
+**2. Slip-row divisor 0.1 mm/yr** (page_2014 eq. 1). New key `multifault.u3.sr_min: 0.1`; a slip row is divided by its rate, by 0.1 where the rate is lower. No subsection is that slow in any branch (slowest budget 0.12 mm/yr with the implied coupling, 0.30 without at ψ 0.6), so the change moves nothing; a test now holds the rule.
+
+**3. Tornado rows: the inversion without the implied coupling.** `u3.branch(..., implied=False)`: the budget of every trace is ψ times its slip rate, as in SHERIFS; the coupling coefficient is still computed and reported, not applied. Three rows, `u3_free_psi060`, `u3_free_psi080`, `u3_free_psi100` (the key `tornado.u3_free` that REVIEW_MODEL put in `model.yaml`), each measured against the row `method_u3`; Leonard law, 15 km, jump 15 km with the filter; the background of the inversion paths. Files `cr_mf_A_u3_free_j15c_psi0XX_t15_Le2010.xml`.
+
+What the replay gives (Leonard):
+
+| | tied (tree) | free, ψ 0.6 | ψ 0.8 | ψ 1.0 | SHERIFS ψ 0.6 / 0.8 / 1.0 |
+|---|---|---|---|---|---|
+| N(≥ 6), 48 traces | 0.0363 | 0.0297 | 0.0258 | 0.0225 | 0.069 / 0.092 / 0.117 |
+| N(≥ 6), 22 other faults | 0.0081 | 0.0164 | 0.0201 | 0.0233 | 0.012 / 0.016 / 0.019 |
+| region's faults over the fit, Mw ≥ 6 | 0.73 | 0.78 | 0.78 | 0.78 | 1.38 / 1.84 / 2.33 |
+| the same, Mw ≥ 7 | 0.98 | 1.06 | 1.05 | 1.04 | 1.39 / 1.86 / 2.36 |
+| moment (10¹⁷ N m / yr) | 5.80 | 6.19 | 6.16 | 6.13 | 8.5 / 11.4 / 14.4 |
+| slip left on the traces | 0.60–0.76 of ψ × rate | 0.61 | 0.72 | 0.79 | 0.40 |
+| slip left on the 22 others | as the traces | 0.11 | 0.14 | 0.16 | 0.62 |
+| effective coupling (share of the database rate spent) | 0.238 | 0.261 | 0.263 | 0.265 | 0.35 / 0.47 / 0.59 |
+| total rate of the file against the tied file of the same ψ | | +0.8 % | +0.6 % | +0.5 % | |
+
+- **The coupling that would match the catalogue:** 0.24 of the database slip rate (0.40 of ψ 0.6, 0.30 of ψ 0.8, 0.24 of ψ 1.0; column `coupling` of `mf_branches.csv`). The free solutions spend 0.26 (`coupling.csv`, column `c`).
+- **Why it is flat:** the budget is 2.5 to 4 times the moment the catalogue asks for. The magnitude rows (weight 10) win, the slip rows cannot be met, and the surplus stays as unspent slip. What changes is who spends: the 22 small faults spend nearly all of theirs (they have few ruptures to share it), the traces less.
+- `coupling_fit.csv` gives "the ψ at which N(≥ 6) meets the fit" by a line through three ψ. For the inversion (tied or free) there is no such ψ; those rows are now left empty instead of holding an extrapolation.
+- The rows at ψ 0.6 and 1.0 also change ψ on every single fault outside the linked systems and on Fagnano (as the rows `psi060` / `psi100` do), so away from the Liquiñe–Ofqui they repeat those rows.
+
+**4. `class_mfd.csv` and the ± 12.5 km band.** The column `total` (an average of full and declustered rates from a branch set that left the tree) is gone; the single-fault columns are at the reference pad (the row `segmented`), no longer an average over three pads. `catalogues.band125` added to `config/crustal.yaml` (`stats-19`, `cat-33`); it cannot be built until the final run makes `stats-19` (`crustal.build --cat band125`).
+
+**5. Magallanes–Fagnano traces** (`trials/review2/cr/fagnano_traces.csv`, `fagnano_csn.csv`, `fagnano.png`).
+
+- **Maldonado et al. (2021):** no trace to compare. Read: pp. 1–7. None of its 17 fault systems (Table 1, p. 6) is the Magallanes–Fagnano, and its maps stop at 50° S (Fig. 4, p. 7); the data file (`chaf_pangea_v1`, 958 strands) ends at 47.9° S, 573 km from our nearest section.
+- **CSN report** (bravo_2026 pp. 75–77): the CSN took Maldonado's database as its base and added the Magallanes–Fagnano faults itself (it cites Aguilera-Cortés et al. 2024 and Sandoval & De Pascale 2020, neither held). Table 17 (p. 77): sinistral, WNW / 90°, length 100–150 km, width 8–12 km, 6–7 mm/yr, "Mw 7.4–7.8 every 1000 years". Ours: 5.9 mm/yr, 15 km thick in the tree, top 7.8, one Mw ≥ 7.5 per 1200–1400 years at ψ 0.6: the same order.
+- **Ours** (database A): seven sections of the SARA release, 490 km mapped.
+
+Our trace, west to east, against the others:
+
+| piece | longitudes | km | in database A | SARA release | CSN faults within 10 km |
+|---|---|---|---|---|---|
+| CL-056b | −73.68 to −70.96 | 224 | mapped | the same strand | 726 and 721 along 90 % of it, 1 km away |
+| **gap** | −70.96 to −69.93 | **67** | no trace | strands CL-056e, f, g, removed 15 Nov ("beside the main trace"); and 119 km of the Argentine trace AR-0056a that lie in Chile, cut at the border | covered: 721, 722 and 720 pass through it (all of it within 10 km, 68 % within 5 km) |
+| CL-056c | −69.93 to −68.68 | 85 | mapped | the same | 720 "Deseado", 2 km away |
+| CL-056d | −69.26 to −68.61 | 44 | mapped, **beside CL-056c** (5–8 km south, 38 km of overlap) | the same | 722, 6 km away |
+| AR-0056a | −68.61 to −67.79 | 55 | mapped (Argentine part only) | 174 km in the release | 722, 1 km away |
+| AR-0056b, d, g | −67.63 to −66.31 | 82 | mapped, gaps of 10, 3 and 5 km | the same | 722, 1–2 km away |
+
+The CSN faults (MASCSN26 source file, whole traces; restricted, not published):
+
+| id | name | km (in Chile) | mm/yr | Mmax | against ours |
+|---|---|---|---|---|---|
+| 726 | – | 79 | 6.5 | 7.1 | on CL-056b |
+| 721 | – | 186 | 6.5 | 7.4 | on CL-056b, then on into our gap, to −70.22 |
+| 722 | – | 311 (162) | 6.5 | 7.6 | from inside our gap to the Atlantic end, the southern strand |
+| 720 | Deseado | 136 (93) | 6.5 | 7.3 | on CL-056c, on into Argentina |
+| 727 | Bahía Indio | 68 | 1.0 | 7.0 | 33 km north of our trace; nothing in A |
+| 728 | Río San Juan | 29 | 1.0 | 6.6 | 46 km north; nothing in A; the 1950 Mw 6.9 epicentre is 6 km from it; 37 km from Punta Arenas |
+
+So the 67 km without a trace are not unmapped ground: the SARA release and the CSN both have traces there. The gap comes from two curation rules of database A (side strands out; each country's database inside its border). The CSN model also runs two strands side by side at the full rate (720 and 722).
+
+**6. Punta Arenas: the 19th-century event.**
+- **Which:** 2 February 1879, "Magallanes" (`cl18790202103000`). Read today: bravo_2026 p. 121: Ms between 7 and 7.5, intensity VII in Punta Arenas (after Lomnitz 2004); attributed to the Magallanes–Fagnano fault, its hypocentre "similar" to 1949, in western Tierra del Fuego, from few testimonies (after Martinic 1988). ammirati_2020 p. 1: felt VII in Punta Arenas and VIII in Ushuaia (after Cisternas and Vera 2008; the paper dates it 1 February). Not held: Martinic 1988, Cisternas and Vera 2008. Lomnitz 2004 not opened in this session.
+- **In the catalogue (`cat-27`):** yes. Mw 7.0 ± 0.5 (Cabello), at 70.67° W, 53.00° S, 25 km from Punta Arenas and 115 km from our nearest fault section; depth 10 km assigned; crustal, Patagonia, weight 1.
+- **Why it does not reach the rates:**
+  1. The rate fit counts Mw 5.1–7.4 from 1976 and Mw ≥ 7.5 from 1905. An Mw 7.0 of 1879 is 97 years too early. Of Patagonia's Mw ≥ 6 events only the 1949 pair is counted (15 events in the fit).
+  2. The pattern uses the margin table with the historical steps: 7.0 from 1905, 7.5 from 1830. Mw 7.0 in 1879 is outside, so the event is not in the pattern either. It would be at Mw ≥ 7.5.
+  3. Above Mw 6 the Patagonia background is cut and only the Magallanes–Fagnano source carries rate (D-CR-13). Punta Arenas is 92 km from it. Near the catalogue's epicentre there is no source above Mw 6.
+  4. The historical checks count Mw ≥ 7 from 1905 and Mw ≥ 7.5 from 1830: 1879 is in neither.
+- **What it would take:** Question 2.
+
+**Also (asked by REVIEW_MODEL, mismatch 5):** the build now stops if the options named in both `model.yaml` and `crustal.yaml` differ (ψ, scaling laws, jump rows, the 20 km row, database rows, single-fault pads). The two tests it reported failing pass.
+
+### Outputs
+- Code: `src/psha9/crustal/u3.py`, `build.py`, `figs.py`, `common.py` (a docstring); `config/crustal.yaml`; `tests/test_crustal.py` (31 tests, log `trials/review2/cr/tests.log`).
+- No run. Trial, not used, in `trials/review2/cr/`: `sizes.py`, `sizes.txt`; `replay.py`, `replay/` (about 1 GB), `replay.log`, `compare.py`, `compare_replay.txt`; `magallanes.py`, `magallanes.txt`, `fagnano_traces.csv`, `fagnano_csn.csv`, `patagonia_events.csv`, `fagnano.png`; `job.py`.
+
+### Figures to look at
+- `trials/review2/cr/fagnano.png`: our seven sections (black), the bridges of the joined source (dashed), the SARA strands left out (grey), the CSN faults (orange), the Mw ≥ 6 events and Punta Arenas.
+- `trials/review2/cr/replay/figs/coupling.png` against `runs/crustal/cr-23/figs/coupling.png`: the new green line (inversion without the implied coupling) lies flat on the red ones.
+- `trials/review2/cr/replay/figs/lofs_model_u3.png` against `cr-23`'s: the model line now ends at 7.7; the dotted fit goes on to 7.9.
+
+### Decisions with Pablo (in his words)
+- None in this session. Applied from DECISIONS (11 Dec): "ponlo a 7.7 y está bien"; "Sí lo puedes cambiar" (the 0.1 mm/yr divisor); the inversion without the implied coupling "as a tornado row only"; the ± 12.5 km band "tiene que ir en el tornado".
+
+### Defaults taken
+- The top is read from the STATS fit of the region, not typed in the config.
+- New config key `u3.sr_min` for the 0.1 mm/yr.
+- The free inversion is three rows (one per ψ), as `model.yaml` has them, each against `method_u3`; Leonard law only; method name `u3_free` in tables and file names; it shares the sections file and the background of the inversion paths.
+- `coupling_fit.csv`: the inversion rows left empty.
+- `class_mfd.csv`: single-fault columns at the reference pad.
+- Label of the row: "interface band at +/- 12.5 km (cat-33, stats-19)".
+- Figures: `mf_arc` draws the two methods of the tree only; `coupling` gains one line for the free inversion.
+- `run:` stays `cr-23` in the config (the tests read that run); the final-run brief sets the next id. The `code:` line names REVIEW_03.
+- A saved inversion solution now records every inversion setting, the top and the coupling switch; `cr-23`'s solutions are refused by design.
+- The asserts between `model.yaml` and `crustal.yaml` (above).
+- Two tests added: the rows end at the top and slow rows divide by 0.1; the budget with and without the implied coupling.
+
+### Questions for Pablo
+1. **The free inversion is flat in ψ. Keep the rows as built?** Recommendation: yes. They show honestly that this inversion is set by the catalogue, whatever slip is offered, and they give the coupling (0.24–0.26). An inversion that spends ψ × slip rate "as SHERIFS" would need the magnitude rows taken out; that is another method, not this one.
+2. **1879: on the Magallanes–Fagnano system, or at Punta Arenas?** Recommendation: treat it as an event of the system, as the CSN report does (VIII in Ushuaia against VII in Punta Arenas points the same way). Then the model already carries it: the system gives one Mw ≥ 7 per 110–250 years, and three have happened in 147 years (1879 and the 1949 pair). D-MF-04 would be reversed and the epicentre corrected through the overrides once Martinic (1988) or Cisternas and Vera (2008) is in `refs/`. If it stays at Punta Arenas, counting it needs a source there, and A has none: either the two CSN faults south-west of the city (Bahía Indio, Río San Juan; CSN only), or the Patagonia background kept above Mw 6 away from the system (a change to D-CR-13). A completeness step alone would change almost nothing, because the background is cut at Mw 6.
+3. **CL-056c and CL-056d both at 5.9 mm/yr.** Recommendation: one of the two carries the rate and the other leaves database A, as the six side strands did (a single-entry correction by DATA; which strand is the main one is yours). Effect: the system's moment −9 %; the joined single-fault source no longer doubles back. The tree is touched only through that 9 %.
+4. **Crustal class lists to Mmax, as the interface and now the in-slab?** (REVIEW_MODEL mismatch 8.) Recommendation: yes, `fits.taper_end: 0`. The tail then sits in the 7.7 bin and the inversion carries the whole regional fit, instead of leaving 1.7 % of N(≥ 7) to nobody. It touches the offshore forearc background and the rows `no_faults` and `fit_cut`; for the final-run brief.
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS:** D-MF-04, second half ("the Patagonia background takes it through the pattern") does not hold in the runs; "the 114 km gap" (block of 11 Dec, and my REVIEW_02 a 6 and Question 4) is 67 km; D-CR-18 top 7.7 and the divisor.
+- **METHODS_03 (`CRUSTAL.md`):** inversion top 7.7 and what it leaves out; the divisor; the three free rows and their result; the gap as 67 km with its two causes; Maldonado et al. (2021) has no Magallanes–Fagnano trace (p. 6, Table 1); the CSN added its own.
+- **REV_HAZ:** the crustal rows of the next run are 30 besides the base row; new ids `u3_free_psi060`, `u3_free_psi080`, `u3_free_psi100` (against `method_u3`) and `cat_band125`. Expect the three free rows near zero.
+- **Final-run brief:** `stats-19` before `crustal.build --cat band125`; the 12 inversions are solved again (about 2 minutes each); Questions 3 and 4 before it; the one-site OpenQuake job is still not run.
+- **DATA / CAT:** Question 3 (database A), and the 1879 epicentre if Pablo decides for the fault.
+- **Papers missing:** Martinic (1988), Cisternas and Vera (2008), Sandoval and De Pascale (2020), Aguilera-Cortés et al. (2024), Mendoza et al. (2015, the 5.9 mm/yr; no PDF).
+
+### Learnings (proposed lines)
+- A number quoted from an old report (the "114 km gap") should be measured again before it goes into DECISIONS.
+- When a rule removes side strands of a fault zone, check the ones that stay for the same case.
+- An inversion with magnitude rows cannot be used to test the slip budget: the rows decide.
+
+### Left to do
+- Nothing for this brief.
+
+## REVIEW_03, follow-up (11 Dec): the decisions after phase 2, crustal
+
+Task (Pablo, chat, after the DECISIONS block "After phase 2 of the review (Pablo, 11 Dec)"): lists end at Mmax; the three `u3_free` rows stay as built, with ids and labels for FIG and HAZ; `db_Bmm` out of the build's `tornado.json`; check the joined Fagnano source without CL-056d in a dry replay; 1879 without code change. No rebuild.
+
+All applied and checked. One number in DECISIONS to correct: **CL-056c ends 16 km from AR-0056a, not "about 5 km"** (5 km was its distance to CL-056d; CL-056d was 7.6 km from AR-0056a). The choice of strand stands by its rule; the Fagnano scenarios use no jump distance, so nothing in the model depends on it. The bridged stretches of the system are now 67 km and 16 km.
+
+### Done
+
+**1. Class lists end at Mmax.** `fits.taper_end: 0.0` in `config/crustal.yaml`; no code change. In the dry replay (`replay2` against the replay of REVIEW_03):
+- The lists end at 7.3 (forearc), 7.7 (arc, backarc) and 7.9 (Patagonia), two bins lower than before. N(≥ 5), N(≥ 6) and N(≥ 7) of every list are unchanged (the tail sits in the last bin); the moment of a list is 2.2–2.3 % lower. Total rate of every background file unchanged.
+- The inversion now carries the whole regional fit: faults over the fit at Mw ≥ 7 is 1.000 (was 0.983), P(one Mw ≥ 7.7 since 1830) is 0.033, the fit's own value (was 0.019). Implied coupling 0.249 of the database slip rate (0.238 with the lists to 7.9); the single-fault row "at the coupling of the inversion" is back at c 0.25.
+
+**2. The rows of the inversion without the implied coupling: as built.** No change. With the new lists: N(≥ 6) of the region's faults 0.78 of the fit at the three ψ, Mw ≥ 7 at 1.06–1.07, slip left on the traces 0.59 / 0.71 / 0.78, coupling spent 0.27–0.28 (implied 0.25).
+
+For FIG and HAZ (`tornado.json` of the next crustal run; none of these ids is in `hazard/figs.py` `SHORT` yet):
+
+| id | level in `tornado.json` | value | against | short label |
+|---|---|---|---|---|
+| `u3_free_psi060` | inversion without the implied coupling, psi | 0.6 | `method_u3` | ψ 0.6 |
+| `u3_free_psi080` | same | 0.8 | `method_u3` | ψ 0.8 |
+| `u3_free_psi100` | same | 1.0 | `method_u3` | ψ 1.0 |
+
+- One level, three rows. Proposed name of the level in a figure: "inversion, slip budget ψ × rate"; its base at 0 (the row `method_u3`): "tied to the catalogue".
+- Each row is one branch of three files: `cr_bg_full_nn_taper_mfA_u3_m61.xml`, `cr_mf_A_u3_free_j15c_psi0XX_t15_Le2010.xml` (XX = 60, 80, 100), `cr_sections_A_t15_u3.xml`.
+- Not branches of the tree: never bold.
+- The other new id, `cat_band125`, already has its label in `hazard/figs.py`.
+
+**3. `db_Bmm`.** Already out of the build since REVIEW_01: no "Bmm" is left in `src/psha9/crustal/`, the tests or the configs; `cr-23`'s `tornado.json` and both replays have no such row or file (`cr-22` has `db_Bmm`). The CSN row is `db_B` alone, from `tornado.db: [B]`. Nothing to change.
+
+**4. Database A without CL-056d.** REV_CAT edited the database in place at 21:05 (137 faults, same file name); the dry replay started after it and read the edited file. The joined single-fault source of the system:
+
+| | with CL-056d (to 11 Dec) | now |
+|---|---|---|
+| members | 7 | 6: CL-056b, CL-056c, AR-0056a, b, d, g |
+| mapped length | 489.6 km | 446.1 km |
+| trace of the source, bridges included | 620 km | 547 km |
+| steps back along strike | one, 37 km | **none** |
+| straight bridges over 15 km | 67 km, and 38 km backwards | 67 km (CL-056b to CL-056c), 16 km (CL-056c to AR-0056a) |
+| Mmax (Leonard, 20 km) | 8.0 | 7.9 |
+| moment rate (N m / yr) | 1.39 × 10¹⁸ | 1.26 × 10¹⁸ (−8.9 %) |
+| N(≥ 6) of the single source | 0.0554 | 0.0571 (+3 %: the lower Mmax puts the moment in more, smaller events) |
+
+In the tree (Fagnano by SHERIFS, six sections, 15 contiguous scenarios instead of 21):
+- N(≥ 6) −9 to −12 % over the nine branches (reference 0.0634 → 0.0564), N(≥ 7) −9 to −13 %, tops unchanged (7.8 / 7.9 / 8.2), slip left 0.04–0.12 (was 0.04–0.10).
+- Patagonia faults, mean of the tree: N(≥ 6) 0.103 → 0.092 (4.9 times the fit's bin, was 5.4), N(≥ 7) 0.0089 → 0.0080.
+- The 20 km row goes the other way (+6.5 % in N(≥ 6), top 8.0 → 7.9): the same Mmax effect, within what one bin of Mmax does.
+- Total rate per file: multi-fault files down by up to 2.8 % (the 20 km row +1.2 %), single-fault files of database A +0.2 %.
+
+**5. 1879.** No code change. Nothing in the crustal code names the event; it enters through the catalogue once its epicentre is corrected.
+
+**Tests:** 31 pass on the edited database and the new list end (`trials/review2/cr/tests.log`).
+
+### Outputs
+- `config/crustal.yaml`: `fits.taper_end: 0.0`; the `code:` line.
+- No run. Trial, not used, in `trials/review2/cr/`: `replay2.py`, `replay2/` (about 1 GB), `replay2.log`, `compare_replay2.txt` (in it "cr-23" and "replay" head the tables of `replay` and `replay2`), `followup.py`, `followup.txt`. `replay/` (REVIEW_03) is kept as the base of the comparison; both can be deleted after the final run.
+
+### Figures to look at
+- None new. `trials/review2/cr/fagnano.png` still shows CL-056d (the second black strand south of CL-056c): that is the strand now out.
+
+### Decisions with Pablo (in his words)
+- None in this session. Applied from DECISIONS, block "After phase 2 of the review (Pablo, 11 Dec)": "The rest yes."
+
+### Defaults taken
+- `taper_end` stays as a key at 0.0 (the code is unchanged), with the date of the change in its comment.
+- The level text of the three rows is left as built; a shorter name is only proposed above.
+- The dry replay reused `cr-23`'s SHERIFS outputs for the Liquiñe–Ofqui, ran SHERIFS again for the Fagnano (one section less) and solved the 12 inversions again (their target changed).
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS (block "After phase 2", Fagnano line):** "ends about 5 km from AR-0056a (inside the 15 km jump)" → 16 km; the bridged stretches are 67 km and 16 km. D-MF-01: 446 km mapped, six sections; D-MF-03: Mmax 7.9 on the single source.
+- **REV_HAZ, FIG:** the ids and labels above.
+- **FIG:** `fagnano.png` is a trial figure of mine; if it is wanted in the supplement it should be redrawn from the edited database.
+- **METHODS_03 (`CRUSTAL.md`):** lists end at Mmax (and the inversion then carries the whole fit, implied coupling 0.25); 137 faults in A, still 132 sources (the system is one source); the Fagnano numbers after the final run.
+- **Final-run brief:** as in REVIEW_03 (`stats-19` before `--cat band125`; the one-site OpenQuake job).
+
+### Learnings (proposed lines)
+- When two sessions work on the same input in parallel, a dry test should print the state of the input it read (here the replay happened to start two minutes after the database was edited).
+
+### Left to do
+- Nothing for this brief.

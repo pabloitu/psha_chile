@@ -83,12 +83,14 @@ branch_line: 10.0
 gmm_union: [proposed, csn_exact, csn_nga]
 # the GMM rows of the tornado, each set against the model (D-LT-09; haz-02 to haz-07: every set of model.yaml); a
 # set with the model's models in a family has no row there
-gmm_rows: [csn_nga, gem, fit]
-# tables of the full trees (tables.compare): psha_chile8's references at its cities, PGA 475 yr; an earlier run at
-# the sites both hold
+# (haz-08: csn_nga, gem, fit; the "GEM" set out from the next run, Pablo 11 Dec: the model is compared with GEM's
+# current model directly, Q-66)
+gmm_rows: [csn_nga, fit]
+# tables of the full trees (tables.compare): an earlier run at the sites both hold (to haz-12 also psha_chile8's
+# references at its cities, PGA 475 yr; out of the pipeline, Pablo 11 Dec)
 # (haz-03: run haz-01; haz-06: haz-03, the trees before the pruning; haz-07: haz-06, the same trees; haz-08: haz-07
 # on the set both ran, fit: the sources alone)
-compare: {psha8: ../psha_chile8/hazard/out/ref_pga475.csv, run: haz-07, gmm: fit}
+compare: {run: haz-07, gmm: fit}
 # the single-fault rows of the crustal run (tables.single), read at these sites
 single: {rows: [segmented, single_fitted, single_as_sherifs, single_as_u3, method_u3],
          sites: [Pucón, Hornopirén, Puerto Aysén]}

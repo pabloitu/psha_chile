@@ -70,22 +70,32 @@ def mc_ks(m, w, rng, p, nsim, ncap, nmin):
     return np.nan
 
 
-def mc(m):
-    """Mc of a sample: the larger of b-stability and KS."""
+def mc_both(m):
+    """The two estimates of a sample: b-stability and KS (nan where one finds no cut)."""
     w = np.ones(m.size)
-    return max(mc_bstab(m, w), mc_ks(m, w, np.random.default_rng(5), **S["ks"]))
+    return mc_bstab(m, w), mc_ks(m, w, np.random.default_rng(5), **S["ks"])
+
+
+def mc(m):
+    """Mc of a sample: the larger of b-stability and KS; b-stability alone where KS finds no cut, none where
+    b-stability finds none."""
+    return max(mc_both(m))
 
 
 def mc_one(a):
     mm, seed, nb = a
     rng = np.random.default_rng(seed)
-    bs = [mc(mm[rng.integers(0, mm.size, mm.size)]) for _ in range(nb)]
-    return mc(mm), np.nanpercentile(bs, 16), np.nanpercentile(bs, 84)
+    bs = [mc_both(mm[rng.integers(0, mm.size, mm.size)]) for _ in range(nb)]
+    alone = lambda q: bool(np.isnan(q[1]) and not np.isnan(q[0]))
+    v = [max(q) for q in bs]
+    q = mc_both(mm)
+    return max(q), np.nanpercentile(v, 16), np.nanpercentile(v, 84), int(alone(q)), sum(alone(k) for k in bs)
 
 
 def mc_series(m, t, n=S["series"]["nwin"], step=S["series"]["step"], nb=S["series"]["nboot"]):
     """Mc(t) of moving windows of n events in time order from hist_from, with the 16th and 84th percentiles of a
-    bootstrap of each window; window start, end and median time."""
+    bootstrap of each window; window start, end and median time; `ks_none` 1 where KS found no cut and the window took
+    b-stability alone, `ks_none_boot` the number of its bootstrap samples that did."""
     s = t >= HIST_FROM
     m, t = m[s], t[s]
     o = np.argsort(t, kind="stable")
@@ -93,8 +103,8 @@ def mc_series(m, t, n=S["series"]["nwin"], step=S["series"]["step"], nb=S["serie
     js = list(range(0, m.size - n + 1, step))
     with Pool(G.CFG["procs"]) as p:
         r = p.map(mc_one, [(m[j:j + n], 1000 + j, nb) for j in js], chunksize=2)
-    return pd.DataFrame([dict(start=t[j], end=t[j + n - 1], t=float(np.median(t[j:j + n])), n=n, mc=v, lo=lo, hi=hi)
-                         for j, (v, lo, hi) in zip(js, r)])
+    return pd.DataFrame([dict(start=t[j], end=t[j + n - 1], t=float(np.median(t[j:j + n])), n=n, mc=v, lo=lo, hi=hi, ks_none=a, ks_none_boot=b)
+                         for j, (v, lo, hi, a, b) in zip(js, r)])
 
 
 def steps(x, te):

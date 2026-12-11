@@ -7,8 +7,7 @@ Only what is truly open, by the stage that answers it. Science questions change 
 |---|---|---|
 | Q-100 | The paper split: full-model methods paper, faults paper, in-slab paper, or fewer; whether the faults paper uses the CSN or GEM model as its base (Pablo, 9 Dec: "Still not sure") | Pablo, co-authors | after the model is consolidated |
 | Q-101 | The σ truncation (3σ, D-GMM-05); the sets are settled (D-GMM-06, 11 Dec) | co-authors | 3σ |
-| Q-102 | The moment-constrained interface model: replace rule H by GEM's hybrid (higher rate per bin; pagani_etal_2021 p. 230) with Strasser, if Huasco and Fray Jorge move little; the cap (9.29 / 9.67 / 9.48) and the area / cos(dip) (Pablo, 11 Dec) | REVIEW phase 2, then Pablo | rule H |
-| Q-103 | The Antarctic coupling: the rule's 0.072 against Pablo's 0.1 (withdrawn 11 Dec "para que no es que estemos cocinando datos, simplemente lo discutimos") | co-authors | 0.072 |
+| Q-103 | The Antarctic coupling: the rule's 0.072 against Pablo's 0.1 (withdrawn 11 Dec "para que no es que estemos cocinando datos, simplemente lo discutimos") | co-authors | the rule (0.066 at 1.97 cm/yr; 0.072 was at the mistyped 1.82) |
 | Q-104 | Contreras & Boroschek beyond Mw 8.8 / 7.8 in the CSN sets | co-authors | as the CSN |
 
 ## IF (interface sources)
@@ -22,7 +21,7 @@ Closed in CR on 27–30 Nov (in DECISIONS, D-CR-11 to D-CR-18; run `cr-20`). One
 | id | question | who | default |
 |---|---|---|---|
 | Q-23 (9 Dec: the GEM database with Pablo's edits is the reference; the per-trace rate question stays for the paper) | The slip rate of the Liquiñe–Ofqui: the class value 3 mm/yr per trace against 6.5–25 mm/yr published for the master fault, and whether one arc rate is shared among the strands that cross a latitude (`trials/partition/latitude.png`). The catalogue supports about 1 mm/yr. Partitioned across all faults by orientation (CR_03), the model is still 1.40 of the fit at an arc total of 3 mm/yr; every dip, rake and slip rate there is a class value, and the database does not say what its slip rate is (net or strike-slip) | co-authors, through Pablo | the release values; the inversion applies the implied coupling, SHERIFS spends what it can |
-Stated as limitations: no source for the Patagonia Mw ≥ 6 events away from Fagnano (Q-28; Punta Arenas and its 19th-century event to check, Pablo 11 Dec); all Mw ≥ 6 of the Liquiñe–Ofqui region on mapped faults; the Aysén 1960 location sensitivity waits for the next base update.
+Stated as limitations: no source for the Patagonia Mw ≥ 6 events away from Fagnano (Q-28; 1879 now an event of the Magallanes–Fagnano system, D-MF-04 reversed 11 Dec); all Mw ≥ 6 of the Liquiñe–Ofqui region on mapped faults; the Aysén 1960 location sensitivity waits for the next base update.
 
 ## HAZ (hazard runs)
 | id | question | who | default |

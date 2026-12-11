@@ -1,4 +1,5 @@
-"""DATA check figures: overview map, zoom on 45-47° S, new areas against the psha_chile8 domains.
+"""DATA check figures: overview map, zoom on 45-47° S, crustal classes; the events are those of the classified
+catalogue named in config/data.yaml (figs.catalog), so the figures are drawn after the catalogue is classified.
 
 Usage: python -m psha9.data_processing.figs run_dir
 """
@@ -11,6 +12,8 @@ import matplotlib
 import numpy as np
 import pandas as pd
 import rasterio
+import shapely
+import yaml
 from rasterio.enums import Resampling
 from rasterio.windows import from_bounds
 
@@ -18,29 +21,25 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
+from ..common.plots import CLASS, show
+
 ROOT = Path(__file__).resolve().parents[3]
 BASEMAP = ROOT / "data/raw/basemaps/basemap_chile_2026-11-21/basemap_color_trench.tif"
-CAT = ROOT / "trials/data_qgis/catalog_17g.gpkg"
-OLD = ROOT / "trials/data_qgis/psha8_class_domains.geojson"
+CAT = ROOT / yaml.safe_load((ROOT / "config/data.yaml").read_text())["figs"]["catalog"] / "catalog.csv"
 PB = ROOT / "data/raw/trenches/pb2002_antarctic_trench_2026-11-15.geojson"
 PC = ccrs.PlateCarree()
 MERC = ccrs.Mercator()
 
-# class colours and names (psha_chile8 palette.py, until psha9.common.plots exists)
-CLASS = {"interface": ("interface", "#4682b4"), "antarctic_interface": ("Antarctic interface", "#9dc3e0"),
-         "intraslab_shallow": ("in-slab, shallow", "#b23a3a"), "intraslab_intermediate": ("in-slab, intermediate", "#7f1d1d"),
-         "jujuy_nest": ("Jujuy nest", "#4a0f0f"), "forearc": ("crustal, forearc", "#e8c21c"),
-         "arc": ("crustal, arc", "#5e7a2a"), "backarc": ("crustal, backarc", "#a3b81f"),
-         "patagonia": ("crustal, Patagonia", "#6b4423"), "outside": ("crustal, outside", "#c8cdbf"),
-         "outer_rise": ("outer rise", "#85638e"), "unclassified": ("unclassified", "#111111")}
 CR, IS, IF, ANT = "#5e7a2a", "#7f1d1d", "#4682b4", "#9dc3e0"
 plt.rcParams.update({"font.family": "Ubuntu", "font.size": 7})
 
 
 def catalog(mmin=4.5):
-    layers = ["events_crustal", "events_inslab", "events_interface", "events_other"]
-    c = pd.concat([gpd.read_file(CAT, layer=k, ignore_geometry=True) for k in layers])
-    return c[c.mw >= mmin].sort_values("mw")
+    """Earthquakes of the classified catalogue with one label each: the sub-class of the class with weight 1, else
+    split."""
+    c = pd.read_csv(CAT, low_memory=False)
+    c = c[(c.mw >= mmin) & c.nonquake.isna()].sort_values("mw")
+    return c.assign(subclass=show(c))
 
 
 def size(mw):
@@ -130,32 +129,12 @@ def zoom(run, c, d, ext=(-79, -71, -47.5, -44.5)):
     return x
 
 
-def versus(run, d):
-    old = gpd.read_file(OLD)
-    fig = plt.figure(figsize=(6.9, 6.0))
-    ext = (-80, -60, -58, -15.5)
-    for i, (fam, new, col) in enumerate([("crustal", "crustal_area", CR), ("in-slab", "inslab_area", IS)]):
-        ax = axes(fig, [0.03 + 0.49 * i, 0.1, 0.46, 0.88], ext)
-        basemap(ax, ext, 1200)
-        outline(ax, old[old.family == fam].union_all(), "#555555", 0.8, "--")
-        outline(ax, d[new].geometry, col, 1.1)
-        outline(ax, d["edge"].geometry, "k", 0.8, z=5)
-        ax.text(0.03, 0.03, fam, transform=ax.transAxes, fontsize=8)
-    h = [Line2D([], [], color=CR, lw=1.1, label="new crustal area"), Line2D([], [], color=IS, lw=1.1, label="new in-slab area"),
-         Line2D([], [], color="#555555", lw=0.8, ls="--", label="psha_chile8 domain"), Line2D([], [], color="k", lw=0.8, label="western edge")]
-    fig.legend(handles=h, loc="lower center", ncol=4, frameon=False)
-    fig.savefig(run / "figs" / "areas_vs_psha8.png", dpi=300)
-    plt.close(fig)
-
-
 def classes(run, d, mmin=4.0):
-    """Crustal classes (Q-75) with the crustal events of the newest classified catalogue, coloured by the class
-    polygon they fall in (the catalogue's own sub-class may come from older shapes)."""
-    import shapely
+    """Crustal classes (Q-75) with the crustal events of the classified catalogue, coloured by the class polygon
+    they fall in (the catalogue's own sub-class may come from older shapes)."""
     col = {"forearc": "#ffb000", "arc": "#2e8b57", "backarc": "#8c6d1f", "patagonia": "#c2a5cf"}
     cl = gpd.read_file(run / "crustal_classes.geojson").set_index("cls").geometry
-    c = pd.read_csv(sorted((ROOT / "runs/catalog").glob("cat-*/catalog.csv"))[-1], low_memory=False,
-                    usecols=["lon", "lat", "mw", "w_crustal"])
+    c = pd.read_csv(CAT, low_memory=False, usecols=["lon", "lat", "mw", "w_crustal"])
     c = c[(c.mw >= mmin) & (c.w_crustal >= 0.5)].sort_values("mw")
     k = np.full(len(c), "outside", object)
     for n, g in cl.items():
@@ -186,7 +165,6 @@ def main(run):
                                                          "interface_segment_limits", "antarctic_plane")}
     overview(run, c, d)
     zoom(run, c, d)
-    versus(run, d)
     classes(run, d)
 
 

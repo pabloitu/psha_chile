@@ -105,8 +105,8 @@ def main(cfg=CFG):
     print(T["sets"].to_string(index=False), flush=True)
     flags = pd.DataFrame([dict(cls=c, gmm=k, name=v["name"], successor=v.get("successor"), congress=v.get("congress", False),
                                deprecated=v.get("deprecated", False)) for c in CLASSES for k, v in cfg[c]["gmms"].items()])
-    m = T["stats"].merge(T["scores"][["cls", "subset", "gmm", "imt", "llh", "edr", "kappa", "llh_16", "llh_84",
-                                      "edr_16", "edr_84"]], on=["cls", "subset", "gmm", "imt"], how="left")
+    m = T["stats"].merge(T["scores"][["cls", "subset", "gmm", "imt", "llh", "llh_16", "llh_84"]],
+                         on=["cls", "subset", "gmm", "imt"], how="left")
     m = m.merge(T["boot"].drop(columns="n_ev"), on=["cls", "subset", "gmm"], how="left").merge(flags, on=["cls", "gmm"])
     m.to_csv(out / "model_table.csv", index=False)
     from . import plots

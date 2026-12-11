@@ -33,7 +33,7 @@ VALUE = {"declustered": "declustered fits (nearest neighbour)", "p05": "5th perc
          "nb": "negative binomial", "poisson": "Poisson", "gk": "Gardner–Knopoff", "gk_gruenthal": "Grünthal",
          "gk_uhrhammer": "Uhrhammer", ("rates", "gk"): "declustered fits (Gardner–Knopoff)",
          ("rates", "gk_gruenthal"): "declustered fits (Grünthal)", ("rates", "gk_uhrhammer"): "declustered fits (Uhrhammer)", "trunc": "cut at Mmax", "one": "one layer", "nll": "NonLinLoc depths for Potin",
-         "band20": "interface band ± 20 km (a bound)", "from50": "in-slab from 50 km down (the CSN's crop)"}
+         "band20": "interface band ± 20 km (a bound)", "band125": "interface band ± 12.5 km (a bound)", "from50": "in-slab from 50 km down (the CSN's crop)"}
 
 
 # pattern

@@ -1,11 +1,10 @@
-"""C8: CAT check figures and the D-MAG-12 acceptance tests, and the comparison with psha_chile8 17g.
+"""C8: CAT check figures and the D-MAG-12 acceptance tests.
 
 Usage: python -m psha9.catalog.figs run_dir
 """
 import json
 import re
 import sys
-import zlib
 
 import cartopy.crs as ccrs
 import matplotlib
@@ -288,73 +287,6 @@ def fig_map(run, c):
     save(fig, run / "figs" / "map_mw.png")
 
 
-# comparison with 17g
-def compare(run, c):
-    """Counts by period and Mw band in the 17g domain, and the events of Mw >= 7 whose Mw, location or depth
-    changed against 17g."""
-    o = pd.read_csv(ROOT / CFG["compare"], low_memory=False)
-    o = o[o.in_domain]
-    n = c[c.in_domain_17g & c.nonquake.eq("")]
-    per, bd = K["compare_periods"], K["bands"]
-    cut = lambda d: pd.crosstab(pd.cut(year(tsec(d.time)), per, right=False, labels=[f"{a}–{b - 1}" for a, b in zip(per, per[1:])]),
-                                pd.cut(d.mw, bd, right=False, labels=[f"{a}–{b}" for a, b in zip(bd, bd[1:])]))
-    t = pd.concat({"17g": cut(o), run.name: cut(n)}, axis=1)
-    j = o.merge(n, on="event_id", how="outer", suffixes=("_17g", ""), indicator=True)
-    big = j[(j.mw_17g >= 6.95) | (j.mw >= 6.95)].copy()
-    big["dmw"] = (big.mw - big.mw_17g).round(2)
-    big["dkm"] = (111.2 * np.hypot(big.lat - big.lat_17g, (big.lon - big.lon_17g) * np.cos(np.radians(big.lat)))).round(1)
-    big["dz"] = (big.depth - big.depth_17g).round(1)
-    asg = big.depth_src_17g.eq("assigned") & big.depth.isna()
-    ch = big[(big.dmw.abs() > 0.01) | (big.dkm > 0.5) | (big.dz.abs() > 0.5) | (big._merge != "both")
-             | ((big.depth.isna() != big.depth_17g.isna()) & ~asg)]
-    cols = ["event_id", "_merge", "time", "lat", "lon", "depth", "depth_17g", "dz", "dkm", "mw_17g", "mw", "dmw", "mw_kind_17g",
-            "mw_kind", "mw_type", "mw_flags"]
-    ch = ch[cols].sort_values("event_id")
-    t.to_csv(run / "compare_17g_counts.csv")
-    ch.to_csv(run / "compare_17g_m7_changed.csv", index=False)
-    fig, ax = plt.subplots(1, len(bd) - 1, figsize=(9, 2.0))
-    for i, b in enumerate(t["17g"].columns):
-        x = np.arange(len(t))
-        ax[i].bar(x - 0.2, t[("17g", b)], 0.4, color="#999999", label="17g")
-        ax[i].bar(x + 0.2, t[(run.name, b)], 0.4, color="#4682b4", label=run.name)
-        ax[i].set_xticks(x, t.index, rotation=90, fontsize=5)
-        ax[i].text(0.04, 0.94, f"Mw {b}", transform=ax[i].transAxes, va="top")
-    ax[0].legend(frameon=False, fontsize=5, loc="center left")
-    save(fig, run / "figs" / "compare_17g_counts.png")
-    return t, ch
-
-
-def fig_m7(out, ch, name):
-    """Events of Mw >= 7 that changed against 17g: old against new Mw (left), and epicentre shift against depth
-    change (right), marked by what changed. No classes before classification."""
-    ch = ch[ch._merge == "both"].copy()
-    yr = ch.time.str[:4].astype(int)
-    why = np.where((ch.dmw.abs() > 0.01) & ch.mw_type.eq("mB"), "Mw: Abe mB rule",
-                   np.where(ch.dmw.abs() > 0.01, "Mw: other source", np.where(ch.dkm > 0.5, "epicentre", "depth only")))
-    col = {"Mw: Abe mB rule": "#c0141c", "Mw: other source": "#e8a33d", "epicentre": "#2a78b5", "depth only": "#7a7a7a"}
-    fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.0))
-    # values on the 0.1 grid: spread within ±0.03 for display only, fixed per event
-    j = np.array([(zlib.crc32(i.encode()) / 2 ** 32 - 0.5) * 0.06 for i in ch.event_id])
-    k2 = np.array([(zlib.crc32((i + "y").encode()) / 2 ** 32 - 0.5) * 0.06 for i in ch.event_id])
-    for k, c in col.items():
-        m = why == k
-        ax[0].scatter(ch.mw_17g[m] + j[m], ch.mw[m] + k2[m], s=16, color=c, edgecolor="w", lw=0.4,
-                      label=f"{k} ({m.sum()})", zorder=3)
-        ax[1].scatter(ch.dkm[m], ch.dz.fillna(0)[m], s=18, color=c, edgecolor="w", lw=0.4, zorder=3)
-    v = np.array([6.3, 8.0])
-    ax[0].plot(v, v, "k", lw=0.6)
-    ax[0].axhline(7.0, color="#999999", lw=0.6, ls=":")
-    ax[0].set(xlim=v, ylim=v, xlabel="Mw, 17g", ylabel=f"Mw, {name}")
-    ax[0].legend(frameon=False, fontsize=5.5, loc="upper left")
-    for x, y, t in zip(ch.dkm, ch.dz.fillna(0), yr):
-        if x > 0.5 or abs(y) > 15:
-            ax[1].annotate(str(t), (x, y), fontsize=5, xytext=(3, 2), textcoords="offset points")
-    ax[1].axhline(0, color="k", lw=0.6)
-    ax[1].set(xlabel="epicentre shift (km)", ylabel="depth change (km; 0 where one is unknown)")
-    fig.tight_layout()
-    save(fig, out)
-
-
 def main(run):
     run = ROOT / run
     (run / "figs").mkdir(exist_ok=True)
@@ -375,11 +307,7 @@ def main(run):
     fig_acceptance(run, show, B, rate, big, hb, H, reg)
     fig_csn(run, pd.read_csv(run / "mw_reference_outliers.csv"), W)
     fig_map(run, q)
-    t, ch = compare(run, c)
-    fig_m7(run / "figs" / "compare_17g_m7_changed.png", ch, run.name)
     print(T[T.passed.notna()].groupby("test").passed.agg(["sum", "size"]))
-    print(t.to_string())
-    print("Mw >= 7 changed against 17g:", len(ch))
 
 
 if __name__ == "__main__":

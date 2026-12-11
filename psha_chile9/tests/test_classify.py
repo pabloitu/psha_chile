@@ -40,6 +40,9 @@ def test_west_of_the_edge():
 def test_reverse_type():
     s, d, k = np.array([5.0, 5.0, 5.0, 185.0]), np.array([20.0, 20.0, 90.0, 70.0]), np.array([90.0, -90.0, 180.0, 90.0])
     assert C.reverse(s, d, k).tolist() == [True, False, False, True]
+    # oblique thrust 5/60/140: T plunges 48 degrees, the largest of the three axes, below Frohlich's 50
+    s, d, k = np.array([5.0, 5.0]), np.array([20.0, 60.0]), np.array([90.0, 140.0])
+    assert C.reverse(s, d, k, False).tolist() == [True, True] and C.reverse(s, d, k, True).tolist() == [True, False]
 
 
 def test_sharp_crustal_boundary():
@@ -66,4 +69,8 @@ def test_great_event_without_depth_takes_the_shares():
                       "sea": False, "an": False, "em": np.nan, "reverse": False, "nonquake": False, "hint": None,
                       "in_box": True, "yr": 2000, "nrej": 0, "zrej": np.nan, "zone": "forearc", "lat": -16.6})
     out, _ = C.classify(g)
-    assert out.rule.iloc[0] == "nodepth_share" and out.w_interface.iloc[0] == 0 and out.w_inslab.iloc[0] > 0.99
+    assert out.rule.iloc[0] == "nodepth_share" and out.w_interface.iloc[0] == 0 and out.w_inslab.iloc[0] > 0.99 and not out.equal_split.any()
+    # over a slab top with no classified event in its range: no share, equal parts among the three classes, flagged
+    g.loc[0, "top"] = 30.0
+    out, _ = C.classify(g)
+    assert out.equal_split.tolist() == [True] + [False] * (n - 1) and np.allclose(out.iloc[0, :3], 1 / 3, atol=1e-4)

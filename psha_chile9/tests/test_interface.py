@@ -53,6 +53,20 @@ def test_tree_weights_add_up():
     assert abs(sum(w) - 1) < 1e-12 and min(w) > 0 and len({B.bid(s) for s, _ in B.tree()}) == len(w)
 
 
+def test_catalogue_rows_have_their_runs():
+    assert set(B.M["tornado"]["catalogue"]) == set(B.C["catalogues"])
+    assert {x[0] for x in B.tornado()} >= set(B.C["catalogues"])
+
+
+def test_antarctic_list_is_the_seismic_row_scaled(monkeypatch):
+    monkeypatch.setitem(B.GEO, "none", [])
+    r = dict(budget=3e19, b=0.85, rate_mlo=3.6, m_lo=4.95, mmax=8.5)
+    fg = {("seismic", "antarctic", sh): pd.Series(dict(r, shape=sh, corner=8.25 if sh == "taper" else np.nan)) for sh in ("taper", "trunc")}
+    for sh in fg:
+        u, c, n, f = B.sources(dict(B.REF, geometry="none", shape=sh[2]), {"ref": (None, None, fg)}, 5.0, {}, 0.2)[-1]
+        assert u == "antarctic" and abs(n.sum() - 0.2 * 3.6) < 1e-9 and abs(f["budget"] - 0.2 * 3e19) < 1 and abs(c[-1] - 8.5) < 1e-9
+
+
 def test_antarctic_coupling_by_the_rule(tmp_path):
     from scipy.stats import poisson
     pd.DataFrame([dict(unit="antarctic", construction="seismic", shape="taper", chi_an=0.5, N6=0.31681, obs6_1964=1.0, events6_1964=1,

@@ -14,6 +14,10 @@ inputs:
   cities: data/raw/shapes/cities.geojson
   site_grid: data/raw/grids/chile_005.csv
 
+# check figures: the classified catalogue whose events they draw (drawn after CAT; not read by the build)
+figs:
+  catalog: runs/catalog/cat-27
+
 # collection box (D-CAT-06)
 box: {lon: [-80.0, -60.0], lat: [-58.0, -15.5]}
 

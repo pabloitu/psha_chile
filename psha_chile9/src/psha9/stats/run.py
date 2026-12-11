@@ -1,6 +1,6 @@
 """T1-T4: one STATS run. Completeness tables, declustered catalogues, the magnitude-error weight and the reference
-fits per unit (both shapes, Mmax, corner, cluster bootstrap, checks), with the check figures and the comparison with
-psha_chile8. Ported from psha_chile8 fits/run.py, compare.py and sigma.py.
+fits per unit (both shapes, Mmax, corner, cluster bootstrap, checks), with the check figures. Ported from psha_chile8
+fits/run.py and sigma.py.
 
 The fits give parameters (rate above the floor, b, Mmax, corner), not bin lists (D-STA-11).
 
@@ -231,7 +231,7 @@ def branch(f, a, b):
 
 
 def pairs(f, a, c):
-    """The (a, b) branches of an interface fit (D-IF-07) from the covariance c of (a, b)."""
+    """The (a, b) branches of a fit (D-IF-07, D-IS-09) from the covariance c of (a, b)."""
     # log10 N(>= M) = a - b (M - DM / 2) + a term of the shape: its variance and the (a, b) to expect at a
     # percentile follow from the covariance of (a, b)
     mc = round(min(F["ab"]["m"], f["mmax"] - G.DM / 2 - F["ab"]["back"]), 1)
@@ -274,8 +274,7 @@ def row(d, u, s, f, f1, te, T):
         rng = np.random.default_rng(F["seed"])
         bb = [G.tinti(dm[j], ww[j], P["dmc"])[0] for j in (rng.integers(0, dm.size, dm.size) for _ in range(P["nboot"]))]
         o["b_positive_lo"], o["b_positive_hi"] = np.nanpercentile(bb, [5, 95])
-    if s["family"] == "interface":
-        o.update(pairs(f, a, c))
+    o.update(pairs(f, a, c))
     o.update(events_w1=f1["nev"], b_w1=f1["b"], **{f"N{M:g}_w1": float(G.n_ge(f1, M)) for M in F["ref"]})
     return o
 
@@ -293,27 +292,6 @@ def floors(d, U, te, T):
             rows.append(dict(unit=u, name=s["name"], floor=fl, events=f["nev"], counted=f["n"], b=f["b"], b_sd=np.nanstd(f["bb"]) if "bb" in f else np.nan,
                              **{f"N{M:g}": float(G.n_ge(f, M)) for M in F["ref"] if M >= fl}, exp7=e, obs7=o, ok7=ok,
                              steps=TB.text(table_of(s, T, fl))))
-    return pd.DataFrame(rows)
-
-
-def compare(x):
-    """The tapered fits against those of psha_chile8: rate above 5.0, b, Mmax, N(>= 7), old and new, and whether the
-    old value lies outside the 5-95 % bootstrap interval of the new one."""
-    old = pd.read_csv(ROOT / S["compare"])
-    old = old[old["shape"] == "taper"].set_index("unit")
-    rows = []
-    for _, r in x[x["shape"] == "taper"].iterrows():
-        if r.unit not in old.index:
-            continue
-        o = old.loc[r.unit]
-        q = dict(unit=r.unit, name=r["name"], events_old=o.events, events=r.events, counted_old=o.counted, counted=r.counted,
-                 mmax_old=o.mmax, mmax=r.mmax, b_old=o.b, b=r.b, b_sd=r.b_sd)
-        for k in ("N5", "N7"):
-            q.update({f"{k}_old": o[k], k: r[k], f"{k}_lo": r[f"{k}_lo"], f"{k}_hi": r[f"{k}_hi"], f"{k}_ratio": r[k] / o[k]})
-        q["beyond"] = ", ".join(k for k, bad in (("N5", not r.N5_lo <= o.N5 <= r.N5_hi), ("b", abs(r.b - o.b) > 1.645 * r.b_sd),
-                                                 ("Mmax", r.mmax != o.mmax), ("N7", not r.N7_lo <= o.N7 <= r.N7_hi)) if bad)
-        q["steps_old"], q["steps"] = o.steps, r.steps
-        rows.append(q)
     return pd.DataFrame(rows)
 
 
@@ -359,6 +337,9 @@ def main(out=None):
         T = {k: TB.steps(x, te) for k, x in mcs.items()}
     for k, v in T.items():
         print(f"measured steps, {k}: {TB.text(TB.cut(v, F['floor']))}")
+    mcw = {k: dict(windows=len(x), ks_none=int(x.ks_none.sum()), no_mc=int(x.mc.isna().sum()), ks_none_boot=int(x.ks_none_boot.sum()))
+           for k, x in mcs.items() if "ks_none" in x}
+    print("Mc windows on b-stability alone (KS found no cut):", ", ".join(f"{k} {v['ks_none']} of {v['windows']}" for k, v in mcw.items()) or "not counted")
     U = rule(d, U, T)
     print("b rule:", {u: (s["n_complete"], "family" if "b_from" in s else "own") for u, s in U.items()})
     k5 = m >= F["floor"] - 1e-6
@@ -404,16 +385,13 @@ def main(out=None):
     print(x[["unit", "shape", "events", "counted", "mmax", "corner", "b", "b_sd", "N5", "N6", "N7", "N8", "exp7", "obs7", "ok7", "exp8", "obs8", "ok8"]].round(3).to_string(index=False))
     fl = floors(d, U, te, T)
     fl.round(5).to_csv(out / "fits_floor.csv", index=False)
-    cp = compare(x)
-    cp.round(5).to_csv(out / "compare_psha8.csv", index=False)
-    print(cp[["unit", "mmax_old", "mmax", "b_old", "b", "b_sd", "N5_old", "N5", "N7_old", "N7", "beyond"]].round(4).to_string(index=False))
 
     box = yaml.safe_load((dat / "run.yaml").read_text())["settings"]["box"]
     a = d[["mw", "t", "lon", "lat"]].to_numpy(float).T
     nodes = pd.read_csv(ref / "mc_nodes.csv") if ref else TB.mc_nodes(*a, box)
     nodes.to_csv(out / "mc_nodes.csv", index=False)
     info = {"date": datetime.date.today().isoformat(), "reads": {"catalog": str(cat.relative_to(ROOT)), "data": str(dat.relative_to(ROOT))},
-            "found": {"nn": info.get("nn"), "b_catalogue": round(bcat, 4), "end": round(te, 4)}, "settings": S}
+            "found": {"nn": info.get("nn"), "b_catalogue": round(bcat, 4), "end": round(te, 4), "mc_windows": mcw}, "settings": S}
     if ref:
         info["reads"]["completeness"] = str(ref.relative_to(ROOT))
     figs.run(out / "figs", d, U, te, T, mcs, Fs, x, fl, nodes, ck, dat)

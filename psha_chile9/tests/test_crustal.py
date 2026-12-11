@@ -180,7 +180,7 @@ def test_u3_form_reproduces_the_psha_chile8_run14_rates():
         for f, bg in cases:
             bud = inp[f"bud_{z:g}_{f:g}"]
             tg = np.clip(inp["inc"] * inp[f"fon_{bg}"], 0, None)
-            G, d, xmin, kb = U.system(src, S, A, bud, tg, mask=inp[f"inreg_{z:g}_{f:g}"])
+            G, d, xmin, kb = U.system(src, S, A, bud, tg, 7.85, mask=inp[f"inreg_{z:g}_{f:g}"])
             rate, x, st = U.solve(G, d, xmin, kb)
             r = ref[f"UCERF3 Coulomb|{z}|{f}|hb08|nan|{bg}"]
             # bounded least squares picks one vertex of the solution set; the per-bin totals agree to the solver's play
@@ -264,13 +264,54 @@ def test_annealed_solve_gives_the_exact_bin_sums_and_spreads_the_ruptures():
     tg = np.zeros(F.NB)
     cg, rg = F.mfd("al2", 1.0, mw.max(), mo * 0.5)
     tg[:len(F.grid(cg, rg, int(round((mw.max() - F.MMIN) / F.DM)) + 1))] = F.grid(cg, rg, int(round((mw.max() - F.MMIN) / F.DM)) + 1)
-    G, d, xmin, kb = U.system(src, S, A, np.full(n, sr), tg, smooth=0.0, norm=None)
+    G, d, xmin, kb = U.system(src, S, A, np.full(n, sr), tg, mw.max(), smooth=0.0, norm=None)
     _, xb, sb = U.solve(G, d, xmin, kb)
     _, xa, sa = U.anneal(G, d, xmin, kb, runs=4, iters=int(1e6), seed=1)
     bb, ba = np.bincount(kb, xb, minlength=F.NB), np.bincount(kb, xa, minlength=F.NB)
     assert np.allclose(ba[bb > 0], bb[bb > 0], rtol=5e-3)
     assert sa["energy"] <= sb["energy"] * 1.001
     assert sa["above_mean"] > (xb - xmin > 1e-12).mean()
+
+
+def test_inversion_rows_end_at_the_top_and_slow_subsections_divide_by_sr_min():
+    """page_2014 eq. 1: a slip row is divided by its rate, by sr_min where the rate is below it; the MFD rows run to
+    the top and a source above it sits in none."""
+    from psha9.crustal import u3 as U
+    n, z = 6, 15.0
+    A = np.full(n, 5.0 * z)
+    rups = [(a, a + k) for k in range(2, n + 1) for a in range(n - k + 1)]
+    src = [dict(members=tuple(range(a, b)), mw=F.on_grid(F.leonard(A[a:b].sum(), 0.0)), area=A[a:b].sum() * 1e6) for a, b in rups]
+    S = U.slipmat(src, n)
+    bud = np.array([0.05, 0.05, 3.0, 3.0, 3.0, 3.0])
+    mw = np.array([q["mw"] for q in src])
+    top = np.unique(mw)[-2]
+    G = U.system(src, S, A, bud, np.full(F.NB, 1e-3), top)[0].toarray()
+    nb = int((C.FC <= top + 1e-6).sum())
+    assert G.shape[0] == 2 * n + nb
+    assert np.allclose(G[:n], (U.U["wn"] / np.maximum(bud, U.U["sr_min"]))[:, None] * S.toarray())
+    assert U.U["sr_min"] == 0.1 and (bud < U.U["sr_min"]).any()
+    above = mw > top + 1e-6
+    assert above.any() and not G[2 * n:, above].any() and G[2 * n:, ~above].any(axis=0).all()
+
+
+def test_inversion_branch_with_and_without_the_implied_coupling(tmp_path, monkeypatch):
+    """The top is the class Mmax of the region and no source lies above it; with the implied coupling the budget is
+    c times psi x slip rate, without it psi x slip rate (the solver replaced by the water level alone)."""
+    from psha9.crustal import multifault as MF, u3 as U
+    S = {k: MF.system(k) for k in MF.SY}
+    s = F.sources(F.read("A"))
+    xi = np.flatnonzero(B.mf_other(S, s) & J.unit_masks(s)["lofs"])
+    sl, extra = S["lofs"], s.iloc[xi]
+    fit = J.fits()[("lofs", "taper")]
+    monkeypatch.setattr(U, "anneal", lambda G, d, xmin, kb: (None, xmin, dict(energy=0.0, status=0, solver="none", energies=[], above=[], X=[])))
+    a = U.branch(tmp_path, "lofs", sl, 15.0, 0.8, "Le2010", fit, extra)
+    f = U.branch(tmp_path, "lofs", sl, 15.0, 0.8, "Le2010", fit, extra, implied=False)
+    assert a["mtop"] == f["mtop"] == C.unit_fit("lofs")["mmax_bin"] == C.FT["mmax_fixed"]["arc"]
+    assert a["paths"]["mw"].max() <= a["mtop"] + 1e-6 and a["name"] + "_free" == f["name"] and a["implied"] and not f["implied"]
+    assert np.isclose(a["coupling"], f["coupling"]) and 0 < a["coupling"] < 1
+    # the water level is a share of the budget's moment, so the slip it spends follows the budget used
+    assert np.allclose(f["slip_left"], f["slip_left_c"]) and np.allclose(a["slip_left_c"], f["slip_left"])
+    assert np.allclose(1 - a["slip_left"], a["coupling"] * (1 - f["slip_left"]))
 
 
 def test_background_of_an_inversion_branch_keeps_the_bins_below_its_first_filled_one():

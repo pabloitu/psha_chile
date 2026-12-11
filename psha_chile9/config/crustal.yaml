@@ -1,7 +1,7 @@
 # CR stage: crustal background, fault sources, the multi-fault system and the join (D-CR-01 to D-CR-19, D-MF-01 to D-MF-04)
 run: cr-23
 # the state of the code, copied into run.yaml with the settings
-code: "reviewed in REVIEW_01 (REV_CR, 11 Dec 2026); working tree on commit 1e42ce6 plus the review, not yet committed"
+code: "reviewed in REVIEW_01, changed in REVIEW_03 and its follow-up (REV_CR, 11 Dec 2026); working tree on commit bd9643c plus REVIEW_03, not yet committed"
 # the runs read, named so a new upstream run does not change this one
 stats: runs/stats/stats-13
 catalog: runs/catalog/cat-27
@@ -10,6 +10,7 @@ data: runs/data/data-09
 catalogues:
   nll: {stats: runs/stats/stats-14, catalog: runs/catalog/cat-29, label: "NonLinLoc depths for Potin (cat-29, stats-14)"}
   band20: {stats: runs/stats/stats-15, catalog: runs/catalog/cat-30, label: "interface band at +/- 20 km (cat-30, stats-15), a bound"}
+  band125: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-33, label: "interface band at +/- 12.5 km (cat-33, stats-19)"}
 
 # magnitude grid of the source lists: 0.1 bins, centres from the source Mmin (D-CR-04, D-HAZ-03)
 grid: {dm: 0.1, mmin: 5.0, n: 48}
@@ -34,8 +35,9 @@ fits:
   pad_rows: [0.0, 0.4]
   # arc Mmax 7.7 with no pad (D-CR-06): the arc rows of STATS carry it, checked here; the pad rows of the arc keep 7.7
   mmax_fixed: {arc: 7.7}
-  # the tapered list ends this far above Mmax, its last bin carrying the whole rate of the line from there up (D-STA-11)
-  taper_end: 0.2
+  # the tapered list ends at Mmax, as the interface and the in-slab (Pablo, 11 Dec), its last bin carrying the whole
+  # rate of the line from there up (D-STA-11); 0.2 above Mmax to cr-23
+  taper_end: 0.0
 
 background:
   # spacing of the crustal grid of DATA, degrees
@@ -138,14 +140,15 @@ multifault:
   thickness_rows: [20.0]
   scaling: [Le2010, WC1994, HB08]
   # the UCERF3-form inversion of the Liquiñe–Ofqui (D-CR-18; page_2014 Table 1, p. 1183): floating runs of min_subs
-  # subsections, slip rows normalized (wn) and in m/yr (wu), the regional MFD rows up to mtop (wmfd), the water level
+  # subsections, slip rows normalized (wn; by sr_min mm/yr where the rate is below it, page_2014 eq. 1) and in m/yr
+  # (wu), the regional MFD rows up to the class Mmax of the region (wmfd; the arc row of STATS, 7.7), the water level
   # wl; simulated annealing, the mean of `runs` runs of `iters` steps (seeds seed, seed + 1, ...)
   u3:
     min_subs: 2
     wn: 1.0
+    sr_min: 0.1
     wu: 100.0
     wmfd: 10.0
-    mtop: 7.85
     wl: 0.01
     anneal: {runs: 10, iters: 100000000, t0: 1.0, seed: 0}
   # the original SHERIFS (docs/methods/SHERIFS_setup.md), commit 4c12b37

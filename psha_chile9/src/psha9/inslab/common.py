@@ -7,10 +7,9 @@ import numpy as np
 import pandas as pd
 import shapely
 import yaml
-from scipy import stats
 
 from ..stats import gr as G
-from ..stats.run import decyear, table_of
+from ..stats.run import branch, decyear, table_of
 
 ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "inslab.yaml").read_text())
@@ -21,7 +20,7 @@ FT = CFG["fits"]
 
 
 def runs(cat="ref"):
-    """Paths of the runs read: the reference base, or a catalogue row of `catalogues` ("nll", "band20")."""
+    """Paths of the runs read: the reference base, or a catalogue row of `catalogues` ("nll", "band20", "band125")."""
     r = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
     if cat != "ref":
         r.update({k: ROOT / v for k, v in CFG["catalogues"][cat].items()})
@@ -100,24 +99,16 @@ def fit(R, c, shape=None, rates="full", pad=None, method=None):
 
 def ab_variant(f, ab, unc=""):
     """
-    The (a, b) branch of a fit (D-IF-07): the expected (a, b) given the rate at the controlling magnitude at its 5th
-    or 95th percentile, under the covariance of (a, b) of one uncertainty method (columns prefixed `unc`, D-STA-08);
-    the corner is kept.
+    The (a, b) branch of a fit (D-IF-07, D-IS-09), read from the fit table of STATS as the interface does: the pair
+    STATS expects given the rate at the controlling magnitude at its 5th or 95th percentile, under the covariance of
+    (a, b) of one uncertainty method (columns prefixed `unc`, D-STA-08); the corner is kept.
     """
     if ab == "ml":
         return dict(f)
-    r, r0 = f["row"], f["row0"]
-    cov = lambda k: float(r[unc + k]) if unc + k in r and pd.notna(r[unc + k]) else float(r0[unc + k])
-    mc = min(FT["ab_m"], f["mmax_bin"] - FT["ab_below_mmax"])
-    C = np.array([[cov("var_a"), cov("cov_ab")], [cov("cov_ab"), cov("var_b")]])
-    v = np.array([1.0, -(mc - DM / 2)])
-    da, db = stats.norm.ppf(int(ab[1:]) / 100) * (C @ v) / np.sqrt(v @ C @ v)
-    a = float(r.a) + da if "a" in r else np.log10(f["rate"]) + f["b"] * f["m_lo"] + da
-    b = f["b"] + db
-    n = 10 ** (a - b * f["m_lo"])
-    o = dict(f, b=b, a=a, mc=mc)
-    o["rate"] = n * (1 - 10 ** (-b * (f["mmax"] - f["m_lo"]))) if f["shape"] == "trunc" else n
-    return o
+    r = f["row"]
+    a, b = float(r[f"{unc}a_{ab}"]), float(r[f"{unc}b_{ab}"])
+    assert np.isfinite(a + b), f"no (a, b) pairs for {r.unit} in the fit table: a STATS run of before 11 Dec"
+    return dict(branch(f, a, b), a=a, mc=float(r.ab_M))
 
 
 def mfd(f):

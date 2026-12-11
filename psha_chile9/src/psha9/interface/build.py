@@ -79,8 +79,8 @@ def geometry(dat, st):
 
 
 def fits(st):
-    """Rows of the fit tables by (convention, b option, unit, shape), the pad rows by (pad, unit, shape) and the
-    fits_geodetic rows by (construction, unit, shape, chi, bottom)."""
+    """Rows of the fit tables by (convention, b option, unit, shape), the pad rows by (pad, unit, shape), the rule-H
+    rows of fits_geodetic by ("H", unit, shape, chi, bottom) and its seismic rows by ("seismic", unit, shape)."""
     a = pd.read_csv(st / "fits.csv").assign(method="full")
     x = pd.concat([a, pd.read_csv(st / "fits_declustered.csv").query("method != 'full'")], ignore_index=True)
     x = x[x.unit.isin(C["units"])].assign(b_option="own")
@@ -91,7 +91,8 @@ def fits(st):
           for _, r in p[p.unit.isin(C["units"])].iterrows()}
     g = pd.read_csv(st / "fits_geodetic.csv")
     g = g[g.catalogue == "full"]
-    fg = {(r.construction, r.unit, r["shape"], r.chi, r.bottom): r for _, r in g.iterrows()}
+    fg = {("H", r.unit, r["shape"], r.chi, r.bottom): r for _, r in g[g.construction == "H"].iterrows()}
+    fg |= {("seismic", r.unit, r["shape"]): r for _, r in g[g.construction == "seismic"].iterrows()}
     return fx, fp, fg
 
 
@@ -138,7 +139,7 @@ def coupling(st):
 def sources(s, T, mmin, kb, kan):
     """(unit, bin centres, rates, fit) of every source of a branch, the Antarctic plane last; kb the shares of the
     budget surface below each depth of `budget_top`; kan the factor of the Antarctic lists of the reference STATS run
-    (the same plane and lists in every branch)."""
+    (its seismic rows, a budget and no fit; the same plane and lists in every branch)."""
     fx, fp, fg = T[s["catalogue"]]
     out = []
     for u in GEO[s["geometry"]]:
@@ -149,10 +150,9 @@ def sources(s, T, mmin, kb, kan):
             k = 1.0 if s["budget_top"] == "edge" else kb[s["budget_top"]][u]
             f = F.rule_h(fg[("H", u, "taper", int(s["rate"][3:]) / 10, s["bottom"])], s["upper"], C["rule_h"]["lower"], k)
         out.append((u, *F.bins(f, mmin), f))
-    g = T["ref"][2]
-    r = g[("H", "antarctic", "taper", CHI, REF["bottom"])] if s["shape"] == "taper" else g[("A", "antarctic", "trunc", CHI, REF["bottom"])]
-    f = F.rule_h(r, s["upper"], C["rule_h"]["lower"]) if s["shape"] == "taper" else dict(F.fit(r), budget=float(r["budget"]))
-    f = dict(f, rate=f["rate"] * kan, budget=f["budget"] * kan)
+    r = T["ref"][2][("seismic", "antarctic", s["shape"])]
+    f = F.fit(r)
+    f = dict(f, rate=f["rate"] * kan, budget=float(r["budget"]) * kan)
     out.append(("antarctic", *F.bins(f, mmin), f))
     return out
 

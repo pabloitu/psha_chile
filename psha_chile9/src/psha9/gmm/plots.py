@@ -15,7 +15,7 @@ from .select import Z90
 
 RC = {"axes.titlelocation": "left", "axes.titlesize": 11, "axes.labelsize": 10, "xtick.labelsize": 9,
       "ytick.labelsize": 9, "legend.fontsize": 9}
-SCORE = {"llh": "LLH", "edr": "EDR", "abs_bias": "|bias|"}
+SCORE = {"llh": "LLH", "abs_bias": "|bias|"}
 SUB = {"all": ("all events", P.INK), "m60": ("Mw ≥ 6.0", P.SERIES[1]), "m65": ("Mw ≥ 6.5", P.SERIES[3])}
 NAMES = {"interface": "interface", "inslab": "in-slab", "crustal": "crustal"}
 

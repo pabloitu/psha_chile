@@ -4,9 +4,11 @@ Units are the 5 km subsections of the traces; sources are every whole trace (one
 run of min_subs or more subsections of a trace (one magnitude), and every subsection path of the rule set (the UCERF3
 path rules at the jump distance, no negative Coulomb change at a jump), one magnitude each from its area by the
 scaling law of the branch. Rows (page_2014 Table 1, p. 1183): the slip rate of every subsection, normalized by its
-rate (weight wn) and in m/yr (weight wu), each source slipping M0 / (mu A) on its subsections; the regional MFD per
-0.1 bin up to mtop, the fit of the region (weight wmfd); a water level (share wl of the on-fault moment on a b = 1 GR,
-p. 1184). Every budget is scaled by the implied coupling coefficient (field_2014 p. 1149). Solver: simulated annealing
+rate (weight wn; by sr_min where the rate is below it, page_2014 eq. 1) and in m/yr (weight wu), each source slipping
+M0 / (mu A) on its subsections; the regional MFD per 0.1 bin up to the class Mmax of the region, the fit of the region
+(weight wmfd); a water level (share wl of the on-fault moment on a b = 1 GR, p. 1184). Every budget is scaled by the
+implied coupling coefficient (field_2014 p. 1149); without it (a tornado row) the budget is psi times the slip rate,
+as in SHERIFS. Solver: simulated annealing
 as UCERF3's (page_2014 pp. 1187-1188: zero start, one rupture perturbed per step, Metropolis acceptance at the
 temperature 1 / step, rates kept non-negative), the mean of the runs the branch's solution (p. 1189); the size of a
 perturbation is ours, and a run returns its last state, not its best. For the files the floating runs go to their
@@ -117,10 +119,10 @@ def slipmat(src, n):
     return sparse.csr_matrix((v, (r, c)), shape=(n, len(src)))
 
 
-def system(src, S, ua, bud, target, mask=None, smooth=0.0, norm=None):
+def system(src, S, ua, bud, target, mtop, mask=None, smooth=0.0, norm=None):
     """
     The inversion system: G, d' (water level taken out), xmin, bin per source. Slip rows normalized by the subsection
-    rate (rates below 0.1 mm/yr not normalized, weight wn) and in m/yr (weight wu); MFD rows per bin up to mtop where
+    rate (by sr_min where the rate is below it, weight wn) and in m/yr (weight wu); MFD rows per bin up to mtop where
     `norm` (the target when None) is positive, normalized by norm (weight wmfd), counting the sources of mask: with
     norm the regional fit, a bin whose target is zero keeps its row and holds the system at zero; with `smooth`, rows on the second
     difference of the summed rate over the target in adjacent bins (weight smooth); the water level xmin a b = 1 GR
@@ -130,11 +132,11 @@ def system(src, S, ua, bud, target, mask=None, smooth=0.0, norm=None):
     bud = np.asarray(bud, float)
     mw = np.array([q["mw"] for q in src])
     kb = np.rint((mw - F.MMIN) / F.DM).astype(int)
-    nrm = np.where(bud >= 0.1, bud, 1.0)
+    nrm = np.maximum(bud, U["sr_min"])
     Gn = sparse.diags(U["wn"] / nrm) @ S
     Gu = S * (U["wu"] * 1e-3)
     norm = target if norm is None else np.asarray(norm, float)
-    tb = np.where((norm > 0) & (MB <= U["mtop"] + 1e-6))[0]
+    tb = np.where((norm > 0) & (MB <= mtop + 1e-6))[0]
     ok = np.isin(kb, tb) & (np.ones(k, bool) if mask is None else np.asarray(mask, bool))
     Mr = sparse.csr_matrix((ok.astype(float), (np.searchsorted(tb, kb).clip(0, len(tb) - 1), np.arange(k))), shape=(len(tb), k))
     Mr = sparse.diags(U["wmfd"] / norm[tb]) @ Mr
@@ -267,28 +269,29 @@ def collect(s, src, rate, S, x, bud, ua):
     return fr, mem, np.array([sr[k] for k in mem]) if mem else np.zeros((0, NB)), left
 
 
-def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=True):
+def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=True, implied=True):
     """
     One branch of the inversion (reused from out/u3 when solved before), in the form of multifault.branch.
 
     The members are the traces of the system and, behind them, the single faults of the region outside it (`extra`),
     each with its whole-trace and floating-run sources and no path, all counted against the regional fit. The MFD
-    rows run from the first bin the sources reach (below it the background keeps the fit) to the last bin of the fit,
-    at most mtop, and no source lies above them. Every budget is scaled by the implied coupling coefficient, the
-    moment of the target rows over the moment of the budget.
+    rows run from the first bin the sources reach (below it the background keeps the fit) to the class Mmax of the
+    region (the top of the inversion, D-CR-18), and no source lies above it. With `implied` every budget is scaled by the implied coupling coefficient, the moment of the target rows
+    over the moment of the budget; without, the budget is psi times the slip rate and the coefficient is only reported.
 
     Returns
     -------
     dict : the trace rates, the whole-fault scenarios of the paths with their rates, the slip left (of psi x slip
-    rate, and `slip_left_c` of the scaled budget) and the budget per trace, the coupling, the first bin filled, the
-    linked sources path by path (subsections, magnitude, rate) and the subsection end points in lon / lat; the same
-    for the extra faults under `extra_*`.
+    rate, and `slip_left_c` of the budget used) and the budget per trace, the implied coupling, the first bin filled,
+    the top, the linked sources path by path (subsections, magnitude, rate) and the subsection end points in
+    lon / lat; the same for the extra faults under `extra_*`.
     """
     from . import multifault as MF
     from . import rupset as RS
     jump = M["jump"] if jump is None else jump
     n, nx = len(s), len(extra)
-    name = f"U3_z{z:g}_psi{psi:g}_{scl}_rules_j{jump:g}{'c' if coulomb else 'n'}_x{nx}"
+    mtop = C.unit_fit(key)["mmax_bin"]
+    name = f"U3_z{z:g}_psi{psi:g}_{scl}_rules_j{jump:g}{'c' if coulomb else 'n'}_x{nx}{'' if implied else '_free'}"
     w = out / "u3"
     w.mkdir(parents=True, exist_ok=True)
     pk = (tuple(s.fid), jump, coulomb)
@@ -299,23 +302,24 @@ def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=Tr
     msub, xsub = RS.subsections(s2.iloc[:n]), RS.subsections(s2.iloc[n:])
     sub = pd.concat([sub, xsub[["fault", "k", "L"]]], ignore_index=True)
     tg, nm = target(fit)
-    src, A = sources(s2, sub, pth, z, scl, cap=min(float(MB[nm > 0].max()), U["mtop"]))
+    src, A = sources(s2, sub, pth, z, scl, cap=mtop)
     fa = sub.fault.to_numpy()
     kb = np.rint((np.array([q["mw"] for q in src]) - F.MMIN) / F.DM).astype(int)
+    assert MB[kb].max() <= mtop + 1e-6, (name, MB[kb].max(), mtop)
     reach = np.bincount(kb, minlength=NB) > 0
     tg = np.where(reach, tg, 0.0)
     c = float((tg * F.m0(MB)).sum() / (F.MU * (A * 1e6 * bud2[fa] * 1e-3).sum()))
-    bud = bud2[fa] * c
+    bud = bud2[fa] * (c if implied else 1.0)
     S = slipmat(src, len(sub))
     f = w / f"{name}.npz"
-    stg = json.dumps({k: U[k] for k in ("min_subs", "wn", "wu", "wmfd", "wl", "mtop", "anneal")}, sort_keys=True)
+    stg = json.dumps({**U, "mtop": mtop, "implied": implied}, sort_keys=True)
     if f.exists():
         zf = np.load(f)
         if str(zf["settings"]) != stg:
             raise ValueError(f"{f.name}: the saved solution was made with other settings than the run's")
         x = zf["x"]
     else:
-        G, d, xmin, _ = system(src, S, A, bud, tg, norm=nm)
+        G, d, xmin, _ = system(src, S, A, bud, tg, mtop, norm=nm)
         _, x, st = anneal(G, d, xmin, kb)
         np.savez_compressed(f, x=x, energy=st["energy"], status=st["status"], solver=st["solver"], settings=stg,
                             energies=st["energies"], above=st["above"], X=st["X"])
@@ -335,6 +339,7 @@ def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=Tr
     nm_ = len(sub) - len(xsub)
     assert len(sub_ll) == nm_
     return dict(name=name, key=key, z=z, psi=psi, scl=scl, jump=jump, coulomb=coulomb, fault_rates=fr[:n], members=mem, scenario_rates=sr,
-                slip_left=left[:n], slip_left_c=left_c[:n], budget=bud2[:n], coupling=c, mmin_fill=float(MB[reach].min()), n_sources=len(src), n_paths=len(pth),
+                slip_left=left[:n], slip_left_c=left_c[:n], budget=bud2[:n], coupling=c, implied=implied, mmin_fill=float(MB[reach].min()), mtop=mtop,
+                n_sources=len(src), n_paths=len(pth),
                 paths=paths, sub=sub.iloc[:nm_][["fault", "k", "L"]].reset_index(drop=True), sub_ll=sub_ll,
                 extra_fid=extra.fid.to_numpy(), extra_rates=fr[n:], extra_left=left[n:], extra_left_c=left_c[n:], extra_budget=bud2[n:])

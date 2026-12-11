@@ -1,6 +1,5 @@
 """T8 and T9: one run of the nodal-plane tables, the class of every crustal cell and the in-slab depth model, with
-their check figures and the comparison with psha_chile8 (npd_2026-11-18, depth cells of 18 Nov). Settings: the
-`planes` and `depth` sections of config/stats.yaml.
+their check figures. Settings: the `planes` and `depth` sections of config/stats.yaml.
 
 Usage: python -m psha9.stats.planes [out_dir]
 """
@@ -8,10 +7,8 @@ import datetime
 import sys
 import time
 
-import numpy as np
 import pandas as pd
 import yaml
-from scipy.spatial import cKDTree
 
 from . import depth as DP
 from . import mech as M
@@ -19,36 +16,6 @@ from .gr import CFG, ROOT
 from .run import decyear, geometry, load, newest, units
 
 P, Z = CFG["planes"], CFG["depth"]
-
-
-def compare_npd(npd, old):
-    """Type weights and first planes per class and type against the psha_chile8 table (oblique there went to the
-    type of its largest plunge)."""
-    old = old.rename(columns={"class": "cls"})
-    old["kind"] = M.kind(M.plunges(*old[["strike", "dip", "rake"]].to_numpy(float).T), False)[0]
-    out = []
-    for c in npd.cls.unique():
-        for k in M.TYPES:
-            a, b = old[(old.cls == c) & (old.kind == k)], npd[(npd.cls == c) & (npd.kind == k)]
-            if not len(a) and not len(b):
-                continue
-            pa, pb = (tuple(x.iloc[0][["strike", "dip", "rake"]].astype(float)) if len(x) else None for x in (a, b))
-            out.append(dict(cls=c, kind=k, w_psha8=round(a.weight.sum(), 3), w_now=round(b.weight.sum(), 3),
-                            plane_psha8="/".join(f"{v:.0f}" for v in pa) if pa else "", plane_now="/".join(f"{v:.0f}" for v in pb) if pb else "",
-                            kagan=round(M.kagan(pa, pb), 1) if pa and pb else np.nan))
-    return pd.DataFrame(out)
-
-
-def compare_cells(res, old):
-    """Per-cell change against the psha_chile8 cells (nearest cell within 0.07°): median, 16 %, 84 %."""
-    d, j = cKDTree(old[["lon", "lat"]].to_numpy()).query(res[["lon", "lat"]].to_numpy())
-    k = d <= 0.07
-    rows = []
-    for c in ("lsd", "w1", "w2", "w3", "h1", "h2", "h3", "h_one"):
-        x = res[c].to_numpy()[k] - old[c].to_numpy()[j[k]]
-        rows.append({"quantity": c, "median": np.median(x), "16 %": np.percentile(x, 16), "84 %": np.percentile(x, 84),
-                     "max |change|": np.abs(x).max(), "cells": int(k.sum())})
-    return pd.DataFrame(rows).round(3), j, k
 
 
 def main(out=None):
@@ -76,8 +43,6 @@ def main(out=None):
     pairs.to_csv(out / "npd_representative.csv", index=False)
     cnt.to_csv(out / "npd_counts.csv", index=False)
     sh.to_csv(out / "npd_shares.csv", index=False)
-    old = pd.read_csv(ROOT / P["compare"])
-    compare_npd(pairs, old).to_csv(out / "npd_compare_psha8.csv", index=False)
     cells = M.cells(dat)
     cells.to_csv(out / "crustal_cell_class.csv", index=False)
     print(cnt.to_string(), sh.to_string(), npd.to_string(), sep="\n\n", flush=True)
@@ -98,13 +63,9 @@ def main(out=None):
         fr.append(dict(set=k, events=len(e), weight=round(e.w.sum(), 1), fraction=round(f, 4), one_layer=round(f1, 4)))
         print(fr[-1], f"{time.time() - t0:.0f} s", flush=True)
     pd.DataFrame(fr).to_csv(out / "depth_fractions.csv", index=False)
-    oldc = pd.read_csv(ROOT / Z["compare"])
-    cmp, j, k = compare_cells(res[Z["set"]], oldc)
-    cmp.to_csv(out / "depth_compare_psha8.csv", index=False)
-    print(cmp.to_string(), flush=True)
 
     from . import planes_figs as FG
-    FG.run(out, ev, npd, cells, dat, dev, res, oldc, j, k)
+    FG.run(out, ev, npd, cells, dat, res)
     meta = dict(date=datetime.date.today().isoformat(), reads=dict(catalog=cat.name, data=dat.name, stats=st.name),
                 settings=dict(planes=P, depth=Z), seconds=round(time.time() - t0))
     if same:

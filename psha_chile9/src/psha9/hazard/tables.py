@@ -2,7 +2,7 @@
 three families combined in rate space (mean and quantiles, D-LT-03; a family run in parts is their mixture,
 post.family; the trees run the union of the sets, each set read out by its models, post.gset), the mean of every
 model alone, and the tornado rows against the row each is measured against (D-LT-06), alone and in the total; the
-family shares; psha_chile8 and an earlier run against this one; the single-fault rows; the CSN's published hazard read
+family shares; an earlier run against this one; the single-fault rows; the CSN's published hazard read
 twice (D-GMM-03). Writes runs/hazard/<run>/tables/hazard.csv, hazard_models.csv, tornado.csv, shares.csv, compare.csv,
 csn.csv and single.csv. Ported from psha_chile8 hazard/tables.py, tornado_final.py and tornado_prelim.py (the numbers
 only).
@@ -89,8 +89,10 @@ def tornado():
     rate space with the references of the other two (total_pct, the number of the verdicts). Kind "row": the source
     rows. A GMM level (GMM-<set>) holds each model of the set, read from the realizations of the set job (kind
     "model"; GMM-FIT: the models of the reference), and the set itself (kind "set"). Each source level adds its
-    average (kind "set"): its branches' and its base's curves averaged with equal weights; a level whose rows have
-    different bases takes the mean of the changes with 0. A ground motion below the lowest level is set to that level
+    average (kind "set"): its branches' and its base's curves averaged with equal weights. Every option of a level is
+    measured against one base: where the rows of a level name different bases, those not measured against the
+    family's reference form a level of their own, "<level>, under <the base's value>". A ground motion below the
+    lowest level is set to that level
     (below True). Config reuse {family: [runs]}: the levels of a family this run does not hold, from those runs' tables
     in that order (GMM levels only of the sets that are GMM rows here), with their run in the column run (D-LT-09).
     """
@@ -106,14 +108,19 @@ def tornado():
     for f in J.FAM:
         man = {x["id"]: x for x in J.manifests(f)[2]["rows"]}
         src = [(n, j) for n, j in sp.items() if j["kind"] == "row" and j["fam"] == f and j["against"]]
-        q = [(f, man[j["row"]]["level"], j["row"], man[j["row"]]["value"], "row", n, j["against"], P.mean(get(n)))
+        q = [[f, man[j["row"]]["level"], j["row"], man[j["row"]]["value"], "row", n, j["against"], P.mean(get(n))]
              for n, j in src if j["gmm"] is None]
+        for k in dict.fromkeys(c[1] for c in q):
+            g = [c for c in q if c[1] == k]
+            if len({c[6] for c in g}) > 1:
+                for c in g:
+                    if c[6] != ref[f]:
+                        c[1] = f"{k}, under {man[sp[c[6]]['row']]['value']}"
         cs += q
         for k in dict.fromkeys(c[1] for c in q):
             g = [c for c in q if c[1] == k]
-            if len({c[6] for c in g}) == 1:
-                cs.append((f, k, "average", "average", "set", "+".join(c[5] for c in g), g[0][6],
-                           np.mean([P.mean(get(g[0][6]))] + [c[7] for c in g], axis=0)))
+            cs.append((f, k, "average", "average", "set", "+".join(c[5] for c in g), g[0][6],
+                       np.mean([P.mean(get(g[0][6]))] + [c[7] for c in g], axis=0)))
         for n, s in [(ref[f], G.CFG["model"])] + [(n, j["gmm"]) for n, j in src if j["gmm"]]:
             r = get(n)
             txt = dict(zip(r["info"]["gmm_ids"][r["info"]["trt"]], r["info"]["gmm"][r["info"]["trt"]]))
@@ -140,15 +147,6 @@ def tornado():
                                     total_base_g=y0, total_pct=100 * (y / y0 - 1), below=lo or ly,
                                     calcs=f"{cid(n)} / {cid(b)}"))
     d = pd.DataFrame(out).assign(run=J.CFG["run"])
-    k = ["family", "level", "site", "imt", "poe"]
-    r = d[d.kind == "row"]
-    mix = r.groupby(["family", "level"]).against.nunique()
-    for (f, lev) in mix[mix > 1].index:
-        g = r[(r.family == f) & (r.level == lev)].groupby(k, sort=False)
-        a = g[["family_pct", "total_pct"]].sum().div(g.size() + 1, axis=0)
-        a = a.reset_index().assign(row="average", value="average", kind="set", against="mixed", below=False,
-                                   calcs="mean of the rows and 0")
-        d = pd.concat([d, a], ignore_index=True)
     for f, rus in (J.CFG.get("reuse") or {}).items():
         sets = {x[4:].upper() for x in J.gmm_rows(f)}
         for ru in rus:
@@ -187,19 +185,12 @@ def shares(ss, h):
 
 def compare(h):
     """
-    This run against psha_chile8's references at its cities (PGA 475 yr; each family and the three combined; every
-    GMM set of this run) and against an earlier run (config compare run, on the set compare gmm, default the model's;
-    every IMT, mean and quantiles of the sites both hold).
+    This run against an earlier run (config compare run, on the set compare gmm, default the model's): every IMT,
+    mean and quantiles of the sites both hold.
     """
     c = J.CFG["compare"]
-    fam8 = {"interface": "interface", "in-slab": "inslab", "crustal": "crustal", "all three": "all"}
-    poe = J.CFG["poes"][0]
     now = h.set_index(["gmm", "site", "imt", "model", "poe"])
-    p8 = pd.read_csv(J.ROOT / c["psha8"]).set_index("site")
-    out = [dict(against="psha_chile8", gmm=g, site=s, imt="PGA", model=m, poe=poe, stat="mean", then_g=p8.loc[s, k],
-                now_g=now.loc[(g, s, "PGA", m, poe), "mean"])
-           for g in h.gmm.unique() for s in p8.index if (g, s, "PGA", "all", poe) in now.index
-           for k, m in fam8.items()]
+    out = []
     old = pd.read_csv(J.run_dir(c["run"]) / "tables" / "hazard.csv")
     g = c.get("gmm") or G.CFG["model"]
     old = old[old.gmm == g] if "gmm" in old else old

@@ -1,12 +1,13 @@
 # Historical completeness of Hakimhashemi–Grünthal, a tornado row (Pablo, 3 Dec: "The other row, is to stick faithfully
-# to HG2012 results in the historical period (e.g., ~1730s above 8 ...). You can stick with 7.0 until 1904 and 7.5 to
-# 1834"; 6 Dec: "leave th HG for the tornado"): the STATS chain on cat-27 with the historical steps 7.0 from 1904, 7.5
-# from 1834, 8.0 from 1730 and no 8.5 step (hakimhashemi_2012 Table 1, p. 2539: too few events above 8.5); the
-# instrumental tables of the reference run. Not the model run. Run with PSHA9_STATS_ALT=stats_hg.yaml
-run: stats-16
+# to HG2012 results in the historical period"; 6 Dec: "leave th HG for the tornado"; 11 Dec: "cambiamos entonces el ser
+# fiel a HG 2012"): the STATS chain on cat-27 with the historical steps the method gives on our events (column hg2012 of
+# historical_checks.csv): 7.0 from 1904, 7.5 from 1834, 8.0 from 1570, and no 8.5 step (hakimhashemi_2012 Table 1,
+# p. 2539: too few events above 8.5); the instrumental tables of the reference run. Not the model run. stats-16 held
+# 8.0 from 1730 (the method's year for Mw >= 8.1). Run with PSHA9_STATS_ALT=stats_hg.yaml
+run: stats-18
 completeness_from: stats-13
-completeness: {historical: [[7.0, 1904], [7.5, 1834], [8.0, 1730]]}
-extend: {base: stats-16, run: stats-16}
-planes: {run: stats-16, stats_in: stats-16}
-geodetic: {base: stats-16, run: stats-16}
-uncertainty: {base: stats-16, run: stats-16}
+completeness: {historical: [[7.0, 1904], [7.5, 1834], [8.0, 1570]]}
+extend: {base: stats-18, run: stats-18}
+planes: {run: stats-18, stats_in: stats-18}
+geodetic: {base: stats-18, run: stats-18}
+uncertainty: {base: stats-18, run: stats-18}

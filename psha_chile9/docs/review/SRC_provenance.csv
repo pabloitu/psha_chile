@@ -11,7 +11,7 @@ config/interface.yaml,35,"rupture scaling relations, OpenQuake class names","Str
 config/interface.yaml,39,Antarctic coupling rule: events of Mw >= 6.0 since 1964 on the 5 % tail of the Poisson count,"mw 6.0, since 1964, tail 0.05","D-IF-10 (Pablo, 5 Dec)",yes,decision text; gives 0.071816
 config/interface.yaml,39,decimals of the stated Antarctic coupling,3 (0.072),none,not possible,rounding; D-IF-10 states 0.072
 config/interface.yaml,41,"parse-check job: site, GMM, mesh, mode","Valparaiso, AbrahamsonGulerce2020SInter, 20 km, preclassical",none,not possible,the job is only read for its sources; no number of it enters a result
-config/interface.yaml,6,STATS runs of the catalogue rows,"stats-14, stats-15, stats-11, stats-16","D-LT-09, D-IF-16",yes,decision text
+config/interface.yaml,7,STATS runs of the catalogue rows,"stats-14, stats-15, stats-19, stats-18","D-LT-09, D-IF-16; DECISIONS, blocks of 11 Dec",yes,"decision text; changed on 11 Dec (REVIEW_03): band125 in (stats-19), hg at 8.0 from 1570 (stats-18, was stats-16), mags out (stats-11)"
 config/model.yaml,68,reference path of the interface,"margin, seismic, full, own b, tapered, ML, 50 km, aspect 1, pad 0.2","D-LT-06, D-IF-03, D-IF-06, D-STA-07, D-STA-09, D-STA-10, D-CLS-08",yes,decision text
 config/model.yaml,75,coupling of the moment-constrained branch,0.8,D-IF-02,yes,decision text
 config/model.yaml,76,"weights of the (a, b) percentiles 5 / fit / 95",0.185 / 0.63 / 0.185,D-IF-07; keefer_bodily_1983 p. 598 eq. 15,yes,"page read: 0.185, 0.630, 0.185 at the 0.05, 0.50, 0.95 fractiles; here the middle point is the fit, not the median"
@@ -29,7 +29,7 @@ src/psha9/interface/build.py,70,Slab2 rows read half a degree beyond the end lin
 src/psha9/interface/build.py,105,share of the budget surface below a depth: Slab2 nodes weighted cos(lat) / cos(dip),-,"D-IF-02, D-IF-13",yes,decision text (map area / cos dip); row budget_10km only
 src/psha9/interface/build.py,128,Antarctic rule: the weighted count of the class rounded to an event,1.03 -> 1,D-IF-10,yes,decision text ('the one Mw >= 6 since 1964')
 src/psha9/interface/build.py,129,Antarctic rule: Poisson mean with P(N <= n) = tail,4.744,D-IF-10,yes,reproduced: P(N <= 1) = 0.0495 at 0.072
-src/psha9/interface/build.py,153,Antarctic list: tapered line on its budget; the row `cut` takes the truncated line scaled to the budget (construction A),-,D-IF-10,yes,decision text; the truncated form is in INTERFACE.md only
+src/psha9/interface/build.py,153,Antarctic list: the seismic rows of STATS (tapered line on its budget; the row `cut` the truncated line on the same budget) times the factor of the rule,-,D-IF-10,yes,"decision text; the truncated form is in INTERFACE.md only; changed on 11 Dec (REVIEW_03): it read the rule-H row at coupling 0.8 and the row of construction A, the same numbers on stats-13"
 src/psha9/interface/build.py,163,"equal weights of the rate models; (a, b) weights under the seismic model",0.5 / 0.5,"D-IF-01, D-LT-04",yes,decision text
 src/psha9/interface/build.py,168,the 29 tornado rows built from model.yaml,29 rows,D-IF-16,yes,row ids of tornado.json equal the list of D-IF-16
 src/psha9/interface/build.py,205,magnitude whose median rupture area fills a source: search range,5 to 11,none,not possible,numerical bracket; check table only
@@ -57,9 +57,9 @@ src/psha9/interface/oqcheck.py,18,"parse-check job: seed, Vs30 800, z1.0 40, z2.
 src/psha9/interface/oqcheck.py,75,read-back check at N(>= 5) and N(>= 8),7.95,none,not possible,check only
 src/psha9/interface/figs.py,22,"check figures: colours, sizes, axis limits, jitter seed",-,none,not possible,figures only; not listed one by one
 config/inslab.yaml,16,bin width and first bin centre of the in-slab lists,"0.1, 5.0","D-STA-11, D-HAZ-03",yes,decision text
-config/inslab.yaml,22,"the tapered in-slab list ends this far above Mmax, the tail in its last bin",0.2,none,not possible,UNSOURCED: 0.4 to 4.9 % of N(>= 7) and 5 to 6 % of the moment sit above Mmax; D-STA-11 says only 'the tail lumped in the last bin'; the interface lists end at Mmax; inherited from psha_chile8 (INSLAB.md rule 8)
+config/inslab.yaml,22,"the tapered in-slab list ends this far above Mmax, the tail in its last bin",0.0,"DECISIONS, block 'After the code review' (Pablo, 11 Dec): the in-slab list ends at Mmax, as the interface",yes,"decision text; changed on 11 Dec (REVIEW_03): it was 0.2, inherited from psha_chile8 with no decision; the rates are unchanged, the moment of a list falls by 2.0 to 2.1 %"
 config/inslab.yaml,24,Mmax pad of the reference,0.2,D-STA-10,yes,decision text
-config/inslab.yaml,28,"controlling magnitude of the (a, b) percentiles","8.8, at most Mmax - 0.3","D-IF-07, D-IS-09",yes,"decision text; for the in-slab it is Mmax - 0.3 (7.6, 7.9, 7.1)"
+config/stats.yaml,75,"controlling magnitude of the (a, b) percentiles (STATS's setting fit.ab; the in-slab reads the pairs it gives)","8.8, at most Mmax - 0.3","D-IF-07, D-IS-09",yes,"decision text; for the in-slab it is Mmax - 0.3 (7.6, 7.9, 7.1); the copies in config/inslab.yaml (ab_m, ab_below_mmax) were removed on 11 Dec (REVIEW_03)"
 config/inslab.yaml,33,declustering of the row rates_declustered,nearest neighbour,"D-STA-13, D-IS-05",yes,decision text
 config/inslab.yaml,38,pattern options; nearest neighbour the reference,"nn, gk, gk_gruenthal, gk_uhrhammer",D-STA-13,yes,decision text
 config/inslab.yaml,40,pattern events from this magnitude,5.0,"D-IF-12 (one floor, Mw 5.0)",yes,decision text; INSLAB.md
@@ -74,7 +74,7 @@ config/inslab.yaml,60,aspect ratio of the in-slab ruptures,1,D-IS-10,yes,decisio
 config/inslab.yaml,62,a cell carries the shallow planes where its slab top is at most this deep,50 km,"D-IS-07, D-CLS-07",yes,"decision text; INSLAB.md flag 2 (per cell, not per sub-class)"
 config/inslab.yaml,65,a cell is dropped below this share of the branch total,1e-8,D-IS-06,yes,decision text; no cell dropped
 config/inslab.yaml,66,unless within 50 km of an Mw >= 7 event of in-slab weight >= 0.5,"50 km, 7.0, 0.5",D-IS-06,yes,decision text
-config/inslab.yaml,70,runs of the catalogue rows,"stats-14 / cat-29, stats-15 / cat-30",D-LT-09,yes,decision text
+config/inslab.yaml,69,runs of the catalogue rows,"stats-14 / cat-29, stats-15 / cat-30, stats-19 / cat-33","D-LT-09; DECISIONS, block of 11 Dec",yes,decision text; band125 added on 11 Dec (REVIEW_03)
 config/inslab.yaml,79,path of pituPLOTS for the check figures,/data/PyCharmProjects/pituPLOTS/src,none,not possible,an absolute path outside the repository: the check figures do not run on another machine
 config/model.yaml,41,reference path of the in-slab,"full, ML, sequences, nn, tapered, pad 0.2, three slices, zone, Strasser, no crop","D-IS-01 to D-IS-10, D-LT-06",yes,decision text
 config/model.yaml,46,"weights of the (a, b) percentiles",0.185 / 0.63 / 0.185,D-LT-08; keefer_bodily_1983 p. 598 eq. 15,yes,page read
@@ -85,8 +85,8 @@ src/psha9/inslab/common.py,44,end of the catalogue: one day after its last event
 src/psha9/inslab/common.py,50,sub-class weight: in-slab class weight inside the in-slab area,-,D-IS-11,yes,decision text
 src/psha9/inslab/common.py,59,completeness of the pattern: the margin table with the historical steps,-,D-IS-03,yes,decision text
 src/psha9/inslab/common.py,73,"nest cells: within the radius, longitudes scaled by cos(lat)",0.8 degree,D-IS-02,yes,215 cells
-src/psha9/inslab/common.py,114,"(a, b) at a percentile of log N at the controlling magnitude, from the covariance of (a, b)",-,"D-IF-07, D-IS-09",no,"MISMATCH, small: the same rule as stats/run.py pairs, but computed from the covariance as rounded in fits.csv (5 decimals); on the interface row it gives a within 0.0015 and b within 0.00005 of the STATS columns"
-src/psha9/inslab/common.py,127,list end: Mmax (cut) or Mmax + taper_end (tapered),-,D-STA-11; taper_end none,no,see taper_end
+src/psha9/inslab/common.py,109,"(a, b) at a percentile of log N at the controlling magnitude: read from the columns of the STATS fit table, as the interface",-,"D-IF-07, D-IS-09",yes,"the mismatch of REVIEW_01 is closed (11 Dec, REVIEW_03 follow-up): the second routine on the rounded covariance is gone; against it, on REV_STATS's dry run of stats-13, the tapered pairs move a by at most 0.0010, b by 0.0001 and the bin rates by 0.13 %; a STATS run of before 11 Dec has no in-slab pairs and stops the build"
+src/psha9/inslab/common.py,118,"list end: Mmax for both shapes (taper_end 0)",-,"D-STA-11; DECISIONS, block 'After the code review' (Pablo, 11 Dec)",yes,decision text; see taper_end
 src/psha9/inslab/common.py,130,the tail of the line goes into the last bin,-,D-STA-11,yes,decision text; the list holds the fit's rate (test)
 src/psha9/inslab/common.py,136,nodal planes and weights from STATS,-,D-IS-07,yes,none typed here
 src/psha9/inslab/smooth.py,11,Earth radius,6371 km,none,not possible,standard mean radius

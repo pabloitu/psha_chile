@@ -27,6 +27,8 @@ REF = M["reference"]
 MFC = C.CFG["multifault"]
 MMIN_SRC = float(C.CENTRES[0])
 NM = {"gk": "Gardner–Knopoff", "gk_gruenthal": "Grünthal", "gk_uhrhammer": "Uhrhammer", "nn": "nearest-neighbour"}
+# the inversion as in the tree, and with the budget psi times the slip rate (a tornado row)
+INV = {"u3": "UCERF3-form inversion", "u3_free": "UCERF3-form inversion without the implied coupling"}
 
 
 def tag(p):
@@ -145,7 +147,8 @@ def mf_file(nr, r, S, s, rr, rows, db="A", suffix=""):
     the sections file of the thickness."""
     z, psi = r["z"], r["psi"]
     fn = f"cr_mf_{db}_{r['method']}_j{r['jump']:g}{'c' if r['coulomb'] else 'n'}_psi{tag(psi)}_{tt(z)}_{r['scl']}{suffix}.xml"
-    sec = f"cr_sections_{db}_{tt(z)}{'_u3' if r['method'] == 'u3' else ''}.xml"
+    inv = r["method"] in INV
+    sec = f"cr_sections_{db}_{tt(z)}{'_u3' if inv else ''}.xml"
     z0 = C.FM["thickness"][0]
     j = [i for i, (p, zz, k) in enumerate(F.BR) if p == psi and zz == z0]
     other, xi = mf_other(S, s), r["extra_idx"]
@@ -156,7 +159,7 @@ def mf_file(nr, r, S, s, rr, rows, db="A", suffix=""):
     for sl, q in mf_parts(r, S):
         key = q["key"]
         pl = {k: X.planes(np.asarray(sl.trace[k]), z, float(sl.dip[k])) for k in range(len(sl))}
-        pre = "u3_" if r["method"] == "u3" else ""
+        pre = "u3_" if inv else ""
         ids = {k: [f"s_{db}_{tt(z)}_{pre}{X.sid(sl.fid[k])}_{n}" for n in range(len(pl[k]))] for k in pl}
         if q.get("paths") is None:
             secs += [(i, [pp]) for k in pl for i, pp in zip(ids[k], pl[k])]
@@ -185,7 +188,7 @@ def mf_file(nr, r, S, s, rr, rows, db="A", suffix=""):
             srcs.append(X.multi_fault(f"mf_{db}_{key}", f"{MFC['systems'][key]['name']} multi-fault ruptures, {db}", TRT, rups))
             rows.append(dict(file=fn, source=f"mf_{db}_{key}", N=sum(u[3] for u in rups), m_top=round(max(u[0] for u in rups), 2)))
         nrup, nsc = nrup + len(rups), nsc + len(q["members"])
-    X.model(nr / fn, f"crustal faults {db}, multi-fault ({'SHERIFS' if r['method'] == 'sherifs' else 'UCERF3-form inversion'}; Fagnano by SHERIFS), jump {r['jump']:g} km{' with the Coulomb filter' if r['coulomb'] else ''}, "
+    X.model(nr / fn, f"crustal faults {db}, multi-fault ({INV[r['method']] if inv else 'SHERIFS'}; Fagnano by SHERIFS), jump {r['jump']:g} km{' with the Coulomb filter' if r['coulomb'] else ''}, "
             f"psi {psi}, thickness {z:g} km, {r['scl']}", srcs, itime=OQ["itime"])
     if not (nr / sec).exists():
         X.sections(nr / sec, f"linked-system sections {db}, 0-{z:g} km", secs)
@@ -198,8 +201,8 @@ def mf_branch(out, S, chains, sA, rA, xi, fit, b, log, z, p, sc, jk, cf, me):
     """One multi-fault branch: the Liquiñe–Ofqui by its method with the region's other faults inside the run, every
     other linked system by SHERIFS, and the fault MFD per unit."""
     sl, extra = S["lofs"], sA.iloc[xi]
-    if me == "u3":
-        r = U.branch(out, "lofs", sl, z, p, sc, fit, extra, log, jump=jk, coulomb=cf)
+    if me in INV:
+        r = U.branch(out, "lofs", sl, z, p, sc, fit, extra, log, jump=jk, coulomb=cf, implied=me == "u3")
     else:
         r = MF.branch(out, "lofs", sl, chains["lofs"], z, p, sc, b["lofs"], log, jump=jk, coulomb=cf, extra=extra)
     r["extra_idx"], r["method"] = xi, me
@@ -255,14 +258,15 @@ def coupling(d, sA, rA, mfr, keys, fit, b, tab):
     ct["fit_N6"], ct["obs_N6"], ct["obs_count"] = fit6, obs["crustal_table"]["rate"], obs["crustal_table"]["count"]
     ct.to_csv(tab / "coupling.csv", index=False, float_format="%.5g")
     # the psi at which N(>= 6) meets a target: N(>= 6) is linear in psi for single faults (the budget) and nearly so
-    # for SHERIFS and the inversion (a line through the three psi); the interval from the Poisson 16-84 % bounds of the count
+    # for SHERIFS (a line through the three psi); the interval from the Poisson 16-84 % bounds of the count. The
+    # inversion has no such psi: its MFD rows hold it at the fit whatever the budget (rows left empty)
     nc = obs["crustal_table"]["count"]
     lo, hi = stats.chi2.ppf(0.16, 2 * nc) / 2 / nc, stats.chi2.ppf(0.84, 2 * nc + 2) / 2 / nc
     targets = {"fit": fit6, "observed_crustal_table": obs["crustal_table"]["rate"], "observed_margin_table": obs["margin_table"]["rate"]}
     fits = []
     for (me, sc), g in ct.groupby(["method", "scaling"], sort=False):
         g = g.sort_values("psi")
-        a, b0 = np.polyfit(g.psi, g.N6, 1)
+        a, b0 = (0.0, 0.0) if me in INV else np.polyfit(g.psi, g.N6, 1)
         for tg, v in targets.items():
             for lab, f in (("", 1.0), ("_lo", lo), ("_hi", hi)):
                 pf = (v * f - b0) / a if abs(a) > 1e-12 else np.nan
@@ -387,6 +391,10 @@ def main():
     b = {u: C.unit_fit(u)["b"] for u in C.UNITS}
     pat0, r0, p0 = REF["pattern"], REF["rates"], REF["fault_pad"]
     zm, psi0, sc0, j0, cf0, me0 = REF["mf_thickness"], REF["psi"], REF["scaling"], REF["jump"], REF["coulomb"], REF["method"]
+    # the options named in model.yaml and in crustal.yaml are the same
+    assert M["tree"]["psi"]["options"] == C.FM["psi"] and M["tree"]["scaling"]["options"] == MFC["scaling"]
+    assert M["tornado"]["jump"] == MFC["jump_rows"] and M["tornado"]["mf_thickness"] == MFC["thickness_rows"]
+    assert M["tornado"]["db"] == C.FM["rows"] and [p0] + M["tornado"]["fault_pad"] == C.FM["pads"]
 
     # background patterns and the class fits
     pats = BG.run(out)
@@ -436,8 +444,9 @@ def main():
     rows_mf = [(z, psi0, sc0, j0, cf0, me0) for z in MFC["thickness_rows"]]
     rows_mf += [(zm, psi0, sc0, jk, cf0, me0) for jk in M["tornado"].get("jump", [])]
     rows_mf += [(zm, psi0, sc0, j0, cf, me0) for cf in M["tornado"].get("coulomb", [])]
+    rows_u3 = [(zm, p, sc0, j0, cf0, "u3_free") for p in M["tornado"].get("u3_free", [])]
     mfr = {}
-    for key in cases + rows_mf:
+    for key in cases + rows_mf + rows_u3:
         if key in mfr:
             continue
         print(key[5], key, flush=True)
@@ -450,7 +459,7 @@ def main():
     np.savez_compressed(tab / "mf_rates.npz", **{q["name"]: np.r_[q["fault_rates"], q["scenario_rates"]] for r in mfr.values() for _, q in mf_parts(r, S_mf)},
                         **{f"{q['name']}_x": q["extra_rates"] for r in mfr.values() for _, q in mf_parts(r, S_mf) if "extra_rates" in q},
                         fc=C.FC, **{f"{k}_fid": S_mf[k].fid.to_numpy() for k in S_mf}, lofs_xfid=sA.fid.to_numpy()[xi])
-    cpl_t, cpl_f = coupling(d, sA, rA, mfr, cases, lfit, b["lofs"], tab)
+    cpl_t, cpl_f = coupling(d, sA, rA, mfr, cases + rows_u3, lfit, b["lofs"], tab)
     with pd.option_context("display.width", 250):
         print(cpl_t.round(4).to_string(index=False))
         print(cpl_f[cpl_f.target.isin(["fit", "observed_crustal_table", "observed_margin_table"])].round(3).to_string(index=False))
@@ -490,22 +499,19 @@ def main():
         print("note: the join table joins every unit as a check; in the files the seismicity model is cut at", J.CUT, "in", sorted(J.CUTR))
         print(pd.DataFrame(hc)[["db", "cls", "exp6", "obs6", "p6", "exp7_hist", "obs7_hist", "p7_hist", "exp7.5_hist", "obs7.5_hist", "p7.5_hist"]].round(3).to_string(index=False))
 
-    # the class MFDs: observed, fit, faults and background per system and rates option
-    wpad = 1.0 / len(C.FM["pads"])
-    segsets = {c: sum(wpad * fcs["A" if pad == p0 else f"A_{fp(pad)}"][c][0] for pad in C.FM["pads"]) for c in C.UNITS}
-    sysw = {k: 1.0 / len(M["tree"]["system"]["options"]) for k in M["tree"]["system"]["options"]}
+    # the class MFDs: observed, fit, faults and background per rates option, for the multi-fault mean of the tree and
+    # for single faults at the reference pad (the row `segmented`)
     rows = []
     for c in C.UNITS:
         x = dict(cls=c, m=C.CENTRES, observed=obs[c])
         for k in ft:
             x[f"fit_{k}"] = ft[k][(c, "taper")]
-            x[f"background_seg_{k}"] = sum(wpad * J.model_bg(ft[k][(c, "taper")], fcs["A" if pad == p0 else f"A_{fp(pad)}"][c][0], c) for pad in C.FM["pads"])
-            x[f"total_seg_{k}"] = x[f"background_seg_{k}"] + segsets[c]
+            x[f"background_seg_{k}"] = J.model_bg(ft[k][(c, "taper")], fcs["A"][c][0], c)
+            x[f"total_seg_{k}"] = x[f"background_seg_{k}"] + fcs["A"][c][0]
             x[f"background_mf_{k}"] = J.model_bg(ft[k][(c, "taper")], mf_mean[c], c)
             x[f"total_mf_{k}"] = x[f"background_mf_{k}"] + mf_mean[c]
-        x["faults_seg"] = segsets[c]
+        x["faults_seg"] = fcs["A"][c][0]
         x["faults_mf"] = mf_mean[c]
-        x["total"] = sum(0.5 * sysw[sy] * x[f"total_{sy}_{k}"] for sy in sysw for k in ft)
         rows.append(pd.DataFrame(x))
     pd.concat(rows).to_csv(tab / "class_mfd.csv", index=False, float_format="%.6e")
 
@@ -525,7 +531,7 @@ def main():
         files.append({**bgfile(nr, fn, title, lists, pats[pat], keys, rows_r), "pattern": pat, **kw})
 
     seg_m = {(db, pad): {u: v[0] for u, v in J.fault_classes(S[(db, pad)], RR[(db, pad)]).items()} for db, pad in S}
-    fills = sorted({mfr[q]["mmin_fill"] for q in mfr if q[5] == "u3"})
+    fills = sorted({mfr[q]["mmin_fill"] for q in mfr if q[5] in INV})
     for k in ft:
         for pad in C.FM["pads"]:
             add(f"{k}_{pat0}_taper_segA_{fp(pad)}", f"crustal background, {k} rates, segmented A, fault pad {pad}",
@@ -567,7 +573,7 @@ def main():
         sets.append(dict(id=sid, level=q["level"], applies=q["applies"], **({"under": q["applies"]} if q["applies"] in methods else {}),
                          branches=[dict(value=v, weight=1.0 / len(q["options"])) for v in q["options"]]))
     wt = {s["id"]: {x["value"]: x["weight"] for x in s["branches"]} for s in sets}
-    bgu = lambda key: bgs[f"{r0}_{pat0}_taper_mfA_u3_{fk(mfr[key]['mmin_fill'])}"] if key[5] == "u3" else bgs[f"{r0}_{pat0}_taper_mfA"]
+    bgu = lambda key: bgs[f"{r0}_{pat0}_taper_mfA_u3_{fk(mfr[key]['mmin_fill'])}"] if key[5] in INV else bgs[f"{r0}_{pat0}_taper_mfA"]
     paths = []
     for key in cases:
         f = mff[key]
@@ -629,6 +635,8 @@ def main():
         z, p, sc, jk, cf, me = key
         lv, v = ("multi-fault thickness (km)", z) if z != zm else ("max. jump distance (km)", jk) if jk != j0 else ("Coulomb filter", cf)
         add_row(mfr[key]["name"], lv, v, mfrow(bgs[f"{r0}_{pat0}_taper_{mfr[key]['name']}"], key))
+    for key in rows_u3:
+        add_row(f"u3_free_psi{tag(key[1])}", "inversion without the implied coupling, psi", key[1], mfrow(bgu(key), key), "method_u3")
     for pad in M["tornado"]["fault_pad"]:
         add_row(f"fault_pad{int(round(pad * 10)):02d}", "single-fault Mmax pad", pad, segrow(bgseg(pad=pad), [f for f in seg[("A", pad)] if f["psi"] == psi0]), "segmented")
     for db in M["tornado"]["db"]:
@@ -658,6 +666,7 @@ def main():
     found["N6_faults_mf_A"] = {r.cls: round(float(r.faults), 4) for r in y.itertuples()}
     found["N6_faults_over_fit_mf_A"] = {r.cls: round(float(r.faults / r.fit), 3) for r in y.itertuples()}
     found["mf_branches"] = int(len(mfr))
+    found["inversion_top"] = sorted({float(r["mtop"]) for r in mfr.values() if "mtop" in r})
     found["mf_systems"] = {k: int(len(S_mf[k])) for k in S_mf}
     found["lofs_fit"] = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in C.unit_fit("lofs").items() if k in ("b", "rate", "nev", "n", "mmax_bin")}
     found["fault_sources"] = {db: int(len(s0[db])) for db in dbs}

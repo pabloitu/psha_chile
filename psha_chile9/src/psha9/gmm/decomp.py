@@ -1,5 +1,5 @@
 """The residuals of every candidate decomposed into bias, event, station and within-event terms, their trends, and
-the event bootstrap of the mean rank of the scores (LLH, |bias|; EDR on request)."""
+the event bootstrap of the mean rank of the scores (LLH, |bias|)."""
 import numpy as np
 import pandas as pd
 from scipy.stats import norm, rankdata
@@ -113,8 +113,8 @@ def trends(t, d, cls, cfg=CFG):
     return pd.DataFrame(rows), pd.concat(bins, ignore_index=True)
 
 
-def boot(res, stats, imts, nboot=1000, seed=2, scores=("llh", "edr", "abs_bias")):
-    """Event bootstrap of the scores at the periods imts, any of LLH, EDR (as scores.score) and |bias| (the
+def boot(res, stats, imts, nboot=1000, seed=2, scores=("llh", "abs_bias")):
+    """Event bootstrap of the scores at the periods imts, LLH (as scores.score) and |bias| (the
     generalised least-squares mean with the full-sample τ and φ of each model); the mean rank is over the scores
     and periods. Returns per model the 5, 50, 95 % of its mean rank and place, the share of resamples where it is
     first, and p_best: the share where its mean rank is at most the full-sample best model's."""
@@ -129,19 +129,14 @@ def boot(res, stats, imts, nboot=1000, seed=2, scores=("llh", "edr", "abs_bias")
         e = f.drop_duplicates("record_id").set_index("record_id").event_id.loc[p.index].to_numpy()
         ie = np.searchsorted(ev, e)
         o = p["obs"][gm[0]].to_numpy()
-        mu, sg, md, r = (p[k][gm].to_numpy().T for k in ("mu", "sig", "mde", "r"))
+        mu, sg, r = (p[k][gm].to_numpy().T for k in ("mu", "sig", "r"))
         lp = -norm.logpdf(o, mu, sg) / np.log(2)
         W1 = np.ones((1, len(ev)))
         out = []
         for C in (cnt, W1):
             Wt = C[:, ie].astype(float)
             sw = Wt.sum(1)[:, None]
-            mean = lambda x: Wt @ x.T / sw
-            mx, my = mean(mu), (Wt @ o)[:, None] / sw
-            sxy, sxx = mean(mu * o) - mx * my, mean(mu ** 2) - mx ** 2
-            syy = (Wt @ o ** 2)[:, None] / sw - my ** 2
-            kap = np.sqrt(mean((o - mu) ** 2) / (syy - sxy ** 2 / sxx))
-            llh, edr = mean(lp), np.sqrt(kap * mean(md ** 2))
+            llh = Wt @ lp.T / sw
             ab = np.zeros_like(llh)
             sq = stats[stats.imt == imt].set_index("gmm")
             ne = np.bincount(ie, minlength=len(ev)).astype(float)
@@ -151,7 +146,7 @@ def boot(res, stats, imts, nboot=1000, seed=2, scores=("llh", "edr", "abs_bias")
                 w = 1 / (q.phi ** 2 + ne * q.tau ** 2)
                 ok = ne > 0
                 ab[:, j] = np.abs((C[:, ok] * w[ok] * se_[ok]).sum(1) / (C[:, ok] * w[ok] * ne[ok]).sum(1))
-            sc = dict(llh=llh, edr=edr, abs_bias=ab)
+            sc = dict(llh=llh, abs_bias=ab)
             out.append([rankdata(sc[k], "min", axis=1) for k in scores])
         Rk += out[0]
         full += out[1]

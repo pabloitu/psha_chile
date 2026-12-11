@@ -80,7 +80,7 @@ Pablo's answers to REVIEW_01 and REVIEW_02 are in DECISIONS, block "After the co
 4. Constructions A, B, C and their likelihood-ratio test out of `geodetic.py` and `fits_geodetic.csv` (the figure scripts that call them: say which break).
 5. The psha_chile8 comparisons out of the pipeline.
 6. One output line per run: how many completeness windows took one estimate because the other failed.
-7. The convergence: from Angermann et al. (1999)'s Euler vector (and Quiero et al. 2022), the trench-normal rate on our margin; compare with 6.6 cm/yr. Needs the PDFs (Pablo puts them in `refs/`); if missing, stop at a request. Kostrov (1974): when Pablo puts it in `refs/`, check `mech.py` against it.
+7. The convergence: from Angermann et al. (1999)'s Euler vector (and Quiero et al. 2022), the trench-normal rate on our margin; compare with 6.6 cm/yr. Needs the PDFs (Pablo puts them in `refs/`); if missing, stop at a request. Kostrov (1974) cannot be had (Izv. Acad. Sci. USSR, Phys. Solid Earth 1, 23–40; no DOI). Check `mech.py` against the formula as later papers quote it: the average strain rate is the sum of the moment tensors, ε̇ij = 1 / (2 μ V T) Σk Mij(k) (Kostrov 1974, as quoted in "On the determination of a global strain rate model", Earth Planets Space, doi 10.1186/BF03352279, eq. 2); the "average shape tensor" is the mean of the normalised tensors (Papazachos & Kiratzi 1992). Say which one the code does (moment-weighted sum, dominated by the largest event, or mean of normalised tensors), and cite accordingly; add the reference used to `docs/REFERENCES.md` as "formula as quoted by".
 
 ### REVIEW_03 SRC (the REV_SRC session; after REVIEW_03 STATS)
 1. The in-slab list ends at Mmax (`fits.taper_end` 0), as the interface; one routine for the (a, b) percentiles if STATS writes them for every unit.
@@ -110,7 +110,7 @@ Read line by line, not by search: `orchestration/IF.md`, `IS.md`, `CR.md`, `STAT
 
 ### REVIEW_MOMENT (a new session)
 The moment-constrained interface model (Q-102). Pablo: "La regla H al final la vamos a tener que reemplazar por lo que haga gem. No quiero inventar una regla para los geodes".
-1. Read pagani_etal_2021 pp. 229–235 and the oq-mbtk functions GEM uses for the hybrid (`get_dt_gaussian` and the combination; Pablo gives access to oq-mbtk, do not download it).
+1. Read pagani_etal_2021 pp. 229–235 and the oq-mbtk functions GEM uses for the hybrid (`get_dt_gaussian` and the combination). oq-mbtk is cloned by Pablo under PyCharmProjects (look in `/data/PyCharmProjects/oq-mbtk` or `~/PycharmProjects/oq-mbtk`; read it there or import it with `PYTHONPATH`, do not install or download).
 2. Dry test in `trials/review2/moment/`: GEM's hybrid on our margin (the GR fit of `stats-13`, a double-truncated Gaussian on Mchar from the area with Strasser 2010 interface, not Thingbaijam; its rate from μ A v χ at χ 0.8; the higher rate per bin; Mw 6.0 to Mchar + 0.5σ), against rule H of `if-08`: the lists side by side, the record checks, and the interface hazard at Huasco coast, Fray Jorge coast, La Serena, Antofagasta and Concepción (one OpenQuake job, more than ten sites).
 3. The cap: Strasser Mw on area (9.29) against area on Mw inverted (9.67) against the fitted corner (9.48): what each gives, and which GEM's rule implies. The budget area as map area / cos(dip) (+ 4–6 %): what GEM uses.
 4. A recommendation; no change to the model.

@@ -1,5 +1,5 @@
 # IS stage: in-slab sources (D-IS-01 to D-IS-13), entry psha9.inslab.build; options and weights in model.yaml
-run: is-07
+run: is-08
 # the updated base (CAT_09, STATS_09, 6 Dec); named, so a new upstream run does not change this one
 stats: runs/stats/stats-13
 catalog: runs/catalog/cat-27
@@ -17,16 +17,15 @@ grid: {dm: 0.1, mmin: 5.0}
 
 fits:
   # tapered line the reference, cut at Mmax a tornado row (D-STA-09); the tapered list ends taper_end above Mmax, its
-  # last bin carrying the whole rate of the line from there up (D-STA-11)
+  # last bin carrying the whole rate of the line from there up (D-STA-11): at Mmax, as the interface (Pablo, 11 Dec)
   shape: taper
-  taper_end: 0.2
+  taper_end: 0.0
   # Mmax pad 0.2 in fits.csv; the pad rows of model.yaml from fits_pad.csv (D-STA-10)
   pad: 0.2
-  # (a, b) branches: 5th, fit, 95th percentile of the rate at the controlling magnitude (8.8, at most Mmax - 0.3),
-  # each pair the (a, b) expected there under the covariance of (a, b) (D-IF-07, D-IS-09); the covariance of whole
-  # sequences in the tree, nb_ and poisson_ tornado rows (D-STA-08); the weights in model.yaml
-  ab_m: 8.8
-  ab_below_mmax: 0.3
+  # (a, b) branches: 5th, fit, 95th percentile of the rate at the controlling magnitude, each pair the (a, b) expected
+  # there under the covariance of (a, b) (D-IF-07, D-IS-09), read from the fit table of STATS as the interface does
+  # (its setting: stats.yaml fit.ab); the covariance of whole sequences in the tree, nb_ and poisson_ tornado rows
+  # (D-STA-08); the weights in model.yaml
   uncertainty: {sequences: "", nb: "nb_", poisson: "poisson_"}
   # rates from the full catalogue only (D-STA-07); the declustered fits are tornado rows, `declustered` the method of
   # the row rates_declustered
@@ -65,10 +64,12 @@ sources:
   drop: 1.0e-8
   guard: {km: 50.0, m: 7.0, w: 0.5}
 
-# catalogue rows (D-LT-09): the same build from these runs; the NonLinLoc twin and the interface band at +- 20 km (a bound)
+# catalogue rows (D-LT-09): the same build from these runs; the NonLinLoc twin and the interface band at +- 20 and
+# +- 12.5 km (bounds; Pablo, 11 Dec); one entry per row of model.yaml inslab.tornado.cat
 catalogues:
   nll: {stats: runs/stats/stats-14, catalog: runs/catalog/cat-29}
   band20: {stats: runs/stats/stats-15, catalog: runs/catalog/cat-30}
+  band125: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-33}
 
 checks:
   cities: data/raw/shapes/cities.geojson

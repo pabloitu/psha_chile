@@ -172,3 +172,37 @@ The hazard note (`docs/methods/HAZARD.md`: sites, Vs30, integration distance, Mm
 **Out of scope:** no code, config, data or run changes; no new trials. If a rule cannot be checked without running code, say so in the table.
 
 **Report:** each session writes a short report (notes written, flags found) in its own `orchestration/<SESSION>.md`, under "Report METHODS_02". Last chat line: "Method note written: docs/methods/<NOTE>.md."
+
+## Brief METHODS_03 (11 Dec): the notes brought in line with the reviewed code and DECISIONS
+
+**Goal:** every note in `docs/methods/` describes what the reviewed code does and what DECISIONS says, and says for every method where it comes from. Then Pablo reviews the notes by hand (a second step). Pablo, 11 Dec, on "made up": "an unreferenced method (flag those I approved), or hidden calculation you made to please me".
+
+**Who:** the five review sessions, each its own notes. They run while the final run runs (`orchestration/FINAL.md`), so: **notes only; no code, config, data or test changes, and no runs**, until the final run reports.
+
+| session | notes |
+|---|---|
+| REV_CAT | `DATA.md`, `CATALOGUE.md`, `CLASSIFICATION.md`; the missing keys in `REFERENCES.md` (CSN web table, NOAA significant earthquake database, ISC Bulletin, the ISC-GEM version) |
+| REV_STATS | `STATS.md`, `SEGMENTATION.md` |
+| REV_SRC | `INTERFACE.md`, `INSLAB.md` (`INTERFACE_SEGMENTATION.md` only where it is now wrong) |
+| REV_CR | `CRUSTAL.md`, `SHERIFS_setup.md` |
+| REV_HAZ | `GROUND_MOTION.md`, `HAZARD.md`; `CSN_COMPARISON.md` only to say it is parked (Q-92) |
+
+Each session also adds to `TRIED_AND_DROPPED.md` the dropped paths of its area that REVIEW_AUDIT lists (section D) and that are not there yet.
+
+**Read first:** `CLAUDE.md`; DECISIONS, the top block and the two blocks of 11 Dec; in every `orchestration/REVIEW_*.md` (all eight, follow-ups included) the requests to METHODS_03 for your notes; `docs/review/AUDIT_after_result.csv`, the rows of your area; your own REVIEW_02 tables in `docs/review/`.
+
+**What every note must have** (format of METHODS_02, kept):
+- **Origin of every method**, one tag per rule in the rules table: *published* (key and page, and "read" or "not read"), *ours, approved by Pablo* (his words and date), *ours, not approved* (flagged at the top). Nothing in the method text without its tag.
+- **Chosen after a result:** where a value, rule or criterion was set or kept after a result was seen (REVIEW_AUDIT, sections A to C and E, your area), one line: what was seen, with the number, and what was chosen. Not a defence, a record.
+- **Numbers:** from the runs of the model now (`stats-13`, `if-08`, `is-06`, `cr-23`, `gmm-05`, `haz-08`), each with its run id. Mark every number the final run will change with `[final]`; a short second pass replaces them when FINAL_01 reports.
+- **Flags** at the top: any place where the note, the code and DECISIONS disagree.
+
+**Points the notes must carry (from the reviews; the full lists are in the reports):**
+- CAT: the reverse type with its asterisk and the Frohlich table; the equal split as a safety net no event of `cat-27` takes; the matching: duplicates reviewed by Pablo on cards on 17 Nov (psha_chile8 `catalog/A6/duplicates_2026-11-17.md`, 22 pairs, largest first, sweeps from Mw 4 and of Mw ≥ 6, the wider second window), while the 7 second-pass merges and 3 same-source merges are made by the rule and not checked by hand (ISC-GEM lists each Mw ≥ 6.4 one as a single event); the 1751 reason; the band trial of 21 Nov; the polygons redrawn after the events were seen.
+- STATS: no constructions A, B, C; (a, b) pairs for every unit; the window count (14 of 1 629 on b-stability alone, 171 with no Mc); the synthetic check as read on the most clustered quarter; the crustal step from 1905 and the Patagonia check; Antarctic rate 1.97 cm/yr.
+- IF: the moment-constrained model as GEM's hybrid with the budget conserved and its two differences (REVIEW_MOMENT); + 0.5σ p. 235, − 2σ oq-mbtk's default, text against Fig. 6; GEM's 32 GPa against our 30; the Antarctic coupling with its rate (0.066 at 1.97 cm/yr), what the rule leaves out; the path of the rate-model judgement (AUDIT C 1); 29 rows.
+- IS: lists end at Mmax; pairs read from STATS; the 18 % shortfall at Mw ≥ 6.5 (kept, Pablo 11 Dec); the north / south shift of the pattern; the kernel's history; Strasser intraslab Table 2, p. 945.
+- CR: inversion top 7.7, the divisor, the three free rows and their flat result; lists end at Mmax; the gap 67 km with its two causes, the CL-056d choice (orchestrator's, as Pablo asked) with the argument against it; 1879 as a system event; Maldonado has no Magallanes–Fagnano trace; SHERIFS 9.1 against 9.05 (12 % in moment); AUDIT A 9, A 10.
+- HAZ: EDR, κ and MDE gone; one base per tornado level; GMM rows `csn_nga` and `fit`; zero hazard with no source in range and what an empty family cell means; the per-model bias test that was tried (AUDIT C 2); the levels kept against the 10 % line.
+
+**Report:** in your own `orchestration/REVIEW_<group>.md`, under "Report METHODS_03": notes changed, flags found, the count of rules per origin tag. Last chat line: "Notes updated: <list>."

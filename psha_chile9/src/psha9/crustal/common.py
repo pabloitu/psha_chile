@@ -20,7 +20,7 @@ MODEL = yaml.safe_load((ROOT / "config" / "model.yaml").read_text())["crustal"]
 
 def runs(cat="ref"):
     """Paths of the runs read: the reference base, or a catalogue row of `catalogues` (the NonLinLoc twin "nll", the
-    interface band "band20"), the row's stats and catalogue runs over the reference ones."""
+    interface bands "band20" and "band125"), the row's stats and catalogue runs over the reference ones."""
     r = {k: ROOT / CFG[k] for k in ("stats", "catalog", "data")}
     if cat != "ref":
         r.update({k: ROOT / v for k, v in CFG["catalogues"][cat].items() if k in r})

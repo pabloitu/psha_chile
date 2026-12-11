@@ -101,22 +101,6 @@ def compare(x, g, U):
     return pd.DataFrame(rows)
 
 
-def psha8(c):
-    """b and N(>= 7) against psha_chile8's declustered fits of 18 Nov (tapered, own b, full table), where a unit exists
-    in both."""
-    old = pd.read_csv(ROOT / X["compare"])
-    old = old[(old["shape"] == "taper") & (old.b_option == "own") & (old.table == "full")]
-    mp = dict(X["psha8_methods"], full="full")
-    rows = []
-    for r in c.itertuples():
-        o = old[(old.method == mp[r.method]) & (old.unit == r.unit)]
-        if len(o):
-            o = o.iloc[0]
-            rows.append(dict(method=r.method, unit=r.unit, b_old=o.b, b=r.b, b_sd=r.b_sd, N7_old=o.N7, N7=r.N7, r_N7=r.N7 / o.N7,
-                             beyond=abs(r.b - o.b) > 1.645 * r.b_sd))
-    return pd.DataFrame(rows)
-
-
 def pads(d, U, te, T):
     """Maximum-likelihood fits with every pad of the config, the corner by the Kagan rule."""
     rows = []
@@ -251,14 +235,11 @@ def main():
     g.to_csv(out / "declustered_great.csv", index=False)
     c = compare(x, g, U)
     c.round(4).to_csv(out / "declustered_compare.csv", index=False)
-    o8 = psha8(c)
-    o8.round(4).to_csv(out / "declustered_compare_psha8.csv", index=False)
     p = pads(D, U, TE, TT)
     p.round(5).to_csv(out / "fits_pad.csv", index=False)
     pd.set_option("display.width", 250, "display.max_columns", 30)
     print(c[["method", "unit", "b", "b_sd", "b_positive_full", "r_N5", "r_N7", "ok7", "ok8", "great_removed"]].round(3).to_string(index=False))
     print(g.to_string(index=False))
-    print(o8.round(3).to_string(index=False))
     print(p[p["shape"] == "taper"][["unit", "pad", "mmax", "b", "db", "r_N6", "r_N7", "r_N8", "ok7", "ok8"]].round(3).to_string(index=False))
     FG.rc()
     fig_fmd(out / "figs", U, A, TE)

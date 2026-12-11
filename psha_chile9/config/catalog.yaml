@@ -1,6 +1,5 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
 run: cat-26
-compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
 
 inputs:
   sources: data/raw/catalog
@@ -19,7 +18,7 @@ frozen: {default: "2026-11-10", gccel: "2026-11-11"}
 # events tables with the depth errors of the ISC Bulletin in ISF (22 Nov, same origins as 10 Nov)
 frozen_events: {isc: "2026-11-22", csn_isc: "2026-11-22", iscehb: "2026-11-22"}
 
-# collection box (D-CAT-06); the 17g model domain, kept as a column for the comparison
+# collection box (D-CAT-06); the model domain of psha_chile8 17g, the box of the D-MAG-12 acceptance tests
 box: {lon: [-80.0, -60.0], lat: [-58.0, -15.5]}
 domain_17g: {lon: [-78.5, -65.0], lat: [-58.0, -17.0]}
 
@@ -220,15 +219,12 @@ checks:
   hist: [4.3, 5.6]
   hist_from: 4.5
   hist_z: 3.0
-  bands: [4.5, 5.0, 5.5, 6.0, 7.0, 10.0]
-  compare_periods: [1500, 1904, 1964, 1976, 2000, 2011, 2100]
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
   run: cat-27
   catalog: runs/catalog/cat-26
   data: runs/data/data-09
-  compare: ../psha_chile8/catalog/frozen/2026-11-17g/catalog_2026-11-17g.csv
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
   # nearest Slab2 node within this many km at the sides of the grid
   slab_km: 15.0
@@ -255,6 +251,10 @@ classify:
     # a reverse mechanism with 1 < m <= near leaves the interface share of the depth (no information, measured
     # 0.99 near / far the slab top, CAT_04 item c); 0 is the hard cut at m = 1
     near: 2.0
+    # reverse type of that rule: the T axis plunges more than P and B (ours; Pablo, 11 Dec: kept, its sensitivity
+    # shown); frohlich true: the thrust class of Frohlich (1992, p. 195), T plunge above t_plunge
+    frohlich: false
+    t_plunge: 50.0
     # half-length (km) of a fade of the band around `top`; 0 is the sharp end (CAT_04 item b)
     fade: 0.0
     # Antarctic interface against a plane (D-CLS-14, from cat-27): the plane is the slab top south of the Nazca
@@ -290,7 +290,7 @@ classify:
   # outside the crustal area, nearer to `scotia` than to the Antarctic trench and the Magallanes-Fagnano traces
   outer_rise:
     scotia: SC/AN
-    mf: [CL-056b, CL-056c, CL-056d, AR-0056a, AR-0056b, AR-0056d, AR-0056g]
+    mf: [CL-056b, CL-056c, AR-0056a, AR-0056b, AR-0056d, AR-0056g]
 
   # no measured depth: shares of the classified events (Mw >= m_min, from `from`) of the same bin, at least n per
   # bin (D-CLS-06, 13); the first slab-top bin ends at interface.top
@@ -308,7 +308,6 @@ classify:
 # C8 classification check figures
 class_checks:
   m_min: 4.5
-  bands: [4.5, 5.5, 7.0, 10.0]
   best: [gccel, ehb1]
   tops: [0, 20, 40, 60, 80, 120]
   # the seven interface segments seg7-seg1 by their latitude limits on the trench (D-IF-03, config/data.yaml)

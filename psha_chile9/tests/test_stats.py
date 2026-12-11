@@ -112,6 +112,16 @@ def test_mc_of_a_thinned_sample():
     assert 4.8 <= T.mc(m) <= 5.2
 
 
+def test_mc_where_one_estimate_fails(monkeypatch):
+    m = np.full(20, 5.0)
+    for a, k, v in ((5.0, np.nan, 5.0), (np.nan, 5.2, np.nan), (5.0, 5.2, 5.2)):
+        monkeypatch.setattr(T, "mc_bstab", lambda *q: a)
+        monkeypatch.setattr(T, "mc_ks", lambda *q, **kw: k)
+        assert np.isclose(T.mc(m), v, equal_nan=True)
+        if not np.isnan(v):
+            assert T.mc_one((m, 1, 3))[3:] == (int(np.isnan(k)), 3 * int(np.isnan(k)))
+
+
 def test_published_checks_find_a_known_start():
     r = []
     for s in range(40):

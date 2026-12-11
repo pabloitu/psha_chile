@@ -265,3 +265,156 @@ None in this session.
 - Nothing of the brief.
 - The sizes marked "not given" or "not measured" need a run to fill (not allowed here): the 1830 step, the largest-event rule of the nearest neighbour, the KS fallback, the slice smoothing.
 - The session files were read in full only in their decision and default sections; a tuning mentioned only in a "Done" paragraph could have been missed by the keyword search.
+
+## Report REVIEW_03 STATS
+
+11 Dec. Code, configs and tests changed; no model run rebuilt. Dry tests in `trials/review2/stats/` (trial, not used), read-only on `runs/`.
+
+### Main result
+- **The seven items: six done, one stopped at a request.** Item 7 (the convergence from Angermann et al. 1999 and Quiero et al. 2022; Kostrov 1974) needs PDFs that are not in `refs/`.
+- **The Antarctic coupling number moves with the corrected rate.** With the poles as printed, the trench-normal rate on the plane of D-CLS-14 is 1.97 cm/yr (1.80 with the mistyped longitudes; 0.0182 was typed). The typed rate is now 0.0197. Pablo's rule (D-IF-10) keeps the source rate, so the coupling it reports becomes **0.066** (exact 0.0664), not 0.072 (0.0718), and N(≥ 6) of the source 0.0751 per year against 0.0757 (−0.8 %, the rounding to three decimals). DECISIONS and Brief REVIEW_03 SRC quote 0.072: the rule is unchanged, the number is not.
+- **Taking construction A out breaks one line of the interface build** (`src/psha9/interface/build.py:160`, the Antarctic list of the truncated-shape branches reads the row of construction A). The seismic truncated Antarctic row holds the same numbers (checked on `stats-13`). For REV_SRC.
+- **Completeness windows on one estimate, counted on the inputs of `stats-13`:** 14 of 1,629 windows took b-stability alone because the KS test found no cut (12 on the margin, all with Mc 3.5–4.5, below the fit floor of 5.0; one in seg1, one in seg6). 171 windows have no Mc at all (b-stability found no cut; such a window does not count, as the note says). Mc and its percentiles are unchanged by the counting.
+
+### Done
+1. **Pole signs and the typed rate.** `config/stats.yaml`: `geodetic.antarctic.poles` AN [64.315, −83.984, 0.8695], SA [54.999, −85.752, 0.6365] (bird_2002 p. 6, Table 1, opened in REVIEW_01); `v` 0.0182 → 0.0197. Checked on the trench of the plane of `stats-13` (68 points, 46.2–52.1° S; `antarctic_rate.py`):
+
+   | poles | AN–SA speed, cm/yr | trench-normal, cm/yr | typed v, m/yr | coupling by the rule | N(≥ 6) of the source, per yr |
+   |---|---|---|---|---|---|
+   | as printed (west) | 2.02 | 1.97 | 0.0197 | 0.066 (0.0664) | 0.0751 |
+   | as typed before (east) | 1.85 | 1.80 | 0.0182 | 0.072 (0.0718) | 0.0757 |
+
+   The rows STATS writes for the Antarctic plane (at coupling 0.5) rise by 8.2 %: N(≥ 6) 0.525 → 0.569 per year (tapered).
+2. **`config/stats_hg.yaml`:** 8.0 from 1570, the year the method gives on our events for Mw ≥ 8.0 (column `hg2012` of `historical_checks.csv`, 1570.1); 7.0 from 1904 and 7.5 from 1834 as before; run id `stats-18`.
+3. **`config/stats_band125.yaml`:** new, as `stats_band20.yaml`: the chain on `cat-33`, the completeness tables of the reference run; run id `stats-19`.
+4. **Constructions A, B, C and the likelihood-ratio test are out** of `stats/geodetic.py` and of `fits_geodetic.csv`. Gone: the three constructions in `construct` (now rule H only), `loglik`, `top_of`, the cluster factor φ and the event-bootstrap fits made only for it, the check figure `geodetic_mfd_chi08.png` (the four constructions), the columns `phi`, `dlnL`, `LR`, `p_poisson`, `p_cluster`, the config key `geodetic.list_end`. The table goes from 324 rows to 69 (18 seismic, 51 rule H). The check figure `moment_ratio.png` loses the panels of B and C and shows the fitted corner instead.
+   Dry test (`geodetic_rows.py`, the new code on the inputs of `stats-13`): the 64 seismic and rule-H rows of the units equal `stats-13` in every column (largest difference 0); the 5 Antarctic rows equal it at the old typed rate.
+   **What breaks:**
+   - Pipeline: `interface/build.py:160` (see Main result).
+   - `figures/stats/geodetic_rules.py`: the figure of the four constructions; no longer runs (its subject is gone).
+   - `figures/stats/geodetic_margin_segments.py`: draws construction B on the margin against the segments; no longer runs.
+   - `figures/stats/moment_ratio.py`: runs, two panels instead of three.
+   - Still run: `geodetic_H_mfd.py`, `geodetic_deficit.py`, `record_m85.py`, `geodetic_gem.py` (it uses the event-alone option of `fit_all`, kept for it and said so in the docstring).
+   - Trials (records, not run): `trials/stats06_geodetic/merge.py`, `perp.py`, `q56.py`, `fig_item_b.py`; `trials/master_segments/geo_limits.py`.
+5. **The psha_chile8 comparisons are out of the pipeline.** Gone: `run.compare`, `extend.psha8`, `planes.compare_npd`, `planes.compare_cells`, `planes_figs.fig_vs8`; the outputs `compare_psha8.csv`, `declustered_compare_psha8.csv`, `npd_compare_psha8.csv`, `depth_compare_psha8.csv`, `figs/depth_vs_psha8.png`; the config keys `compare`, `extend.compare`, `extend.psha8_methods`, `planes.compare`, `depth.compare`. STATS reads nothing outside the repository now. `declustered_compare.csv` stays: it compares the declustered fits with the full catalogue, not with psha_chile8, and two figure scripts read it.
+6. **The count of windows on one estimate.** `stats/table.py`: `mc_both` returns the two estimates, `mc` is their larger as before; `mc_series.csv` gets two columns, `ks_none` (1 where the window took b-stability alone) and `ks_none_boot` (how many of its 30 bootstrap samples did). `stats/run.py` prints one line and writes `found.mc_windows` in `run.yaml` (per series: windows, on b-stability alone, with no Mc, bootstrap samples on b-stability alone). On the inputs of `stats-13` (`mc_count.py`; Mc, 16th and 84th percentile equal to `stats-13`):
+
+   | series | windows | b-stability alone (KS no cut) | no Mc | bootstrap samples on b-stability alone |
+   |---|---|---|---|---|
+   | margin | 1,153 | 12 (Mc 3.5–4.5, windows ending 2005–2026) | 125 | 2,632 of 34,590 |
+   | seg1 | 34 | 1 (Mc 5.0, ending 1990) | 2 | 89 of 1,020 |
+   | seg2 | 160 | 0 | 23 | 340 of 4,800 |
+   | seg3 | 101 | 0 | 7 | 235 of 3,030 |
+   | seg4 | 68 | 0 | 7 | 201 of 2,040 |
+   | seg5 | 18 | 0 | 0 | 34 of 540 |
+   | seg6 | 65 | 1 (Mc 4.8, ending 2000) | 3 | 170 of 1,950 |
+   | seg7 | 30 | 0 | 4 | 87 of 900 |
+   | all | 1,629 | 14 (0.9 %) | 171 (10.5 %) | 3,788 of 48,870 (7.8 %) |
+
+   The two cases are not symmetric: where KS finds no cut the window takes b-stability; where b-stability finds none the window has no Mc and does not count, whatever KS gives. The Mc maps (a check figure) are not counted.
+7. **Convergence and Kostrov: stopped at a request.** `refs/` holds no PDF of Angermann et al. (1999), Quiero et al. (2022), Cembrano et al. (2026) or Kostrov (1974) (198 files searched by name). Nothing computed; the margin's rate (`geodetic.v`, 6.6 cm/yr) and `mech.py` are untouched.
+- **Tests:** the test of constructions A, B, C removed; one added (`test_mc_where_one_estimate_fails`: `mc` keeps b-stability where KS fails, gives none where b-stability fails, and `mc_one` counts it). The five STATS test files: 34 passed.
+- **Dry runs of the two stages whose `main` changed** (`run` and `planes`, written into `trials/review2/stats/dry_run/` and `dry_planes/`, on the inputs of `stats-13`): both finish; their 24 tables equal `stats-13` (22 byte-identical; `mc_series.csv` equal with its two new columns; `fits.csv` equal in its columns, the uncertainty stage adds the others later); the four psha_chile8 tables and `depth_vs_psha8.png` are not written; the log has the line "Mc windows on b-stability alone (KS found no cut): margin 12 of 1153, seg1 1 of 34, …" and `run.yaml` has `found.mc_windows` (`dry_compare.csv`).
+- `extend.main` and `geodetic.main` write only under `runs/stats/`, so they were not run; their changed parts were run through `geodetic_rows.py` and `fig_check.py` (geodetic) or are three deleted lines (extend).
+
+### Outputs (run ids, paths)
+- No run. Configs: `config/stats.yaml` (changed), `config/stats_hg.yaml` (changed), `config/stats_band125.yaml` (new).
+- Code: `src/psha9/stats/geodetic.py`, `run.py`, `extend.py`, `planes.py`, `planes_figs.py`, `table.py`; `tests/test_geodetic.py`, `tests/test_stats.py`.
+- Trials (not used by the pipeline): `trials/review2/stats/` — `antarctic_rate.py` / `.csv`, `geodetic_rows.py` / `fits_geodetic_new.csv`, `mc_count.py` / `mc_windows.csv` / `mc_series_counted.csv`, `fig_check.py`, `dry_compare.py` / `.csv`, `dry_run/`, `dry_planes/`, the `.log` of each.
+- The final run's STATS folder will hold 54 files instead of 60 (four comparison tables and two figures fewer).
+
+### Figures to look at (paths, and what to compare with)
+- `trials/review2/stats/moment_ratio.png` against `runs/stats/stats-13/figs/moment_ratio.png`: the left panel is the same; the right panel now shows the fitted corner, the magnitude that fills the unit and Mmax (the cap of the moment-constrained model is the larger of the first two); the panels of B and C are gone.
+
+### Decisions with Pablo (in his words)
+None in this session. Applied from DECISIONS, block "After the code review": "arregla el error de tipeo de los polos antárticos"; "cambiamos entonces el ser fiel a HG 2012"; "tiene que ir en el tornado" (the ± 12.5 km band).
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- Typed Antarctic rate to four decimals, 0.0197 m/yr (1.9709 cm/yr computed), as the value before.
+- Run ids of the overlays: `stats-18` (hg, 1570) and `stats-19` (± 12.5 km); the final-run brief may renumber. `stats-16` (hg with 1730) is left as it is.
+- With the likelihood-ratio test gone, the cluster factor φ and the event-bootstrap fits that only fed it are gone too (two of fourteen fit jobs fewer in the geodetic stage).
+- `fit_all` keeps its event-alone option because `figures/stats/geodetic_gem.py` calls it.
+- `moment_ratio.png`: the middle panel keeps the fill magnitude and Mmax and shows the fitted corner in place of the corner of B; the panel of b of C is removed.
+- The Antarctic rows of `fits_geodetic.csv` are now the seismic rows (both shapes) and the rule-H rows (tapered) only.
+- The count is written per series, for the windows and for their bootstrap samples; the windows with no Mc are counted beside it.
+- `mc_series.csv` gets the two count columns rather than a separate file.
+- `declustered_compare.csv` kept (not a psha_chile8 comparison). The "ported from psha_chile8" lines of the module docstrings kept (provenance, not a comparison).
+- `config/stats_review.yaml` (the overlay of `stats-17`, REVIEW_01) left in place.
+- The two dry runs of the edited stages were made though the brief does not list them: their `main` functions changed and nothing else would run them before the final run.
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+None. (The coupling number 0.066 against 0.072 is the same rule and the same source rate within 0.8 %; it goes to the orchestrator below.)
+
+### Requests for other sessions
+- **Pablo / orchestrator (papers into `refs/`, item 7 waits for them):** Angermann, Klotz and Reigber (1999); Quiero et al. (2022); Cembrano et al. (2026, Andean Geology 53(2)); Kostrov (1974).
+- **REV_SRC (interface build):** `interface/build.py:160` reads `("A", "antarctic", "trunc", χ, bottom)`; that row no longer exists. Read the Antarctic row with `construction == "seismic"` and `shape == "trunc"` instead (same b 0.844, rate, budget and N(≥ 5…8) on `stats-13`; its χ is empty, so not through the dictionary key). `tests/test_interface.py` writes its own table and is not affected.
+- **REV_SRC / orchestrator (the Antarctic coupling):** with the typed rate 0.0197 the rule gives 0.066, not 0.072 (table in Done 1). DECISIONS ("0.072"), D-IF-10 and Brief REVIEW_03 SRC item 2 ("nothing changes") quote the old number. If 0.072 must stay as a number, the rate has to stay 0.0182, which is the mistyped poles.
+- **REV_SRC (tornado configs, item 3 of its brief):** the STATS runs to read are `stats-18` (`hg`) and `stats-19` (`cat_band125`) once the final run makes them.
+- **FIG:** `figures/stats/geodetic_rules.py` and `geodetic_margin_segments.py` no longer run (constructions A, B, C); `figures/stats/moment_ratio.py` draws two panels. Drop or redraw.
+- **METHODS_03 (`docs/methods/STATS.md`, not edited here):** line 202 ("The other constructions stay in the table for the record") is no longer true; the psha_chile8 comparison files of the outputs list are gone; the Mc paragraph can state the count (14 of 1,629 windows on b-stability alone; 171 with no Mc) and the asymmetry of the two cases; the Antarctic rate 1.97 cm/yr and the coupling 0.066; the `hg` row at 8.0 from 1570.
+- **Final-run brief:** the STATS chain is `run`, `extend`, `geodetic`, `uncertainty`, `planes`; `config/stats.yaml` still names `stats-13`, `cat-27` and `data-09`, to be set to the final ids; the three overlays take `completeness_from` and their own ids from it.
+
+### Learnings (proposed lines)
+- A typed number that the run also computes (the Antarctic rate) should be read from the computed value, or the run should stop when the two differ; the typed 0.0182 survived a plane change and a sign error.
+- A row that another stage reads by a construction name is an interface between stages: before removing a construction, search the other packages for its letter.
+- Python's `max(a, b)` keeps `a` when `b` is missing and gives missing when `a` is: the order of the arguments was the rule.
+
+### Left to do
+- Item 7, when the PDFs are in `refs/`: the trench-normal rate on our margin from Angermann's Euler vector against 6.6 cm/yr; `mech.py` against Kostrov (1974).
+- `extend.main` and `geodetic.main` first run end to end in the final run.
+
+## REVIEW_03, follow-up
+
+11 Dec. The two requests of `REVIEW_SRC.md` (Report REVIEW_03 SRC, Requests). Code changed; no model run rebuilt. Checks in `trials/review2/stats/` (trial, not used), read-only on `runs/`.
+
+### Main result
+- **The (a, b) pairs are written for every unit.** The interface-only test is gone from `stats/run.py:row` and `stats/uncertainty.py:columns`. On the inputs of `stats-13` the fit table has the pairs on all 48 rows (24 units, two shapes) instead of 28; the 28 interface rows and every other column are equal to `stats-13` (largest difference 0).
+- **The Antarctic rows of `fits_geodetic.csv` have an empty `chi`,** and there are two of them (the tapered and the cut list), not five: the three rows labelled rule H were copies of the tapered one.
+- **For SRC:** the columns exist only in a STATS run made by the changed code. `stats-13` to `stats-17` hold them for the interface units alone, so the in-slab can read them from the final run on, not before.
+
+### Done
+1. **Pairs for every unit.** `run.py:row` calls `pairs` for every unit; `uncertainty.py:columns` likewise (its unit argument, read only by that test, is gone). Columns, unchanged in name and order: `ab_M`, `ab_sd_logN`, `Nctrl_ml`, `a_p05`, `b_p05`, `Nctrl_p05`, `a_p95`, `b_p95`, `Nctrl_p95` in `fits.csv` and `fits_declustered.csv`; the same with the prefixes `nb_` and `poisson_` after the uncertainty stage (without `ab_M` and `Nctrl_ml`, which do not depend on the method).
+   - Dry run of the first stage (`dry_run2/`, inputs of `stats-13`; `followup.py`): 48 of 48 rows filled, none empty; the units that take b from their family (Patagonia, the two crustal regions) are filled too.
+   - The in-slab pairs, tapered line (cut line in `pairs_all_units.csv`):
+
+     | sub-class | controlling Mw | a, b | 5th: a, b | 95th: a, b |
+     |---|---|---|---|---|
+     | shallow | 7.6 | 6.581, 1.139 | 6.946, 1.214 | 6.217, 1.065 |
+     | intermediate | 7.9 | 7.232, 1.177 | 7.474, 1.226 | 6.990, 1.127 |
+     | Jujuy nest | 7.1 | 6.521, 1.208 | 7.299, 1.367 | 5.743, 1.050 |
+
+   - Against the route the in-slab uses now (the same routine on the covariance printed at five decimals; rebuilt by me from the rows of `stats-13`, not SRC's own call): in-slab a within 0.004, b within 0.0002, the rate at the controlling magnitude within 0.6 %. Over all units the largest is 2.0 % (Patagonia, 15 events).
+   - The uncertainty stage writes only under `runs/`, so its routine was called as its `one` does (Poisson covariance, tapered line, `stats-13` inputs): the 14 interface units equal `stats-13` to 5 × 10⁻⁷ (the rounding of the table); the 10 other units are now filled, none empty.
+2. **Antarctic rows.** `geodetic.py:antarctic` builds them from the seismic rows of the margin only and writes `chi` empty; the plane's own coupling stays in `chi_an` (0.5). On the rows of the REVIEW_03 trial: two rows, equal to the two seismic Antarctic rows to 2 × 10⁻⁶ (the table's rounding). On `stats-13` the three rule-H Antarctic rows equal the seismic tapered row in every column but the label and `chi` (`followup.log`). `fits_geodetic.csv` goes from 69 rows to 66.
+- **Tests:** none added or changed; the five STATS test files: 34 passed.
+
+### Outputs (run ids, paths)
+- No run. Code: `src/psha9/stats/run.py`, `uncertainty.py`, `geodetic.py`.
+- Trials: `trials/review2/stats/followup.py`, `followup.log`, `pairs_all_units.csv`, `antarctic_rows_followup.csv`, `dry_run2/`.
+
+### Figures to look at (paths, and what to compare with)
+None.
+
+### Decisions with Pablo (in his words)
+None.
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- The three rule-H Antarctic rows are dropped rather than left with an empty `chi`: they would be three identical rows, and no code reads them (the interface build reads the seismic rows; the figure scripts in `figures/stats/` loop over the units of the fits, which do not include the Antarctic plane, by a search of the folder). This replaces the line of Report REVIEW_03 that lists them.
+- "Every unit" taken literally: the crustal units get the pairs too, as the request says to drop the test.
+- `bottom` stays 50 on the Antarctic rows (not asked; the plane has its own surface in `area_km2`).
+- The first stage was run dry once more (`dry_run2/`), since `row` changed.
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+None.
+
+### Requests for other sessions
+- **REV_SRC (in-slab):** the pairs are in the fit tables of any STATS run made from now on (columns in Done 1; `ab_M` is the controlling magnitude). `stats-13`, `stats-14`, `stats-15` do not hold them for the in-slab, so the two lines of `inslab/common.py` can change with the final run, or now with the build stopping on an empty column. Expect the in-slab rates at the controlling magnitude to move by up to 0.6 % against today's route (rounding of the printed covariance).
+- **REV_SRC (interface):** nothing to change; the Antarctic rows it reads (`construction == "seismic"`) are as before. The key `("H", "antarctic", …)` no longer exists in the table.
+- **METHODS_03 (`docs/methods/STATS.md`, not edited here):** where it says the (a, b) pairs are written for the interface, they are written for every unit; the Antarctic plane has two rows in `fits_geodetic.csv`.
+
+### Learnings (proposed lines)
+- A number another stage needs is written once, by the stage that owns the routine, for every unit: a second copy from a rounded table moved the rate by up to 0.6 %.
+
+### Left to do
+- Item 7 of REVIEW_03 (PDFs), as above.
+- `uncertainty.main` with the pairs of every unit first runs end to end in the final run.

@@ -28,7 +28,7 @@ S = CFG["classify"]
 SI, SC, SS = S["interface"], S["crustal"], S["inslab"]
 CLS = ["interface", "in-slab", "crustal", "outer rise", "non-earthquake"]
 COLS = ["w_interface", "w_inslab", "w_crustal", "w_outer_rise", "w_nonquake"]
-FIELDS = ["event_id"] + COLS + ["cls", "cls_auto", "rule", "basis", "sub_interface", "sub_inslab", "sub_crustal", "top",
+FIELDS = ["event_id"] + COLS + ["cls", "cls_auto", "rule", "equal_split", "basis", "sub_interface", "sub_inslab", "sub_crustal", "top",
                                 "thk", "unc", "d", "mech_kind", "mech_m", "n_candidates", "depth_assigned",
                                 "depth_assigned_sigma"]
 
@@ -165,10 +165,13 @@ def nu(s, d, k):
     return n, u
 
 
-def reverse(s, d, k):
-    """Reverse type: the T axis plunges more than the P and B axes (Frohlich 1992, oblique to its largest plunge)."""
+def reverse(s, d, k, frohlich=None):
+    """Reverse type: the T axis plunges more than the P and B axes (ours); frohlich: the thrust class of Frohlich
+    (1992, p. 195), T plunge above interface.t_plunge (default: the config)."""
     n, u = nu(s, d, k)
     pl = np.abs(np.stack([(n - u) / np.sqrt(2), (n + u) / np.sqrt(2), np.cross(n, u)], -2)[..., 2])
+    if SI.get("frohlich", False) if frohlich is None else frohlich:
+        return pl[..., 1] > np.sin(np.radians(SI["t_plunge"]))
     return np.argmax(pl, -1) == 1
 
 
@@ -373,7 +376,8 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     -------
     out : DataFrame
         The five weights, cls (the class with weight 1, else split), cls_auto (the same from the rules alone, for
-        events with a literature class), rule, basis, n_candidates.
+        events with a literature class), rule, equal_split (no depth and no share left in its bin for the classes it
+        can take: equal parts among them), basis, n_candidates.
     tab : DataFrame
         The bins of the shares.
     """
@@ -432,8 +436,11 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     T, tab = shares(g, B[:, :3], base)
     m = ~known & (rule == "")
     old = (g.yr.to_numpy() < S["old"]) & ((top <= SI["top"]) | (g.zone.to_numpy() == "forearc"))
-    q = T[bins(g)][m] * np.c_[ifok * pk, np.ones(n), ~old][m]
-    q = np.where(np.nan_to_num(q).sum(1, keepdims=True) > 0, np.nan_to_num(q), np.c_[ifok, np.ones(n), ~old][m])
+    q = np.nan_to_num(T[bins(g)][m] * np.c_[ifok * pk, np.ones(n), ~old][m])
+    # no share left for the classes the event can take: equal parts among them, flagged
+    eq = np.zeros(n, bool)
+    eq[m] = q.sum(1) <= 0
+    q = np.where(eq[m, None], np.c_[ifok, np.ones(n), ~old][m], q)
     P[m, :3], rule[m] = lift(q / q.sum(1, keepdims=True), ins[m], SI["lr"]), "nodepth_share"
     r = np.flatnonzero(m & ap)
     P[r, j[r]] += P[r, 1]
@@ -442,7 +449,7 @@ def classify(g, w=None, off=None, hard=S["hard"], mech=True, fade=None, near=Non
     P[hinted], rule[hinted] = H[hinted], "hint"
     name = lambda X: np.where(X.max(1) >= S["label_min"] - 1e-9, np.array(CLS)[np.argmax(X, 1)], "split")
     out = pd.DataFrame(np.round(P, 4), columns=COLS, index=g.index)
-    out["cls"], out["cls_auto"], out["rule"] = name(P), name(auto), rule
+    out["cls"], out["cls_auto"], out["rule"], out["equal_split"] = name(P), name(auto), rule, eq & ~hinted
     # D-CAT-23: what the class rests on
     out["basis"] = np.where(rule == "hint", "literature", np.where(rule == "non_earthquake", "source flag", np.where(
         known & (s < S["review"]["sig"]), "depth", "rule")))
@@ -521,7 +528,7 @@ def main(out=None):
     print("events", len(cl), "| Mw >= 4.5", len(x), "| split", int((x.cls == "split").sum()))
     print("summed weights:", x[COLS].sum().round(1).to_dict())
     print("rules:", x.rule.value_counts().to_dict())
-    print("assigned depths:", int(k.sum()), "| Mw >= 7 by rule:", len(files["m7_by_rule"]))
+    print("assigned depths:", int(k.sum()), "| Mw >= 7 by rule:", len(files["m7_by_rule"]), "| equal split:", int(cl.equal_split.sum()))
     return out
 
 

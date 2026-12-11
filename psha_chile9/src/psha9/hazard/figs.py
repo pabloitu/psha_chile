@@ -2,7 +2,8 @@
 names only): the reduced tornado per site (tornado_prelim.py: vertical bars, the levels with the largest change of the
 total PGA 475 yr from the left), the full tornado per site (tornado_full.py: every level, grouped by tectonic
 setting) and the matrix of sites by levels (tornado_matrix.py). Thick bar: all tectonic settings; pale bar: within
-tectonic setting; dots: branches, the base at 0; hollow diamond: the average of the level (a GMM level: the set).
+tectonic setting; dots: branches, the base at 0; hollow diamond: the average of the level (a GMM level: the set). A
+level "<level>, under <value>" holds the rows of <level> measured against another base than the reference (tables.py).
 In bold, the model: the names of the levels of the logic tree now (the families' tree.json, and the model's GMM set);
 on those levels the options that are branches (a row whose source files are those of tree paths, every model of the GMM
 set, the base at 0); on the other source levels the option the model fixes (the base at 0, when the level is measured
@@ -73,16 +74,15 @@ SHORT = {"seg": "seven segments", "geo08": "moment-constrained", "ab_p05": "5th"
          "scaling_WC1994": "WC1994", "scaling_HB08": "HB08", "method_u3": "U3",
          "LOFS_z20_psi0.8_Le2010_j15c_x22": "20 km", "LOFS_z15_psi0.8_Le2010_j10c_x22": "10 km",
          "LOFS_z15_psi0.8_Le2010_j20c_x22": "20 km", "LOFS_z15_psi0.8_Le2010_j15n_x22": "off",
-         "fault_pad02": "+0.2", "fault_pad04": "+0.4", "db_B": "CSN", "db_Bmm": "CSN-Ṁ₀", "no_faults": "no",
+         "fault_pad02": "+0.2", "fault_pad04": "+0.4", "db_B": "CSN", "no_faults": "no",
          "master_own": "six master units", "band20": "± 20 km band", "cat_band20": "± 20 km band",
+         "band125": "± 12.5 km band", "cat_band125": "± 12.5 km band",
          "mags": "Mw before D-CAT-26", "crop_from50": "from 50 km", "hg": "Hakimhashemi–Grünthal"}
 GSIM = {"AbrahamsonGulerce2020": "AG20", "ParkerEtAl2020": "Parker", "KuehnEtAl2020": "Kuehn",
-        "MontalvaEtAl2017": "Montalva17", "MontalvaEtAl2016": "Montalva16", "ZhaoEtAl2016": "Zhao16",
-        "ZhaoEtAl2006": "Zhao06", "YoungsEtAl1997": "Youngs97", "IdiniEtAl2017": "Idini17",
-        "AbrahamsonEtAl2015SInterHigh": "BCHydro high", "AbrahamsonEtAl2015": "BCHydro",
-        "AbrahamsonEtAl2014": "ASK14", "BooreEtAl2014": "BSSA14", "CampbellBozorgnia2014": "CB14",
-        "ChiouYoungs2014": "CY14", "ArtetaEtAl2023_Vs30": "Arteta23", "AkkarEtAlRjb2014": "Akkar14",
-        "BindiEtAl2014Rjb": "Bindi14", "ContrerasBoroschek2015": "CB15"}
+        "MontalvaEtAl2017": "Montalva17", "ZhaoEtAl2016": "Zhao16", "YoungsEtAl1997": "Youngs97",
+        "IdiniEtAl2017": "Idini17", "AbrahamsonEtAl2015": "BCHydro", "AbrahamsonEtAl2014": "ASK14",
+        "BooreEtAl2014": "BSSA14", "CampbellBozorgnia2014": "CB14", "ChiouYoungs2014": "CY14",
+        "ArtetaEtAl2023_Vs30": "Arteta23", "ContrerasBoroschek2015": "CB15"}
 
 
 def short(g):
@@ -170,7 +170,7 @@ def reduced(g, city, out, br=(), fx=()):
         ax.plot([i] * len(m), [clip(v) for v in m.combined_pct], "o", ms=5, color="k", zorder=5)
         ax.plot([i] * len(st), [clip(v) for v in st.combined_pct], "D", ms=8, mfc="none", mec="0.1", mew=1.0,
                 zorder=6)
-        ref = REF.get((r.family, r.axis))
+        ref = REF.get((r.family, r.axis.split(", under ")[0]))
         if ref:
             ax.plot(i, 0, "o", ms=5, color="k", zorder=5)
         if len(m) and i < TOP:
@@ -253,7 +253,7 @@ def full(g, city, out, br=(), fx=()):
         ax.plot([cl(v) for v in m.combined_pct], [yy] * len(m), "o", ms=5, color="k", zorder=5)
         ax.plot([cl(v) for v in st.combined_pct], [yy] * len(st), "D", ms=8, mfc="none", mec="0.1", mew=1.0,
                 zorder=6)
-        ref = REF.get((r.family, r.axis))
+        ref = REF.get((r.family, r.axis.split(", under ")[0]))
         pts = [(cl(v), l) for v, l in zip(m.combined_pct, m.label)]
         if ref:
             ax.plot(0, yy, "o", ms=5, color="k", zorder=5)
@@ -377,7 +377,7 @@ LEVELS = {"rate_model": [("interface", "interface rate model and coupling",
                              ("crustal", "crustal fault linkage",
                               {"segmented": ("single-fault, against multi-fault", "o")}),
                              ("crustal", "single-fault system, against single-fault GEM +0",
-                              {"db_B": ("database CSN", "D"), "db_Bmm": ("database CSN-Ṁ₀", "s"),
+                              {"db_B": ("database CSN", "D"),
                                "fault_pad02": ("Mmax pad +0.2", "^"), "fault_pad04": ("Mmax pad +0.4", "v")})]}
 
 

@@ -37,8 +37,8 @@ subsets:
   m60: {label: Mw ≥ 6.0, mw_min: 6.0}
   m65: {label: Mw ≥ 6.5, mw_min: 6.5}
 
-# ranking: mean of the LLH and |bias| ranks over map_imts; event bootstrap; EDR computed, not ranked (Pablo, 11 Dec:
-# "remove kale and akkar criteria"; gmm-03 ranked LLH, EDR and |bias|)
+# ranking: mean of the LLH and |bias| ranks over map_imts; event bootstrap (Pablo, 11 Dec: "remove kale and akkar
+# criteria"; gmm-03 ranked LLH, EDR and |bias|; gmm-04 and gmm-05 still wrote EDR, κ and MDE, out of the code since)
 rank:
   scores: [llh, abs_bias]
   nboot: 1000

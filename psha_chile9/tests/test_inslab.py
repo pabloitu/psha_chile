@@ -3,6 +3,7 @@ import numpy as np
 from psha9.inslab import build as B
 from psha9.inslab import common as C
 from psha9.stats import gr as G
+from psha9.stats.run import pairs
 
 
 def test_list_holds_the_fit():
@@ -18,10 +19,18 @@ def test_list_holds_the_fit():
 
 def test_ab_branches_bracket_the_fit():
     f = C.fit(C.runs(), "intraslab_intermediate")
+    r = f["row"].copy()
+    for k, v in pairs(f, r.a, np.array([[r.var_a, r.cov_ab], [r.cov_ab, r.var_b]])).items():
+        r[k] = v
+    f["row"] = r
     lo, hi = C.ab_variant(f, "p05"), C.ab_variant(f, "p95")
     m = lo["mc"]
     n = lambda q: G.n_ge(q, m)
     assert n(lo) < n(f) < n(hi)
+
+
+def test_catalogue_rows_have_their_runs():
+    assert set(B.M["tornado"]["cat"]) == set(C.CFG["catalogues"])
 
 
 def test_tree_and_rows_sum_to_one():

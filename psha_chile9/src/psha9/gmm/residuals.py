@@ -4,7 +4,6 @@ import numpy as np
 import pandas as pd
 
 from .records import CFG
-from .scores import mde
 from .sets import gsim as text
 from . import gsims  # noqa: F401  (registers Contreras & Boroschek 2015 with OpenQuake)
 
@@ -131,7 +130,6 @@ def residuals(d, cands, imts):
                               "gmm": key, "imt": imt, "obs": obs[use], "mu": mu[m][use], "sig": sig[m][use],
                               "tau": tau[m][use], "phi": phi[m][use], "r": r})
             f["z"] = f.r / f.sig
-            f["mde"] = mde(f.obs.to_numpy(), f.mu.to_numpy(), f.sig.to_numpy())
             if (f.tau > 0).all():
                 db, dw, _ = split(f.r.to_numpy(), f.event_id.to_numpy(), f.tau.to_numpy(), f.phi.to_numpy())
                 f["db"], f["dw"] = db, dw

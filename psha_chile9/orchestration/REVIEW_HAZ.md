@@ -229,3 +229,105 @@ None of the hazard code (`hazard/`) holds a value set to move a result: its numb
 
 ### Left to do
 - Nothing for this brief.
+
+## Report REVIEW_03 REV_HAZ
+
+Brief: `orchestration/REVIEW.md`, Phase 2, REVIEW_03 HAZ (four items), after the DECISIONS block "After the code review (Pablo, 11 Dec)". Code, configs and tests changed; no run of the model rebuilt. The measurements are dry tests on `gmm-05`, `haz-08` and `haz-09`, read only, in `trials/review2/haz/` (log `run.log`).
+
+### Done
+**1. EDR, κ and MDE out of the ground-motion runs.**
+- Removed: the three functions (`gmm/scores.py` `mde`, `kappa`, `edr`), the record's `mde` column of the residual tables (`gmm/residuals.py`), the EDR part of the two bootstraps (`scores.score`, `decomp.boot`), the `edr`, `kappa`, `mde` columns of `scores.csv` and `model_table.csv`, the label in `gmm/plots.py`. `scores.py` went from 118 to 43 lines.
+- With them the old top-four rule on LLH and EDR (`scores.ranks`, `scores.top`) and its two tests: nothing in the pipeline called it.
+- Dry test (`gmm_scores.py`): the code as it is now on the residual tables of `gmm-05` gives the same numbers as `gmm-05` in every column that stays: `scores.csv` (738 lines), `boot.csv` (123), `tables/select_boot.csv` (30), `tables/sets.csv` (3); largest difference 0. The sets are the model's. Six columns are gone from `scores.csv`: `edr`, `edr_16`, `edr_84`, `first_edr`, `kappa`, `mde`.
+
+**2. The tornado level with mixed bases.**
+- What it was: one level, the interface "source bottom", held two rows with two bases: 60 km under the seismic rates, measured against the reference, and 60 km under the moment-constrained rates, measured against the moment-constrained row. Its average was the mean of the two changes and 0, in per cent, not on the curves as for every other level.
+- What it is now (`hazard/tables.py` `tornado`): every level has one base. Where the rows of a level name different bases, the rows not measured against the family's reference become a level of their own, named "<level>, under <what the base is>". Each level then gets the usual average (its rows' and its base's curves, equal weights). The special average is gone from the code.
+- Dry test on `haz-08` (`tornado_base.py`): the 19 974 lines outside "source bottom" are identical (difference 0, same base). The level itself, change of the total PGA 475 yr over the 25 sites:
+
+  | | row | measured against | min | median | max (%) |
+  |---|---|---|---|---|---|
+  | before | 60 km | reference | −3.80 | −1.41 | +2.94 |
+  | before | 60 km, moment-constrained | moment-constrained | −1.12 | +0.01 | +5.20 |
+  | before | average (mean of the two and 0) | "mixed" | −1.58 | −0.36 | +2.71 |
+  | now, level "source bottom" | 60 km | reference | −3.80 | −1.41 | +2.94 |
+  | now, level "source bottom" | average | reference | −1.89 | −0.70 | +1.47 |
+  | now, level "source bottom, under moment-constrained …" | 60 km, moment-constrained | moment-constrained | −1.12 | +0.01 | +5.20 |
+  | now, the same level | average | moment-constrained | −0.54 | 0.00 | +2.60 |
+
+  The rows do not move; only the average does. Both levels stay under the 10 % line, so the verdict (fixed) is the same.
+- The alternative I did not take: both rows against the reference. The moment-constrained 60 km row would then carry the change of the rate model as well (at Santiago centro +25 % in the interface instead of +9.5 %), which is not a statement about the source bottom.
+- The tornado figures drawn from the dry table: the code runs and the new level shows with the base "50 km" (`figs.py`, two lines changed for it).
+
+**3. The tornado rows of the next run.**
+- `config/model.yaml` was edited by REVIEW_MODEL while I worked (I did not touch it). It now holds what the next run needs, and I checked it against the brief:
+
+  | row | brief | `model.yaml` now |
+  |---|---|---|
+  | Hakimhashemi–Grünthal completeness, 8.0 from 1570 (`hg`) | new | interface `catalogue: [..., hg]`; **not** in the in-slab rows (below) |
+  | the interface band at ± 12.5 km (`band125`) | new | in the catalogue rows of the three families |
+  | the inversion without the implied coupling, ψ 0.6 / 0.8 / 1.0 | new | crustal `u3_free: [0.6, 0.8, 1.0]` |
+  | fault database B with corrected magnitudes (`db_Bmm`) | out | not in `model.yaml` (`db: [B]`); still written by the crustal build (`cr-22` `tornado.json`) |
+  | the "GEM" ground-motion set | out | removed, with `fit65`, `1r`, `arteta` |
+
+- One difference to settle: the brief of SRC (item 3) asks the `hg` row for interface **and** in-slab; `model.yaml` and REVIEW_MODEL keep it on the interface only (D-IF-16). The hazard code runs whatever `tornado.json` holds.
+- In my group: `config/hazard.yaml` `gmm_rows` is now `[csn_nga, fit]` (with `gem` there the job builder would now stop, the set being gone). `hazard/figs.py`: the labels of `db_Bmm` and of the five models only the GEM set used are out; labels for the ± 12.5 km rows are in (`band125`, `cat_band125`, the ids by the pattern of `band20`).
+- `tests/test_hazard.py` no longer uses the removed sets (`1r`, `fit65`, `csn` as fixtures): one test takes its sets from `haz-02`'s own `run.yaml`, one from the run's `gmm_union`.
+- What the hazard stage reads of a new row: `id`, `level`, `value`, `against`, and its files and weights. Nothing else is needed for it to run and to enter the table and the figures. A row without a short label shows its `value` text.
+- Rows of the next run as `model.yaml` stands (REVIEW_MODEL's count, which I did not recount from a build, since the source runs do not exist yet): interface 30 and two ground-motion rows, in-slab 22 and two, crustal 30 (the 27 of `cr-22` less `db_Bmm`, plus `cat_band125` and three `u3_free`); the crustal sets of `csn_nga` and `fit` are the model's, so no crustal ground-motion row.
+
+**4. Zero hazard with no source in range.**
+- How `haz-09` (the grid, 48 jobs) handled it (`zero_hazard.py`):
+  - One job had no source at all within its distance: the in-slab tree on the southernmost chunk (`tree_is_c12`, 2 903 sites south of 53.4° S, in-slab distance 500 km). OpenQuake stops such a job with the message "far from all seismic sources"; the queue records it as zero hazard, not as a failure (`build.json` `no_sources`), and the read-out gives zero curves with the tree's branches and weights (`remote.py`, `post.load`; test `test_no_sources_is_zero_hazard`).
+  - Inside the other jobs OpenQuake itself returns a zero curve at a site with no source in range: in-slab at 5 700 of 34 841 grid sites in all (south of 51.8° S), interface at 89 (south of 55.1° S), crustal at none.
+  - The totals are complete: no empty cell at any site, period or return period, mean or quantile. The families add as rates, and a zero adds nothing.
+  - The columns of a single family are empty where its curve does not reach the probability at the lowest level (0.001 g): in-slab 8 060 to 9 370 sites depending on period and return period (9 018 at PGA 475 yr), interface 105 to 319. An empty cell means "under 0.001 g or no source"; the table does not tell the two apart.
+- `haz-08` (25 sites in one job per tree): no job without sources; the in-slab curve is zero at Punta Arenas and Puerto Williams, and their in-slab cells are empty (12 lines). The disaggregation (`haz-11`, one job per site) recorded four in-slab jobs at these two towns as zero, the same way.
+- Does the final run need anything: no change. Three things to know:
+  - the rule rests on the text of the engine's message (OpenQuake 3.26.2, frozen, D-ENV-01); with another engine version a job without sources would stop the queue as a failure, which is loud, not silent;
+  - the four empty totals of `haz-08` are another matter: SA(0.2) at 2475 yr above its top level of 6 g at four coast sites. The levels reach 10 g since `haz-09`, and the grid has none empty;
+  - the notes should say what an empty family cell means (Requests).
+
+**Also, from the same decision block.** `hazard/tables.py` `compare` read psha_chile8's reference table (`config/hazard.yaml` `compare.psha8`). The block says "The psha_chile8 comparisons out of the pipeline"; the Phase 2 briefs name it only for CAT and STATS, and REVIEW_MODEL lists it as open for HAZ (its mismatch 11). I took that half out; the comparison with an earlier run of ours stays (Defaults taken).
+
+**Tests.** The group's tests pass on the final code, with `config/model.yaml` as REVIEW_MODEL left it: 47 (49 before, less the two of the removed rule), and every module of the group imports (`trials/review2/haz/run.log`).
+
+### Outputs (run ids, paths)
+- No run. Code: `src/psha9/gmm/scores.py`, `residuals.py`, `decomp.py`, `run.py`, `plots.py`; `src/psha9/hazard/tables.py`, `figs.py`; `config/gmm.yaml` (a comment), `config/hazard.yaml` (`gmm_rows`, `compare`); `tests/test_gmm.py`, `tests/test_hazard.py`.
+- `trials/review2/haz/` (trial, not used by the pipeline): `gmm_scores.py`, `tornado_base.py`, `zero_hazard.py`, `run.sh`, `run.log`; `run/` (the dry tornado table and its figures; `run/jobs` is a link to `haz-08`'s jobs, nothing written there).
+
+### Figures to look at (paths, and what to compare with)
+- `trials/review2/haz/run/figs/tornado_full/Santiago_centro.png` against `runs/hazard/haz-12/figs/tornado_full/Santiago_centro.png`: the interface level "source bottom" is now two lines, each with its own base. It is a dry figure on `haz-08`'s jobs, so the GEM rows are still in it; trial, not used.
+
+### Decisions with Pablo (in his words)
+- None in this brief. It applies the block of 11 Dec: EDR, κ and MDE out; "the mixed-base level is fixed (all options against one base)"; the "GEM" row out; "The psha_chile8 comparisons out of the pipeline".
+
+### Defaults taken
+- The mixed-base level is split into one level per base, not measured against the reference alone (item 2). The new level takes its name from the base row's own description in `tornado.json`; with today's sources it reads "source bottom, under moment-constrained (rule H), χ 0.8". It is long on the check figures.
+- `scores.ranks` and `scores.top` removed with EDR (in REVIEW_01 I had left them for a trial).
+- Trials that no longer reproduce their numbers with the present code, their outputs kept where they are: `trials/gmm_graeme/screen_rank.py` (used the removed rule); `trials/gmm_sets/edr_paper.py`, `no_edr.py`, `score_ranks.py` (EDR); `trials/gmm_sets/rule.py`, `large_events.py` (they call the bootstrap with its default scores, which were LLH, EDR and |bias| and are now LLH and |bias|).
+- `gmm/figs.py` (the old GM1 figures, not drawn by any run; one panel of it is EDR) left untouched: it cannot run on today's tables anyway, and `trials/m17_slab/fig.py` imports two constants from it.
+- The psha_chile8 half of `tables.compare` removed, though my brief does not list it.
+- Labels added only for the row ids I could infer (`band125`, `cat_band125`); none for the `u3_free` rows, whose ids the crustal build will set.
+- `config/hazard.yaml` and `config/gmm.yaml` stay at their last runs (`haz-12`, `gmm-05`); the final-run brief sets the new ones.
+- No unit test for the split of the level: it sits inside `tornado`, which reads datastores; the dry test on `haz-08` is the check.
+
+### Questions for Pablo
+- None. Nothing here changes the model or a number of it.
+
+### Requests for other sessions
+- **Orchestrator / SRC:** the `hg` row for the in-slab: the SRC brief says yes, `model.yaml` says interface only. One of the two.
+- **CR:** `db_Bmm` out of the crustal build's `tornado.json` (the hazard stage runs every row it finds when the run asks for all). For the three `u3_free` rows: one `level` name and one `against` for the three (I would measure them against the inversion tied to the catalogue, the row `method_u3`), and tell FIG the ids for short labels.
+- **Orchestrator, the final-run brief, `config/hazard.yaml`:** `run`, `sources` (the new interface, in-slab and crustal runs), `jobs.trees` the three families, `jobs.rows` all rows of the three families, `reuse` empty (the tornado of `haz-12` reuses crustal rows of `haz-02` and `haz-03`; the final run should hold every row itself), `compare` off or a run of ours, `grid.cities` and `disagg.targets` on the new runs. Compare with `haz-08` at more than ten sites (Learnings of REVIEW_01).
+- **METHODS_03 (notes; I do not edit them):** GROUND_MOTION.md: EDR, κ and MDE are no longer computed (the list of scores, rule R2's sentence, flag 4, rows 5 and 99 of the tables). HAZARD.md, "The tornado": every level has one base and a level is split by base; the ground-motion rows are `csn_nga` and `fit`; the rule "no source in range is zero hazard" with what an empty family cell means (under 0.001 g or no source); the rule still has no decision id.
+- **Orchestrator:** `gmm/figs.py` and the `figs` block of `config/gmm.yaml` can go with the final repository if the trial that imports its colours may break.
+
+### Learnings (proposed lines)
+- A config shared by sessions working in parallel can change under a running task: `config/model.yaml` lost a set between two passes of my dry test. A dry test on an old run should carry that run's own settings (`run.yaml`), and tests should not use the model's set names as fixtures.
+- An average of percentages measured against different bases is not a level's average; one level, one base.
+- A function's default arguments are part of what a trial script ran: changing the default scores of the bootstrap silently changes what the old trials would give.
+
+### Left to do
+- Nothing for this brief.
+- For the final run: the settings of `config/hazard.yaml` above; short labels and the base label of the `u3_free` level once the crustal build names it; `compare/csn.py` `maps` is still broken (parked with the CSN comparison, Q-92).
+- Not run on data (imported and unit-tested only), as after REVIEW_01: `hazard/grid.py`, `verdicts.py`, `curves.py`, `disagg.py`, `compare/csn.py`; and now `tables.compare` (the half that stays).

@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 import pytest
+import yaml
 
 from psha9.gmm import sets as G
 from psha9.hazard import combine as K
@@ -78,9 +79,13 @@ def test_gmm_models_rebuild_the_set():
 
 
 @pytest.mark.skipif(not (J.run_dir("haz-02") / "calcs").exists(), reason="haz-02 not pulled")
-def test_sets_read_out_of_a_larger_job():
+def test_sets_read_out_of_a_larger_job(monkeypatch):
     """A set read out of a job that ran more models (post.gset, post.pick): the whole set gives the job's mean, two
-    of its models the mean of the two alone at equal weights, the source weights kept."""
+    of its models the mean of the two alone at equal weights, the source weights kept. The sets are those of haz-02's
+    run.yaml."""
+    old = yaml.safe_load((J.run_dir("haz-02") / "run.yaml").read_text())["gmm"]["sets"]
+    for k in ("1r", "csn"):
+        monkeypatch.setitem(G.CFG["sets"], k, old[k])
     r = P.load("row_if_gmm_1r", "haz-02")
     assert np.allclose(P.mean(P.gset(r, "1r")), P.mean(r), rtol=1e-10)
     ids = list(dict.fromkeys(r["gmm"]))
@@ -114,9 +119,10 @@ def test_no_sources_is_zero_hazard(tmp_path, monkeypatch):
 
 def test_union_holds_every_model_once():
     for f in J.FAM:
-        u = [g for g, _ in G.gmms(["fit", "fit65", "csn"], [f])[G.TRT[f]]]
+        ss = J.CFG["gmm_union"]
+        u = [g for g, _ in G.gmms(ss, [f])[G.TRT[f]]]
         assert len(u) == len(set(u))
-        for s in ("fit", "fit65", "csn"):
+        for s in ss:
             assert {g for g, _ in G.gmms(s, [f])[G.TRT[f]]} <= set(u)
 
 

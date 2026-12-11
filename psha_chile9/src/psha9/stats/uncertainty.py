@@ -96,7 +96,7 @@ def band(f, M, C=None):
         return np.where(n > 0, n * 10 ** (-Z * sd), 0.0), np.where(n > 0, n * 10 ** (Z * sd), 0.0)
 
 
-def columns(f, C, s, pre):
+def columns(f, C, pre):
     """The uncertainty columns of the fit tables for a fit with the covariance C of (log10 rate, b)."""
     h = 1e-5
     a = G.a_value(f)
@@ -108,8 +108,7 @@ def columns(f, C, s, pre):
     lo, hi = band(f, F["ref"], C)
     for M, l, u in zip(F["ref"], lo, hi):
         o[f"N{M:g}_lo"], o[f"N{M:g}_hi"] = l, u
-    if s["family"] == "interface":
-        o.update({k: v for k, v in R.pairs(f, a, c).items() if k not in ("ab_M", "Nctrl_ml")})
+    o.update({k: v for k, v in R.pairs(f, a, c).items() if k not in ("ab_M", "Nctrl_ml")})
     return {f"{pre}_{k}": v for k, v in o.items()}
 
 
@@ -126,8 +125,7 @@ def one(arg):
     rows, cv, cnt, bd, bt = [], [], [], [], {}
     for u in U:
         f, Cn = A[u], widen(Cp[u], Dn[u])
-        rows.append(dict(method=name, **R.row(dd, u, U[u], f, W1[u], TE, TT), nb_D=Dn[u], **columns(f, Cn, U[u], "nb"),
-                         **columns(f, Cp[u], U[u], "poisson")))
+        rows.append(dict(method=name, **R.row(dd, u, U[u], f, W1[u], TE, TT), nb_D=Dn[u], **columns(f, Cn, "nb"), **columns(f, Cp[u], "poisson")))
         q = G.boot(f)
         lr = np.log10(q["rate"])
         ok = np.isfinite(lr) & np.isfinite(q["b"])

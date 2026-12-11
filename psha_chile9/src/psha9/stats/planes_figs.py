@@ -1,5 +1,5 @@
 """Check figures of T8 and T9 (docs/FIGURE_STYLE.md): mechanism types per class on the Frohlich ternary, the class of
-the crustal cells, the depth slices of the in-slab cells, and the depth cells against psha_chile8."""
+the crustal cells and the depth slices of the in-slab cells."""
 import json
 
 import matplotlib
@@ -110,23 +110,9 @@ def fig_depth(out, res, name="depth_slices.png"):
     save(fig, out / "figs" / name)
 
 
-def fig_vs8(out, res, old, j, k):
-    o = old.iloc[j[k]].reset_index(drop=True)
-    r = res[k].reset_index(drop=True)
-    mh = lambda x: x.w1 * x.h1 + x.w2 * x.h2 + x.w3 * x.h3
-    r = r.assign(dz=(r.lsd - r.top) - (o.lsd - o.top), d1=r.w1 - o.w1, d2=r.w2 - o.w2, d3=r.w3 - o.w3, dh=mh(r) - mh(o))
-    cols = [("dz", "zone, km", 10), ("d1", "top weight", 0.3), ("d2", "middle weight", 0.3), ("d3", "bottom weight", 0.3), ("dh", "mean hypocentre, km", 10)]
-    ext = [-76.0, -62.0, -46.5, -15.0]
-    fig, axs = panels(len(cols), ext)
-    for ax, (c, lab, v) in zip(axs, cols):
-        bar(fig, ax, mesh(ax, r, c, cmap="RdBu_r", vmin=-v, vmax=v), f"{lab}: now − 18 Nov")
-    save(fig, out / "figs" / "depth_vs_psha8.png")
-
-
-def run(out, ev, npd, cells, dat, dev, res, old, j, k):
+def run(out, ev, npd, cells, dat, res):
     rc()
     fig_ternary(out, ev, npd)
     fig_cells(out, cells, dat)
     from .depth import Z
     fig_depth(out, res[Z["set"]])
-    fig_vs8(out, res[Z["set"]], old, j, k)

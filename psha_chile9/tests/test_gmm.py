@@ -1,5 +1,5 @@
-"""GMM residuals (G1): the event match, the class column, the GM1 rank rule and its bootstrap, scores and the event
-split (ported from psha_chile8 gmm/tests)."""
+"""GMM residuals: the event match, the class column, LLH, the event split, the bootstrap of the ranks and the
+choice of the sets."""
 import numpy as np
 import pandas as pd
 import pytest
@@ -28,23 +28,6 @@ def test_class_from_the_weights_not_the_label():
     # crustal is scored from GMM_02 (config classes); outer rise and non-earthquake are not
     assert list(cls) == ["interface", "crustal", "inslab", "interface", None]
     assert list(split) == [True, True, False, False, True]
-
-
-def test_top_one_version_per_group_and_tie():
-    m = pd.DataFrame(dict(gmm=["AG_SAM", "AG_GLO", "M17", "Z16", "Y97", "P_SA"],
-                          mean_rank=[1.0, 2.0, 3.0, 4.0, 5.0, 5.0], llh_rank=[1, 2, 3, 4, 5, 5]))
-    g = {"AG_SAM": "AG", "AG_GLO": "AG"}
-    keys, tie = S.top(m, g, 4)
-    assert keys == ["AG_SAM", "M17", "Z16", "Y97"] and tie
-    m.loc[5, "llh_rank"] = 6
-    assert S.top(m, g, 4) == (["AG_SAM", "M17", "Z16", "Y97"], False)
-
-
-def test_ranks_mean_of_llh_and_edr():
-    sc = pd.DataFrame(dict(imt=["PGA"] * 3, gmm=["a", "b", "c"], llh=[2.0, 2.2, 2.1], edr=[1.3, 1.0, 1.1]))
-    r, m = S.ranks(sc)
-    assert m.set_index("gmm").mean_rank.to_dict() == {"a": 2.0, "b": 2.0, "c": 2.0}
-    assert m.set_index("gmm").llh_rank["a"] == 1
 
 
 def test_llh_standard_normal():
@@ -120,7 +103,7 @@ def test_boot_abs_bias_ranks_the_unbiased_first():
     for k, off in [("good", 0.0), ("bad", 0.8)]:
         m = mu - off
         rows.append(pd.DataFrame(dict(record_id=np.arange(len(ev)), event_id=ev, station=st, gmm=k, imt="PGA",
-                                      obs=obs, mu=m, sig=0.65, r=obs - m, mde=S.mde(obs, m, np.full(len(ev), 0.65)))))
+                                      obs=obs, mu=m, sig=0.65, r=obs - m)))
         stats.append(dict(gmm=k, imt="PGA", tau=0.4, phi=0.5))
     b = D.boot(pd.concat(rows), pd.DataFrame(stats), ["PGA"], nboot=200).set_index("gmm")
     assert b.place["good"] == 1 and b.first["good"] > 0.95 and b.p_best["bad"] < 0.05
@@ -148,7 +131,7 @@ def _synth(offsets, n_ev=60, n_st=8, seed=7, mw=None):
     e, w = 0.4 * rng.standard_normal(n_ev), 0.5 * rng.standard_normal(len(ev))
     obs = mu + (e - e.mean())[ev] + w - w.mean()
     rows = [pd.DataFrame(dict(record_id=np.arange(len(ev)), event_id=ev, station=st, gmm=k, imt="PGA", obs=obs,
-                              mu=mu - o, sig=0.65, r=obs - mu + o, mde=S.mde(obs, mu - o, np.full(len(ev), 0.65))))
+                              mu=mu - o, sig=0.65, r=obs - mu + o))
             for k, o in offsets.items()]
     d = pd.DataFrame(dict(record_id=np.arange(len(ev)), mw=(mw if mw is not None else 7.0) + 0 * ev))
     stats = pd.DataFrame([dict(gmm=k, imt="PGA", tau=0.4, phi=0.5, subset="m65") for k in offsets])

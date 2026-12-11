@@ -458,7 +458,7 @@ def mf_arc(R):
         j = [i for i, (pp, zz, k) in enumerate(F.BR) if pp == p]
         return J.on_centres(R.rates["A"][inreg][:, j].mean(axis=1).sum(axis=0))
     c_obs = CLASS_COLOR["arc"]
-    for me in sorted(t.method.unique()):
+    for me in C.MODEL["tree"]["method"]["options"]:
         fig, axs = plt.subplots(1, len(MF["scaling"]), figsize=(5.2 * len(MF["scaling"]), 5.2), layout="constrained", sharey=True)
         for ax, sc in zip(np.ravel(axs), MF["scaling"]):
             ax.plot(m, pos(fit), "--", color=c_obs, lw=1.6, zorder=3, label="Fit")
@@ -576,8 +576,8 @@ def coupling(R):
     t = pd.read_csv(R.tab / "coupling.csv")
     cf = pd.read_csv(R.tab / "coupling_fit.csv")
     lo, hi = cf[cf.target == "observed_crustal_table_lo"].N6_target.iloc[0], cf[cf.target == "observed_crustal_table_hi"].N6_target.iloc[0]
-    col = {"single": SERIES[0], "sherifs": SERIES[1], "u3": SERIES[3]}
-    name = {"single": "Single faults", "sherifs": "SHERIFS", "u3": "Inversion"}
+    col = {"single": SERIES[0], "sherifs": SERIES[1], "u3": SERIES[3], "u3_free": SERIES[2]}
+    name = {"single": "Single faults", "sherifs": "SHERIFS", "u3": "Inversion", "u3_free": "Inversion, no implied coupling"}
     ls = {"Le2010": "-", "WC1994": "--", "HB08": ":"}
     fig, axs = plt.subplots(1, 2, figsize=(11.5, 5), layout="constrained")
     ax = axs[0]
@@ -587,7 +587,7 @@ def coupling(R):
     s = t[t.method == "single"].sort_values("psi")
     ax.fill_between(s.psi, s.N6_lo, s.N6_hi, color=col["single"], alpha=0.25, lw=0)
     ax.plot(s.psi, s.N6, "o-", color=col["single"], label=f"{name['single']}, 6 shapes")
-    for me in ("sherifs", "u3"):
+    for me in ("sherifs", "u3", "u3_free"):
         for sc, g in t[t.method == me].groupby("scaling"):
             g = g.sort_values("psi")
             ax.plot(g.psi, g.N6, "o", ls=ls.get(sc, "-"), color=col[me], label=f"{name[me]}, {sc}")
@@ -596,7 +596,7 @@ def coupling(R):
     ax.legend(frameon=False, fontsize=7.5, loc="upper left", ncol=2); darkgrid(ax)
     ax = axs[1]
     ax.plot([0, 1.05], [0, 1.05], color="0.6", lw=1, ls="--", label="c = ψ, nothing unspent")
-    for me in ("single", "sherifs", "u3"):
+    for me in ("single", "sherifs", "u3", "u3_free"):
         for sc, g in t[t.method == me].groupby("scaling"):
             g = g.sort_values("psi")
             ax.plot(g.psi, g.c, "o", ls=ls.get(sc, "-"), color=col[me], label=f"{name[me]}, {sc}")

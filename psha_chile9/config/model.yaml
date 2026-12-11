@@ -2,11 +2,14 @@
 # Inside a branch set the weights are equal (D-LT-04); a set with one option is fixed.
 
 crustal:
-  # the reference path of the tornado (D-LT-06): the multi-fault system when it is built, else the segmented one
-  reference: {rates: full, pattern: nn, shape: taper, pad: 0.2, system: mf, db: A, fault_pad: 0.0, psi: 0.8, thickness: 20.0,
-              scaling: Le2010, mf_thickness: 15.0, jump: 15.0, coulomb: true, method: sherifs}
-  # branch sets of the tree; `applies` names the fault system a set belongs to (D-CR-02, D-CR-11, D-CR-12, D-CR-14);
-  # a system named here but not built (multifault.enabled false) is left out with its sets
+  # the reference path of the tornado (D-LT-06): the multi-fault system of database A by SHERIFS, full rates,
+  # nearest-neighbour pattern; `fault_pad` is the Mmax pad of the single-fault rows. Fixed in config/crustal.yaml and
+  # not options here: the tapered fit (fits.shape), the class Mmax pad 0.2 (fits.pad), database A (faults.model) and
+  # the single-fault thickness 20 km (faults.thickness)
+  reference: {rates: full, pattern: nn, fault_pad: 0.0, psi: 0.8, scaling: Le2010, mf_thickness: 15.0, jump: 15.0,
+              coulomb: true, method: sherifs}
+  # branch sets of the tree; `applies` names what a set belongs to: every path, the multi-fault system, or one method
+  # (D-CR-02, D-CR-11, D-CR-12, D-CR-14)
   tree:
     # rates from the full catalogue only (D-STA-07, D-CR-02); the declustered fits are the tornado row `rates_declustered`
     # decision 8 (Pablo, 29 Nov): the multi-fault system alone; the segmented system is the tornado row `segmented`
@@ -17,23 +20,29 @@ crustal:
     method: {level: moment partition of the linked ruptures, applies: mf, options: [sherifs, u3]}
     psi: {level: aseismic coefficient psi, applies: sherifs, options: [0.6, 0.8, 1.0]}
     scaling: {level: scaling law of the linked ruptures, applies: mf, options: [Le2010, WC1994, HB08]}
-    fault_pad: {level: single-fault Mmax pad (Leonard +), applies: seg, options: [0.0, 0.2, 0.4]}
-    fshape: {level: fault MFD shape, applies: seg, options: [al1, al2, al3, yc, tap, u2]}
-  # one-at-a-time rows against the reference (or against the row named in `against`)
+  # one-at-a-time rows against the reference (the single-fault rows `fault_pad` and `db` against the row `segmented`,
+  # `u3_free` against the row `method_u3`). The build adds, from the tree and crustal.yaml: `rates_declustered`,
+  # `segmented` (the six single-fault MFD shapes at equal weights, faults.shapes), the single-fault rows at a coupling
+  # (D-CR-19), `method_u3` and the two other scaling laws
   tornado:
     pattern: [gk, gk_gruenthal, gk_uhrhammer]
     shape: [trunc]
     pad: [0.0, 0.4]
     psi: [0.6, 1.0]
-    # catalogue rows (D-LT-09): the NonLinLoc twin and the interface band, `catalogues` of crustal.yaml
-    cat: [nll, band20]
+    # catalogue rows (D-LT-09; Pablo, 11 Dec, the band at ± 12.5 km: "tiene que ir en el tornado"): the NonLinLoc twin
+    # and the interface band at ± 20 and ± 12.5 km, `catalogues` of crustal.yaml
+    cat: [nll, band20, band125]
     fault_pad: [0.2, 0.4]
+    # database B, named "CSN", with the slip rates as reported; the magnitude-corrected row is out (Pablo, 9 Dec, D-CR-07)
     db: [B]
     no_faults: true
     # multi-fault rows
     mf_thickness: [20.0]
     jump: [10.0, 20.0]
     coulomb: [false]
+    # the inversion without the implied coupling, its budget psi times the slip rate as SHERIFS, at these psi (Pablo,
+    # 11 Dec: a tornado row only; the tree keeps the inversion tied to the catalogue, D-CR-18)
+    u3_free: [0.6, 0.8, 1.0]
 
 inslab:
   # the reference path of the tornado (D-LT-06): full-catalogue rates, (a, b) at the fit with the covariance of whole
@@ -57,7 +66,8 @@ inslab:
     layers: [one]
     lsd: [0.65]
     msr: [AllenHayesIntraslab]
-    cat: [nll, band20]
+    # catalogue rows (D-LT-09; the band at ± 12.5 km, Pablo 11 Dec), `catalogues` of inslab.yaml
+    cat: [nll, band20, band125]
     # in-slab hypocentres from 50 km down, each source's rates times the weight left there (D-IS-13, D-LT-09)
     crop: [from50]
 
@@ -78,9 +88,13 @@ interface:
   # the tornado (D-IF-16, D-LT-09): one-at-a-time rows against the reference (or the row named in `against`). Geometry:
   # the six master units with their own fits of STATS (`master_own`). χ 0.7 / 0.9, the upper end at cap + 2 σ and the
   # budget from 10 km against rule H χ 0.8 (D-IF-02, D-IF-13); the (a, b) of the two other uncertainty methods
-  # (D-STA-08); the declustered fits (D-STA-07); the catalogue rows: NonLinLoc (stats-14), the interface band at ± 20 km
-  # (stats-15, a bound) and the magnitudes before D-CAT-26 (stats-11); the historical completeness of Hakimhashemi–Grünthal
-  # (stats-16, Pablo 6 Dec); every scaling relation of config/interface.yaml is a row (D-IF-05). Left on 5-6 Dec: the seven segments, b per segment, the segments moment-constrained (D-IF-03, D-IF-16)
+  # (D-STA-08); the declustered fits (D-STA-07); the catalogue rows, each the reference branch on the STATS run that
+  # `catalogues` of config/interface.yaml names: NonLinLoc, the interface band at ± 20 km (a bound) and at ± 12.5 km
+  # (Pablo, 11 Dec: "tiene que ir en el tornado"), and the historical completeness of Hakimhashemi–Grünthal (7.0 from
+  # 1904, 7.5 from 1834, 8.0 from 1570; Pablo, 6 and 11 Dec); every scaling relation of config/interface.yaml is a row
+  # (D-IF-05). Left on 5-6 Dec: the seven segments, b per segment, the segments moment-constrained (D-IF-03, D-IF-16).
+  # Left on 11 Dec (Pablo: "Yes, drop it"): the row `mags`, 1575 and 1751 at their magnitudes before D-CAT-26; it read
+  # the base of before 6 Dec, not a twin (−0.5 to 0.0 % of the total in haz-08)
   tornado:
     geometry: [master]
     chi: [0.7, 0.9]
@@ -90,7 +104,7 @@ interface:
     pad: [0.0, 0.4]
     bottom: [60.0]
     aspect: [2.0]
-    catalogue: [nll, band20, mags, hg]
+    catalogue: [nll, band20, band125, hg]
     # rule H χ 0.8 with the Gaussian to cap + 2 σ (the if-03 lists), and with the budget counted from this depth (km):
     # the budget times the share of the unit's surface below it (D-IF-13)
     upper: [2.0]
@@ -98,8 +112,12 @@ interface:
 
 gmm:
   # the model: the set proposed (D-GMM-01, from haz-08; haz-01 to haz-07: fit); the other sets are tornado rows of
-  # the GMM level or comparisons, not branches (D-GMM-03, D-LT-07, D-LT-09); equal weights inside each set (D-LT-04,
-  # D-LT-05; Q-30 for the co-authors) unless the set gives its own
+  # the GMM level or comparisons, not branches (D-GMM-03, D-LT-07, D-LT-09): csn_nga and fit are the GMM rows of the
+  # tornado (gmm_rows of config/hazard.yaml), csn_exact the CSN comparison, csn the set of the COMPARE stage
+  # (config/compare.yaml). Equal weights inside each set (D-LT-04, D-LT-05; Q-30 for the co-authors) unless the set
+  # gives its own. Out on 11 Dec (REVIEW_MODEL): fit65 and 1r (dropped as rows, D-LT-09), arteta (read by no run) and
+  # gem (Pablo, 11 Dec: the model is compared with GEM's current model directly, Q-66); they stay in the run.yaml of
+  # the hazard runs that used them
   model: proposed
   truncation: 3.0
   # a model is a name, or {name: {argument: value}}; sets from psha_chile8 gmm/tables/gmm_sets_2026-11-15.csv
@@ -109,22 +127,6 @@ gmm:
     fit:
       interface: [MontalvaEtAl2017SInter, ZhaoEtAl2016SInter, {AbrahamsonGulerce2020SInter: {region: SAM}}, YoungsEtAl1997SInter]
       inslab: [MontalvaEtAl2017SSlab, AbrahamsonEtAl2015SSlab, {AbrahamsonGulerce2020SSlab: {region: SAM}}, YoungsEtAl1997SSlab]
-      crustal: [AbrahamsonEtAl2014, BooreEtAl2014, CampbellBozorgnia2014, ChiouYoungs2014]
-    # GMM-FIT-6.5: the top four by the same rule on the Mw >= 6.5 events (psha_chile8
-    # gmm/tables/scores_subsets_2026-11-15.csv, subset b; interface 36 events, in-slab 10); interface Montalva 2017
-    # tied fourth with the global Abrahamson-Gulerce 2020, whose South America version is already in; crustal the
-    # model's
-    fit65:
-      interface: [{ParkerEtAl2020SInter: {region: SA, saturation_region: SA_S}}, {AbrahamsonGulerce2020SInter: {region: SAM}},
-                  ZhaoEtAl2016SInter, MontalvaEtAl2017SInter]
-      inslab: [{ParkerEtAl2020SSlab: {region: SA, saturation_region: SA_S}}, ZhaoEtAl2016SSlab,
-               {AbrahamsonGulerce2020SSlab: {region: SAM}}, {KuehnEtAl2020SSlab: {region: SAM}}]
-    # GMM-1R: the psha_chile6 tree (set B)
-    1r:
-      interface: [{AbrahamsonGulerce2020SInter: {region: SAM}}, {ParkerEtAl2020SInter: {region: SA, saturation_region: SA_S}},
-                  {KuehnEtAl2020SInter: {region: SAM}}, MontalvaEtAl2017SInter]
-      inslab: [{AbrahamsonGulerce2020SSlab: {region: SAM}}, {ParkerEtAl2020SSlab: {region: SA, saturation_region: SA_S}},
-               {KuehnEtAl2020SSlab: {region: SAM}}, MontalvaEtAl2017SSlab]
       crustal: [AbrahamsonEtAl2014, BooreEtAl2014, CampbellBozorgnia2014, ChiouYoungs2014]
     # GMM-CSN: MASCSN26 Table 27 (p. 105) without Contreras & Boroschek (2015), not in OpenQuake (set C)
     csn:
@@ -150,14 +152,6 @@ gmm:
         interface: [0.2, 0.2, 0.2, 0.2, 0.2]
         inslab: [0.34, 0.34, 0.32]
         crustal: [1.0]
-    # GMM-GEM: GEM South America v2016.0.0 (set D)
-    gem:
-      interface: [ZhaoEtAl2006SInter, AbrahamsonEtAl2015SInterHigh, MontalvaEtAl2016SInter]
-      inslab: [AbrahamsonEtAl2015SSlab, MontalvaEtAl2016SSlab]
-      crustal: [AkkarEtAlRjb2014, BindiEtAl2014Rjb, BooreEtAl2014]
-    # Arteta et al. (2023) in the crustal set (Q-32)
-    arteta:
-      crustal: [ArtetaEtAl2023_Vs30]
     # the CSN's subduction models with the four NGA-West2 crustal models (D-LT-09, the ground-motion row against
     # proposed; D-GMM-03, the CSN comparison without Arteta 2023): csn_exact's interface and in-slab with its weights,
     # crustal the model's
