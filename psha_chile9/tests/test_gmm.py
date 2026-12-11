@@ -161,3 +161,53 @@ def test_set_weights_follow_the_set_or_are_equal(monkeypatch):
     monkeypatch.setitem(G.CFG["sets"], "csn_exact", bad)
     with pytest.raises(ValueError):
         G.weights("csn_exact", "inslab")
+
+
+def _synth(offsets, n_ev=60, n_st=8, seed=7, mw=None):
+    rng = np.random.default_rng(seed)
+    ev = np.repeat(np.arange(n_ev), n_st)
+    st = np.tile(np.arange(n_st), n_ev)
+    mu = rng.uniform(-5, -1, len(ev))
+    e, w = 0.4 * rng.standard_normal(n_ev), 0.5 * rng.standard_normal(len(ev))
+    obs = mu + (e - e.mean())[ev] + w - w.mean()
+    rows = [pd.DataFrame(dict(record_id=np.arange(len(ev)), event_id=ev, station=st, gmm=k, imt="PGA", obs=obs,
+                              mu=mu - o, sig=0.65, r=obs - mu + o, mde=S.mde(obs, mu - o, np.full(len(ev), 0.65))))
+            for k, o in offsets.items()]
+    d = pd.DataFrame(dict(record_id=np.arange(len(ev)), mw=(mw if mw is not None else 7.0) + 0 * ev))
+    stats = pd.DataFrame([dict(gmm=k, imt="PGA", tau=0.4, phi=0.5, subset="m65") for k in offsets])
+    return pd.concat(rows, ignore_index=True), d, stats
+
+
+def test_set_bias_holds_zero_for_an_unbiased_pair_not_for_a_biased_one():
+    from psha9.gmm import select as C
+    res, d, _ = _synth({"a": 0.05, "b": -0.05, "c": 0.9})
+    ok = C.set_bias(res, d, ["a", "b"], [[6.5, 99.0]], ["PGA"])
+    bad = C.set_bias(res, d, ["a", "c"], [[6.5, 99.0]], ["PGA"])
+    assert ok.holds_zero.all() and not bad.holds_zero.any()
+    assert abs(bad.bias.iloc[0] - 0.475) < 0.05
+
+
+def test_choose_drops_the_lowest_p_best_until_the_set_holds_zero():
+    from psha9.gmm import select as C
+    res, d, stats = _synth({"a": 0.0, "b": 0.02, "c": 0.45})
+    cfg = {"select": {"p_best": 0.0, "interface": {"m65": {"role": "choice", "bands": []}}},
+           "rank": {"nboot": 100, "boot_seed": 2, "scores": ["llh", "abs_bias"]}, "map_imts": ["PGA"],
+           "subsets": {"m65": {"mw_min": 6.5}}}
+    b, steps, fin = C.choose(res, d, stats, "interface", cfg)
+    assert set(fin.models.iloc[0].split()) == {"a", "b"} and fin.steps.iloc[0] == 1
+    assert steps[steps.step == 0].models.iloc[0].split()[-1] == "c"
+
+
+def test_boot_with_two_scores_ranks_over_llh_and_bias_only():
+    from psha9.gmm import decomp as D
+    res, _, stats = _synth({"good": 0.0, "bad": 0.8})
+    b2 = D.boot(res, stats, ["PGA"], nboot=50, scores=("llh", "abs_bias")).set_index("gmm")
+    b1 = D.boot(res, stats, ["PGA"], nboot=50, scores=("abs_bias",)).set_index("gmm")
+    assert b2.mean_rank["good"] == 1 and b1.mean_rank["good"] == 1 and b2.mean_rank["bad"] == 2
+
+
+def test_screen_drops_successors_congress_and_global_twins():
+    from psha9.gmm import select as C
+    cfg = {"x": {"gmms": {"A_GLO": {"group": "A"}, "A_SAM": {"group": "A"}, "B_GLO": {"group": "B"},
+                          "M16": {"successor": "M17"}, "M17": {}, "CB": {"congress": True}}}}
+    assert C.screen("x", cfg) == ["A_SAM", "B_GLO", "M17"]

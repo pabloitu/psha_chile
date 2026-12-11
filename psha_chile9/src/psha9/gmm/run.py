@@ -16,9 +16,36 @@ import yaml
 from . import records as B
 from . import residuals as R
 from . import scores as S
+from . import select as C
 from .records import CFG, CLASSES, ROOT
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
+
+
+SEL = ("select_boot", "select_steps", "sets", "stability", "resid_distance")
+
+
+def model_keys(cls, cfg=CFG):
+    """Candidate keys of the class whose OpenQuake text is a member of the model's set (config/model.yaml)."""
+    from . import sets
+    want = {"".join(sets.gsim(x).split()) for x in sets.members(sets.CFG["model"], cls)}
+    return [k for k, v in cfg[cls]["gmms"].items() if "".join(sets.gsim(v["gsim"]).split()) in want]
+
+
+def scaling(cfg=CFG):
+    """{key: (Mw, PGA median g)} of the model's interface models at the scenario of select.scaling."""
+    sc = cfg["select"]["scaling"]
+    M = np.round(np.arange(*sc["mw"]), 2)
+    d = pd.DataFrame(dict(event_id=np.arange(len(M)), mw=M, rake=sc["rake"], dip=sc["dip"], ztor=sc["ztor"],
+                          width=sc["width"], hypo_depth=sc["hypo_depth"], hypo_lat=0.0, hypo_lon=0.0, rrup=sc["rrup"],
+                          rjb=sc["rjb"], rhypo=sc["rhypo"], repi=sc["rhypo"], rx=sc["rx"], ry0=0.0, rvolc=0.0,
+                          vs30=sc["vs30"], vs30measured=False, backarc=False, soiltype=1, sta_lon=0.0, sta_lat=0.0))
+    G = cfg["interface"]["gmms"]
+    out = {}
+    for k in model_keys("interface", cfg):
+        mu = R.evaluate(R.gsim(R.text(G[k]["gsim"])), d, ["PGA"])[0]
+        out[k] = (M, np.exp(mu[0]))
+    return out
 
 
 def common(res):
@@ -87,7 +114,8 @@ def main(cfg=CFG):
     cnt.to_csv(out / "selection_counts.csv", index=False)
     drop.to_csv(out / "dropped_records.csv", index=False)
     print(cnt.to_string(index=False), flush=True)
-    T = {k: [] for k in ("stats", "trends", "trends_bins", "scores", "boot")}
+    T = {k: [] for k in ("stats", "trends", "trends_bins", "scores", "boot", "select_boot", "select_steps", "sets",
+                         "stability", "resid_distance")}
     for cls in CLASSES:
         dc = d[d.cls == cls]
         res = R.residuals(dc, R.cands(cls, cfg), imts)
@@ -105,11 +133,24 @@ def main(cfg=CFG):
                 continue
             lab = dict(cls=cls, subset=sk, n_ev=rs.event_id.nunique())
             T["scores"].append(S.score(rs, K["nboot"], K["seed"]).assign(**lab))
-            T["boot"].append(D.boot(rs, st[st.subset == sk], mi, K["nboot"], K["boot_seed"]).assign(**lab))
+            T["boot"].append(D.boot(rs, st[st.subset == sk], mi, K["nboot"], K["boot_seed"], K["scores"])
+                             .assign(**lab))
+        if cls in cfg["select"]:
+            sel = common(res[res.gmm.isin(C.screen(cls, cfg))])
+            b, s3, fin = C.choose(sel, dc, st, cls, cfg)
+            T["select_boot"].append(b)
+            T["select_steps"].append(s3)
+            T["sets"].append(fin.assign(model_set=" ".join(model_keys(cls, cfg))))
+            T["stability"].append(C.stability(sel, dc, st, cls, cfg))
+            T["resid_distance"].append(C.resid_distance(terms, dc, cls, model_keys(cls, cfg), cfg))
         print(cls, "done", flush=True)
     T = {k: pd.concat(v, ignore_index=True) for k, v in T.items()}
+    (out / "tables").mkdir(exist_ok=True)
     for k, v in T.items():
-        v.to_csv(out / f"{k}.csv", index=False)
+        v.to_csv(out / ("tables" if k in SEL else "") / f"{k}.csv", index=False)
+    T["sets"]["same_as_model"] = [set(a.split()) == set(b.split()) for a, b in zip(T["sets"].models, T["sets"].model_set)]
+    T["sets"].to_csv(out / "tables" / "sets.csv", index=False)
+    print(T["sets"].to_string(index=False), flush=True)
     flags = pd.DataFrame([dict(cls=c, gmm=k, name=v["name"], successor=v.get("successor"), congress=v.get("congress", False),
                                deprecated=v.get("deprecated", False)) for c in CLASSES for k, v in cfg[c]["gmms"].items()])
     m = T["stats"].merge(T["scores"][["cls", "subset", "gmm", "imt", "llh", "edr", "kappa", "llh_16", "llh_84",
@@ -118,6 +159,13 @@ def main(cfg=CFG):
     m.to_csv(out / "model_table.csv", index=False)
     from . import plots
     plots.main(out, cfg)
+    for cls in cfg["select"]:
+        if cls not in CLASSES:
+            continue
+        plots.scores(m, cls, out, C.screen(cls, cfg), list(cfg["imts"]))
+        plots.set_bias(T["select_steps"], T["sets"], cls, out)
+        plots.resid_distance(T["resid_distance"], cls, out)
+    plots.near_scaling(d, out, scaling(cfg), cfg["select"]["scaling"])
     meta = dict(date=datetime.date.today().isoformat(), reads=dict(catalog=cfg["catalog"]), settings=cfg)
     (out / "run.yaml").write_text(yaml.safe_dump(meta, sort_keys=False, allow_unicode=True))
 

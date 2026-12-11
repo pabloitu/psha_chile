@@ -203,3 +203,107 @@ def main(out, cfg=CFG):
         sigma(m, cls, out, fl, ks)
         zqq(t, cls, out, fl, ks)
         ranks(m, cls, out, fl)
+
+
+def scores(m, cls, out, keys, imts):
+    """LLH and |bias| of the screened models on Mw >= 6.5 per period, each rescaled across the models (longest best),
+    value and rank at the bar end, in the order of the full-sample mean rank of the rule."""
+    f = m[(m.cls == cls) & (m.subset == "m65") & m.gmm.isin(keys)].copy()
+    f["abs_bias"] = f.bias.abs()
+    ks = f.drop_duplicates("gmm").sort_values("mean_rank").gmm.tolist()
+    sc = {"llh": ("LLH (bits)", "#8b0000"), "abs_bias": ("|bias| (ln)", "#008080")}
+    fig, axs = plt.subplots(1, len(imts), figsize=(3.8 * len(imts), 0.55 * len(ks) + 1.6), sharey=True)
+    for a, imt in zip(axs, imts):
+        g = f[f.imt == imt].set_index("gmm").loc[ks]
+        for j, (s, (lab, col)) in enumerate(sc.items()):
+            v = g[s]
+            x = (v.max() - v) / (v.max() - v.min())
+            y = np.arange(len(ks)) + (j - 0.5) * 0.36
+            a.barh(y, 0.12 + 0.88 * x, height=0.33, color=col, label=lab)
+            for yy, xx, vv, rr in zip(y, x, v, v.rank(method="min")):
+                a.text(0.13 + 0.88 * xx, yy, f"{vv:.2f} ({rr:.0f})", va="center", fontsize=7, color=col)
+        a.set_yticks(range(len(ks)), ks)
+        a.set_xlim(0, 1.35)
+        a.set_xticks([0.12, 1.0], ["worst", "best"])
+        a.set_title(imt)
+        P.darkgrid(a)
+    axs[0].invert_yaxis()
+    axs[0].legend(loc="lower right")
+    fig.suptitle(f"{NAMES[cls]}, Mw ≥ 6.5: the two scores of the rule per period, rescaled across the screened models "
+                 "(longest best); value (rank); order: mean rank of the rule", x=0.01, ha="left", fontsize=11)
+    save(fig, out, f"scores_{cls}")
+
+
+def set_bias(steps, final, cls, out):
+    """R3: bias of the chosen set per Mw band and period with its 90 % interval."""
+    fin = final[final.cls == cls]
+    fig, axs = plt.subplots(1, len(fin), figsize=(6 * len(fin), 3.8), squeeze=False)
+    for a, (_, r) in zip(axs[0], fin.iterrows()):
+        t = steps[(steps.cls == cls) & (steps.subset == r.subset) & (steps.step == r.steps)]
+        bands = list(dict.fromkeys(zip(t.lo, t.hi)))
+        for j, imt in enumerate(dict.fromkeys(t.imt)):
+            g = t[t.imt == imt].set_index(["lo", "hi"]).loc[bands]
+            a.errorbar(np.arange(len(bands)) + (j - 1) * 0.15, g.bias, Z90 * g.se, fmt="o", color=P.SERIES[j],
+                       label=imt)
+        a.axhline(0, color=P.INK, lw=0.8)
+        a.set_xticks(range(len(bands)), [f"Mw ≥ {lo:g}" if hi > 9 else f"Mw {lo:g}–{hi:g}" for lo, hi in bands])
+        a.set_ylabel("set bias ln(obs / pred), 90 %")
+        a.set_title(f"{r.subset}: {r.models}")
+        P.darkgrid(a)
+    axs[0, 0].legend()
+    fig.suptitle(f"{NAMES[cls]}: bias of the chosen equal-weight set (R3)", x=0.01, ha="left", fontsize=11)
+    save(fig, out, f"set_bias_{cls}")
+
+
+def near_scaling(d, out, med, sc):
+    """Interface PGA medians against Mw at the scenario of select.scaling, with the interface records nearer than
+    its record distance."""
+    rec = d[(d.cls == "interface") & (d.rrup < sc["record_km"]) & (d.mw >= 6.5)]
+    fig, a = plt.subplots(figsize=(8.5, 5.2))
+    for j, (k, (M, y)) in enumerate(med.items()):
+        a.plot(M, y, color=P.SERIES[j], lw=1.5, label=k)
+    s = a.scatter(rec.mw, rec.PGA, c=rec.rrup, cmap="viridis", s=34, edgecolor=P.INK, lw=0.5, zorder=5,
+                  label=f"records, Rrup < {sc['record_km']:g} km")
+    fig.colorbar(s, ax=a, label="record Rrup (km)")
+    a.set_yscale("log")
+    a.set_xlabel("Mw")
+    a.set_ylabel("PGA (g)")
+    a.legend(loc="upper left", fontsize=8)
+    P.darkgrid(a)
+    fig.suptitle(f"Interface PGA medians at Rrup {sc['rrup']:g} km, Vs30 {sc['vs30']:g} (scenario of select.scaling), "
+                 "with the records at their own Vs30", x=0.01, ha="left", fontsize=11)
+    save(fig, out, "near_scaling")
+
+
+def resid_distance(rd, cls, out):
+    """δWS (solid) and total residual c + δB + δWS (dashed) per Rrup bin, per model; rows magnitude subsets, columns
+    periods; open markers: bins with fewer events than select.distance.min_events."""
+    f = rd[rd.cls == cls]
+    subs, imts, ks = list(dict.fromkeys(f.subset)), list(dict.fromkeys(f.imt)), list(dict.fromkeys(f.gmm))
+    bins = sorted(set(zip(f.lo, f.hi)))
+    fig, axs = plt.subplots(len(subs), len(imts), figsize=(4.6 * len(imts), 3.3 * len(subs)), sharex=True,
+                            sharey=True, squeeze=False)
+    for i, sk in enumerate(subs):
+        for j, imt in enumerate(imts):
+            a = axs[i, j]
+            for c, k in enumerate(ks):
+                for term, ls in (("dws", "-"), ("total", "--")):
+                    g = f[(f.subset == sk) & (f.imt == imt) & (f.gmm == k) & (f.term == term)]
+                    x = np.array([bins.index((lo, hi)) for lo, hi in zip(g.lo, g.hi)]) + (c - 1) * 0.08
+                    a.errorbar(x, g["mean"], Z90 * g.se, color=P.SERIES[c], ls=ls, lw=1.1, fmt="none")
+                    a.plot(x, g["mean"], ls=ls, color=P.SERIES[c], lw=1.1,
+                           label=f"{k}, {'δWS' if term == 'dws' else 'total'}" if i == 0 and j == 0 else None)
+                    a.scatter(x, g["mean"], s=22, color=np.where(g.few, "white", P.SERIES[c]), edgecolor=P.SERIES[c],
+                              zorder=4)
+            a.axhline(0, color=P.INK, lw=0.8)
+            a.set_title(f"{sk}, {imt}")
+            a.set_xticks(range(len(bins)), [f"{lo:g}–{hi:g}" if hi < 999 else f"> {lo:g}" for lo, hi in bins],
+                         fontsize=7.5)
+            P.darkgrid(a)
+        axs[i, 0].set_ylabel("residual ln(obs / pred), 90 %")
+    for a in axs[-1]:
+        a.set_xlabel("Rrup bin (km)")
+    axs[0, 0].legend(fontsize=7, loc="lower left")
+    fig.suptitle(f"{NAMES[cls]}: residuals of the proposed models per distance (solid δWS, dashed c + δB + δWS; "
+                 "open: fewer than the minimum events)", x=0.01, ha="left", fontsize=11)
+    save(fig, out, f"resid_distance_{cls}")

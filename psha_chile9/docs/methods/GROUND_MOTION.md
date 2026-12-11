@@ -1,6 +1,6 @@
 # GROUND_MOTION: records, residuals, the choice rule and the ground-motion sets
 
-Method note for the residual run `runs/gmm/gmm-03` (5 Dec 2026, on catalogue `cat-23`; flag 2) and the sets of `config/model.yaml` `gmm` (`proposed`, the model; `csn_exact`, the comparison) used from `haz-08`. Rules: D-GMM-01 to 05 and the ground-motion parts of D-LT-07, D-LT-09, D-HAZ-01 in `orchestration/DECISIONS.md`. Settings: `config/gmm.yaml` (records, candidates, scores), `config/model.yaml` `gmm` (sets, weights, truncation), `config/hazard.yaml` (`gmm_union`, `gmm_rows`). Code: `src/psha9/gmm/` (`records.py`, `residuals.py`, `decomp.py`, `scores.py`, `run.py`, `gsims.py`, `sets.py`, `oqrun.py`). Reports: `orchestration/GMM.md`, Reports GMM_01 (2 Dec) and GMM_02 (5 Dec) with their addenda.
+Method note for the residual run `runs/gmm/gmm-04` (11 Dec 2026, on the final catalogue `cat-27`; the rule in code, `src/psha9/gmm/select.py`; `gmm-03` on `cat-23` before it gave the same records and sets) and the sets of `config/model.yaml` `gmm` (`proposed`, the model; `csn_exact`, the comparison) used from `haz-08`. Rules: D-GMM-01 to 05 and the ground-motion parts of D-LT-07, D-LT-09, D-HAZ-01 in `orchestration/DECISIONS.md`. Settings: `config/gmm.yaml` (records, candidates, scores), `config/model.yaml` `gmm` (sets, weights, truncation), `config/hazard.yaml` (`gmm_union`, `gmm_rows`). Code: `src/psha9/gmm/` (`records.py`, `residuals.py`, `decomp.py`, `scores.py`, `run.py`, `gsims.py`, `sets.py`, `oqrun.py`). Reports: `orchestration/GMM.md`, Reports GMM_01 (2 Dec) and GMM_02 (5 Dec) with their addenda.
 
 ## 1. Method
 
@@ -191,7 +191,15 @@ PGA 475 yr, the old set `fit` → `proposed`, read from `haz-07` with the full t
 
 The interface family changes by −5 to +7 %. The inland rises come from the in-slab family, where Parker SA replaces Abrahamson 2015 and Youngs 1997. Over the 25 sites, the median ratio to `fit` is 1.10 at PGA, 1.14 at SA 0.2 s and 1.03 at SA 1.0 s (local single-branch jobs, `hazard_ratios.csv`).
 
+### Residuals by distance (`gmm-04`, GMM_03 task 7)
+`tables/resid_distance.csv`, `figs/resid_distance_<class>.png`: δWS and c + δB + δWS of each model of `proposed` (terms of the all-event decomposition) in Rrup bins 0–30, 30–45, 45–70, 70–120, 120–200, > 200 km, at PGA, SA 0.2, SA 1.0, for all events, Mw ≥ 6.5 and Mw ≥ 7, with event-bootstrap standard errors.
+- **Interface.** Within 45 km, Mw ≥ 6.5 (14 events, 49 records), the crossed bias of each model (PGA / SA 0.2 / SA 1.0, 90 %): Parker −0.01 ± 0.22 / −0.07 ± 0.26 / −0.33 ± 0.13; AG20 −0.24 ± 0.23 / −0.21 ± 0.26 / −0.28 ± 0.17; Zhao 2016 −0.52 ± 0.19 / −0.75 ± 0.29 / −0.37 ± 0.20; the set −0.26 ± 0.21 / −0.34 ± 0.26 / −0.30 ± 0.17. Zhao predicts about 1.7–2.1 × too high near the source at PGA and SA 0.2; Parker fits at short periods. At SA 1.0 every model predicts too high there (the limitation already stated). Within-event δWS shows Zhao's shape: −0.16 to −0.17 under 45 km, +0.3 beyond 200 km (Mw ≥ 6.5, total).
+- **In-slab.** Under 45 km there are 8 records on 7 events, all below Mw 6.5 (set −0.96 ± 0.66 at PGA); at Mw ≥ 6.5 the nearest records are 45–70 km (2 events). The data cannot choose between Parker and Zhao at the distances of the coastal in-slab hazard.
+- **The rule** has no distance band, so the sets stand. A band Rrup < 45 km in R3 would drop Zhao 2016 from the interface set at PGA and SA 0.2 (it is the lowest p_best of the three); at SA 1.0 no set passes there. Pablo (11 Dec): "Keep the rule"; without Zhao on the interface the coastal hot spots would fall by 3–4 % and inland sites rise by up to 7 % (`trials/gmm_sets/without_zhao.*`). The near-source over-prediction is stated as a limitation.
+
 ### Stated in the paper
+- Kuehn 2020 SAM is borderline on the interface: p_best 0.041–0.051 over five bootstrap seeds (`gmm-04` `tables/stability.csv`); the seed is fixed at 2 (Pablo, 11 Dec). In the set it would add about 8 % to the coastal interface hazard.
+- Under 45 km on Mw ≥ 6.5 the interface set predicts too high (−0.26 / −0.34 / −0.30), Zhao 2016 most (`gmm-04`); the rule tests magnitude bands, not distance.
 - The data's σ exceeds the models' below Mw 6.5. Above it they agree, and the models' σ is used.
 - Near the source, every interface model predicts too high at SA 1.0 s.
 - The crustal set rests on the literature, not on Chilean records.
@@ -216,9 +224,9 @@ Entries in `docs/methods/TRIED_AND_DROPPED.md`:
 
 ### Flags
 **Description and code disagree**
-1. Rules R1–R3 run in trial scripts (`trials/gmm_sets/rule.py`, `sets.py`, `inslab_m60.py`), not in the pipeline. `python -m psha9.gmm.run` writes the scores and p_best of all 17 candidates, unscreened (`model_table.csv`). The screened p_best (`screened_boot.csv`), the 0.05 threshold and the set bias test exist only in the trials. The sets were copied into `config/model.yaml` by hand. Moving R1–R3 into `src/psha9/gmm/` would need a code change and a rerun (out of scope).
-2. `gmm-03` reads `cat-23` (`run.yaml`). The final base is `cat-26` / `cat-27`, with the Antarctic plane class (D-CLS-14) and the four overrides. The class and Mw of the scored events are therefore those of `cat-23`. Whether any scored event changes class or Mw in `cat-27` cannot be checked without rerunning the record match.
-3. R3's "Mw bands ≥ 6.5": the set test in `trials/gmm_sets/sets.py` uses 6.5–7.5 and ≥ 7.5, while the per-model columns of `rule.py` use 6.5–7.0, 7.0–7.5 and ≥ 7.5. DECISIONS names no bands.
+1. Closed (`gmm-04`): R1–R3 are coded in `gmm/select.py` (`screen`, `choose`, `set_bias`), settings `config/gmm.yaml` `select`; outputs `tables/select_boot.csv`, `select_steps.csv`, `sets.csv` (column `same_as_model`).
+2. Closed (`gmm-04`): on `cat-27` the 10 643 records, their event match, class, Mw, depth and split flag are identical to `gmm-03` on `cat-23`.
+3. Closed: the bands are set in `config/gmm.yaml` `select` (interface Mw ≥ 6.5, 6.5–7.5, ≥ 7.5; in-slab Mw ≥ 6.5, check on Mw ≥ 6.0 with 6.0–6.5 and ≥ 6.5).
 4. κ of the EDR is fitted the wrong way round (moot since EDR left the rule, 11 Dec). Kale and Akkar correct the medians with the line of the predictions Y regressed on the observations a (kale_2013 eq. 9–10, p. 1075: "Y_fit,i is the predicted value from the regression of Y_i on a_i"); `gmm/scores.py:kappa` and `gmm/decomp.py:boot` regress the observations on the predictions. With the paper's κ (`trials/gmm_sets/edr_paper.py`, Mw ≥ 6.5), the interface p_best becomes Parker 1.00, AG20 0.47, Zhao 0.38, Kuehn 2020 SAM 0.11, Montalva 0.01: Kuehn passes R2, and the set {Parker, AG20, Zhao, Kuehn} passes R3 (+0.08 ± 0.13 / +0.05 ± 0.14 / 0.00 ± 0.10; 6.5–7.5 and ≥ 7.5 hold zero). In-slab is unchanged ({Parker, Zhao}, also on Mw ≥ 6.0, where Idini falls below 0.05). A fix is a code change and a new run (`gmm-04`).
 
 **Numbers in DECISIONS that the runs do not reproduce**

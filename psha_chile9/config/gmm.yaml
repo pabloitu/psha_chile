@@ -1,6 +1,7 @@
 # GMM stage: residuals of the subduction GMMs on the Bastías et al. (2026) records (G1; ported from psha_chile8 gmm/)
-run: gmm-03
-catalog: runs/catalog/cat-23
+run: gmm-04
+# the final base (D-ORC-05; gmm-03 read cat-23)
+catalog: runs/catalog/cat-27
 flatfiles:
   events: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanEvents_v11.csv
   stations: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanSiteStation_v7.csv
@@ -38,13 +39,34 @@ subsets:
   m60: {label: Mw ≥ 6.0, mw_min: 6.0}
   m65: {label: Mw ≥ 6.5, mw_min: 6.5}
 
-# ranking: mean of the LLH, EDR and |bias| ranks over map_imts; event bootstrap
+# ranking: mean of the LLH and |bias| ranks over map_imts; event bootstrap; EDR computed, not ranked (Pablo, 11 Dec:
+# "remove kale and akkar criteria"; gmm-03 ranked LLH, EDR and |bias|)
 rank:
-  scores: [llh, edr, abs_bias]
+  scores: [llh, abs_bias]
   top: 4
   nboot: 1000
   seed: 1
+  # fixed (Pablo, 11 Dec): Kuehn 2020 SAM interface p_best 0.041-0.051 over seeds 2-6, in only at seed 6 (gmm-04)
   boot_seed: 2
+
+# the choice of the sets (D-GMM-01, select.py): R1 screen, R2 p_best on the choosing subset, R3 set bias on the subset
+# and its bands; per class the subsets with their role (choice, check) and bands [lo, hi); seeds: the stability of
+# p_best; distance: the residuals by Rrup bin of the models of the model's set (GMM_03 task 7); scaling: the scenario
+# of the near-source check figure (site above the rupture)
+select:
+  p_best: 0.05
+  seeds: [2, 3, 4, 5, 6]
+  interface:
+    m65: {role: choice, bands: [[6.5, 7.5], [7.5, 99.0]]}
+  inslab:
+    m65: {role: choice, bands: []}
+    m60: {role: check, bands: [[6.0, 6.5], [6.5, 99.0]]}
+  distance:
+    edges: [0, 30, 45, 70, 120, 200, 1000]
+    subsets: {all: 0.0, m65: 6.5, m70: 7.0}
+    min_events: 3
+  scaling: {rrup: 25.0, rjb: 0.0, rx: 20.0, rhypo: 60.0, ztor: 10.0, hypo_depth: 25.0, dip: 15.0, rake: 90.0,
+            width: 200.0, vs30: 800.0, mw: [6.5, 9.6, 0.05], record_km: 30.0}
 
 # Idini et al. (2017) soil classes by predominant period TG = 1/f0 (s); flat H/V: sI with Vs30 >= 900, else sII
 idini: {tg: [[0.2, 2], [0.4, 3], [0.8, 4], [.inf, 6]], hv_flat: 2.0}

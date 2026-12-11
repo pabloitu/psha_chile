@@ -113,9 +113,10 @@ def trends(t, d, cls, cfg=CFG):
     return pd.DataFrame(rows), pd.concat(bins, ignore_index=True)
 
 
-def boot(res, stats, imts, nboot=1000, seed=2):
-    """Event bootstrap of the three scores at the periods imts: LLH, EDR (as scores.boot_ranks) and |bias| (the
-    generalised least-squares mean with the full-sample τ and φ of each model). Returns per model the 5, 50, 95 % of
+def boot(res, stats, imts, nboot=1000, seed=2, scores=("llh", "edr", "abs_bias")):
+    """Event bootstrap of the scores at the periods imts, any of LLH, EDR (as scores.boot_ranks) and |bias| (the
+    generalised least-squares mean with the full-sample τ and φ of each model); the mean rank is over the scores
+    and periods. Returns per model the 5, 50, 95 % of
     its mean rank and place, the share of resamples where it is first, and p_best: the share where its mean rank is at
     most the full-sample best model's."""
     rng = np.random.default_rng(seed)
@@ -151,7 +152,8 @@ def boot(res, stats, imts, nboot=1000, seed=2):
                 w = 1 / (q.phi ** 2 + ne * q.tau ** 2)
                 ok = ne > 0
                 ab[:, j] = np.abs((C[:, ok] * w[ok] * se_[ok]).sum(1) / (C[:, ok] * w[ok] * ne[ok]).sum(1))
-            out.append([rankdata(x, "min", axis=1) for x in (llh, edr, ab)])
+            sc = dict(llh=llh, edr=edr, abs_bias=ab)
+            out.append([rankdata(sc[k], "min", axis=1) for k in scores])
         Rk += out[0]
         full += out[1]
     mr, m0 = np.mean(Rk, 0), np.mean(full, 0)[0]

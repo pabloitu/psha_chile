@@ -751,3 +751,105 @@ Drafted by the GMM session at Pablo's request ("write the brief", 11 Dec), from 
 - **Stress drop.** Not a parameter of the empirical models in the set; not checked in other OQ models.
 - **The lever that lowers the coast** is the σ truncation (3σ, D-GMM-05, for the co-authors): about 19 % of the Fray Jorge coast interface hazard comes from ε 2–3 (`disagg_fjc/`). Not computed.
 - **State.** Left to do is unchanged from "State saved (11 Dec)", with Brief GMM_03 written above; add for Pablo and the co-authors: σμ branches (no) and the truncation level (open, D-GMM-05). The backbone stays an option for a tornado row with a stated σμ (Addendum 6).
+
+### Orchestrator, 11 Dec: one more task for Brief GMM_03 (Pablo: "We can get the residuals binned, its okay")
+**Why.** The hazard session's split (`orchestration/HAZ.md`, Addendum HAZ_05) shows the models of `proposed` cross with distance: interface Zhao 2016 is 17–29 % above Parker 2020 in hazard at 26 km (Huasco and Fray Jorge coast), equal near 40 km, and 36–49 % below beyond 80 km; in-slab Zhao 2016 and Parker 2020 sit about 50 % apart between 29° and 33° S (La Serena 1.00 against 1.49 g). The hazard of the coast is controlled at short distance (haz-11: interface Mw 9–9.5 at 20–30 km, in-slab Mw 7–7.5 at 30–45 km, ε about 1.5).
+
+**7. Residuals by distance, on `gmm-04`.** For each model of `proposed` and each class (interface, in-slab), the event-corrected residual δWS and the total residual (c + δB + δWS) in Rrup bins 0–30, 30–45, 45–70, 70–120, 120–200, > 200 km, at PGA, SA 0.2 and SA 1.0, for all events and for Mw ≥ 6.5 (and Mw ≥ 7 if it holds records under 45 km): mean, its standard error by event bootstrap, and the record and event counts per bin. Mark bins with fewer than 3 events. Write `tables/resid_distance.csv` and one check figure per class (`figs/resid_distance_<class>.png`: bins on the x axis, one line per model, error bars). Say in one paragraph per class whether the data under 45 km favour one model, and whether that would move the set under the rule (it does not change `config/model.yaml`; a different set is a question for Pablo with the numbers, as the brief says).
+
+## Report GMM_03 (11 Dec)
+
+### Done
+- **The rule in code.** New `src/psha9/gmm/select.py`:
+  - `screen` (R1 from the candidate flags);
+  - `choose` (R2: `decomp.boot` with the score list of `config/gmm.yaml` `rank.scores: [llh, abs_bias]`, p_best ≥ `select.p_best`; R3: `set_bias`, the crossed bias of the equal-weight set per band and period, dropping the lowest p_best until every interval holds zero);
+  - `stability` (p_best over `select.seeds`);
+  - `resid_distance` (task 7).
+- **Supporting changes.**
+  - `decomp.boot` takes the score list; EDR, κ and MDE are still computed and written, not ranked.
+  - `run.py` runs the choice for the classes of `select`, writes `tables/` and compares the sets with the model's set (`model_keys`: the candidates whose OpenQuake text is in `config/model.yaml` `proposed`).
+  - `plots.py` gains four check figures.
+  - `config/gmm.yaml`: run `gmm-04`, catalogue `cat-27`, `rank.scores`, the `select` block (bands, seeds, distance bins, the scenario of the scaling figure).
+- **Tests.** `tests/test_gmm.py` gains four tests: the set bias holds zero for an unbiased pair and not for a biased one; the drop step; the two-score ranking; the screen. 39 pass in `test_gmm`, `test_gsims` and `test_hazard`.
+- **`gmm-04` on `cat-27`.** The records are identical to `gmm-03`: 10 643 records (interface 529 events / 5 292 records, in-slab 384 / 4 968, crustal 52 / 383). Event match, class, Mw, depth and split flag are the same for every record; the Antarctic plane class and the four overrides touch no recorded event.
+- **Sets (`tables/sets.csv`): the same as `config/model.yaml` `proposed`.** R3 holds at the first step in each case.
+
+  | class, subset | p_best (R2) | set bias PGA / SA 0.2 / SA 1.0 (90 %) |
+  |---|---|---|
+  | interface, Mw ≥ 6.5 (37 events) | Parker 1.00, AG20 SAM 0.27, Zhao 0.20 (Kuehn SAM 0.04, Montalva 0.04) | +0.05 ± 0.13 / −0.02 ± 0.14 / 0.00 ± 0.10; 6.5–7.5 and ≥ 7.5 hold zero |
+  | in-slab, Mw ≥ 6.5 (10 events) | Parker 1.00, Zhao 0.23 (Montalva 0.04) | +0.03 ± 0.16 / −0.09 ± 0.16 / −0.17 ± 0.18 |
+  | in-slab check, Mw ≥ 6.0 (36 events) | Zhao 1.00, Parker 0.30 | +0.09 ± 0.12 / −0.02 ± 0.12 / +0.02 ± 0.09; both bands hold zero |
+
+- **Stability (five seeds, `tables/stability.csv`).**
+  - Interface: Kuehn 2020 SAM 0.043 / 0.044 / 0.041 / 0.043 / **0.051**; Montalva 0.034–0.045. Kuehn crosses 0.05 at one seed of five. With Kuehn in, the set {Parker, AG20, Zhao, Kuehn} passes R3 (+0.08 ± 0.13 / +0.05 ± 0.14 / 0.00 ± 0.10, Addendum 5), so the interface set depends on the seed for Kuehn.
+  - In-slab: Parker and Zhao are stable (Zhao 0.21–0.26 on Mw ≥ 6.5; Parker 0.30–0.33 on Mw ≥ 6.0); no other model reaches 0.05.
+- **Task 7, residuals by distance** (`tables/resid_distance.csv`, `figs/resid_distance_<class>.png`). Within-event δWS and total c + δB + δWS of each model of `proposed`, from each model's all-event decomposition, in Rrup bins 0–30, 30–45, 45–70, 70–120, 120–200 and > 200 km, at PGA, SA 0.2 and SA 1.0. Subsets: all events, Mw ≥ 6.5 and Mw ≥ 7 (Mw ≥ 7 holds 6 records under 30 km and 26 at 30–45 km). Each bin has its mean, an event-bootstrap standard error, the record and event counts, and a mark when it has fewer than 3 events. I also computed the crossed bias of each model and of the set on the records under 45 km (Mw ≥ 6.5: 14 events, 49 records; Mw ≥ 7: 8 events, 32 records):
+
+  | under 45 km, Mw ≥ 6.5 | PGA | SA 0.2 | SA 1.0 |
+  |---|---|---|---|
+  | Parker 2020 SA | −0.01 ± 0.22 | −0.07 ± 0.26 | −0.33 ± 0.13 |
+  | AG20 SAM | −0.24 ± 0.23 | −0.21 ± 0.26 | −0.28 ± 0.17 |
+  | Zhao 2016 | −0.52 ± 0.19 | −0.75 ± 0.29 | −0.37 ± 0.20 |
+  | the set | −0.26 ± 0.21 | −0.34 ± 0.26 | −0.30 ± 0.17 |
+  | Parker + AG20 | −0.12 ± 0.23 | −0.14 ± 0.26 | −0.27 ± 0.16 |
+
+  - **Interface.**
+    - The data under 45 km favour Parker. It fits at PGA and SA 0.2. AG20 is a little high (−0.2). Zhao 2016 predicts 1.7–2.1 × too high (−0.52, −0.75), with intervals that exclude zero; on Mw ≥ 7 it is −0.39 / −0.60.
+    - This matches the hazard split of HAZ_05: Zhao is 17–29 % above Parker at 26 km.
+    - Zhao's within-event term shows the same shape across distance: −0.16 under 45 km to +0.3 beyond 200 km (Mw ≥ 6.5).
+    - At SA 1.0 every model predicts too high under 45 km (−0.28 to −0.37), the limitation already stated.
+    - Under the rule as it stands, nothing moves: R3 has no distance band. With a band Rrup < 45 km in R3, the set fails at PGA and SA 0.2 and Zhao (the lowest p_best of the three) would be dropped. {Parker, AG20} then passes at PGA and SA 0.2 but not at SA 1.0, where no set passes. That is a question (Question 2).
+  - **In-slab.**
+    - Under 45 km there are 8 records on 7 events, all below Mw 6.5 (set −0.96 ± 0.66 at PGA; Zhao's total −0.62 and Parker's −0.07 at 30–45 km, on 6 events).
+    - At Mw ≥ 6.5 the nearest records are 45–70 km (2 events, marked).
+    - The data cannot choose between Parker and Zhao at the 30–45 km that carry the coastal in-slab hazard. The rule is unaffected.
+- **Method note.** `docs/methods/GROUND_MOTION.md`: run `gmm-04`; flags 1–3 closed; a section "Residuals by distance".
+
+### Outputs (run ids, paths)
+- `runs/gmm/gmm-04/` (log `runs/gmm/gmm-04.log`), reading `runs/catalog/cat-27`. The files of `gmm-03`, plus `tables/select_boot.csv`, `select_steps.csv`, `sets.csv`, `stability.csv` and `resid_distance.csv`.
+- Code: `src/psha9/gmm/select.py` (new); `decomp.py`, `run.py`, `plots.py` (changed); `config/gmm.yaml`; `tests/test_gmm.py`.
+
+### Figures to look at (paths, and what to compare with)
+- `runs/gmm/gmm-04/figs/resid_distance_interface.png`, `resid_distance_inslab.png`: task 7. Compare the 0–30 and 30–45 bins of Zhao (green) with Parker.
+- `figs/scores_interface.png`, `scores_inslab.png`: LLH and |bias| per period. Compare with `trials/gmm_sets/score_ranks_*.png` (the same without EDR).
+- `figs/set_bias_interface.png`, `set_bias_inslab.png`: the R3 test of the chosen sets.
+- `figs/near_scaling.png`: interface medians at 25 km against Mw with the records under 30 km. Compare with `trials/gmm_sets/near_scaling.png`.
+
+### Decisions with Pablo (in his words)
+- 11 Dec: "remove kale and akkar criteria. It is not cited too much and doesnt sounds a standard criterion in practice" (EDR out of R2).
+- 11 Dec, through the orchestrator: "We can get the residuals binned, its okay" (task 7).
+
+### Defaults taken
+- `resid_distance` uses each model's all-event decomposition (c and δB from all events) for every magnitude subset, and Rrup for both classes.
+- The total residual is c + δB + δWS, as the task says; the station term δS2S is left out.
+- The near-source crossed bias table (under 45 km) is an addition to task 7, computed with `select.set_bias` on the gmm-04 residuals; it is not written as a table of the run.
+- R1 drops a `_GLO` model only where its group has a regional version among the candidates; all three groups have one, so this is the same as `gmm-03`.
+- The scaling figure's scenario (site above the rupture, Rrup 25 km, Vs30 800) is in `config/gmm.yaml` `select.scaling`.
+- The R3 set bias uses the records every model of the set holds.
+
+### Questions for Pablo
+1. **Kuehn 2020 SAM at the cut.** Its interface p_best is 0.041–0.051 over five seeds, so it enters at one seed. With it, the set {Parker, AG20, Zhao, Kuehn} also passes R3, and the coastal interface hazard would rise by about 8 % (Addendum 5). Recommendation: fix the seed of `config/gmm.yaml` (`rank.boot_seed: 2`) and state the borderline in the paper. Don't raise the bootstrap count to settle it: that would be tuning the cut.
+2. **A distance band in R3.** Under 45 km on Mw ≥ 6.5, Zhao 2016 interface predicts 1.7–2.1 × too high at PGA and SA 0.2 (14 events, 49 records), and the set −0.26 / −0.34. The current rule tests magnitude bands only, so Zhao stays. Recommendation: add a near-source band (Rrup < 45 km) at PGA and SA 0.2 only to R3. SA 1.0 fails for every model there, so it would remove every set. Zhao 2016 would then leave the interface set, giving {Parker, AG20}. This changes the model's set and the coastal hazard, so it needs your decision and a HAZ rerun. If not, keep the rule and state the near-source over-prediction as a limitation.
+
+### Requests for other sessions
+- **Orchestrator.** DECISIONS D-GMM-01: "LLH, EDR and |bias|" → "LLH and |bias|"; the rule now runs in `gmm-04` (`src/psha9/gmm/select.py`).
+- **HAZ.** Nothing to rerun unless Question 1 or 2 changes the set.
+
+### Learnings (proposed lines)
+- The final catalogue (`cat-27`) changes no recorded event: the ground-motion records and residuals are the same as on `cat-23`.
+- Near the source (under 45 km, Mw ≥ 6.5) the interface models differ more than the set's bias over all distances shows: Zhao 2016 −0.52 against Parker −0.01 at PGA.
+- A p_best cut at 0.05 with 37 events leaves two models within ±0.01 of the cut (Kuehn, Montalva); one seed of five moves Kuehn across.
+
+### Left to do
+- Pablo: Questions 1 and 2.
+- The model papers still to obtain (zhao_2016, kuehn_2020, abrahamson_gulerce_2020, montalva_2017, arteta_2023), and reading the held abrahamson_1992, al_atik_2010 and scherbaum_2004.
+- FIG: the figures of the GMM choice for the paper or supplement.
+
+### Addendum to Report GMM_03 (11 Dec): Question 2 answered
+- **Hazard without Zhao 2016** (`trials/gmm_sets/without_zhao.py`, `.csv`, `.png`; haz-08 full trees read out, the readout reproduces haz-08). Total PGA 475 yr without Zhao on the interface only:
+  - the coastal hot spots fall by 3–4 % (Huasco coast 1.54 → 1.48 g, Fray Jorge coast 1.46 → 1.41, Mejillones 1.21 → 1.17);
+  - inland and the south rise by up to 7 % (Santiago centro 0.67 → 0.70, Puerto Montt 0.45 → 0.48).
+  - Without Zhao on both families the total rises almost everywhere (La Serena +19 %, Santiago centro +14 %), because Zhao is the lower in-slab model.
+- **Pablo (11 Dec):** "Keep the rule". R3 stays on magnitude bands. The near-source over-prediction of the interface models under 45 km (Zhao 2016 −0.52 / −0.75 at PGA / SA 0.2; the set −0.26 / −0.34) is a stated limitation.
+- **Question 1** (Kuehn at the cut) is still open; recommendation unchanged: keep `rank.boot_seed: 2` and state the borderline.
+- **Question 1 answered (Pablo, 11 Dec): "Yes, fix the seed".** `config/gmm.yaml` `rank.boot_seed: 2` stays, with a comment. Kuehn 2020 SAM is stated as borderline (interface p_best 0.041–0.051 over five seeds; in the set it would add about 8 % to the coastal interface hazard). No open questions remain from Brief GMM_03.
