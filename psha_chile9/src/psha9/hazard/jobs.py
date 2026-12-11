@@ -220,6 +220,85 @@ def specs():
         for k in ids:
             j = rows(f, [k])[f"row_{FAM[f]['short']}_{k}"]
             out[f"check_{FAM[f]['short']}_{k}"] = dict(j, kind="check", mmin=None, against=None)
+    return out | disagg_specs()
+
+
+RP = {0.002105: 475, 0.000404: 2475}
+
+
+def targets():
+    """
+    Total mean ground motion of each site, IMT and return period of the disaggregation (config disagg targets): the
+    run's tables/hazard.csv (model all, set gmm); where it has none, the mean of the nearest grid point of the grid
+    run.
+
+    Returns
+    -------
+    DataFrame site, imt, poe, iml, source ("run" or "grid <point> <km>")
+    """
+    c = CFG["disagg"]["targets"]
+    d = pd.read_csv(run_dir(c["run"]) / "tables" / "hazard.csv")
+    d = d[(d.gmm == c["gmm"]) & (d.model == "all")][["site", "imt", "poe", "mean"]].rename(columns={"mean": "iml"})
+    d["source"] = "run"
+    miss = d.iml.isna()
+    if miss.any():
+        g = pd.read_csv(run_dir(c["grid"]) / "tables" / f"grid_{c['gmm']}.csv")
+        st = sites(list(d.site.unique())).set_index("name")
+        for i in d.index[miss]:
+            x, y = st.loc[d.site[i], ["lon", "lat"]]
+            q = g[g.imt == d.imt[i]]
+            km = np.hypot((q.lon - x) * 111.2 * np.cos(np.radians(y)), (q.lat - y) * 111.2)
+            j = km.idxmin()
+            d.loc[i, "iml"] = q.loc[j, f"mean_{RP[d.poe[i]]}"]
+            d.loc[i, "source"] = f"grid {q.name[j]} {km[j]:.1f} km"
+    return d.reset_index(drop=True)
+
+
+def disagg_specs():
+    """Disaggregation jobs (config disagg steps): per step, site and family part of the trees, one job holding the
+    step's IMTs at one return period, each at its total ground motion (targets); then the tornado rows (config disagg
+    rows, row_step) at their own totals (runs/hazard/<run>/row_targets.csv, written by disagg.row_targets): per row
+    and site the families the row changes and the other families' trees. A model alone is a set of its own (alone_<row
+    id>), added to the sets of config/model.yaml here."""
+    if not CFG.get("disagg") or CFG["disagg"].get("run", CFG["run"]) != CFG["run"]:
+        return {}
+    c, out = CFG["disagg"], {}
+    t = targets().set_index(["site", "imt", "poe"]).iml
+    allst = list(sites().name)
+    pick = {"key": c["key"], "other": [x for x in allst if x not in c["key"]], "all": allst}
+    for s in c["steps"]:
+        for n in pick[s["sites"]]:
+            for f in FAM:
+                for k, (ps, w) in parts(paths(f)).items():
+                    slug = n.lower().replace(" ", "_")
+                    im = "pga" if s["imts"] == ["PGA"] else "sa"
+                    nm = "_".join(x for x in (f"dis{s['step']}", FAM[f]["short"], k, slug, im, str(RP[s["poe"]])) if x)
+                    out[nm] = dict(fam=f, kind="disagg", row=None, paths=ps, gmm=None, against=None, part=w,
+                                   mmin=None, site=n, step=s["step"], poe=s["poe"],
+                                   iml={m: float(t[n, m, s["poe"]]) for m in s["imts"]})
+    f = run_dir() / "row_targets.csv"
+    if not c.get("rows") or not f.exists():
+        return out
+    rt = pd.read_csv(f).set_index(["row", "site", "imt"]).iml
+    s = c["row_step"]
+    for r in c["rows"]:
+        for fam, m in (r.get("alone") or {}).items():
+            G.CFG["sets"][f"alone_{r['id']}"] = {fam: [m]}
+        for n in pick[s["sites"]]:
+            slug = n.lower().replace(" ", "_")
+            for fam in FAM:
+                if fam in (r.get("rows") or {}):
+                    j = rows(fam, [r["rows"][fam]])[f"row_{FAM[fam]['short']}_{r['rows'][fam]}"]
+                    ps = {"": (j["paths"], 1.0)}
+                else:
+                    ps = parts(paths(fam))
+                gs = r.get("gmm") or (f"alone_{r['id']}" if fam in (r.get("alone") or {}) else None)
+                for k, (p, w) in ps.items():
+                    nm = "_".join(x for x in (f"dis{s['step']}", r["id"], FAM[fam]["short"], k, slug, "pga",
+                                              str(RP[s["poe"]])) if x)
+                    out[nm] = dict(fam=fam, kind="disagg", row=r["id"], paths=p, gmm=gs, against=None, part=w,
+                                   mmin=None, site=n, step=s["step"], poe=s["poe"],
+                                   iml={m: float(rt[r["id"], n, m]) for m in s["imts"]})
     return out
 
 
@@ -256,11 +335,19 @@ def gmm_tree(path, gmm, ids):
     path.write_text(HEAD + '<logicTree logicTreeID="lt_gmm">\n' + "".join(lv) + "</logicTree>\n</nrml>\n")
 
 
-def ini(desc, fam, mmin, model=False):
+def ini(desc, fam, mmin, model=False, iml=None):
     """job.ini text; model: the sites and their parameters from site_model.csv (a GMM needs a parameter that has no
-    reference value in OpenQuake, as Idini et al. 2017 the soil type)."""
+    reference value in OpenQuake, as Idini et al. 2017 the soil type); iml: {imt: level}, a disaggregation at these
+    levels (config disagg bins; every realization and their weighted mean)."""
     lv = CFG["levels"]
     imtl = ", ".join(f'"{m}": logscale({lv["min"]}, {lv["max"]}, {lv["n"]})' for m in CFG["imts"])
+    im, dis = f"intensity_measure_types_and_levels = {{{imtl}}}\n", ""
+    if iml:
+        b = CFG["disagg"]["bins"]
+        im = ""
+        dis = ("iml_disagg = {" + ", ".join(f'"{m}": {v:.6g}' for m, v in iml.items()) + "}\n\n[disaggregation]\n"
+               f"mag_bin_width = {b['mag']}\ndistance_bin_width = {b['dist']}\ncoordinate_bin_width = {b['coord']}\n"
+               f"num_epsilon_bins = {b['eps']}\nnum_rlzs_disagg = 0\ndisagg_outputs = Mag_Dist_Eps\n")
     s = CFG["site"]
     trt = FAM[fam]["trt"]
     mm = f'minimum_magnitude = {{"{trt}": {mmin}}}\n' if mmin else ""
@@ -274,7 +361,7 @@ reference_depth_to_2pt5km_per_sec = {s["z2pt5"]}
 """
     return f"""[general]
 description = {desc}
-calculation_mode = classical
+calculation_mode = {"disaggregation" if iml else "classical"}
 random_seed = 23
 strict = {str(CFG["strict"]).lower()}
 
@@ -293,15 +380,13 @@ pointsource_distance = {CFG["pointsource_distance"]}
 source_model_logic_tree_file = source_lt.xml
 gsim_logic_tree_file = gmm_lt.xml
 investigation_time = {CFG["investigation_time"]}
-intensity_measure_types_and_levels = {{{imtl}}}
-truncation_level = {G.CFG["truncation"]}
+{im}truncation_level = {G.CFG["truncation"]}
 maximum_distance = {{"{trt}": {FAM[fam]["distance"]}}}
-{mm}
+{mm}{dis}
 [output]
 individual_rlzs = true
 mean = true
-poes = {" ".join(str(p) for p in CFG["poes"])}
-"""
+""" + ("" if iml else f"poes = {' '.join(str(p) for p in CFG['poes'])}\n")
 
 
 def build(name, job, hd=None):
@@ -310,7 +395,7 @@ def build(name, job, hd=None):
     hd = hd or run_dir() / "jobs" / name
     hd.mkdir(parents=True, exist_ok=True)
     fam, trt = job["fam"], FAM[job["fam"]]["trt"]
-    st = sites(chunk=job.get("chunk"))
+    st = sites([job["site"]]) if job.get("site") else sites(chunk=job.get("chunk"))
     (hd / "sites.csv").write_text("lon,lat\n" + "".join(f"{x},{y}\n" for x, y in zip(st.lon, st.lat)))
     if job["kind"].startswith("light"):
         lc, sd = CFG["light"], run_dir() / "sources" / fam
@@ -331,12 +416,12 @@ def build(name, job, hd=None):
         cols = ["vs30", "vs30measured"] + sorted(req - {"vs30", "vs30measured"})
         (hd / "site_model.csv").write_text("lon,lat," + ",".join(cols) + "\n" + "".join(
             f"{x},{y}," + ",".join(str(val[c]) for c in cols) + "\n" for x, y in zip(st.lon, st.lat)))
-    txt = ini("", fam, job["mmin"], model)
+    txt = ini("", fam, job["mmin"], model, job.get("iml"))
     h = hashlib.sha1(txt.encode() + (json.dumps(CFG["light"]).encode() if job["kind"].startswith("light") else b""))
     for f in ("source_lt.xml", "gmm_lt.xml", "site_model.csv" if model else "sites.csv"):
         h.update((hd / f).read_bytes())
     desc = f"psha9 {CFG['run']} {name} {h.hexdigest()[:8]}"
-    (hd / "job.ini").write_text(ini(desc, fam, job["mmin"], model))
+    (hd / "job.ini").write_text(ini(desc, fam, job["mmin"], model, job.get("iml")))
     old = json.loads((hd / "build.json").read_text()) if (hd / "build.json").exists() else {}
     keep = {k: old[k] for k in ("calc_id", "host", "datastore", "run_time_s", "no_sources", "imtls") if k in old} \
         if old.get("description") == desc else {}
@@ -346,7 +431,8 @@ def build(name, job, hd=None):
                 gmm_weights={trt: [w for _, w in gmm[trt]]}, truncation=G.CFG["truncation"], mmin=job["mmin"],
                 part=job["part"], site_names=list(st.name), lonlat=st[["lon", "lat"]].to_numpy().tolist(),
                 paths=[(k, w) for k, _, w in ps], files=files, n_source_paths=len(ps),
-                n_realizations=len(ps) * len(gmm[trt]), **keep)
+                n_realizations=len(ps) * len(gmm[trt]),
+                **{k: job[k] for k in ("step", "poe", "iml") if k in job}, **keep)
     (hd / "build.json").write_text(json.dumps(info, indent=1, ensure_ascii=False))
     print(f"{name}: {len(ps)} source paths, {info['n_realizations']} realizations, {len(files)} files"
           + (f", unchanged (calc {keep['calc_id']} on {keep['host']})" if keep else ""))

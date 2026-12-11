@@ -3,6 +3,11 @@ names only): the reduced tornado per site (tornado_prelim.py: vertical bars, the
 total PGA 475 yr from the left), the full tornado per site (tornado_full.py: every level, grouped by tectonic
 setting) and the matrix of sites by levels (tornado_matrix.py). Thick bar: all tectonic settings; pale bar: within
 tectonic setting; dots: branches, the base at 0; hollow diamond: the average of the level (a GMM level: the set).
+In bold, the model: the names of the levels of the logic tree now (the families' tree.json, and the model's GMM set);
+on those levels the options that are branches (a row whose source files are those of tree paths, every model of the GMM
+set, the base at 0); on the other source levels the option the model fixes (the base at 0, when the level is measured
+against the reference or a branch of the tree; not the single-fault rows, measured against the single-fault system).
+Bold is drawn with a stroke in the text colour, since matplotlib finds no bold weight of the Ubuntu font here.
 Also the figures of the verdict questions: the interface (a, b) percentiles of the three uncertainty methods
 (figs/ab_uncertainty.png) and the rows of single levels per site (figs/<LEVELS key>.png). Reads tables/tornado.csv;
 writes figs/tornado/, figs/tornado_full/, figs/tornado_matrix.png and those.
@@ -14,11 +19,14 @@ import pandas as pd
 import matplotlib
 
 matplotlib.use("Agg")
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 
 from ..common.plots import CLASS_COLOR, apply, darkgrid
+from ..gmm import sets as G
 from . import jobs as J
+from . import verdicts as V
 
 IMT = "PGA"
 MIN, LIM, TOP, NCOL, KEEP = 5.0, 100.0, 18, 18, 1.0
@@ -35,6 +43,7 @@ REF = {("interface", "geometry"): "full margin", ("interface", "rate model"): "s
        ("interface", "b per segment"): "own b", ("interface", "(a, b) uncertainty"): "whole sequences",
        ("interface", "MFD shape"): "tapered", ("interface", "Mmax pad"): "+0.2", ("interface", "source bottom"): "50 km",
        ("interface", "aspect ratio"): "1", ("interface", "catalogue"): "reference",
+       ("interface", "completeness"): "reference",
        ("interface", "rule H upper end"): "cap + 0.5 σ", ("interface", "budget area"): "whole surface",
        ("inslab", "(a, b) percentile"): "ML", ("inslab", "rate convention"): "full",
        ("inslab", "uncertainty of the fits"): "whole sequences", ("inslab", "spatial pattern"): "NN",
@@ -66,7 +75,7 @@ SHORT = {"seg": "seven segments", "geo08": "moment-constrained", "ab_p05": "5th"
          "LOFS_z15_psi0.8_Le2010_j20c_x22": "20 km", "LOFS_z15_psi0.8_Le2010_j15n_x22": "off",
          "fault_pad02": "+0.2", "fault_pad04": "+0.4", "db_B": "CSN", "db_Bmm": "CSN-Ṁ₀", "no_faults": "no",
          "master_own": "six master units", "band20": "± 20 km band", "cat_band20": "± 20 km band",
-         "mags": "Mw before D-CAT-26", "crop_from50": "from 50 km"}
+         "mags": "Mw before D-CAT-26", "crop_from50": "from 50 km", "hg": "Hakimhashemi–Grünthal"}
 GSIM = {"AbrahamsonGulerce2020": "AG20", "ParkerEtAl2020": "Parker", "KuehnEtAl2020": "Kuehn",
         "MontalvaEtAl2017": "Montalva17", "MontalvaEtAl2016": "Montalva16", "ZhaoEtAl2016": "Zhao16",
         "ZhaoEtAl2006": "Zhao06", "YoungsEtAl1997": "Youngs97", "IdiniEtAl2017": "Idini17",
@@ -89,6 +98,46 @@ def table():
     return d.rename(columns={"level": "axis", "total_pct": "combined_pct"})
 
 
+def tree():
+    """(family, level) of every branch set of the tree now, with more than one option, and the model's GMM set."""
+    m = f"GMM-{G.CFG['model'].upper()}"
+    return {(f, a) for f in COL for a in [*V.tree(f), m]}
+
+
+def fixed(d, br):
+    """(family, level) outside the tree whose base at 0 is on the model: measured against the reference or a branch of
+    a tree level."""
+    on = {(f, r) for f, a, r in zip(d.family, d.axis, d.row) if (f, a) in br}
+    q = d[(d.kind == "row") & ~pd.Series(list(zip(d.family, d.axis)), index=d.index).isin(br)]
+    return {k for k, x in q.groupby(["family", "axis"]).against
+            if all(a.endswith(("_ref", "_reference")) or (k[0], a.split("_", 2)[2]) in on for a in x.unique())}
+
+
+def picked(d, br):
+    """Per tornado line, whether it is an option of the model: in a tree level, a row whose every source path has the
+    files of a path of the tree; in the model's GMM level, every model."""
+    m, ok = f"GMM-{G.CFG['model'].upper()}", {}
+    fs = lambda ps: [frozenset(x.name for x in f) for _, f, _ in ps]
+    for f in COL:
+        t = set(fs(J.paths(f)))
+        for r in d[(d.family == f) & (d.kind == "row") & d.axis.map(lambda a: (f, a) in br)].row.unique():
+            try:
+                ok[(f, r)] = all(x in t for x in fs(J.paths(f, r)))
+            except KeyError:
+                ok[(f, r)] = False
+    return [(k == "model" and a == m) or ok.get((f, r), False) for f, a, k, r in zip(d.family, d.axis, d.kind, d.row)]
+
+
+def bold(t, w=0.9):
+    t.set_path_effects([pe.withStroke(linewidth=w, foreground=t.get_color())])
+
+
+def mark(fig, hnd, fs):
+    hnd = hnd + [Line2D([], [], ls="", label="bold: tree level or model option")]
+    lg = fig.legend(handles=hnd, loc="outside lower center", ncol=len(hnd), frameon=False, fontsize=fs)
+    bold(lg.get_texts()[-1])
+
+
 def bars(g):
     out = []
     for (f, a), q in g.groupby(["family", "axis"], sort=False):
@@ -99,7 +148,7 @@ def bars(g):
     return pd.DataFrame(out)
 
 
-def reduced(g, city, out):
+def reduced(g, city, out, br=(), fx=()):
     b = bars(g)
     b = b[b.amax >= KEEP].sort_values("amax")
     lim = min(LIM, np.nanmax(np.abs(b[["lo", "hi", "flo", "fhi"]].to_numpy())) * 1.1 + 3)
@@ -125,15 +174,18 @@ def reduced(g, city, out):
         if ref:
             ax.plot(i, 0, "o", ms=5, color="k", zorder=5)
         if len(m) and i < TOP:
-            pts = [(clip(v), l) for v, l in zip(m.combined_pct, m.label)] + ([(0.0, ref)] if ref else [])
+            sel = (r.family, r.axis) in fx or (r.family, r.axis) in br
+            pts = [(clip(v), l, k) for v, l, k in zip(m.combined_pct, m.label, m.pick)] + ([(0.0, ref, sel)] if ref else [])
             pts.sort(key=lambda x: x[0])
             gap, p = 2 * lim / 36, []
-            for y, _ in pts:
+            for y, *_ in pts:
                 p.append(y if not p else max(y, p[-1] + gap))
-            for (y, l), py in zip(pts, p):
-                ax.annotate(l, (i, y), xytext=(i + 0.22, py), textcoords="data", ha="left", va="center",
-                            fontsize=11, color="0.15",
-                            arrowprops=dict(arrowstyle="-", color="0.45", lw=0.6, shrinkA=0, shrinkB=2))
+            for (y, l, k), py in zip(pts, p):
+                t = ax.annotate(l, (i, y), xytext=(i + 0.22, py), textcoords="data", ha="left", va="center",
+                                fontsize=11, color="0.15",
+                                arrowprops=dict(arrowstyle="-", color="0.45", lw=0.6, shrinkA=0, shrinkB=2))
+                if k:
+                    bold(t, 0.7)
     ax.axhline(0, color="k", lw=0.8)
     ax.axhspan(-MIN, MIN, color="0.5", alpha=0.15, lw=0)
     ax.set_ylim(-lim, lim)
@@ -141,31 +193,35 @@ def reduced(g, city, out):
     ax.set_xticks(range(m2))
     ax.set_xticklabels([f"{PRE[f]} · {a}" for f, a in zip(b2.family, b2.axis)], rotation=50, ha="right",
                        fontsize=16)
+    [bold(t) for t, k in zip(ax.get_xticklabels(), zip(b2.family, b2.axis)) if k in br]
     ax.set_ylabel("change of PGA 475 yr (%)", fontsize=18)
     darkgrid(ax)
     ax.text(0.005, 0.99, city, transform=ax.transAxes, ha="left", va="top", fontsize=22)
-    fig.legend(handles=hnd, loc="outside lower center", ncol=len(hnd), frameon=False, fontsize=14)
+    mark(fig, hnd, 14)
     fig.savefig(out / f"{city.replace(' ', '_')}.png", dpi=170, facecolor="white")
     plt.close(fig)
 
 
-def spread(ax, xs, labs, y, lo, hi):
-    """Branch labels above the bar at y, spread along x so they do not overlap, with leader lines."""
+def spread(ax, xs, labs, y, lo, hi, bb=None):
+    """Branch labels above the bar at y, spread along x so they do not overlap, with leader lines; bb: labels in bold."""
     o = np.argsort(xs)
-    xs, labs = np.asarray(xs)[o], [labs[i] for i in o]
+    bb = bb or [False] * len(labs)
+    xs, labs, bb = np.asarray(xs)[o], [labs[i] for i in o], [bb[i] for i in o]
     ch, p = (hi - lo) / 175, []
     for i, l in enumerate(labs):
         p.append(xs[i] if not p else max(xs[i], p[-1] + ch * (len(labs[i - 1]) + len(l)) / 2 + ch * 2))
     over = p[-1] + ch * len(labs[-1]) / 2 - hi
     if over > 0:
         p = [v - over for v in p]
-    for x, px, l in zip(xs, p, labs):
-        ax.annotate(l, (x, y), xytext=(px, y - 0.36), textcoords="data", ha="center", va="bottom",
-                    fontsize=FS["label"], color="0.15",
-                    arrowprops=dict(arrowstyle="-", color="0.5", lw=0.6, shrinkA=0, shrinkB=2))
+    for x, px, l, k in zip(xs, p, labs, bb):
+        t = ax.annotate(l, (x, y), xytext=(px, y - 0.36), textcoords="data", ha="center", va="bottom",
+                        fontsize=FS["label"], color="0.15",
+                        arrowprops=dict(arrowstyle="-", color="0.5", lw=0.6, shrinkA=0, shrinkB=2))
+        if k:
+            bold(t, 0.6)
 
 
-def full(g, city, out):
+def full(g, city, out, br=(), fx=()):
     b = bars(g).assign(amax=lambda x: x.rmax)
     b["o"] = b.family.map({f: i for i, f in enumerate(COL)})
     b = b.sort_values(["o", "amax"], ascending=[True, False]).reset_index(drop=True)
@@ -203,7 +259,8 @@ def full(g, city, out):
             ax.plot(0, yy, "o", ms=5, color="k", zorder=5)
             pts.append((0.0, ref))
         if pts:
-            spread(ax, [p[0] for p in pts], [p[1] for p in pts], yy, lo, hi)
+            sel = (r.family, r.axis) in fx or (r.family, r.axis) in br
+            spread(ax, [p[0] for p in pts], [p[1] for p in pts], yy, lo, hi, list(m.pick) + [sel] * bool(ref))
     for f, yy in heads:
         ax.text(lo + 0.008 * (hi - lo), yy + 0.1, "■", ha="left", va="center", fontsize=FS["group"] + 4,
                 color=COL[f])
@@ -215,6 +272,7 @@ def full(g, city, out):
     ax.set_ylim(y - 0.2, -1.4)
     ax.set_yticks(ys)
     ax.set_yticklabels(b.axis, fontsize=FS["axis"])
+    [bold(t) for t, k in zip(ax.get_yticklabels(), zip(b.family, b.axis)) if k in br]
     ax.tick_params(axis="x", labelsize=FS["tick"])
     ax.set_xlabel("change of PGA 475 yr (%)", fontsize=FS["axis"] + 2)
     darkgrid(ax)
@@ -224,13 +282,13 @@ def full(g, city, out):
            Line2D([], [], color="0.4", lw=3, alpha=0.35, label="within tectonic setting"),
            Line2D([], [], marker="o", color="k", ls="", ms=5, label="branches"),
            Line2D([], [], marker="D", mfc="none", mec="0.1", mew=1.0, ls="", ms=7, label="average")]
-    fig.legend(handles=hnd, loc="outside lower center", ncol=len(hnd), frameon=False, fontsize=FS["legend"])
+    mark(fig, hnd, FS["legend"])
     for ext in ("png", "pdf"):
         fig.savefig(out / f"{city.replace(' ', '_')}.{ext}", dpi=150, facecolor="white")
     plt.close(fig)
 
 
-def matrix(d, sites, out):
+def matrix(d, sites, out, br=()):
     g = d[d.kind != "set"]
     t = g.groupby(["site", "family", "axis"], sort=False).combined_pct.apply(lambda x: np.nanmax(np.abs(x)))
     t = t.reset_index()
@@ -261,6 +319,7 @@ def matrix(d, sites, out):
         b += n
     ax.set_xticks(range(nc))
     ax.set_xticklabels([a for _, a in cols], rotation=60, ha="right", fontsize=11)
+    [bold(t, 0.7) for t, k in zip(ax.get_xticklabels(), cols) if k in br]
     ax.set_yticks(range(nr))
     ax.set_yticklabels(sites, fontsize=12)
     ax.set_ylim(nr - 0.5, -1.3)
@@ -359,13 +418,16 @@ def main():
     fd = J.run_dir() / "figs"
     for k in ("tornado", "tornado_full"):
         (fd / k).mkdir(parents=True, exist_ok=True)
+    br = tree()
+    fx = fixed(d, br)
+    d["pick"] = picked(d, br)
     apply(size=16)
     for c in sites:
-        reduced(d[d.site == c], c, fd / "tornado")
+        reduced(d[d.site == c], c, fd / "tornado", br, fx)
     apply(size=13)
     for c in sites:
-        full(d[d.site == c], c, fd / "tornado_full")
-    matrix(d, sites, fd)
+        full(d[d.site == c], c, fd / "tornado_full", br, fx)
+    matrix(d, sites, fd, br)
     apply(size=9)
     ab(d, sites, fd)
     for k in LEVELS:

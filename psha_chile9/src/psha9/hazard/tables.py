@@ -158,7 +158,8 @@ def tornado():
             o = pd.read_csv(J.run_dir(ru) / "tables" / "tornado.csv")
             o = o[(o.family == f) & ~o.level.isin(set(d.level[d.family == f]))]
             o = o[~o.level.str.startswith("GMM-") | o.level.str[4:].isin(sets)]
-            d = pd.concat([d, o.assign(run=ru)], ignore_index=True)
+            d = pd.concat([d, o.assign(run=o.run.fillna(ru) if "run" in o else ru)], ignore_index=True)
+    (J.run_dir() / "tables").mkdir(exist_ok=True)
     d.to_csv(J.run_dir() / "tables" / "tornado.csv", index=False, float_format="%.6g")
     return d
 

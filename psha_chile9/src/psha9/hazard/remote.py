@@ -25,13 +25,17 @@ QUEUE = """#!/usr/bin/env bash
 # HAZ queue: the jobs one after another, each once no other OpenQuake job is executing; stops at a failed job; a job
 # whose sites are beyond the integration distance of every source is zero hazard ("none" in calc.txt), not a failure;
 # a job with Contreras & Boroschek (2015) runs through psha9.gmm.oqrun from the repo's src (D-GMM-03); before each
-# job it waits while other users load the machine with more than 8 cores (D-HAZ-08)
+# job it waits while other users load the machine with more than 8 cores (D-HAZ-08); no job starts after the time
+# in the file stop_at (seconds since 1970), if there is one
 cd "$(dirname "$0")"
 R=$PWD; while [ ! -f "$R/config/openquake_remote.cfg" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 busy() { ps -eo user:32,pcpu --no-headers | awk -v me="$USER" '$1!=me && $1!="root" {c+=$2} END {print int(c)}'; }
 for j in "$@"; do
     while oq engine --lhc 2>/dev/null | grep -q executing; do sleep 60; done
     while [ "$(busy)" -gt 800 ]; do echo "   other users at $(busy) % cpu, waiting $(date '+%T')"; sleep 300; done
+    if [ -f stop_at ] && [ "$(date +%s)" -ge "$(cat stop_at)" ]; then
+        echo "deadline $(date '+%F %T'): $j and the rest not started"; exit 0
+    fi
     echo "== $j $(date '+%F %T')"; t0=$(date +%s)
     if grep -q ContrerasBoroschek jobs/$j/gmm_lt.xml; then
         (cd jobs/$j && PYTHONPATH="$R/src" python -m psha9.gmm.oqrun job.ini > oq.log 2>&1)

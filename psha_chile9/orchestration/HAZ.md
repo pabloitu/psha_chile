@@ -1298,6 +1298,585 @@ Machines, 5 Dec 23:20 (`python -m psha9.hazard.remote check --host <h>`), ready 
 
 ### Left to do (morning)
 - On rs80 already (6 Dec, 21:20; Pablo works from rs80 on 7 Dec): `src/`, `config/` (run haz-09), `tests/`, `pyproject.toml`, the grid file, `runs/data/data-09`, `runs/hazard/haz-08` (tables and datastores; loads with `PYTHONPATH=src` in `psha9_lock`) and the source manifests of if-07, is-06, cr-22. Not there: `orchestration/`, `docs/`.
-- Pull the haz-09 datastores from rs28 straight to rs80 (inside GFZ, no VPN), then grid.py there.
+- haz-09 finished on rs28, 7 Dec 02:41 (8.5 h; interface 4.3 h, in-slab 2.9 h, crustal 1.0 h): 48 jobs, calcs 114–161, none failed; `tree_is_c12` zero hazard (no in-slab source within 500 km of the southern chunk); datastores about 7.8 GB in `~/oqdata/psha9` on rs28.
+- 7 Dec 13:43–14:40: pulled from rs28 straight to rs80 (`remote pull --host rs28` run on rs80; log `runs/hazard/haz-09/pull_rs80.log` there): 48 build.json with their datastore, 47 datastores (7.3 GB) in `~/psha_chile9/runs/hazard/haz-09/calcs/rs28/`; not on this laptop.
+- `grid.py` extended to the three IMTs (one row per site and IMT, column `imt`; Monte Carlo per IMT, memory per block as before; noise and check per IMT; check against haz-08 on the sets both runs hold; maps per set and IMT, colours on the 1-2-5 values around the lowest and highest mean of the IMT over the sets; `lin` on the model's PGA). Pushed to rs80.
+- 7 Dec 14:41: `python -m psha9.hazard.grid table noise check maps` started on rs80 under nohup (6 workers, `PYTHONPATH=src`, env `psha9_lock`); log `~/psha_chile9/runs/hazard/haz-09/grid.log` on rs80. Outputs there: `tables/grid_<set>.csv`, `grid_noise.csv`, `grid_check.csv`, `figs/grid/<set>_<imt>_475.png/.pdf`. Ends with "wrote …/figs/grid".
+- 15:27: table, noise and check done; the maps stopped on the missing basemap rasters on rs80 (`data/raw/basemaps/basemap_chile_2026-11-21/basemap_color*.tif`, `data/raw/outlines/` pushed, copies of the raw files, not edited); maps rerun alone (`grid_maps.log`), 9 maps written. Tables, figures and logs copied back to `runs/hazard/haz-09/` here (tables 62 MB, figs 86 MB); datastores stay on rs80.
+
+### Result haz-09
+- Monte Carlo noise (two seeds, 500 sites of chunk 5, 10 000 draws): at most 3.7 % (csn_exact SA(1.0) 475 yr q16), 95th percentile over the sites at most 3.1 %; most below 2 % (`tables/grid_noise.csv`).
+- Check against haz-08 at the grid point nearest each of the 25 sites (0.4–3.0 km away): the mean within −6.1 to +6.3 % over the three sets, IMTs and both return periods, median −0.4 to +0.1 %; the quantiles within −11.1 to +9.4 % (Monte Carlo noise on top). The largest at Puerto Montt (1.5 km) and Pucón (2.1 km), beside crustal faults where the hazard changes over a few km. 84 check rows without a value: haz-08's SA(0.2) at 2475 yr above its 6 g top; the grid holds them (up to 9.9 g) (`tables/grid_check.csv`).
+- Maxima of the model (set proposed), mean, Huasco coast (71.54° W, 28.93° S): PGA 1.55 / 2.95 g, SA(0.2) 3.83 / 7.72 g, SA(1.0) 0.63 / 1.30 g at 475 / 2475 yr. q95 at 2475 yr: PGA 3.52 g, SA(0.2) 9.89 g.
+- csn_exact: its SA(0.2) maximum at 2475 yr is 7.6 g at 73.94° W, 38.33° S (Arauco), where Arteta 2023 gives crustal 5.5 g against 1.05 g with NGA-West2 (the D-GMM-03 flag); there 11 grid points have q95 at 2475 yr above 10 g (empty).
+- Empty family columns in the tables: a family below 0.001 g at the return period (interface at the far south-east, in-slab south of about 49° S); the totals there are filled.
+
+### Figures to look at
+- `runs/hazard/haz-09/figs/grid/<set>_<PGA|SA02|SA10>_475.png` (proposed, csn_exact, csn_nga): against haz-05's `fit_475.png`; csn_exact against csn_nga for the Arteta flag in the south.
+
+### Defaults taken (addendum)
+- grid.py tables in long form (column `imt`); haz-05's tables keep their PGA-only form, and `compare/csn.py` still reads haz-05.
+- Map colours on the 1-2-5 values around the lowest and highest mean per IMT over the sets (PGA 0.01–2 g, SA(0.2) 0.02–5 g, SA(1.0) 0.01–1 g), one rule in place of the fixed 0.02–2 g.
 - `grid.py` reads PGA only and checks against the cities of haz-03: extend it to the three IMTs and point the check at haz-08, then the quantile tables, the checks against the 25 sites, and the maps per set.
 - Nothing committed (Pablo commits).
+
+### 7 Dec: classed maps and the Nov 2025 model (trial, not used)
+- `grid.py classes`: the haz-09 maps in 12 colour classes of about equal grid area (turbo), `figs/grid/*_475_classes.png`; the top PGA class lumps 0.87–1.6 g along the northern coast. Changed here only, not on rs80.
+- Pablo: "I need to have a gridded data of this model" (the Nov 2025 maps `results/figures/fig3_results/hazardmap_faults`, `_nofaults`, `_absdiff`). Source: psha_chile2 `model_faults` = `~/oqdata/old_runs/calc_64.hdf5`, `model_nofaults` = `calc_1633.hdf5` (PGA only, Vs30 380, 24 realizations); each reproduces its map GeoJSON within 4e-7.
+- `trials/nov2025_model/`: `export.py` writes `grid_with_faults.csv`, `grid_without_faults.csv` (`grid_center_lon, grid_center_lat, pga_10%-50yr, pga_2%-50yr`, 34 841 points) and `curve_<town>.csv` (`PGA, poe_with, poe_without`, mean annual PoE) at Pucón, Hornopirén, Puerto Aysén (nearest grid point, 2.0–2.7 km); `figs.py` draws the maps (as the haz-09 maps, on `basemap_color_trench.tif`) and the curves in `figs/`.
+- Defaults taken: exact 10 % and 2 % in 50 yr (annual 0.002105, 0.000404); the Nov 2025 maps used 0.002103 and 0.0004, so the grid sits 0.04 % (median) / ≤ 1 % and 0.3 % / ≤ 2.4 % below them. Colours linear 0–1.1 g (10 %), 0–2 g (2 %), difference 0–0.5 g (turbo), as the Nov 2025 maps. The export was first written in psha_chile2 and moved here (older folders stay unchanged).
+- Pablo: "now do the same, but with the latest model. Wanna compare". `trials/nov2025_model/latest.py`: `latest_grid_with_faults.csv` (haz-09, GMM set of the model, PGA of the mean curve; the same 34 841 points) and `latest_curve_<town>.csv` (town centres, Vs30 800): with faults the three haz-08 trees; without faults the crustal tree times the rate ratio of the cr-22 tornado row `no_faults` to its reference, both run here at the three towns with haz-08's settings (local calcs 771, 772; the reference matches haz-08's within 0.1 %). `figs.py compare`: `figs/latest_pga_10pc50`, `latest_pga_2pc50` (Nov 2025 colours), `figs/compare_curves`.
+- Result, PGA 10 % in 50 yr with / without faults: Pucón Nov 2025 0.74 / 0.51 g, latest 0.37 / 0.30 g; Hornopirén 0.86 / 0.38, 0.47 / 0.31; Puerto Aysén 0.79 / 0.35, 0.37 / 0.31. Faults add +45 to +126 % in Nov 2025, +19 to +49 % in the latest model. Nov 2025 is at Vs30 380, the latest at 800, so the absolute levels do not compare directly.
+- Defaults taken: the Nov 2025 grid is the mean of the branch maps (as its map), the latest the PGA of the mean curve (as haz-09); on Nov 2025 the two readings differ by a median 0.0 % / 0.2 % (max 2.2 % / 3.8 %). No grid without faults for the latest model: it needs the two crustal rows on the grid and the haz-09 curves (on rs80).
+
+### 9 Dec: haz-10, the crustal background without faults on the grid
+- Pablo: "the no_faults would mean just run the crustal seismicity without faults and without the cap?", then "yes, 1 is what I meant. COuld you run it and put it next it to the existing files for future analysis?"
+- `config/hazard.yaml`: `run: haz-10`, `host: rs80`, no trees, no rows, `checks: {crustal: [no_faults]}`; levels, IMTs and grid as haz-09. One job, `check_cr_no_faults`: `cr_bg_full_nn_taper_nofaults.xml` (cr-22; the full regional fit, no faults, no cut at Mw 6; N(≥5) 7.11/yr), GMM set of the model (4 realizations), the whole grid (34 841 sites), PGA, SA(0.2), SA(1.0).
+- VPN: two `gfzvpn up` gave no login link ("SAML login was cancelled"); Pablo connected it himself.
+- 9 Dec 17:22: pushed and started on rs80 (`remote run --host rs80`); log `~/psha_chile9/runs/hazard/haz-10/queue_rs80.log` there, next to haz-09 (`runs/hazard/haz-09/calcs/rs28/`).
+- 9 Dec 18:43: done on rs80, calc 18, 4816 s; datastore (200 MB) copied beside haz-09 on rs80, `~/psha_chile9/runs/hazard/haz-10/calcs/rs80/calc_18.hdf5` (Pablo: "Yes, pull it"), build.json here and there; reads back with post.load (34 841 sites, 4 realizations, 3 IMTs; realization mean against OpenQuake's 1e-7). Not on this laptop.
+- Use: IF + IS + CR seismicity on the grid = haz-09's interface and in-slab trees plus this job, summed in rate space (`combine.rate`). Not done now (Pablo: "not now").
+- Defaults taken: the GMM set of the model only, not the three sets of haz-09 (the union would add Arteta 2023 for csn_exact); the whole grid in one job through `checks` (no chunks); the tornado reference row not run (haz-09's crustal tree is the with-faults counterpart).
+
+
+## Brief HAZ_04 (9 Dec, evening): disaggregation of the decided model, results by tomorrow morning
+
+**Why (Pablo, 9 Dec):** Huasco coast and Fray Jorge coast are too high to be believed as they stand (PGA 475 yr 1.54 and 1.46 g; the CSN 0.90 and 0.85). Before reproducing the CSN model factor by factor, we need the magnitude–distance–epsilon mix behind the values. "Let's disaggregate as much as we can, sites and tornado rows, considering that I want the results by tomorrow morning."
+
+**Run:** `haz-11`, on `if-07`, `is-06`, `cr-22`, set `proposed`, the 25 sites of `haz-08`. Machines rs1, rs28, rs80 (D-HAZ-08; check rs28 is free before each job). Nothing else changes.
+
+**Method.**
+- The three families add only if they are disaggregated at the same ground motion. Disaggregate each family's tree at the total model's mean ground motion of that site, IMT and return period, read from `runs/hazard/haz-08/tables/hazard.csv` (`iml_disagg`, one job per site if OpenQuake takes one level per job), so that the family contributions sum to the total exceedance rate. State how OpenQuake combines the realizations of a tree (mean over the realizations with their weights) and use that.
+- Bins: magnitude 0.25, distance 10 km (to 300 km), epsilon 0.5 (−3 to 3), and the tectonic region type. Outputs per site: magnitude–distance–epsilon, magnitude, distance, epsilon; the family shares at that ground motion; the modal and mean magnitude, distance and epsilon per family and in total; the share of the exceedance rate with epsilon above 1 and above 2.
+
+**Before starting:** `haz-10` (the no-faults crustal grid) was started on rs80 at 17:22 on 9 Dec; keep one job per machine (D-HAZ-08), so queue behind it there. Where the total ground motion of `haz-08` is not read (SA(0.2) at 2475 yr above 6 g at Mejillones, Huasco coast, Fray Jorge coast and Fray Jorge 24 km E), take it from the nearest grid point of `haz-09` (levels to 10 g) and say so.
+
+**Order of priority** (estimate the run time first, from the haz-08 job times; run in this order and stop what cannot finish by about 08:00; say what was left):
+1. PGA 475 yr, the reference trees, at Huasco coast, Fray Jorge coast, Fray Jorge 24 km E, Ovalle, La Serena, Mejillones, Antofagasta, Valparaíso, Calama, Santiago centro, Concepción.
+2. The same at the other sites of `haz-08`; PGA 2475 yr at all sites.
+3. SA(0.2) and SA(1.0), 475 and 2475 yr, at the sites of step 1.
+4. Tornado rows at the sites of step 1, PGA 475 yr, disaggregated the same way at each row's own total: `crop_from50`, the CSN subduction set with NGA-West2 crustal (`csn_nga`, through `psha9.gmm.oqrun`), `master_own`, `cat_band20`, Montalva 2017 in-slab alone, Parker 2020 and Zhao 2016 in-slab alone.
+
+**Report:** one table per step (site × family: share, modal and mean Mw, distance, epsilon, share above epsilon 1 and 2); figures `figs/disagg/<site>_<imt>_<rp>.png` (magnitude–distance bars coloured by epsilon, one panel per family and the total); three lines on what drives Huasco and Fray Jorge. No question for Pablo expected; anything left undone listed. Last chat line: "Report written to `orchestration/HAZ.md`."
+
+
+## Report HAZ_04 (9–10 Dec): `haz-11`, disaggregation
+
+### Done
+- All 585 jobs ran, nothing was cut by the 07:45 stop: rs80 done at 01:24, rs28 at 02:16, rs1 at 03:03 (10 Dec); no job failed. Eight in-slab jobs (Punta Arenas and Puerto Williams, 475 and 2475 yr, with their crustal parts) have no in-slab source within 500 km: zero hazard, no datastore; `collect` now counts such a family as zero instead of dropping the site (fixed 10 Dec, the tables rebuilt).
+- Method, as OpenQuake 3.26 does it (read in `calculators/disaggregation.py` and `hazardlib/calc/disagg.py`): with `num_rlzs_disagg = 0` every realization of a job is disaggregated, each bin's probability turned into a rate, and the tree's mean is the weighted sum of the realizations' rates per bin (`disagg_by_magi`: `mean += rates × weight`), stored as 1 − exp(−rate) (`disagg-stats`); read back as −ln(1 − p). A family is its tree job, the crustal tree its two parts (A_t15, A_t15_u3) with their shares (0.5, 0.5); the total is the sum of the three families at the same ground motion.
+- Checks (`tables/disagg.csv`): the bins add to the job's mean curve within 0.35 % for the totals and 1.4 % for every family above 1 % share (more only for crustal shares under 1 %, where both numbers are tiny); the model's totals reach the target rate (1/475, 1/2475 in one year) within 1.2 %; the rate beyond 300 km is at most 2 % (Punta Arenas).
+- `iml_disagg` takes one level per IMT for all sites of a job, so one job per site, return period and family part: steps 1–3 288 jobs, step 4 297 jobs.
+- Code: `jobs.py` `targets`, `disagg_specs` (steps and rows of config `disagg`), `ini(..., iml)` (calculation_mode disaggregation, `iml_disagg`, bins; the classical job.ini text unchanged, checked against haz-08's `tree_is` and `row_if_ref`); `disagg.py` `row_targets`, `load`, `collect`, `table`, `figs`, `gather`; `remote.py` queue: no job starts after the time in `stop_at`.
+- Run: test at Huasco coast on rs28 first (interface 278 s, in-slab 379 s, crustal 133 + 124 s; haz-08's job times are classical runs of 25 sites and do not carry over); rs1 about the same, rs80 about three times faster. Started 9 Dec 18:25; at 19:28 the queues were stopped after their running job and the 518 jobs left split again by the measured times, steps 1 to 4 in one queue per machine (`jobs_<host>.txt`, `new_<host>.txt`). A loop on rs80 gathered the finished jobs of the three machines every 20 min.
+- Copy to pansito: the tables and figures are here; the job folders and datastores (about 57 GB: `calcs/rs1`, `calcs/rs28` from the haz-11 folder on rs80, rs80's own 245 datastores from `~/oqdata/psha9` there into `calcs/rs80`) were copied over the VPN (about 5.5 MB/s, logs `pull_local.log`, `pull_rs80_own.log`; the VPN dropped once at 18:22 on 10 Dec and the copy resumed at 23:14), done 11 Dec 00:33. All 245 rs80 datastores match rs80's sizes; rs80's 245 jobs now name `../../calcs/rs80/calc_N.hdf5` in build.json (was `/home/pciturri/oqdata/psha9/…`), like the rs1 and rs28 jobs. The disaggregation table rebuilt here from the local copies (171 groups, 684 rows) is byte-identical to rs80's. Collecting on rs80 was not needed: pansito's /data has room; I checked the wrong disk on 9 Dec.
+
+### What drives Huasco coast and Fray Jorge coast (PGA 475 yr, 1.54 and 1.46 g)
+1. Both subduction families at short distance: interface 64 % and 62 % at a mean 26 km (the interface lies about 25 km below the coast), mean Mw 8.7, the largest magnitude–distance bin Mw 9.25–9.5 at 20–30 km (the full-margin ruptures); in-slab 36 % and 38 % at a mean 46–47 km, mean Mw 7.2; crustal 0.1 %.
+2. High epsilon: 81 % of the exceedance rate comes from ground motions more than 1 σ above the median and 26–27 % from more than 2 σ (mean ε 1.57); at Concepción, by comparison, 69 % and 20 %, at Valdivia 66 % and 20 %.
+3. The in-slab ground-motion model moves these sites most (step 4): Montalva 2017 alone 1.87 and 2.07 g (+21 %, +42 %; in-slab 58 % and 73 %, mean Mw 6.2–6.3 at 31–33 km, ε > 2 51–52 %), Parker 2020 alone 1.69 and 1.59 g, Zhao 2016 alone 1.38 and 1.30 g (about −11 % each); the in-slab cut at 50 km 1.42 and 1.33 g; the CSN set (`csn_nga`) 1.45 and 1.54 g, with the in-slab dominant (59 %, 70 %).
+
+### Step 1: PGA 475 yr, key sites (site × family)
+| Site | PGA [g] | Family | Share % | Mean Mw | Mean R km | Mean ε | Modal Mw | Modal R km | Modal ε | ε>1 % | ε>2 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Calama | 0.94 | Interface | 5 | 9.13 | 107 | 2.05 | 9.375 | 105 | 2.25 | 100 | 54 |
+|  |  | In-slab | 95 | 7.33 | 100 | 1.78 | 7.375 | 85 | 1.75 | 91 | 36 |
+|  |  | Crustal | 0 | 5.57 | 7 | 2.46 | 5.875 | 5 | 2.75 | 100 | 88 |
+|  |  | Total | 100 | 7.43 | 100 | 1.79 | 7.375 | 85 | 1.75 | 92 | 37 |
+| Mejillones | 1.21 | Interface | 72 | 8.64 | 27 | 1.45 | 9.375 | 25 | 1.25 | 74 | 20 |
+|  |  | In-slab | 26 | 7.11 | 53 | 1.65 | 7.375 | 35 | 1.75 | 82 | 33 |
+|  |  | Crustal | 2 | 6.42 | 6 | 2.27 | 6.375 | 5 | 2.25 | 100 | 75 |
+|  |  | Total | 100 | 8.20 | 34 | 1.52 | 9.375 | 25 | 1.25 | 77 | 24 |
+| Antofagasta | 1.08 | Interface | 77 | 8.65 | 36 | 1.43 | 9.375 | 35 | 1.25 | 72 | 19 |
+|  |  | In-slab | 22 | 7.18 | 65 | 1.64 | 6.875 | 45 | 1.75 | 81 | 33 |
+|  |  | Crustal | 1 | 6.31 | 8 | 2.20 | 5.875 | 5 | 2.75 | 99 | 68 |
+|  |  | Total | 100 | 8.31 | 43 | 1.48 | 9.375 | 35 | 1.25 | 74 | 23 |
+| Huasco coast | 1.54 | Interface | 64 | 8.66 | 26 | 1.50 | 9.375 | 25 | 1.25 | 79 | 21 |
+|  |  | In-slab | 36 | 7.18 | 46 | 1.68 | 7.375 | 35 | 1.75 | 84 | 34 |
+|  |  | Crustal | 0 | 6.74 | 8 | 2.26 | 6.875 | 5 | 2.25 | 100 | 72 |
+|  |  | Total | 100 | 8.13 | 33 | 1.57 | 9.375 | 25 | 1.25 | 81 | 26 |
+| La Serena | 1.27 | Interface | 37 | 8.87 | 37 | 1.65 | 9.375 | 35 | 1.25 | 91 | 25 |
+|  |  | In-slab | 63 | 7.09 | 56 | 1.64 | 6.875 | 55 | 1.75 | 81 | 32 |
+|  |  | Crustal | 0 | 6.35 | 11 | 2.30 | 6.875 | 15 | 2.75 | 100 | 76 |
+|  |  | Total | 100 | 7.74 | 49 | 1.64 | 9.375 | 35 | 1.75 | 85 | 30 |
+| Ovalle | 0.99 | Interface | 48 | 8.85 | 47 | 1.54 | 9.375 | 45 | 1.25 | 82 | 22 |
+|  |  | In-slab | 52 | 7.14 | 68 | 1.61 | 6.875 | 55 | 1.75 | 80 | 32 |
+|  |  | Crustal | 0 | 5.54 | 6 | 2.45 | 5.375 | 5 | 2.75 | 100 | 86 |
+|  |  | Total | 100 | 7.96 | 58 | 1.58 | 9.375 | 45 | 1.25 | 81 | 27 |
+| Fray Jorge coast | 1.46 | Interface | 62 | 8.68 | 26 | 1.50 | 9.375 | 25 | 1.25 | 79 | 21 |
+|  |  | In-slab | 38 | 7.16 | 47 | 1.70 | 7.375 | 35 | 1.75 | 84 | 35 |
+|  |  | Crustal | 0 | 6.58 | 11 | 2.35 | 6.875 | 15 | 2.75 | 100 | 80 |
+|  |  | Total | 100 | 8.10 | 34 | 1.57 | 9.375 | 25 | 1.25 | 81 | 27 |
+| Fray Jorge 24 km E | 1.24 | Interface | 54 | 8.77 | 36 | 1.53 | 9.375 | 35 | 1.25 | 81 | 22 |
+|  |  | In-slab | 46 | 7.15 | 56 | 1.63 | 6.875 | 45 | 1.75 | 81 | 32 |
+|  |  | Crustal | 0 | 5.64 | 7 | 2.58 | 5.875 | 5 | 2.75 | 100 | 99 |
+|  |  | Total | 100 | 8.02 | 45 | 1.58 | 9.375 | 35 | 1.25 | 81 | 27 |
+| Valparaíso | 1.16 | Interface | 63 | 8.72 | 36 | 1.48 | 9.375 | 35 | 1.25 | 77 | 21 |
+|  |  | In-slab | 34 | 7.17 | 57 | 1.66 | 6.875 | 45 | 1.75 | 82 | 34 |
+|  |  | Crustal | 3 | 6.50 | 5 | 1.97 | 6.625 | 5 | 1.75 | 100 | 45 |
+|  |  | Total | 100 | 8.12 | 42 | 1.56 | 9.375 | 35 | 1.25 | 79 | 26 |
+| Santiago centro | 0.67 | Interface | 33 | 8.97 | 78 | 1.57 | 9.375 | 75 | 1.25 | 84 | 23 |
+|  |  | In-slab | 66 | 7.13 | 94 | 1.60 | 6.875 | 75 | 1.75 | 80 | 30 |
+|  |  | Crustal | 1 | 5.84 | 12 | 2.29 | 5.375 | 15 | 2.25 | 100 | 76 |
+|  |  | Total | 100 | 7.73 | 88 | 1.59 | 9.375 | 75 | 1.25 | 81 | 28 |
+| Concepción | 0.92 | Interface | 90 | 8.58 | 37 | 1.37 | 9.375 | 35 | 1.25 | 68 | 18 |
+|  |  | In-slab | 9 | 7.10 | 60 | 1.62 | 6.875 | 45 | 1.75 | 79 | 33 |
+|  |  | Crustal | 1 | 6.14 | 14 | 2.15 | 5.875 | 5 | 2.75 | 95 | 67 |
+|  |  | Total | 100 | 8.43 | 39 | 1.40 | 9.375 | 35 | 1.25 | 69 | 20 |
+
+### Step 2: PGA 475 yr at the other sites, PGA 2475 yr at all sites (total; shares by family)
+| rp | site | Level [g] | Interface % | In-slab % | Crustal % | Mean Mw | Mean R km | Mean ε | Modal Mw, R km | ε>1 % | ε>2 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 475 yr | Arica | 0.69 | 35 | 64 | 1 | 7.82 | 95 | 1.65 | 9.375, 65 | 84 | 31 |
+| 475 yr | Iquique | 0.96 | 49 | 43 | 8 | 7.89 | 60 | 1.64 | 9.375, 45 | 83 | 30 |
+| 475 yr | Chañaral | 1.07 | 73 | 27 | 0 | 8.26 | 42 | 1.46 | 9.375, 35 | 74 | 22 |
+| 475 yr | Copiapó | 0.76 | 64 | 36 | 0 | 8.23 | 67 | 1.48 | 9.375, 55 | 75 | 23 |
+| 475 yr | Los Vilos | 1.20 | 52 | 48 | 0 | 7.97 | 46 | 1.57 | 9.375, 35 | 80 | 26 |
+| 475 yr | Santiago Peñalolén | 0.66 | 25 | 67 | 8 | 7.54 | 88 | 1.59 | 9.375, 85 | 81 | 28 |
+| 475 yr | Talca | 0.66 | 57 | 42 | 1 | 8.08 | 72 | 1.48 | 9.375, 55 | 74 | 23 |
+| 475 yr | Pucón | 0.37 | 36 | 20 | 45 | 7.36 | 71 | 1.44 | 6.375, 5 | 73 | 21 |
+| 475 yr | Valdivia | 0.64 | 91 | 8 | 1 | 8.42 | 51 | 1.36 | 8.875, 45 | 66 | 20 |
+| 475 yr | Puerto Montt | 0.45 | 82 | 15 | 3 | 8.24 | 72 | 1.34 | 8.375, 65 | 65 | 20 |
+| 475 yr | Hornopirén | 0.47 | 26 | 9 | 65 | 7.08 | 41 | 1.30 | 6.375, 5 | 63 | 17 |
+| 475 yr | Puerto Aysén | 0.37 | 6 | 1 | 94 | 6.22 | 19 | 1.36 | 6.875, 5 | 67 | 24 |
+| 475 yr | Punta Arenas | 0.05 | 3 | 0 | 97 | 6.33 | 76 | 1.27 | 7.625, 95 | 63 | 21 |
+| 475 yr | Puerto Williams | 0.10 | 0 | 0 | 100 | 6.80 | 49 | 1.31 | 6.875, 45 | 67 | 15 |
+| 2475 yr | Arica | 1.29 | 40 | 60 | 0 | 8.07 | 86 | 1.99 | 9.375, 65 | 96 | 51 |
+| 2475 yr | Iquique | 1.79 | 55 | 41 | 4 | 8.20 | 55 | 1.99 | 9.375, 45 | 97 | 50 |
+| 2475 yr | Calama | 1.67 | 4 | 96 | 0 | 7.56 | 95 | 2.15 | 7.375, 85 | 100 | 63 |
+| 2475 yr | Mejillones | 2.35 | 75 | 25 | 0 | 8.51 | 31 | 1.97 | 9.375, 25 | 98 | 46 |
+| 2475 yr | Antofagasta | 2.12 | 79 | 20 | 0 | 8.60 | 40 | 1.95 | 9.375, 35 | 98 | 44 |
+| 2475 yr | Chañaral | 2.14 | 73 | 27 | 0 | 8.50 | 40 | 1.94 | 9.375, 35 | 97 | 43 |
+| 2475 yr | Copiapó | 1.52 | 67 | 33 | 0 | 8.47 | 63 | 1.93 | 9.375, 55 | 97 | 43 |
+| 2475 yr | Huasco coast | 2.94 | 66 | 34 | 0 | 8.40 | 31 | 2.01 | 9.375, 25 | 99 | 49 |
+| 2475 yr | La Serena | 2.39 | 34 | 66 | 0 | 7.88 | 47 | 2.01 | 9.375, 35 | 97 | 53 |
+| 2475 yr | Ovalle | 1.92 | 48 | 52 | 0 | 8.14 | 54 | 1.97 | 9.375, 45 | 96 | 49 |
+| 2475 yr | Fray Jorge coast | 2.78 | 64 | 36 | 0 | 8.38 | 32 | 2.01 | 9.375, 25 | 99 | 49 |
+| 2475 yr | Fray Jorge 24 km E | 2.37 | 53 | 47 | 0 | 8.22 | 43 | 1.99 | 9.375, 35 | 97 | 49 |
+| 2475 yr | Los Vilos | 2.32 | 50 | 50 | 0 | 8.15 | 43 | 1.98 | 9.375, 35 | 96 | 48 |
+| 2475 yr | Valparaíso | 2.23 | 66 | 33 | 1 | 8.41 | 41 | 1.98 | 9.375, 35 | 98 | 47 |
+| 2475 yr | Santiago centro | 1.30 | 34 | 66 | 0 | 7.93 | 84 | 1.96 | 9.375, 75 | 96 | 49 |
+| 2475 yr | Santiago Peñalolén | 1.25 | 25 | 69 | 6 | 7.74 | 85 | 1.97 | 9.375, 85 | 97 | 49 |
+| 2475 yr | Talca | 1.32 | 59 | 41 | 0 | 8.33 | 67 | 1.91 | 9.375, 55 | 97 | 42 |
+| 2475 yr | Concepción | 1.88 | 92 | 8 | 0 | 8.75 | 37 | 1.90 | 9.375, 35 | 99 | 40 |
+| 2475 yr | Pucón | 0.71 | 42 | 23 | 35 | 7.70 | 78 | 1.91 | 9.375, 115 | 96 | 44 |
+| 2475 yr | Valdivia | 1.35 | 93 | 7 | 0 | 8.76 | 48 | 1.83 | 9.375, 45 | 97 | 36 |
+| 2475 yr | Puerto Montt | 0.96 | 85 | 14 | 1 | 8.62 | 69 | 1.76 | 9.375, 65 | 92 | 33 |
+| 2475 yr | Hornopirén | 0.91 | 27 | 11 | 63 | 7.25 | 42 | 1.88 | 6.375, 5 | 98 | 38 |
+| 2475 yr | Puerto Aysén | 0.71 | 5 | 1 | 94 | 6.45 | 16 | 1.67 | 6.875, 5 | 84 | 33 |
+| 2475 yr | Punta Arenas | 0.10 | 2 | 0 | 98 | 6.01 | 46 | 1.36 | 5.125, 15 | 67 | 25 |
+| 2475 yr | Puerto Williams | 0.18 | 0 | 0 | 100 | 6.97 | 46 | 1.88 | 7.375, 45 | 96 | 41 |
+
+### Step 3: SA(0.2) and SA(1.0), 475 and 2475 yr, key sites
+| imt | rp | site | Level [g] | Interface % | In-slab % | Crustal % | Mean Mw | Mean R km | Mean ε | Modal Mw, R km | ε>1 % | ε>2 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| SA(0.2) | 475 yr | Calama | 2.17 | 6 | 94 | 0 | 7.44 | 101 | 1.82 | 7.375, 85 | 92 | 39 |
+| SA(0.2) | 475 yr | Mejillones | 2.99 | 78 | 20 | 2 | 8.23 | 33 | 1.52 | 9.375, 25 | 77 | 25 |
+| SA(0.2) | 475 yr | Antofagasta | 2.67 | 82 | 18 | 1 | 8.32 | 42 | 1.48 | 9.375, 35 | 75 | 23 |
+| SA(0.2) | 475 yr | Huasco coast | 3.82 | 71 | 29 | 0 | 8.16 | 32 | 1.56 | 9.375, 25 | 80 | 27 |
+| SA(0.2) | 475 yr | La Serena | 3.00 | 44 | 55 | 0 | 7.86 | 48 | 1.65 | 9.375, 35 | 85 | 30 |
+| SA(0.2) | 475 yr | Ovalle | 2.38 | 55 | 45 | 0 | 8.05 | 57 | 1.59 | 9.375, 45 | 81 | 27 |
+| SA(0.2) | 475 yr | Fray Jorge coast | 3.59 | 70 | 30 | 0 | 8.14 | 33 | 1.57 | 9.375, 25 | 80 | 27 |
+| SA(0.2) | 475 yr | Fray Jorge 24 km E | 3.00 | 61 | 39 | 0 | 8.10 | 44 | 1.57 | 9.375, 35 | 80 | 27 |
+| SA(0.2) | 475 yr | Valparaíso | 2.86 | 69 | 28 | 3 | 8.16 | 41 | 1.56 | 9.375, 35 | 79 | 26 |
+| SA(0.2) | 475 yr | Santiago centro | 1.56 | 37 | 62 | 1 | 7.80 | 88 | 1.63 | 9.375, 75 | 84 | 29 |
+| SA(0.2) | 475 yr | Concepción | 2.31 | 92 | 7 | 1 | 8.41 | 39 | 1.42 | 9.375, 35 | 70 | 21 |
+| SA(1.0) | 475 yr | Calama | 0.35 | 33 | 67 | 0 | 7.97 | 106 | 1.74 | 9.375, 105 | 88 | 34 |
+| SA(1.0) | 475 yr | Mejillones | 0.55 | 84 | 8 | 8 | 8.46 | 30 | 1.42 | 9.375, 25 | 70 | 21 |
+| SA(1.0) | 475 yr | Antofagasta | 0.50 | 91 | 7 | 2 | 8.61 | 40 | 1.37 | 9.375, 35 | 66 | 20 |
+| SA(1.0) | 475 yr | Huasco coast | 0.63 | 85 | 14 | 1 | 8.54 | 30 | 1.41 | 9.375, 25 | 70 | 21 |
+| SA(1.0) | 475 yr | La Serena | 0.50 | 74 | 25 | 1 | 8.44 | 44 | 1.49 | 9.375, 35 | 74 | 24 |
+| SA(1.0) | 475 yr | Ovalle | 0.44 | 81 | 19 | 0 | 8.57 | 54 | 1.42 | 9.375, 45 | 69 | 22 |
+| SA(1.0) | 475 yr | Fray Jorge coast | 0.60 | 85 | 15 | 0 | 8.55 | 31 | 1.41 | 9.375, 25 | 69 | 21 |
+| SA(1.0) | 475 yr | Fray Jorge 24 km E | 0.52 | 82 | 17 | 0 | 8.55 | 42 | 1.42 | 9.375, 35 | 69 | 22 |
+| SA(1.0) | 475 yr | Valparaíso | 0.54 | 78 | 11 | 11 | 8.40 | 37 | 1.44 | 9.375, 35 | 71 | 22 |
+| SA(1.0) | 475 yr | Santiago centro | 0.31 | 73 | 26 | 2 | 8.47 | 87 | 1.44 | 9.375, 75 | 71 | 23 |
+| SA(1.0) | 475 yr | Concepción | 0.46 | 96 | 3 | 1 | 8.64 | 40 | 1.31 | 9.375, 35 | 63 | 18 |
+| SA(0.2) | 2475 yr | Calama | 3.97 | 4 | 96 | 0 | 7.58 | 96 | 2.16 | 7.375, 85 | 100 | 64 |
+| SA(0.2) | 2475 yr | Mejillones | 6.12 | 82 | 17 | 0 | 8.59 | 30 | 1.95 | 9.375, 25 | 98 | 45 |
+| SA(0.2) | 2475 yr | Antofagasta | 5.55 | 85 | 15 | 0 | 8.65 | 38 | 1.94 | 9.375, 35 | 98 | 44 |
+| SA(0.2) | 2475 yr | Huasco coast | 7.70 | 75 | 25 | 0 | 8.52 | 30 | 1.97 | 9.375, 25 | 98 | 48 |
+| SA(0.2) | 2475 yr | La Serena | 5.88 | 45 | 55 | 0 | 8.06 | 46 | 2.03 | 9.375, 35 | 98 | 53 |
+| SA(0.2) | 2475 yr | Ovalle | 4.76 | 57 | 43 | 0 | 8.29 | 53 | 1.99 | 9.375, 45 | 97 | 49 |
+| SA(0.2) | 2475 yr | Fray Jorge coast | 7.22 | 74 | 26 | 0 | 8.50 | 30 | 1.97 | 9.375, 25 | 98 | 48 |
+| SA(0.2) | 2475 yr | Fray Jorge 24 km E | 6.03 | 64 | 36 | 0 | 8.38 | 41 | 1.99 | 9.375, 35 | 98 | 48 |
+| SA(0.2) | 2475 yr | Valparaíso | 5.75 | 75 | 25 | 1 | 8.52 | 39 | 1.97 | 9.375, 35 | 98 | 47 |
+| SA(0.2) | 2475 yr | Santiago centro | 3.08 | 38 | 62 | 0 | 8.02 | 84 | 2.01 | 9.375, 75 | 97 | 52 |
+| SA(0.2) | 2475 yr | Concepción | 4.97 | 94 | 6 | 0 | 8.76 | 37 | 1.90 | 9.375, 35 | 97 | 40 |
+| SA(1.0) | 2475 yr | Calama | 0.65 | 40 | 60 | 0 | 8.26 | 102 | 2.09 | 9.375, 105 | 99 | 58 |
+| SA(1.0) | 2475 yr | Mejillones | 1.13 | 92 | 5 | 3 | 8.86 | 27 | 1.88 | 9.375, 25 | 98 | 39 |
+| SA(1.0) | 2475 yr | Antofagasta | 1.06 | 95 | 4 | 1 | 8.95 | 37 | 1.85 | 9.375, 35 | 98 | 37 |
+| SA(1.0) | 2475 yr | Huasco coast | 1.30 | 92 | 8 | 0 | 8.91 | 27 | 1.88 | 9.375, 25 | 98 | 39 |
+| SA(1.0) | 2475 yr | La Serena | 1.01 | 83 | 16 | 0 | 8.81 | 40 | 1.92 | 9.375, 35 | 98 | 43 |
+| SA(1.0) | 2475 yr | Ovalle | 0.91 | 89 | 11 | 0 | 8.91 | 49 | 1.86 | 9.375, 45 | 97 | 39 |
+| SA(1.0) | 2475 yr | Fray Jorge coast | 1.24 | 92 | 8 | 0 | 8.92 | 27 | 1.88 | 9.375, 25 | 98 | 39 |
+| SA(1.0) | 2475 yr | Fray Jorge 24 km E | 1.08 | 90 | 10 | 0 | 8.91 | 38 | 1.88 | 9.375, 35 | 99 | 39 |
+| SA(1.0) | 2475 yr | Valparaíso | 1.09 | 87 | 6 | 7 | 8.80 | 35 | 1.90 | 9.375, 35 | 99 | 40 |
+| SA(1.0) | 2475 yr | Santiago centro | 0.65 | 83 | 17 | 0 | 8.85 | 81 | 1.84 | 9.375, 75 | 93 | 39 |
+| SA(1.0) | 2475 yr | Concepción | 0.99 | 98 | 1 | 1 | 8.98 | 37 | 1.81 | 9.375, 35 | 96 | 34 |
+
+### Step 4: tornado rows, PGA 475 yr, key sites, each at its own total
+| Row | Site | Level [g] | vs target rate % | Interface % | In-slab % | Crustal % | Mean Mw | Mean R km | Mean ε | ε>1 % | ε>2 % |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| cat_band20 | Calama | 0.94 | -1.6 | 4 | 96 | 0 | 7.40 | 100 | 1.80 | 91 | 37 |
+| cat_band20 | Mejillones | 1.19 | -7.6 | 70 | 28 | 2 | 8.09 | 35 | 1.53 | 78 | 25 |
+| cat_band20 | Antofagasta | 1.06 | -8.2 | 75 | 25 | 1 | 8.19 | 44 | 1.50 | 76 | 24 |
+| cat_band20 | Huasco coast | 1.52 | -7.7 | 61 | 39 | 0 | 8.02 | 34 | 1.57 | 81 | 26 |
+| cat_band20 | La Serena | 1.26 | -5.9 | 32 | 68 | 0 | 7.64 | 50 | 1.62 | 83 | 29 |
+| cat_band20 | Ovalle | 0.96 | -7.2 | 46 | 54 | 0 | 7.89 | 59 | 1.56 | 80 | 27 |
+| cat_band20 | Fray Jorge coast | 1.40 | -7.7 | 62 | 38 | 0 | 8.04 | 35 | 1.56 | 80 | 26 |
+| cat_band20 | Fray Jorge 24 km E | 1.19 | -7.5 | 53 | 47 | 0 | 7.96 | 47 | 1.56 | 80 | 26 |
+| cat_band20 | Valparaíso | 1.10 | -7.9 | 64 | 31 | 4 | 8.06 | 43 | 1.55 | 79 | 26 |
+| cat_band20 | Santiago centro | 0.66 | -5.4 | 29 | 70 | 1 | 7.62 | 89 | 1.60 | 81 | 29 |
+| cat_band20 | Concepción | 0.90 | -8.7 | 90 | 10 | 0 | 8.32 | 40 | 1.43 | 71 | 21 |
+| crop_from50 | Calama | 0.94 | -0.7 | 5 | 95 | 0 | 7.43 | 100 | 1.80 | 92 | 37 |
+| crop_from50 | Mejillones | 1.14 | +0.1 | 81 | 17 | 2 | 8.32 | 33 | 1.46 | 73 | 22 |
+| crop_from50 | Antofagasta | 1.05 | -0.1 | 82 | 17 | 1 | 8.37 | 42 | 1.45 | 72 | 22 |
+| crop_from50 | Huasco coast | 1.42 | -0.2 | 76 | 24 | 0 | 8.29 | 33 | 1.47 | 75 | 22 |
+| crop_from50 | La Serena | 1.20 | -0.9 | 42 | 58 | 0 | 7.81 | 49 | 1.58 | 82 | 27 |
+| crop_from50 | Ovalle | 0.96 | -0.7 | 52 | 48 | 0 | 8.01 | 58 | 1.53 | 78 | 25 |
+| crop_from50 | Fray Jorge coast | 1.33 | -0.1 | 75 | 25 | 0 | 8.28 | 34 | 1.46 | 74 | 22 |
+| crop_from50 | Fray Jorge 24 km E | 1.16 | -0.5 | 62 | 38 | 0 | 8.13 | 45 | 1.50 | 76 | 23 |
+| crop_from50 | Valparaíso | 1.10 | -0.1 | 71 | 25 | 4 | 8.22 | 42 | 1.49 | 75 | 23 |
+| crop_from50 | Santiago centro | 0.67 | -0.6 | 33 | 66 | 1 | 7.73 | 88 | 1.59 | 81 | 28 |
+| crop_from50 | Concepción | 0.90 | +0.3 | 94 | 5 | 1 | 8.48 | 39 | 1.37 | 68 | 19 |
+| csn_nga | Calama | 0.61 | +0.7 | 12 | 88 | 0 | 7.45 | 99 | 1.74 | 83 | 40 |
+| csn_nga | Mejillones | 1.11 | +0.4 | 50 | 47 | 3 | 7.33 | 34 | 1.65 | 83 | 33 |
+| csn_nga | Antofagasta | 0.90 | +0.3 | 68 | 31 | 2 | 7.69 | 42 | 1.60 | 80 | 30 |
+| csn_nga | Huasco coast | 1.45 | +0.3 | 41 | 59 | 0 | 7.21 | 32 | 1.69 | 84 | 34 |
+| csn_nga | La Serena | 1.11 | +0.5 | 24 | 76 | 0 | 7.20 | 50 | 1.80 | 89 | 40 |
+| csn_nga | Ovalle | 0.85 | +0.2 | 36 | 63 | 0 | 7.47 | 58 | 1.72 | 86 | 36 |
+| csn_nga | Fray Jorge coast | 1.54 | +0.2 | 30 | 70 | 0 | 6.91 | 32 | 1.75 | 87 | 37 |
+| csn_nga | Fray Jorge 24 km E | 1.17 | +0.4 | 32 | 68 | 0 | 7.15 | 43 | 1.74 | 86 | 37 |
+| csn_nga | Valparaíso | 1.11 | +0.4 | 38 | 58 | 4 | 7.23 | 41 | 1.71 | 85 | 35 |
+| csn_nga | Santiago centro | 0.52 | +0.5 | 39 | 59 | 3 | 7.67 | 86 | 1.67 | 83 | 34 |
+| csn_nga | Concepción | 0.80 | +0.2 | 77 | 22 | 1 | 7.74 | 41 | 1.57 | 78 | 29 |
+| is_montalva2017 | Calama | 0.59 | +0.4 | 17 | 82 | 0 | 7.24 | 99 | 2.09 | 98 | 57 |
+| is_montalva2017 | Mejillones | 1.43 | +0.3 | 51 | 48 | 1 | 7.53 | 33 | 1.75 | 89 | 36 |
+| is_montalva2017 | Antofagasta | 1.11 | +0.4 | 73 | 27 | 1 | 8.06 | 39 | 1.59 | 79 | 28 |
+| is_montalva2017 | Huasco coast | 1.87 | +0.2 | 42 | 58 | 0 | 7.32 | 30 | 1.84 | 92 | 41 |
+| is_montalva2017 | La Serena | 1.38 | +0.5 | 30 | 70 | 0 | 7.31 | 48 | 1.97 | 97 | 48 |
+| is_montalva2017 | Ovalle | 1.02 | +0.0 | 46 | 54 | 0 | 7.65 | 54 | 1.82 | 91 | 40 |
+| is_montalva2017 | Fray Jorge coast | 2.07 | +0.5 | 27 | 73 | 0 | 6.92 | 30 | 1.91 | 94 | 46 |
+| is_montalva2017 | Fray Jorge 24 km E | 1.50 | +0.0 | 35 | 65 | 0 | 7.23 | 40 | 1.88 | 93 | 44 |
+| is_montalva2017 | Valparaíso | 1.41 | +0.4 | 41 | 57 | 2 | 7.37 | 39 | 1.83 | 92 | 40 |
+| is_montalva2017 | Santiago centro | 0.57 | +0.1 | 47 | 51 | 2 | 7.73 | 82 | 1.75 | 87 | 37 |
+| is_montalva2017 | Concepción | 1.00 | +0.1 | 78 | 22 | 1 | 8.10 | 39 | 1.52 | 76 | 25 |
+| is_parker2020 | Calama | 1.02 | +0.0 | 4 | 96 | 0 | 7.43 | 99 | 1.76 | 90 | 36 |
+| is_parker2020 | Mejillones | 1.29 | +0.3 | 64 | 35 | 1 | 8.09 | 37 | 1.55 | 79 | 25 |
+| is_parker2020 | Antofagasta | 1.14 | +0.4 | 68 | 31 | 1 | 8.20 | 46 | 1.51 | 77 | 24 |
+| is_parker2020 | Huasco coast | 1.69 | +0.4 | 53 | 47 | 0 | 7.99 | 36 | 1.61 | 84 | 28 |
+| is_parker2020 | La Serena | 1.49 | +0.1 | 25 | 75 | 0 | 7.57 | 51 | 1.68 | 86 | 31 |
+| is_parker2020 | Ovalle | 1.13 | +0.4 | 36 | 64 | 0 | 7.78 | 60 | 1.61 | 83 | 28 |
+| is_parker2020 | Fray Jorge coast | 1.59 | +0.4 | 51 | 49 | 0 | 7.97 | 37 | 1.61 | 83 | 28 |
+| is_parker2020 | Fray Jorge 24 km E | 1.39 | +0.4 | 41 | 59 | 0 | 7.85 | 48 | 1.61 | 83 | 28 |
+| is_parker2020 | Valparaíso | 1.26 | +0.2 | 53 | 45 | 2 | 7.99 | 45 | 1.59 | 81 | 27 |
+| is_parker2020 | Santiago centro | 0.74 | +0.3 | 27 | 72 | 1 | 7.62 | 88 | 1.60 | 81 | 28 |
+| is_parker2020 | Concepción | 0.95 | +0.4 | 86 | 13 | 1 | 8.38 | 40 | 1.42 | 70 | 21 |
+| is_zhao2016 | Calama | 0.87 | +0.4 | 7 | 93 | 0 | 7.43 | 103 | 1.85 | 96 | 39 |
+| is_zhao2016 | Mejillones | 1.12 | +0.4 | 84 | 14 | 2 | 8.35 | 29 | 1.48 | 74 | 23 |
+| is_zhao2016 | Antofagasta | 1.00 | +0.1 | 89 | 10 | 1 | 8.45 | 38 | 1.44 | 71 | 21 |
+| is_zhao2016 | Huasco coast | 1.38 | +0.4 | 81 | 19 | 0 | 8.33 | 28 | 1.51 | 77 | 24 |
+| is_zhao2016 | La Serena | 1.00 | +0.1 | 61 | 38 | 1 | 8.15 | 44 | 1.64 | 84 | 29 |
+| is_zhao2016 | Ovalle | 0.83 | +0.0 | 69 | 30 | 0 | 8.30 | 53 | 1.55 | 78 | 26 |
+| is_zhao2016 | Fray Jorge coast | 1.30 | +0.3 | 78 | 22 | 0 | 8.30 | 29 | 1.53 | 77 | 25 |
+| is_zhao2016 | Fray Jorge 24 km E | 1.06 | +0.3 | 74 | 26 | 0 | 8.31 | 40 | 1.54 | 77 | 25 |
+| is_zhao2016 | Valparaíso | 1.06 | +0.3 | 76 | 20 | 5 | 8.29 | 38 | 1.53 | 77 | 25 |
+| is_zhao2016 | Santiago centro | 0.61 | +0.3 | 41 | 58 | 1 | 7.88 | 89 | 1.60 | 82 | 28 |
+| is_zhao2016 | Concepción | 0.90 | +0.4 | 94 | 5 | 1 | 8.48 | 38 | 1.39 | 68 | 20 |
+| master_own | Calama | 0.93 | +0.3 | 1 | 99 | 0 | 7.34 | 100 | 1.77 | 91 | 36 |
+| master_own | Mejillones | 0.91 | -3.8 | 44 | 51 | 6 | 7.41 | 44 | 1.61 | 80 | 31 |
+| master_own | Antofagasta | 0.89 | -5.8 | 62 | 36 | 2 | 7.56 | 49 | 1.67 | 86 | 32 |
+| master_own | Huasco coast | 1.49 | -6.7 | 58 | 42 | 0 | 7.66 | 34 | 1.73 | 91 | 33 |
+| master_own | La Serena | 1.16 | -2.8 | 21 | 79 | 0 | 7.34 | 54 | 1.66 | 83 | 33 |
+| master_own | Ovalle | 0.90 | -4.2 | 32 | 68 | 0 | 7.50 | 63 | 1.65 | 82 | 33 |
+| master_own | Fray Jorge coast | 1.32 | -5.4 | 49 | 51 | 0 | 7.57 | 38 | 1.71 | 86 | 35 |
+| master_own | Fray Jorge 24 km E | 1.12 | -4.7 | 39 | 61 | 0 | 7.53 | 49 | 1.67 | 84 | 33 |
+| master_own | Valparaíso | 1.20 | -7.7 | 63 | 34 | 3 | 7.85 | 42 | 1.71 | 90 | 32 |
+| master_own | Santiago centro | 0.66 | -4.5 | 28 | 71 | 1 | 7.50 | 89 | 1.66 | 84 | 31 |
+| master_own | Concepción | 0.79 | -7.5 | 84 | 14 | 2 | 7.94 | 44 | 1.57 | 78 | 29 |
+
+### Outputs (run ids, paths)
+- `runs/hazard/haz-11/tables/disagg.csv`: every site, IMT, return period and row × family (share, rate, mean and modal Mw, R, ε, ε > 1, ε > 2, beyond 300 km, the two checks); `disagg_step<n>.csv` the same per step; `disagg_bins.csv` the magnitude–distance–epsilon rates.
+- `runs/hazard/haz-11/figs/disagg/<site>_<IMT>_<rp>.png` (94) and `figs/disagg/rows/<row>_<site>_PGA_475.png` (77).
+- `runs/hazard/haz-11/row_targets.csv`: the ground motion of each step-4 row.
+- `runs/hazard/haz-11/jobs/` (585 jobs), `calcs/rs1`, `calcs/rs28`, `calcs/rs80` (all 581 datastores here, 56 GB); the full set also on rs80 (`~/psha_chile9/runs/hazard/haz-11/`, rs80's own datastores in `~/oqdata/psha9`).
+
+### Figures to look at (paths, and what to compare with)
+- `figs/disagg/huasco_coast_PGA_475.png`, `fray_jorge_coast_PGA_475.png` against `concepción_PGA_475.png` and `valdivia_PGA_475.png` (interface-dominated sites with lower ε).
+- `figs/disagg/rows/is_montalva2017_fray_jorge_coast_PGA_475.png` against `rows/is_zhao2016_fray_jorge_coast_PGA_475.png`: the in-slab model's weight on the coast.
+- `figs/disagg/huasco_coast_SA10_2475.png`: interface 92 %, mean Mw 9.0 at 26 km.
+
+### Decisions with Pablo
+- None in this brief.
+
+### Defaults taken
+- Distance bins of 10 km to each family's integration distance (600, 500, 300 km), not cut at 300 km, so no rate is lost; the share beyond 300 km in column `r_gt300`; figures drawn to 300 km.
+- One longitude-latitude bin (coordinate_bin_width 100°); only magnitude-distance-epsilon kept (`disagg_outputs = Mag_Dist_Eps`); magnitude, distance and epsilon alone are its sums.
+- Modal magnitude and distance: the largest magnitude-distance bin (bin centre); modal epsilon: the largest epsilon bin; means over bin centres weighted by rate; "ε above 1 (2)": the bins from 1 (2) up.
+- SA(0.2) 2475 yr from haz-09's grid (mean of the set proposed) at Mejillones (6.12 g, grid point 2.5 km away), Huasco coast (7.70 g), Fray Jorge coast (7.22 g), Fray Jorge 24 km E (6.03 g; the last three 0.1 km).
+- Step 4: a source row is run as the family's tornado row from the trees' Mmin (5.0), at the row's total read as the tornado reads it (tree × row / reference, haz-08). For `cat_band20` and `master_own` that level is 2–9 % (in rate) above what the run itself gives (column `total_vs_target`, −1.6 to −8.7 % and −2.8 to −7.7 %), because the tornado ratio is taken from Mw 5.5; the mix is read at that level. The other rows within 1 %.
+- `cat_band20` is the catalogue level of all three families (interface `band20`, in-slab and crustal `cat_band20`); `csn_nga` the three trees with that set; Montalva 2017, Parker 2020, Zhao 2016 in-slab alone the in-slab tree with that model only (weight 1); in each row the other families' trees at the row's total.
+- Report tables: step 1 site × family; steps 2–4 one line per site with the family shares and the total's mix (the per-family lines are in `disagg_step<n>.csv`).
+- rs1 and rs28 held Pablo's own `vega` runs (about 22 and 90 cores); no other user; OpenQuake ran beside them with its configured cores (64, 96).
+- Figure: 3-D bars, % of the total rate, epsilon in 12 colours (blue negative, red positive); cells under 0.1 % of the total not drawn.
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- None.
+
+### Learnings (proposed lines)
+- OpenQuake's `iml_disagg` is one level per IMT for all sites of a job: disaggregating several sites at their own levels means one job per site.
+- A job whose sites have no source within the integration distance writes no datastore; the readers must count it as zero, not as missing.
+- Check free space on the disk the files go to (`/data` on pansito), not on `~/oqdata`.
+
+### Left to do
+- Nothing.
+
+
+## Brief HAZ_05 (9 Dec; start after the HAZ_04 report): the hazard method note, and the `hg` row
+
+**Read first:** `orchestration/STATUS.md` (current runs, 9 Dec) and the first two blocks of `DECISIONS.md`.
+
+**1. `docs/methods/HAZARD.md`**, as the other method notes of METHODS_02 (brief in `orchestration/METHODS.md`): the method of the hazard runs in plain text, then a table of the rules in review order (Pablo's or not), flags where the description and the code disagree, an empty review section.
+- Cover: sites and grid, Vs30 800 and the basin terms; integration distances, Mmin, bins, mesh, `pointsource_distance`, `strict`; the ground-motion sets (`proposed`, `csn_exact`, `csn_nga`) and how Contreras & Boroschek runs (`psha9.gmm.oqrun`); truncation 3σ; how the trees are combined (families in rate space, quantiles by Monte Carlo, the noise check); the tornado (rows, levels, how a row is measured); the grid (`haz-09`), the no-faults grid (`haz-10`); the disaggregation (`haz-11`: why each family is disaggregated at the total's ground motion); the comparison with the CSN model (point to `CSN_COMPARISON.md`, do not repeat it).
+- The runs it describes: `haz-08` to `haz-11`. Older runs only where a rule came from them (D-HAZ-xx).
+- Every published method with its reference key from `docs/REFERENCES.md`; anything without a row goes under "Requests" for CAT_12.
+
+**2. The `hg` interface row.** `if-08` = `if-07` plus the row `hg` (Hakimhashemi–Grünthal historical completeness, `stats-16`; D-IF-16, Pablo: "leave th HG for the tornado"). Run it at the 25 sites, PGA 475 yr, as the other interface rows of `haz-08` (from Mw 5.5, set `proposed`), and append it to the `haz-08` tornado table and figure. One job; any free machine after `haz-11`, one job per machine (D-HAZ-08). Expected size +0.1 to +0.4 % (the `haz-07` trial).
+
+**3. Config housekeeping:** `config/hazard.yaml` should name `if-08` as the interface run from now on (the tree files are byte-identical to `if-07`, so no rerun).
+
+**Report** under this brief: what was written, the flags, the `hg` result in one line, requests.
+
+
+## Report HAZ_05 (10 Dec): the hazard method note, and the `hg` row (`haz-12`)
+
+### Done
+- `docs/methods/HAZARD.md` written in the METHODS_02 format: method (sites and site conditions; the OpenQuake settings; the ground-motion sets and how Contreras & Boroschek runs; one job per family and the rate-space combination with Monte Carlo quantiles; the tornado; the tree at the sites and on the grid, `haz-10`; the disaggregation; the CSN comparison by pointer), tried and not used (TRIED_AND_DROPPED 108–112), five flags, the rules table (16 rules; every "implemented in" checked against `config/` and `src/psha9/hazard/`), an empty review section.
+- `hg` run as `haz-12` (rs80, 10 Dec 17:04–17:10; rs80 free before the start): `row_if_hg` (calc 267) with the three references it is measured with (`row_if_ref` 268, `row_is_reference` 269, `row_cr_reference` 270), the 25 sites, PGA, SA(0.2), SA(1.0), 475 and 2475 yr, interface from Mw 5.5, set `proposed`. The tornado table takes every other level from `haz-08`'s (`reuse`), the crustal lines keeping their run (haz-02, haz-03, haz-08). The figures redrawn.
+- **`hg` result:** PGA 475 yr total −0.0 to −0.25 % at the 25 sites (interface alone −0.23 to −0.35 %); over the three IMTs and both return periods at most −0.30 %. The brief expected +0.1 to +0.4 % (the `haz-07` trial, on the base before the update and the earlier interface tree); same size, opposite sign; I did not trace the sign.
+- Checks: `haz-12`'s interface reference against `haz-08`'s within 0.23 % (the level grid now runs to 10 g, `haz-08`'s to 6 g); the tornado matrix holds `haz-08`'s 1 211 lines plus the 25 of the new level `completeness`; the shared lines move at most 0.4 % (the GMM-PROPOSED level, read from the rerun references).
+- `config/hazard.yaml`: the interface run is `if-08` from now on; `run: haz-12`, `host: rs80`, rows `{interface: [hg], inslab: [reference], crustal: [reference]}`, `reuse` from `haz-08`; the `disagg` block marked `run: haz-11` so that only haz-11 builds those jobs.
+- Code: `jobs.py` `disagg_specs` builds its jobs only in the run its block names; `tables.py` `tornado` creates `tables/` and keeps the run of reused lines; `figs.py` base label of the level `completeness` ("reference") and the short label of `hg` ("Hakimhashemi–Grünthal").
+
+### Outputs (run ids, paths)
+- `runs/hazard/haz-12/`: `jobs/` (4), `calcs/rs80/calc_267–270.hdf5`, `tables/tornado.csv` (20 724 lines), `figs/tornado/`, `figs/tornado_full/`, `figs/tornado_matrix.png` and `.csv`, the level figures.
+- `docs/methods/HAZARD.md`.
+
+### Figures to look at (paths, and what to compare with)
+- `runs/hazard/haz-12/figs/tornado_full/Huasco_coast.png` (the new row "completeness", last of the interface) against `runs/hazard/haz-08/figs/tornado_full/Huasco_coast.png`.
+- `runs/hazard/haz-12/figs/tornado_matrix.png` against `haz-08`'s.
+
+### Decisions with Pablo
+- None in this brief.
+
+### Defaults taken
+- `hg` as a new run, `haz-12`, not written into `haz-08` (CLAUDE.md: a run is never edited); `haz-12`'s table is `haz-08`'s with the new level, so it replaces `haz-08`'s as the tornado of the model.
+- The three references run again beside `hg` (3 extra jobs, 3 min): the tornado code measures every row against the references of its own run.
+- Rule ids for the two new rules (disaggregation at the total's ground motion; zero hazard when no source is within the distance) left to the orchestrator ("new (proposed)" in the table).
+- "Whose call" written as "not stated in DECISIONS" where DECISIONS gives no name (D-HAZ-02, 03, 04, D-LT-01, 06).
+- The `hg` label sits close to the label "reference" on its row, as the labels of the catalogue row do; the figure layout left as approved.
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- Orchestrator (DECISIONS): D-HAZ-05 to name 25 sites (the four of 4 Dec); the level grid 0.001–10 g from `haz-09`; Mmin of the crustal tornado rows (the files' Mmin); the two new rules of the HAZARD table; D-IF-16 / D-LT-09: `hg` ran in `haz-12` (−0.0 to −0.25 %).
+- CAT_12 (`docs/REFERENCES.md`): rows for the OpenQuake engine, the four NGA-West2 crustal models (ASK14, BSSA14, CB14, CY14) and a disaggregation reference; HAZARD.md cites them by name only until then.
+
+### Learnings (proposed lines)
+- A tornado row added later is a new run that reuses the earlier table's other levels (`reuse`), with its references run again.
+
+### Left to do
+- Nothing.
+
+
+## Addendum HAZ_05 (11 Dec): the tornado with the model in bold, read site by site; what makes the tree's 5–95 %
+
+Pablo's requests after the HAZ_05 report, in this session: the haz-11 copy back to pansito; the tornado for Huasco, La Serena and Fray Jorge coast; the logic-tree levels and the model's choices in bold; whether Thingbaijam is in the results; every site's tornado with a short reading and the main factors; and whether Zhao16 and Parker alone make La Serena's 0.91–1.64 g, then the same split at every site.
+
+### Done
+- **haz-11 on pansito:** the copy finished on 11 Dec at 00:33 (recorded in Report HAZ_04).
+- **The tornado figures mark the model in bold** (`src/psha9/hazard/figs.py`, functions `tree`, `fixed`, `picked`, `bold`, `mark`):
+  - level names in bold: the branch sets of the tree now (each family's `tree.json`, read by `verdicts.tree`) and the model's GMM set. These are interface rate model, (a, b) and rupture scaling; in-slab (a, b) percentile; crustal moment partition, ψ and scaling law; and GMM-PROPOSED in each family;
+  - on those levels, the options that are branches are in bold: a row whose source files are those of tree paths (so Thingbaijam stays plain), every model of the set, and the base at 0. The in-slab "(a, b) set" is bold: it is the tree's three percentiles together;
+  - on every other source level, the option the model fixes (the base at 0) is in bold when the level is measured against the reference or a tree branch. The two crustal single-fault rows ("fault database, single-fault", "single-fault Mmax pad") are measured against the single-fault system, which is outside the model, and get no bold option; the GMM comparison levels get none;
+  - legend entry "bold: tree level or model option"; the matrix figure sets the tree levels' names in bold;
+  - drawn for haz-12 into `trials/tornado_tree_levels/`, all 25 sites, reduced and full, and the matrix. haz-12's own figures stay as written; the next HAZ run draws the bold by default.
+- **Thingbaijam in the results** (Pablo asked): out of the tree everywhere.
+  - `if-08` `tree.json`: rupture scaling Strasser / Allen–Hayes 0.5 / 0.5 only;
+  - no interface tree job of haz-08 (sites), haz-09 (grid) or haz-11 (disaggregation) reads a Thingbaijam file;
+  - the tornado's interface reference and every interface row run Strasser / Allen–Hayes 0.5 / 0.5; only the row `msr_thingbaijam` runs Thingbaijam, alone;
+  - `if-08` also writes 27 `*_thingbaijam.xml` files (every relation is written into every source file); no other job reads them.
+- **Each site's tornado, read** (PGA 475 yr). Tree mean and 5–95 % are from haz-08 `hazard.csv` and the shares from haz-08 `shares.csv`. The changes are of the total, in %, from haz-12 `tornado.csv`, against the row each level is measured with. "Declustered" means the declustered rates of the rate-convention level (Grünthal or Uhrhammer window); "master units" means the six master units of the interface geometry level.
+
+| Site | PGA 475 yr, mean (5–95 %) | IF / IS / CR share (%) | Largest in the model (%) | Largest outside the model (%) |
+|---|---|---|---|---|
+| Arica | 0.69 (0.59–0.80) | 35 / 64 / 1 | in-slab GMMs −6 / +6; in-slab (a, b) −7 / +7 | other in-slab GMM sets to −32; in-slab declustered +16 |
+| Iquique | 0.96 (0.81–1.12) | 49 / 43 / 8 | in-slab GMMs −10 / +9; interface (a, b) −6 / +8 | Youngs97 −18 to −20; master units −11; interface declustered +12 |
+| Calama | 0.94 (0.80–1.11) | 5 / 95 / 0 | in-slab (a, b) −9 / +10; in-slab GMMs −8 / +8 | other in-slab GMM sets −43 to −49; window patterns −15 (GK74), −20 (Grünthal); declustered +22 |
+| Mejillones | 1.21 (1.00–1.40) | 72 / 26 / 2 | interface (a, b) −10 / +12 | master units −23; CB15 −32; Montalva17 +14; Thingbaijam +11; declustered +18 |
+| Antofagasta | 1.08 (0.89–1.26) | 77 / 22 / 1 | interface (a, b) −11 / +13 | master units −16; CB15 −32; Thingbaijam +12; declustered +20 |
+| Chañaral | 1.07 (0.87–1.27) | 73 / 27 / 0 | interface (a, b) −10 / +13; in-slab GMMs −9 / +8 | CSN_NGA and FIT sets −31; declustered +20; master units −7 |
+| Copiapó | 0.76 (0.59–0.93) | 64 / 36 / 0 | interface (a, b) −9 / +12; in-slab GMMs −10 / +10 | Youngs97 −24; declustered +20; master units −3 |
+| Huasco coast | 1.54 (1.19–1.87) | 64 / 36 / 0 | in-slab GMMs −11 / +10; interface GMMs −6 / +7; interface (a, b) −8 / +10 | interface CB15 −32; in-slab Montalva17 +20; in-slab from 50 km −8 |
+| La Serena | 1.27 (0.91–1.64) | 37 / 63 / 0 | in-slab GMMs −22 / +18 (the largest in-model spread) | BCHydro −32; window patterns −7 to −9; in-slab from 50 km −6 |
+| Ovalle | 0.99 (0.74–1.25) | 48 / 52 / 0 | in-slab GMMs −17 / +15; in-slab (a, b) −7 / +9 | BCHydro −27; master units −9 |
+| Fray Jorge coast | 1.46 (1.14–1.75) | 62 / 38 / 0 | in-slab GMMs −11 / +10 | in-slab Montalva17 +39 (the largest increase of any GMM row); interface CB15 −30; in-slab from 50 km −9; master units −8 |
+| Fray Jorge 24 km E | 1.24 (0.96–1.51) | 54 / 46 / 0 | in-slab GMMs −15 / +13 | Montalva17 +21; BCHydro −24; in-slab from 50 km −7 |
+| Los Vilos | 1.20 (0.92–1.47) | 52 / 48 / 0 | in-slab GMMs −16 / +14; interface (a, b) −7 / +9 | other GMM sets −22 to −25; master units −1 (not explained) |
+| Valparaíso | 1.16 (0.96–1.36) | 63 / 34 / 3 | interface (a, b) −8 / +10; in-slab GMMs −9 / +9 | in-slab Montalva17 +21; CB15 −26; master units +4 (the only site where they raise) |
+| Santiago centro | 0.67 (0.53–0.84) | 33 / 66 / 1 | in-slab GMMs −10 / +10; interface GMMs −8 / +7; in-slab (a, b) −7 / +8 | other in-slab GMM sets −31; in-slab declustered +15; window patterns +7 to +9; no faults +1 |
+| Santiago Peñalolén | 0.66 (0.53–0.79) | 25 / 67 / 8 | in-slab GMMs −9 / +8 | other in-slab GMM sets −31; no faults −4; single-fault system 0 |
+| Talca | 0.66 (0.52–0.80) | 57 / 42 / 1 | interface (a, b) −8 / +10; interface GMMs −9 / +8; moment-constrained +7 | Youngs97 −21; interface declustered +18 |
+| Concepción | 0.92 (0.77–1.07) | 90 / 9 / 1 | interface (a, b) −13 / +16; moment-constrained +9 | CB15 −36; Montalva17 +20; declustered −14 / +23; master units −13; Thingbaijam +16 |
+| Pucón | 0.37 (0.30–0.45) | 36 / 20 / 45 | interface GMMs −11 / +9; crustal GMMs −5 / +8 | single-fault system +38; no faults −27; single faults at a fixed coupling −15 / +17 |
+| Valdivia | 0.64 (0.53–0.74) | 91 / 8 / 1 | interface (a, b) −14 / +17 (the largest in-model source spread) | declustered −15 / +23; master units −14; Thingbaijam +15; Youngs97 −27; Montalva17 +20 |
+| Puerto Montt | 0.45 (0.36–0.55) | 82 / 15 / 3 | interface (a, b) −12 / +15; interface GMMs −12 / +9; moment-constrained +7 | declustered −13 / +21; Thingbaijam +15 |
+| Hornopirén | 0.47 (0.37–0.57); the reference path 0.51 | 26 / 9 / 65 | U3 −15; ψ 0.6 −11, 1.0 +7; crustal GMMs −6 / +7 | single-fault system +46; no faults −38; CSN fault database +21 (within the single-fault system) |
+| Puerto Aysén | 0.37 (0.32–0.42) | 6 / 1 / 94 | ψ −6 / +8; crustal GMMs −8 / +4 | single-fault system +51; CSN fault database +40 (within the single-fault system); no faults −16; window patterns −11 |
+| Punta Arenas | 0.05 (0.04–0.05) | 3 / 0 / 97 | crustal GMMs −9 / +5; ψ −5 / +6; HB08 −8 | CSN fault database +60 (within the single-fault system); single faults at a fixed coupling −26; no faults −21 |
+| Puerto Williams | 0.10 (0.08–0.11) | 0 / 0 / 100 | HB08 −18; ψ −12 / +10; crustal GMMs −10 / +8 | no faults −95; single faults at a fixed coupling −76; single-fault system −13 |
+
+  The four sites added on 4 Dec (Huasco coast, Ovalle, Fray Jorge coast, Fray Jorge 24 km E) have only the crustal catalogue and GMM rows: the other crustal rows are reused from haz-02 and haz-03 (21 sites). Crustal is 0 % of their hazard.
+- **Main factors** (all 25 sites):
+  1. Ground motion is the largest factor north of about 38° S.
+     - Inside the model, the PROPOSED models spread ±6–22 %, most for the in-slab models between 29° and 33° S (Zhao16 low, Parker high).
+     - Outside the model, the other sets change hazard far more, mostly downward: Youngs97, BCHydro and CB15 give −20 to −49 %; Montalva17 gives up to +39 % (in-slab, Fray Jorge coast).
+  2. Interface (a, b) is the largest source branch in the model: ±7–17 %, growing southwards where the interface dominates. The other uncertainty methods (NB, Poisson) give nearly the same spread.
+  3. Full against declustered rates is the largest fixed source choice: +10 to +23 % (Grünthal) or down to −15 % (Uhrhammer), interface and in-slab. Full rates are the model (D-STA-07).
+  4. Interface geometry: six master units instead of the full margin lower hazard by 8–23 % from Arica to Antofagasta and by 13–14 % at Concepción and Valdivia; small elsewhere (Valparaíso +4 %).
+  5. Smaller:
+     - the moment-constrained branch adds 3–9 %;
+     - Strasser and Allen–Hayes differ by a few %;
+     - Thingbaijam would add 5–16 % (out of the model).
+  6. In-slab spatial pattern and depth, at certain sites:
+     - window patterns instead of NN give −20 % at Calama and +7 to +9 % in Santiago;
+     - in-slab sources from 50 km down only give −5 to −9 % on the coast from Huasco to Valparaíso.
+  7. The catalogue is not a main factor. NonLinLoc, the ± 20 km band, the old magnitudes and the Hakimhashemi–Grünthal completeness each move hazard by at most 4 % at any site.
+  8. South of about 39° S the crustal fault model decides the hazard.
+     - Outside the model: single-fault system +38 to +51 %, no faults −16 to −95 %, the CSN fault database up to +60 % within the single-fault system.
+     - Inside the model the crustal branches are smaller: ψ ±5–12 %, U3 −15 %, HB08 −8 to −18 %, crustal GMMs ±5–10 %.
+- **What makes the tree's 5–95 %** (the haz-08 trees, set `proposed`, PGA 475 yr; script `trials/tree_range_split/split.py`).
+  - Method: each family's tree is varied alone, the other two at their mean curve, combined in rate space with exact quantiles (`combine.quantiles`). Inside a family, its GMMs alone (source branches averaged with their weights) and its source branches alone (GMMs averaged).
+  - The recomputed full-tree means and 5–95 % match `hazard.csv` within 0.01 g.
+  - La Serena:
+
+    | What varies | PGA 475 yr |
+    |---|---|
+    | full tree | 0.91–1.64 g (mean 1.27, median 1.21) |
+    | only the in-slab GMM, the rest at the mean | Zhao16 1.00 g, Parker 1.49 g |
+    | full tree, in-slab GMM fixed at Zhao16 | 0.89–1.11 g |
+    | full tree, in-slab GMM fixed at Parker | 1.30–1.67 g |
+    | only the in-slab tree | 0.95–1.65 g |
+    | only the interface tree | 1.18–1.37 g |
+
+    The two equally weighted in-slab models, about 50 % apart, split the tree into two clusters. The other branches widen each cluster; the 5–95 % brackets both, and the median falls between them.
+  - Every site, % of the tree mean. "GMMs" and "sources" are the lowest and highest values over that family's GMMs or source branches. The last column is the width of the 5–95 % with only that family's tree varying, as % of the full tree's width (widths add roughly in quadrature, so the three can sum to more than 100).
+
+| Site | Mean (g) | Tree 5–95 % | In-slab GMMs | In-slab sources | Interface GMMs | Interface sources | Crustal GMMs | Crustal sources | Family tree alone, % of width (IS / IF / CR) |
+|---|---|---|---|---|---|---|---|---|---|
+| Arica | 0.69 | −15 / +17 | −6 / +6 | −7 / +7 | −7 / +5 | −6 / +5 | 0 | 0 | 81 / 62 / 1 |
+| Iquique | 0.96 | −16 / +17 | −10 / +9 | −5 / +5 | −2 / +2 | −8 / +7 | −1 / +1 | −1 / +1 | 88 / 45 / 7 |
+| Calama | 0.94 | −15 / +18 | −8 / +8 | −9 / +9 | −2 / +2 | −1 / +1 | 0 | 0 | 99 / 18 / 0 |
+| Mejillones | 1.21 | −17 / +16 | −7 / +6 | −3 / +4 | −4 / +5 | −14 / +10 | −1 / +0 | 0 | 64 / 81 / 3 |
+| Antofagasta | 1.07 | −17 / +17 | −7 / +6 | −3 / +3 | −3 / +3 | −16 / +12 | 0 | 0 | 57 / 80 / 1 |
+| Chañaral | 1.07 | −18 / +19 | −9 / +8 | −4 / +4 | −1 / +2 | −16 / +12 | 0 | 0 | 67 / 71 / 1 |
+| Copiapó | 0.76 | −22 / +23 | −10 / +9 | −4 / +5 | −7 / +7 | −14 / +11 | 0 | 0 | 63 / 71 / 1 |
+| Huasco coast | 1.54 | −23 / +21 | −11 / +9 | −5 / +6 | −6 / +8 | −13 / +10 | 0 | 0 | 70 / 72 / 0 |
+| La Serena | 1.27 | −28 / +30 | −21 / +18 | −8 / +9 | −2 / +2 | −8 / +6 | 0 | 0 | 95 / 26 / 0 |
+| Ovalle | 0.99 | −26 / +25 | −17 / +14 | −7 / +8 | −4 / +4 | −10 / +8 | 0 | 0 | 89 / 43 / 0 |
+| Fray Jorge coast | 1.46 | −22 / +20 | −11 / +9 | −5 / +6 | −5 / +6 | −13 / +10 | 0 | 0 | 73 / 66 / 0 |
+| Fray Jorge 24 km E | 1.24 | −22 / +22 | −14 / +12 | −7 / +7 | −1 / +1 | −11 / +9 | 0 | 0 | 91 / 41 / 0 |
+| Los Vilos | 1.20 | −23 / +23 | −15 / +13 | −6 / +7 | 0 | −11 / +9 | 0 | 0 | 91 / 38 / 0 |
+| Valparaíso | 1.16 | −18 / +17 | −9 / +8 | −4 / +5 | −1 / +2 | −13 / +10 | 0 | 0 | 76 / 62 / 3 |
+| Santiago centro | 0.67 | −21 / +24 | −10 / +10 | −7 / +7 | −9 / +8 | −7 / +5 | 0 | 0 | 73 / 61 / 1 |
+| Santiago Peñalolén | 0.66 | −19 / +21 | −9 / +8 | −7 / +7 | −8 / +7 | −6 / +4 | −1 / +1 | −1 / +1 | 75 / 60 / 5 |
+| Talca | 0.66 | −20 / +22 | −7 / +7 | −4 / +5 | −10 / +9 | −13 / +10 | 0 | 0 | 58 / 83 / 1 |
+| Concepción | 0.92 | −17 / +16 | −2 / +2 | −1 / +2 | −3 / +3 | −20 / +15 | 0 | 0 | 24 / 98 / 1 |
+| Pucón | 0.37 | −20 / +19 | −1 / +1 | −2 / +2 | −14 / +11 | −7 / +5 | −5 / +7 | −6 / +10 | 14 / 88 / 39 |
+| Valdivia | 0.64 | −17 / +16 | −2 / +2 | −1 / +1 | −6 / +4 | −19 / +15 | 0 | 0 | 16 / 97 / 1 |
+| Puerto Montt | 0.45 | −19 / +23 | −2 / +2 | −2 / +2 | −13 / +10 | −17 / +15 | −1 / +1 | 0 | 20 / 97 / 4 |
+| Hornopirén | 0.47 | −20 / +21 | −1 / +1 | −1 / +1 | −10 / +8 | −6 / +5 | −5 / +6 | −8 / +20 | 9 / 62 / 71 |
+| Puerto Aysén | 0.37 | −13 / +14 | 0 | 0 | −2 / +2 | −1 / +1 | −8 / +3 | −6 / +15 | 1 / 26 / 101 |
+| Punta Arenas | 0.05 | −12 / +12 | 0 | 0 | +0 / +2 | 0 | −8 / +6 | −12 / +10 | 0 / 8 / 100 |
+| Puerto Williams | 0.10 | −22 / +16 | 0 | 0 | 0 | 0 | −9 / +9 | −24 / +18 | 0 / 0 / 100 |
+
+  - Reading:
+    - 29°–33° S (La Serena, Ovalle, Fray Jorge 24 km E, Los Vilos): the two in-slab GMMs make most of the range (−14 to −21 / +12 to +18 %); the in-slab tree alone covers 89–95 % of the width. The three interface GMMs barely differ there (0 to ±4 %).
+    - Interface sites (Mejillones to Copiapó, Huasco and Fray Jorge coast, Valparaíso, Talca, Concepción, Valdivia, Puerto Montt): the interface source branches drive the range (−13 to −20 / +10 to +15 %). These are the (a, b) percentiles, the rate model and the scaling together. The interface GMMs are small on the northern coast (±1–5 %) and grow inland and in the south (±9–14 % at Talca, Puerto Montt, Pucón).
+    - Arica, Iquique, Calama, Santiago: in-slab and interface share the range; at Calama the in-slab GMMs and in-slab (a, b) are about equal (±8–9 %).
+    - Hornopirén to Puerto Williams: the crustal source branches (method, ψ, scaling: −6 to −24 / +10 to +20 %) are larger than the crustal GMMs (±5–9 %).
+  - Why the three interface GMMs agree at Los Vilos and Fray Jorge 24 km E (checked 11 Dec, Pablo asked):
+    - Zhao16 decays faster with distance than Parker20 and AG20, so the models cross.
+    - Interface hazard alone, PGA 475 yr (haz-08 interface tree, each GMM alone; `trials/tree_range_split/if_gmm.py`), against the interface mean distance of haz-11:
+
+      | Interface mean distance | Sites | Zhao16 against Parker20 |
+      |---|---|---|
+      | 26–27 km | Huasco coast, Fray Jorge coast, Mejillones | +17 to +29 % |
+      | 36–37 km | Los Vilos, Fray Jorge 24 km E, Chañaral, Valparaíso, Antofagasta, Concepción, La Serena | +5 to +11 % (La Serena, Mw 8.87: −2 %) |
+      | 47–49 km | Iquique, Ovalle, Valdivia | −3 to −9 % |
+      | 57–71 km | Copiapó, Talca, Arica, Puerto Montt | −16 to −25 % |
+      | 78–121 km | Santiago, Hornopirén, Calama, Pucón | −36 to −49 % |
+
+    - At Los Vilos the interface hazard comes from about Mw 8.8 at 37 km, near the crossing. The three models give 0.84 (Parker20), 0.85 (AG20) and 0.89 g (Zhao16), a 5 % spread. With the in-slab carrying half the hazard, the total moves less than 1 %. Fray Jorge 24 km E: 36 km, 8 %.
+    - The models alone (`trials/tree_range_split/if_gmm_distance.py`, Mw 8.75, Vs30 800, a simple rupture geometry): the Zhao16 / Parker20 median ratio is 1.26 at 26 km, 1 at 40 km and 0.52 at 110 km. Zhao16's σ is smaller (0.67 against 0.79 at 37 km), so at 1.5 σ the crossing moves to 29 km. The hazard, over all magnitudes, distances and ε, crosses at about 40–45 km.
+    - The same crossing makes the interface GMM branch large where the distance is far from about 40 km: on the coast (Zhao16 high) and inland and in the south (Zhao16 low: Santiago, Talca, Puerto Montt, Pucón).
+  - Not checked: why the master units move Los Vilos by only −1 %.
+
+### Outputs (run ids, paths)
+- `src/psha9/hazard/figs.py` (the bold marking).
+- `trials/tornado_tree_levels/`: `tornado/`, `tornado_full/` (25 sites, png and pdf), `tornado_matrix.png`, `.pdf` and `.csv`, from haz-12's table (trial, not used).
+- `trials/tree_range_split/`: `split.py`, `split.csv`, `fig.py`, `split.png`; `if_gmm.py`, `if_gmm.csv`, `if_gmm_distance.py`, `if_gmm_distance.csv`, `if_gmm_distance.png` (trial, not used).
+
+### Figures to look at (paths, and what to compare with)
+- `trials/tornado_tree_levels/tornado_full/<site>.png` against `runs/hazard/haz-12/figs/tornado_full/<site>.png` (the same numbers, the model in bold).
+- `trials/tree_range_split/split.png`: per site, the tree 5–95 % (grey) against each family's GMMs alone (left) and source branches alone (right).
+
+### Decisions with Pablo
+- "I want the tornado bolded by the choices we made and those contained in the LT" (11 Dec).
+- Thingbaijam stays a tornado row, not bold (11 Dec: "nono, dont worry", after the check that it is out of the tree in every result; D-IF-05, D-IF-16 unchanged).
+
+### Defaults taken
+- Bold drawn as a stroke in the text colour: matplotlib on pansito registers every Ubuntu file at weight 400, so `fontweight="bold"` draws regular (the family headers the ported code sets in bold were never bold either).
+- A tree level's option is a branch when its source files are those of tree paths (crustal rows and tree paths have different ids, the same files).
+- The in-slab "(a, b) set" in bold (it is the tree's three percentiles).
+- The figures redrawn into `trials/`, not into haz-12 (a run is not edited).
+- The range split on haz-08's trees (the decided model; haz-12 ran rows only); "the rest at the mean" = each other family's mean curve.
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- FIG: the bold rule for the paper and supplement tornado; `docs/FIGURE_STYLE.md`, full and reduced tornado: "bold: logic-tree levels, their branches, and the option the model fixes on the other source levels".
+- Orchestrator (DECISIONS, D-IF-16): Thingbaijam kept as a plain tornado row (Pablo, 11 Dec).
+
+### Learnings (proposed lines)
+- matplotlib on pansito finds no bold Ubuntu weight (every file at 400): `fontweight="bold"` draws regular without a warning in the figure; check `font_manager.findfont` or use a stroke.
+- A tornado level of the tree can hold options outside the tree (Thingbaijam, the (a, b) set); mark the branches by their source files, not by the level.
+- With two equally weighted models far apart, the tree's fractiles are two clusters: the 5–95 % brackets them and the median falls between.
+
+### Wrap-up (11 Dec, Pablo: "you can start copying ... After tests are done for disagg, we can start commiting. We can also delete unused/old/stale oq databases in rs80")
+- Hazard tests: `tests/test_hazard.py` 11 passed; new `tests/test_disagg.py`, 4 tests:
+  - bins placed on the common grid keep their rates and centres;
+  - edges off the grid are refused;
+  - the summary statistics of a known matrix;
+  - `collect` adds the crustal parts by their shares, reads an in-slab job with no source in range as zero, sums the total, and leaves out a site with a job not pulled.
+
+  All 15 pass.
+- `disagg.place` now refuses a load whose bin edges are not on the common grid (before, it would have shifted it without warning). haz-11 passes the check: 171 groups, 684 rows, as before.
+- Copied to pansito: haz-10's datastore (200 MB; log `runs/hazard/haz-10/pull_rs80_calcs.log`) and haz-09's 47 grid datastores (7.5 GB, from rs28 via rs80; log `runs/hazard/haz-09/pull_rs80_calcs.log`), with rs80's finished `build.json`. Their datastore paths are relative (`../../calcs/<host>/`) and resolve here.
+- rs80 inventory:
+  - `~/oqdata/psha9`: 270 datastores, 31.9 GB. 267 are on pansito at the same size (haz-08 17, haz-10 1, haz-11 245, haz-12 4). The other 3 are haz-11 in-slab jobs at Punta Arenas and Puerto Williams (calcs 75, 110, 112) that no job uses: those jobs count as no source in range. There are also 40 leftover `_tmp.hdf5` files (0.35 GB).
+  - `~/psha_chile9/runs/hazard/haz-11` (27 GB) is the same as pansito's apart from table timestamps.
+  - The top-level `~/oqdata` (calc_32, calc_34 and its db) belongs to other projects (Lacq, ESHM20, the NB research, pattern sensitivity) and is not touched.
+
+- rs80 clean-up (Pablo, 11 Dec: "Yes, delete them"), after checking that no OpenQuake job ran there: the 310 `calc_*.hdf5` of `~/oqdata/psha9` (32.2 GB with the temporary files) and `~/psha_chile9/runs/hazard/haz-11` (27 GB) deleted; `~/oqdata/psha9/db.sqlite3` kept, so calculation numbers keep rising. pansito now holds the only copy of rs80's psha9 datastores; rs1 and rs28 keep the ones they ran.
+
+- haz-09's copy finished at 16:12 (47 datastores, 7.8 GB). It has no size differences against rs80, and every job finds its datastore here; `tree_is_c12` has none because no in-slab source is in range (zero hazard). After that check, `~/psha_chile9/runs/hazard/haz-09` was deleted on rs80. Left on rs80: the haz-08, haz-10 and haz-12 folders (1.1 GB) and the source runs.
+
+### Left to do
+- Nothing.
