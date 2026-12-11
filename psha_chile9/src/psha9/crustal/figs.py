@@ -27,8 +27,9 @@ from ..common.plots.maps import basemap, outline
 PC = ccrs.PlateCarree()
 EXTENT = [-77.0, -65.0, -56.5, -17.0]
 DH = 0.1
-DB_COLOR = {"A": SERIES[0], "B": SERIES[1], "Bmm": SERIES[2]}
-DB_NAME = {db: C.FM[db]["name"] for db in ("A", "B", "Bmm")}
+DBS = (C.FM["model"], *C.FM["rows"])
+DB_COLOR = dict(zip(DBS, SERIES))
+DB_NAME = {db: C.FM[db]["name"] for db in DBS}
 DECL_NAME = {"gk": "Gardner–Knopoff", "gk_gruenthal": "Grünthal", "gk_uhrhammer": "Uhrhammer", "nn": "nearest neighbour"}
 UNIT_NAME = {**CLASS_NAME, "forearc_inland": "forearc, inland", "forearc_offshore": "forearc, offshore",
              "arc_north": f"arc north of {-C.RG['lofs_lat']:g}° S", "lofs": f"arc south of {-C.RG['lofs_lat']:g}° S (Liquiñe–Ofqui)"}
@@ -85,7 +86,7 @@ class Run:
         self.b = {u: C.unit_fit(u)["b"] for u in C.UNITS}
         self.T = C.tables()["fit"]
         self.srcs, self.rates, self.fc = {}, {}, {}
-        for db in ("A", "B", "Bmm"):
+        for db in DBS:
             s, rr = F.load(db, pad=C.MODEL["reference"]["fault_pad"])
             self.srcs[db], self.rates[db], self.fc[db] = s, rr, J.fault_classes(s, rr)
 
@@ -274,9 +275,9 @@ def arc_test(R):
     distribution of the expected Mw >= 6 over the fault branches against the observed count and its Poisson band."""
     t = pd.read_csv(R.tab / "count_test.csv")
     bq = pd.read_csv(R.tab / "count_branches.csv")
-    dbs = [db for db in ("A", "B", "Bmm")]
+    dbs = list(DBS)
     units = ["lofs", "forearc_inland"]
-    fig, axs = plt.subplots(len(units), 3, figsize=(15, 4.6 * len(units)), layout="constrained")
+    fig, axs = plt.subplots(len(units), len(dbs), figsize=(5 * len(dbs), 4.6 * len(units)), layout="constrained", squeeze=False)
     for row, u in zip(axs, units):
         bmax = bq[(bq.cls == u) & bq.db.isin(dbs)].expected.max()
         edges = np.logspace(-1, np.log10(max(bmax, 1) * 1.2), 30)
@@ -301,8 +302,9 @@ def arc_join(R):
     m = C.CENTRES
     fit = R.ft[("lofs", "taper")]
     obs = J.observed(R.d, "lofs", R.b["lofs"], R.T)[0]
-    fig, ax = plt.subplots(1, 3, figsize=(16, 5.2), sharey=True, layout="constrained")
-    for a, db in zip(ax, ("A", "B", "Bmm")):
+    fig, ax = plt.subplots(1, len(DBS), figsize=(5.3 * len(DBS), 5.2), sharey=True, layout="constrained", squeeze=False)
+    ax = ax[0]
+    for a, db in zip(ax, DBS):
         fm = R.fc[db]["lofs"][0]
         bg = J.model_bg(fit, fm, "lofs")
         a.plot(m, pos(fit), color="0.55", lw=2.5, label="catalogue fit")
@@ -323,12 +325,12 @@ def arc_join(R):
 
 
 def share_map(R):
-    """Fault share of N(>= 6) per 0.5 degree cell (faults over faults plus background), single faults of A, B and B-mm."""
+    """Fault share of N(>= 6) per 0.5 degree cell (faults over faults plus background), single faults per database."""
     g = R.pats[C.MODEL["reference"]["pattern"]]
     sc = CK["share_cell"]
     e = np.arange(-80, -59.9, sc), np.arange(-58, -16.9, sc)
-    fig = plt.figure(figsize=(14, 10.5), layout="constrained")
-    for j, db in enumerate(("A", "B", "Bmm")):
+    fig = plt.figure(figsize=(4.7 * len(DBS), 10.5), layout="constrained")
+    for j, db in enumerate(DBS):
         bg = np.zeros(len(g))
         for c in C.CLASSES:
             bg += g[c].to_numpy() * J.nge(J.background(R.ft[(c, "taper")], R.fc[db][c][0]), 6.0)
@@ -338,7 +340,7 @@ def share_map(R):
         hf = np.histogram2d(p[:, 0], p[:, 1], e, weights=v)[0]
         ok = np.histogram2d(g.lon, g.lat, e)[0] > 0
         sh = np.where(ok & (hb + hf > 0), hf / np.where(hb + hf > 0, hb + hf, 1), np.nan)
-        ax = mapax(fig, (1, 3, j + 1), EXTENT, labels=j == 0)
+        ax = mapax(fig, (1, len(DBS), j + 1), EXTENT, labels=j == 0)
         im = ax.pcolormesh(e[0], e[1], sh.T, transform=PC, cmap="viridis", vmin=0, vmax=1, zorder=3, rasterized=True)
         fig.colorbar(im, ax=ax, orientation="horizontal", shrink=0.85, pad=0.02, label="fault share of N(≥ 6)")
         ax.set_title(f"{DB_NAME[db]}, single faults", fontsize=11)

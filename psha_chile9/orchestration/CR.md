@@ -900,3 +900,55 @@ At the run level (cr-22 against cr-21): the class totals of the model (backgroun
 
 ### Left to do
 - The review of the note with Pablo (the second step of the brief).
+
+
+## Brief CR_05 (9 Dec): database B named "CSN", the magnitude-corrected row out
+
+**Pablo, 9 Dec:** "database B can be named (csn), we dont use m-corrected, just need the slip rates as reported (will try to get the original data, for now we use the restored slip rate)." Housekeeping; no new crustal run unless a file changes.
+
+1. **`Bmm` out of the tornado.** Remove it from `config/crustal.yaml` (`faults.rows`) and `config/model.yaml` if it is named there. Do not touch `config/hazard.yaml` or `src/psha9/hazard/` (the HAZ session is running `haz-11` overnight); list what HAZ should change there under "Requests". Keep the files in `cr-22` as they are (history). Say whether `haz-08`'s crustal rows ever included `Bmm` (it reused `haz-02` / `haz-03`); if they did, mark that row as dropped in the tornado table, do not rerun.
+2. **Name.** Database B is "CSN" in labels, tables, figures and method notes (`docs/methods/CRUSTAL.md`); the data stay in `data/restricted/` and are never published. Say in the note that its row uses the restored slip rates and that the original rates are being sought.
+3. **Check** that the row `B` reads the restored slip rates (as reported, not magnitude-corrected); one line on where they come from.
+4. **Check** that the Aysén traces Pablo removed are absent from database A as `cr-22` reads it (Pablo: already in the model); one line with the trace count before and after.
+5. Do not commit (Pablo commits).
+
+**Report** under this brief: files changed, the two checks.
+
+### Report CR_05 (9 Dec)
+
+**Done**
+- `Bmm` (the CSN faults with the MASCSN moment budget) is out of the tornado: `config/crustal.yaml` `faults.rows` is `[B]`, the `Bmm` entry removed with a comment saying why and that `cr-22` was its last run; `config/model.yaml` `tornado.db` is `[B]`. `cr-22` untouched. `config/hazard.yaml` and `src/psha9/hazard/` untouched.
+- `haz-08` did include `Bmm`: its crustal rows are the `haz-02` calcs (`db_Bmm`, calcs 51@rs1 / 45@rs1, rows `db_B` and `db_Bmm` in `haz-08/tables/tornado.csv`); `haz-11` runs `cr-22`'s tree and the two catalogue rows and has no database row of its own, so it would reuse the same `haz-02` rows. Marked as dropped in the method note, not rerun.
+- Name: the row is "CSN" (`crustal.yaml` `faults.B.name` "CSN (MASCSN26 faults, slip rates as reported)", read by the check figures' labels); `docs/methods/CRUSTAL.md` says CSN in the text (§ sources), the tornado paragraph (28 rows in `cr-22`, 27 from the next run) and rules 17 and 26, and says the row uses the slip rates as reported, restored from the published MFDs for 126 of 166 faults, and that the original data are being sought; the data stay in `data/restricted/`.
+- Check 1, slip rates of the CSN row: `faults.load("B")` has `mm: false`, so each fault's rate is the `sr` column of `faults_B_2026-11-22.gpkg`; in `cr-22/tables/fault_sources.csv` the 160 B sources carry exactly that column (159 one to one, the 160th the Magallanes–Fagnano system built from 7 traces at the GPS 5.9 mm/yr). Where the column comes from: 126 faults `sr_kind` "restored" (the FaultQuake input slip rate recovered from the MASCSN26 recurrence, `archive/data_provenance/psha_chile8_faults/mascsn.py`: exact 7, exact capped by the aspect-ratio length 78, within 2 % 6, from the Table 17 system rate 35), 33 the SARA release rate of the matched fault, 7 the Fagnano GPS rate (Mendoza et al. 2015), 21 class rates, 11 ranges, 8 measured (the kinds overlap in the count: `sr_kind` 126 / 21 / 11 / 8). The magnitude-corrected rates were only in `Bmm` (`fixed` = `mo_mascsn`, `sr_used` 0 for the restored faults).
+- Check 2, Aysén traces: `cr-22` reads `data/raw/faults/faults_A_2026-11-22.shp` (138 faults; `run.yaml`). The SARA release has 15 Liquiñe–Ofqui traces in the Aysén fjord box (74.5–71.5° W, 46.2–44.6° S); database A has 13: Los Palos (CL-006mmm) and Punta Cola (CL-006eee) are removed (`CHANGES_faults.csv`, Pablo's first edit, 15 Nov) and Río Cuervo (CL-006ddd) is Pablo's edited trace (80.7 → 65.1 km). Neither removed trace is among the 396 A sources of `cr-22/tables/fault_sources.csv`. The CSN row still has Los Palos (MASCSN-110, 87.6 km, 7.0 mm/yr): a different database, kept as reported.
+- Code: `src/psha9/crustal/figs.py` takes the databases from the config (`DBS = (model, *rows)`) instead of the fixed triple A / B / Bmm, panel counts follow; `faults.py` docstring. Tests: `tests/test_crustal.py` run after the change 28 of 29 pass. The one failure is older than this brief and not from the change: `test_run_manifests_add_up_and_rates_read_back` reads `cr-22/tables/oqcheck.csv` (6 Dec) and asks the rates read back by OpenQuake to match the written ones within 1e-5 relative; the six inversion multi-fault sources (`cr_mf_A_u3_j15c_*`, `mf_A_lofs`, 38 667 ruptures each) sit at 6.2e-5 (absolute 3e-7 of N 0.0049, the decimals of the written rates summed over the ruptures); the other 532 897 sources pass. CR_04 was an update and did not run the tests, so it was not seen then. Not changed here: the tolerance or the decimals are the orchestrator's call (see Requests).
+
+**Outputs**
+- Files changed: `config/crustal.yaml`, `config/model.yaml`, `src/psha9/crustal/figs.py`, `src/psha9/crustal/faults.py` (docstring), `docs/methods/CRUSTAL.md`. No new run (no model file changed; the next crustal run has 27 tornado rows).
+
+**Figures to look at**
+- None.
+
+**Decisions with Pablo (in his words)**
+- "database B can be named (csn), we dont use m-corrected, just need the slip rates as reported (will try to get the original data, for now we use the restored slip rate)."
+
+**Defaults taken**
+- The `Bmm` definition removed from `crustal.yaml` rather than left unused; the budget code (`faults.budget`, D-CR-15) stays.
+- Row label "CSN (MASCSN26 faults, slip rates as reported)"; the figure labels of the crustal check figures follow it.
+- The empty `trials/logs` folder I created by mistake was removed.
+
+**Questions for Pablo**
+- None.
+
+**Requests for other sessions**
+- HAZ: drop `db_Bmm` from the tornado tables and figures of the next hazard run (it comes in through the reused `haz-02` rows, calcs 51@rs1; `src/psha9/hazard/figs.py` labels "CSN-Ṁ₀" at the two label maps) and label `db_B` "CSN" (already so in `figs.py`). Nothing in `config/hazard.yaml` names the row.
+- FIG: any paper or supplement figure with the fault databases names the row "CSN", without the moment row.
+- Orchestrator: the test tolerance of the OpenQuake read-back check (1e-5 relative) is too tight for the inversion sources of `cr-22` (6.2e-5, rounding of the written rates, no science in it); either 1e-4 in `tests/test_crustal.py` or one more decimal in `nrml.py` at the next crustal run. My recommendation: the tolerance.
+- Orchestrator: D-CR-07 now reads "A the model; the CSN faults a row with the slip rates as reported; the moment row dropped (9 Dec)"; D-CR-15 refers to a dropped row.
+
+**Learnings**
+- A tornado row that HAZ reuses from an old run outlives its removal from the crustal config: say in the report which hazard run carries it.
+
+**Left to do**
+- Nothing for this brief. The review of `docs/methods/CRUSTAL.md` with Pablo (METHODS_02, step 2) is still open.

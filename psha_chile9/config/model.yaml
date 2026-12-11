@@ -28,7 +28,7 @@ crustal:
     # catalogue rows (D-LT-09): the NonLinLoc twin and the interface band, `catalogues` of crustal.yaml
     cat: [nll, band20]
     fault_pad: [0.2, 0.4]
-    db: [B, Bmm]
+    db: [B]
     no_faults: true
     # multi-fault rows
     mf_thickness: [20.0]

@@ -54,12 +54,13 @@ background:
   arc_north: -19.1
 
 faults:
-  # database A is the model (D-CR-07); B and B-mm single-fault tornado rows, not published
+  # database A is the model (D-CR-07); the CSN faults (MASCSN26, restricted, not published) a single-fault tornado row
+  # with their slip rates as reported (restored from the published rates; the original data are being sought). The
+  # row on the MASCSN moment budget (`Bmm`, mm: true) was dropped on 9 Dec (Pablo: "we dont use m-corrected"); last in cr-22
   A: {file: data/raw/faults/faults_A_2026-11-22.shp, name: "A (SARA release, curated)", mm: false}
-  B: {file: data/restricted/faults/faults_B_2026-11-22.gpkg, layer: faults, name: "B (MASCSN26 in Chile)", mm: false}
-  Bmm: {file: data/restricted/faults/faults_B_2026-11-22.gpkg, layer: faults, name: "B, MASCSN moment", mm: true}
+  B: {file: data/restricted/faults/faults_B_2026-11-22.gpkg, layer: faults, name: "CSN (MASCSN26 faults, slip rates as reported)", mm: false}
   model: A
-  rows: [B, Bmm]
+  rows: [B]
   # moment rate psi mu L W s, W = thickness / sin dip (D-CR-08, D-CR-12)
   mu: 3.0e+10
   thickness: [20.0]

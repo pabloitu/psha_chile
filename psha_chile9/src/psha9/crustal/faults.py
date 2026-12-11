@@ -202,7 +202,7 @@ def load(db, pad=0.0, split_system=False, mmax=None):
 
     Parameters
     ----------
-    db : "A", "B" or "Bmm"
+    db : a key of `faults` in crustal.yaml ("A", "B")
     pad : float
         Single-fault Mmax pad on Leonard.
     split_system : bool
