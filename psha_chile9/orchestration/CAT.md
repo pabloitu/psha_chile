@@ -666,3 +666,92 @@ None.
 
 ### Left to do
 Nothing.
+
+
+## Brief CAT_12 (9 Dec): `docs/REFERENCES.md` in step with `refs/`
+
+Housekeeping; decide everything yourself with defaults and list them.
+
+1. **PDFs in `refs/` without a row** (29, found by the orchestrator on 9 Dec): allen_hayes_2017, biasi_wesnousky_2017, biasi_wesnousky_2021, biasi_wiesnousky_2016, bommer_abrahamson_2006, drouet_etal_2020, haynie_etal_2026, herrera_etal_2025, kagan_jackson_2010, kanamori_stewart_1979, lange_etal_2008, legrand_etal_2011, leonard_2014, lomnitz_1983, pagani_etal_2021, page_etal_2014, pardo_2002, parker_2020, perez-estay_2020, reitman_etal_2026, seno_yoshida_2004, stanton-yonge_etal_2016, strasser_etal_2009, strasser_etal_2010, thingbaijam_etal_2017, ucerf2_2007, udias_2012, wills_etal_2018, and `Toward_a_Time-Dependent_Probabilistic_Seismic_Haza.pdf` (identify it and give it a key name; rename the file only if no note cites the old name). A row each: key, full citation and DOI read from page 1 of the PDF, file, the notes or decisions that cite it.
+2. **Duplicates:** `drouet_2020.pdf` and `drouet_etal_2020.pdf` are the same size; check they are the same file and keep one key (the one the notes use).
+3. **Cited without a row**, from the METHODS_02 reports (CR.md, IF.md, IS.md, GMM.md, STATS.md, CAT.md): among them Wells and Coppersmith 1994, Hanks and Bakun 2008, Mendoza et al. 2015, Zaliapin and Ben-Zion 2013, Maldonado et al. 2021, Frohlich 1992 and 2006, and the list Pablo was asked for in STATUS (6 Dec): Bergman et al. 2023, Hausman and Wise 1977, Kostrov 1974, Gardner and Knopoff 1974, Uhrhammer 1986, Weichert 1980, Woessner and Wiemer 2005, Kijko and Smit 2012, van der Elst 2021, Keefer and Bodily 1983. Pablo says he has added the requested papers, but on 9 Dec they are not in `psha_chile9/refs/` on pansito: check again (they may arrive with `sync.sh pull rs80`); for any still missing, write the row with "no PDF" and the DOI from the publisher's page, and list them for Pablo.
+4. Do not download anything (Pablo's OK needed). Do not commit (Pablo commits). PDFs stay out of git.
+
+**Report** under this brief: rows added, duplicates, keys renamed, papers still missing as PDFs.
+
+## Report CAT_12 (9 Dec)
+
+### Done
+`docs/REFERENCES.md` now has a row for every PDF in `refs/`; the check finds no file without a row.
+- A new section, "Added by CAT_12 (9 Dec)", holds 29 rows with a PDF and 12 rows without one.
+- Five existing rows are updated:
+  - `strasser_etal_2010` and `pagani_etal_2021`: file "to add" replaced by the file name; their DOIs now come from page 1, so "to check" is gone;
+  - `maldonado_2021`: now has its PDF;
+  - `stallone_2026`: citation written from page 1, and its preprint is named;
+  - `drouet_2020`: the duplicate copy is named.
+- No paper was read for this; every citation is from page 1, or from Crossref where there is no PDF.
+
+**Rows added, with a PDF (29):**
+- 25 rows for the PDFs in the list (with boyd_2008): allen_hayes_2017, biasi_wesnousky_2016, biasi_wesnousky_2017, biasi_wesnousky_2021, bommer_abrahamson_2006, boyd_2008, haynie_2026, herrera_2024, kagan_2010, kanamori_stewart_1979, lange_2008, legrand_2011, leonard_2014, lomnitz_1983, page_2014, pardo_2002, perez-estay_2020, reitman_2026, seno_yoshida_2004, stanton-yonge_2016, strasser_etal_2009, thingbaijam_2017, ucerf2_2007, udias_2012, wils_2018.
+- Of the rest of the list: pagani_etal_2021 and strasser_etal_2010 already had rows, now updated; parker_2020 already had a row, unchanged; drouet_etal_2020 is a duplicate (below).
+- Rows for 4 PDFs that arrived from rs80 today: bergman_2023, frohlich_1992, hausman_wise_1977, keefer_bodily_1983.
+
+**Duplicates:**
+- `drouet_2020.pdf` and `drouet_etal_2020.pdf` are byte-identical (`cmp`). I kept the key `drouet_2020`: the notes use each name once, and `drouet_2020` already had the row. Both files stay; the row names the copy.
+- `stallone_spassiani_2025.pdf` (from rs80) is the arXiv preprint (2512.13599v2) of `stallone_2026` (Seismica). It is named in that row, with no key of its own.
+
+**Keys renamed:**
+- `Toward_a_Time-Dependent_Probabilistic_Seismic_Haza.pdf` is Boyd et al. (2008), AGU Geophysical Monograph 179, pp. 399–416, doi 10.1029/179GM23. Only this brief cites the old name, so I renamed the file to `refs/boyd_2008.pdf`. rs80 still has the old name, and `sync.sh pull` will bring it back.
+- Where the notes use a key other than the file name, the row uses the notes' key and gives the real file:
+  - kagan_2010 (`kagan_jackson_2010.pdf`; the paper is by Kagan alone);
+  - page_2014 (`page_etal_2014.pdf`);
+  - herrera_2024 (`herrera_etal_2025.pdf`; printed 2024);
+  - haynie_2026, thingbaijam_2017, lange_2008, legrand_2011, reitman_2026, stanton-yonge_2016, bergman_2023 (the same pattern);
+  - wils_2018 (`wills_etal_2018.pdf`; the author is Wils);
+  - biasi_wesnousky_2016 (`biasi_wiesnousky_2016.pdf`).
+- No other PDF was renamed.
+
+**Papers still missing as PDFs.** `sync.sh` pull of `refs/` only from rs80 brought six: bergman_etal_2023, frohlich_1992, hausman_wise_1977, keefer_bodily_1983, maldonado_etal_2021, stallone_spassiani_2025. Still missing, written as "no PDF" rows:
+- Wells and Coppersmith 1994: 10.1785/BSSA0840040974
+- Hanks and Bakun 2008: 10.1785/0120070174
+- Mendoza et al. 2015: 10.1016/j.tecto.2015.03.013 (Tectonophysics block model; to check that this is the paper meant)
+- Zaliapin and Ben-Zion 2013: 10.1002/jgrb.50179
+- Frohlich 2006, *Deep Earthquakes*, CUP: 10.1017/CBO9781107297562
+- Kostrov 1974: no DOI found; citation to check
+- Gardner and Knopoff 1974: 10.1785/BSSA0640051363
+- Uhrhammer 1986: no DOI found; citation to check
+- Weichert 1980: 10.1785/BSSA0700041337
+- Woessner and Wiemer 2005: 10.1785/0120040007
+- Kijko and Smit 2012: 10.1785/0120110226
+- van der Elst 2021: 10.1029/2020JB021027
+
+### Outputs
+- `docs/REFERENCES.md` (5 rows updated; new section "Added by CAT_12 (9 Dec)").
+- `refs/`: `boyd_2008.pdf` (renamed); six PDFs pulled from rs80.
+
+### Figures to look at
+None.
+
+### Decisions with Pablo
+None.
+
+### Defaults taken
+- I pulled only `refs/` from rs80 (`rsync -au`, as `sync.sh` does), not the whole `sync.sh pull` (data, runs, trials).
+- DOIs for papers without a PDF come from Crossref's records, not the publishers' pages. Nothing was downloaded.
+- Where no DOI is on page 1, the DOI cell says so. Pardo 2002's DOI is built from the PII on page 1. The two JSTOR papers carry the JSTOR stable id.
+- Issue numbers and pages not seen on page 1 or in the Crossref record are left out.
+- The duplicate `drouet_etal_2020.pdf` is not deleted. Pablo can delete it, also on rs80.
+- "Supports" lists the method notes, LEARNINGS and DECISIONS that cite the paper, found by author and year. Older reports are not listed.
+- The 19 Nov "Mismatches" lists in REFERENCES.md are left as they were. Their entries for these papers are now out of date.
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- Pablo: the 12 papers without a PDF listed above. Rename `Toward_a_…pdf` to `boyd_2008.pdf` on rs80 too.
+
+### Learnings
+- `sync.sh pull` copies only new and newer files and never deletes. A file renamed on one machine comes back under its old name on the next pull, unless it is renamed on both.
+
+### Left to do
+Nothing.
