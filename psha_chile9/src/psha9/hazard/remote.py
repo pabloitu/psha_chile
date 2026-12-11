@@ -4,15 +4,17 @@ the source files they read and the local ground-motion models (src/psha9/gmm/), 
 nohup, pull copies the logs and the datastores of finished jobs into runs/hazard/<run>/calcs/<host>/ and writes calc
 id, host and run time into each job's build.json.
 The queue stops at the first failed job. Host `local` runs here and leaves the datastores in ~/oqdata. Ported from
-psha_chile8 hazard/remote.sh and run_all.sh.
+psha_chile8 hazard/remote.sh and run_all.sh. A whole run over several machines (the pipeline): start, then wait.
 
-Usage: python -m psha9.hazard.remote <check|push|run|status|pull|stop> [--host <host>] [--run <run>] [job ...]
-(host, run: default `host`, `run` of config/hazard.yaml; jobs: default every job of the run)
+Usage: python -m psha9.hazard.remote <check|push|run|status|pull|stop|start|wait> [--host <host>] [--run <run>] [job ...]
+(host, run: default `host`, `run` of config/hazard.yaml; jobs: default every job of the run; start and wait take the
+machines from config `hosts`)
 """
 import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -114,8 +116,9 @@ def push(js):
 def run(js):
     k, _ = host()
     js = names(js)
-    sh(f"cd {rel()}; nohup setsid bash queue.sh {' '.join(js)} >> queue_{k}.log 2>&1 < /dev/null & "
-       "echo started on $(hostname)")
+    if sh(f"cd {rel()} && (nohup setsid bash queue.sh {' '.join(js)} >> queue_{k}.log 2>&1 < /dev/null & "
+          "echo started on $(hostname))"):
+        raise SystemExit(f"{k}: the queue did not start")
     print(f"log: {rel()}/queue_{k}.log on {k}; follow with: python -m psha9.hazard.remote status")
 
 
@@ -166,6 +169,45 @@ def stop(js):
        "do oq abort $id; done")
 
 
+def deal(js, hs):
+    """Jobs dealt out in turn over the hosts; a host named twice takes two shares."""
+    out = {}
+    for i, h in enumerate(hs):
+        out.setdefault(h, []).extend(js[i::len(hs)])
+    return out
+
+
+def start(js):
+    """The jobs of the run dealt out over the hosts of config `hosts` (default: `host`), pushed and started on each;
+    each host's list goes to jobs_<host>.txt of the run."""
+    global HOST
+    for HOST, x in deal(names(js), J.CFG.get("hosts") or [HOST]).items():
+        push(x)
+        (J.run_dir() / f"jobs_{HOST}.txt").write_text("\n".join(x) + "\n")
+        run(x)
+
+
+def wait(js):
+    """Pull the jobs of every host's list (jobs_<host>.txt) as they finish, every config `poll` seconds, until all are
+    in; stops when a queue stopped at a failed job. A host that does not answer is asked again at the next round."""
+    global HOST
+    rd = J.run_dir()
+    left = {f.stem[5:]: f.read_text().split() for f in sorted(rd.glob("jobs_*.txt"))}
+    while True:
+        for HOST, x in left.items():
+            fin = sh(f"cd {rel()}/jobs && for j in {' '.join(x)}; do [ -f $j/calc.txt ] && echo $j; done",
+                     capture=True).split() if x else []
+            if fin:
+                pull(fin)
+            left[HOST] = [n for n in x if "host" not in json.loads((rd / "jobs" / n / "build.json").read_text())]
+            if left[HOST] and "queue stopped" in sh(f"tail -2 {rel()}/queue_{HOST}.log", capture=True):
+                raise SystemExit(f"{HOST}: the queue stopped at a failed job, see {rel()}/queue_{HOST}.log there")
+        print(time.strftime("%F %T"), "jobs left:", {h: len(x) for h, x in left.items()}, flush=True)
+        if not any(left.values()):
+            return
+        time.sleep(J.CFG.get("poll", 600))
+
+
 if __name__ == "__main__":
     cmd, js = sys.argv[1], sys.argv[2:]
     while js[:1] == ["--host"] or js[:1] == ["--run"]:
@@ -174,4 +216,5 @@ if __name__ == "__main__":
         else:
             J.CFG["run"] = js[1]
         js = js[2:]
-    {"check": lambda _: check(), "push": push, "run": run, "status": status, "pull": pull, "stop": stop}[cmd](js)
+    {"check": lambda _: check(), "push": push, "run": run, "status": status, "pull": pull, "stop": stop,
+     "start": start, "wait": wait}[cmd](js)

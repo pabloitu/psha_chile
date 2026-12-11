@@ -126,6 +126,14 @@ def test_union_holds_every_model_once():
             assert {g for g, _ in G.gmms(s, [f])[G.TRT[f]]} <= set(u)
 
 
+def test_jobs_dealt_once_each_and_a_host_named_twice_takes_two_shares():
+    from psha9.hazard import remote as R
+    js = [f"j{i}" for i in range(11)]
+    d = R.deal(js, ["a", "a", "b", "c"])
+    assert sorted(sum(d.values(), [])) == sorted(js)
+    assert [len(d[h]) for h in "abc"] == [6, 3, 2]
+
+
 def test_return_periods_of_the_config_poes():
     assert [J.rp(p) for p in (0.002105, 0.000404)] == [475, 2475]
     assert np.allclose([1 - 0.9 ** (1 / 50), 1 - 0.98 ** (1 / 50)], [0.002105, 0.000404], atol=5e-7)

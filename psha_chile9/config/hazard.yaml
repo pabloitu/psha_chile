@@ -1,16 +1,16 @@
 # HAZ stage: OpenQuake jobs per family, runs, combination (briefs HAZ_01, HAZ_02; D-HAZ-01 to 09, D-LT-03, D-LT-06)
-run: haz-12
+run: haz-14
 # published source runs, each with nrml/tree.json and nrml/tornado.json (haz-01, haz-02: if-04, is-03, cr-20;
 # haz-03 to haz-05: if-05; haz-06, haz-07: if-06, the interface tree pruned, D-IF-05, D-IF-14; haz-08: the decided
 # model on the updated base, if-07, is-06, cr-22; haz-09: the same on the grid; haz-10: the crustal no-faults row of
 # cr-22 on the grid; haz-11: the disaggregation of haz-08's trees; haz-12: the interface row hg on if-08, which is if-07
-# plus the hg files, the tree byte-identical, D-IF-12)
+# plus the hg files, the tree byte-identical, D-IF-12; haz-14: the final run (FINAL_01), the sources of the same chain)
 sources:
-  interface: runs/interface/if-08
-  inslab: runs/inslab/is-06
-  crustal: runs/crustal/cr-22
-cities: runs/data/data-09/sites_cities.csv
-# extra sites, not in data-09 (Pablo, 30 Nov): Talca (Maule 2010) and Valdivia (1960), and the towns at the
+  interface: runs/interface/if-10
+  inslab: runs/inslab/is-08
+  crustal: runs/crustal/cr-24
+cities: runs/data/data-11/sites_cities.csv
+# extra sites, not in the DATA run (Pablo, 30 Nov): Talca (Maule 2010) and Valdivia (1960), and the towns at the
 # interface segment limits 23.3, 26.0 and 32.0° S (La Serena and Concepción sit at 29.9 and 37.0° S); town centres
 extra_sites:
   - {name: Mejillones, lon: -70.45, lat: -23.10}
@@ -27,20 +27,25 @@ extra_sites:
   - {name: Ovalle, lon: -71.1997, lat: -30.6015}
 # the sites of this run, north to south; null: the 16 cities and the extra sites (haz-01: Santiago centro; haz-02,
 # haz-03, haz-06 to haz-08: null); grid: the grid below (haz-04: two strips for the run time of the grid; haz-05,
-# haz-09, haz-10: the grid; haz-11: null, the jobs name their site)
+# haz-09, haz-10: the grid; haz-11: null, the jobs name their site; the final run: null here, the grid in
+# hazard_grid.yaml and hazard_nofaults.yaml)
 sites: null
 # site grid 0.05° (D-HAZ-05, D-HAZ-07): the whole grid in `chunks` jobs per tree of equal size (haz-05, haz-09: 12
 # chunks of about 2 900 sites)
 # draws, block, workers: grid.py, the Monte Carlo quantiles (draws of the joint realizations) in blocks of sites,
 # the chunks in a pool of processes; cities: the run of the sites the grid is checked against; noise: the Monte
 # Carlo noise measured with two seeds on the first `sites` sites of chunk `chunk` (0-based)
-grid: {file: data/raw/grids/chile_005.csv, chunks: 12, draws: 10000, block: 250, workers: 6, cities: haz-08,
+grid: {file: data/raw/grids/chile_005.csv, chunks: 12, draws: 10000, block: 250, workers: 6, cities: haz-14,
        noise: {chunk: 4, sites: 500}}
 # machine of this run (config/hosts.yaml); local: this machine
 # (haz-06: local, rs1 and rs28 not reachable on 3 Dec; haz-07: rs1, Pablo 4 Dec; haz-08: rs1, rs28, rs80 by
 # --host, D-HAZ-08; haz-09: rs28 alone, Pablo 6 Dec: "would prefer to use one machine"; haz-10: rs80, next to haz-09
 # there; haz-11: rs1, rs28, rs80 by --host; haz-12: rs80)
-host: rs80
+host: rs1
+# the machines of a whole run (remote.py start and wait; the pipeline): the jobs dealt out in turn, a machine named
+# twice takes two shares; poll: seconds between two looks at the queues
+hosts: [rs1, rs28, rs80]
+poll: 600
 
 families:
   interface: {short: if, trt: Subduction Interface, distance: 600.0}
@@ -90,14 +95,15 @@ gmm_rows: [csn_nga, fit]
 # references at its cities, PGA 475 yr; out of the pipeline, Pablo 11 Dec)
 # (haz-03: run haz-01; haz-06: haz-03, the trees before the pruning; haz-07: haz-06, the same trees; haz-08: haz-07
 # on the set both ran, fit: the sources alone)
-compare: {run: haz-07, gmm: fit}
+# (the final run: none; it is compared with the runs it replaces in orchestration/FINAL.md)
+compare: null
 # the single-fault rows of the crustal run (tables.single), read at these sites
 single: {rows: [segmented, single_fitted, single_as_sherifs, single_as_u3, method_u3],
          sites: [Pucón, Hornopirén, Puerto Aysén]}
 
 jobs:
-  # haz-10, haz-11: none
-  trees: []
+  # haz-10, haz-11: none; haz-14: the three
+  trees: [interface, inslab, crustal]
   # haz-03: {interface: [ref], inslab: [reference], crustal: [segmented, single_fitted, single_as_sherifs,
   # single_as_u3, method_u3]}
   # haz-07: the tornado of the pruned interface (Pablo, 4 Dec: "We can go with the tornado"): every interface
@@ -105,8 +111,9 @@ jobs:
   # haz-08 (D-LT-09): every interface and in-slab row with the GMM rows; crustal the reference and the two
   # catalogue rows, the other crustal rows from haz-02 / haz-03 (CR_04: no fit moved outside its spread)
   # haz-09: the trees alone on the grid; haz-12: the interface row hg (D-IF-16) and the three references it is
-  # measured with, the other levels reused from haz-08
-  rows: {interface: [hg], inslab: [reference], crustal: [reference]}
+  # measured with, the other levels reused from haz-08 ({interface: [hg], inslab: [reference], crustal: [reference]})
+  # haz-14: every row of the three families and the GMM rows, on the sources of the same chain
+  rows: {interface: all, inslab: all, crustal: all}
   # checks: a tornado row from the trees' Mmin (haz-03: {inslab: [reference]}, the in-slab reference path alone,
   # against its path in tree_is); haz-10 ({crustal: [no_faults]}): the crustal background without faults and
   # without the cut at Mw 6, alone, to combine with haz-09's interface and in-slab trees (Pablo, 7 Dec: "1 is what I
@@ -115,8 +122,9 @@ jobs:
 # tornado levels taken from earlier runs, per family, in this order, for the levels this run does not hold (tables
 # column run; haz-08: the crustal rows of haz-02 on cr-20 and the single-fault rows of haz-03 on cr-21, 21 sites,
 # D-LT-09; CR_04: the fits moved inside their spread)
-# haz-12: every level but hg from haz-08's table (its crustal lines keep their run)
-reuse: {interface: [haz-08], inslab: [haz-08], crustal: [haz-08]}
+# haz-12: every level but hg from haz-08's table (its crustal lines keep their run); haz-14: none, the run holds
+# every row itself
+reuse: {}
 
 # disaggregation (haz-11, brief HAZ_04): each family's tree, set gmm, disaggregated at the total mean ground motion
 # of the site, IMT and return period read from run's tables/hazard.csv (model all), so that the families' rates add
@@ -125,8 +133,8 @@ reuse: {interface: [haz-08], inslab: [haz-08], crustal: [haz-08]}
 # family's integration distance, epsilon 12 bins over the truncation (-3 to 3), one longitude-latitude bin; steps in
 # the brief's order of priority (key: the sites of step 1, other: the rest)
 disagg:
-  run: haz-11
-  targets: {run: haz-08, gmm: proposed, grid: haz-09}
+  run: haz-15
+  targets: {run: haz-14, gmm: proposed, grid: haz-16}
   bins: {mag: 0.25, dist: 10.0, eps: 12, coord: 100.0}
   key: [Huasco coast, Fray Jorge coast, Fray Jorge 24 km E, Ovalle, La Serena, Mejillones, Antofagasta, Valparaíso,
         Calama, Santiago centro, Concepción]

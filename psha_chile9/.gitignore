@@ -1,5 +1,6 @@
 data/
 runs/
+logs/
 # trials/ is read by nothing in the pipeline and stays on this disk, except the folders that
 # docs/methods/TRIED_AND_DROPPED.md cites, the record of the paths tried and dropped (Pablo, 6 Dec): git keeps their
 # scripts and notes, and the tables and figures the record names (under 2 MB). OpenQuake jobs and source files, copies of

@@ -1,16 +1,16 @@
 # CR stage: crustal background, fault sources, the multi-fault system and the join (D-CR-01 to D-CR-19, D-MF-01 to D-MF-04)
-run: cr-23
+run: cr-24
 # the state of the code, copied into run.yaml with the settings
-code: "reviewed in REVIEW_01, changed in REVIEW_03 and its follow-up (REV_CR, 11 Dec 2026); working tree on commit bd9643c plus REVIEW_03, not yet committed"
+code: "the final run (FINAL_01); the commit is the tag in run.yaml (key tag)"
 # the runs read, named so a new upstream run does not change this one
-stats: runs/stats/stats-13
-catalog: runs/catalog/cat-27
-data: runs/data/data-09
+stats: runs/stats/stats-18
+catalog: runs/catalog/cat-35
+data: runs/data/data-11
 # catalogue tornado rows (D-LT-09): the reference path rebuilt on another base (`build.py --cat <row>` before the run)
 catalogues:
-  nll: {stats: runs/stats/stats-14, catalog: runs/catalog/cat-29, label: "NonLinLoc depths for Potin (cat-29, stats-14)"}
-  band20: {stats: runs/stats/stats-15, catalog: runs/catalog/cat-30, label: "interface band at +/- 20 km (cat-30, stats-15), a bound"}
-  band125: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-33, label: "interface band at +/- 12.5 km (cat-33, stats-19)"}
+  nll: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-37, label: "NonLinLoc depths for Potin (cat-37, stats-19)"}
+  band20: {stats: runs/stats/stats-20, catalog: runs/catalog/cat-38, label: "interface band at +/- 20 km (cat-38, stats-20), a bound"}
+  band125: {stats: runs/stats/stats-21, catalog: runs/catalog/cat-39, label: "interface band at +/- 12.5 km (cat-39, stats-21)"}
 
 # magnitude grid of the source lists: 0.1 bins, centres from the source Mmin (D-CR-04, D-HAZ-03)
 grid: {dm: 0.1, mmin: 5.0, n: 48}

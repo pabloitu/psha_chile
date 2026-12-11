@@ -1,9 +1,10 @@
 # IS stage: in-slab sources (D-IS-01 to D-IS-13), entry psha9.inslab.build; options and weights in model.yaml
 run: is-08
-# the updated base (CAT_09, STATS_09, 6 Dec); named, so a new upstream run does not change this one
-stats: runs/stats/stats-13
-catalog: runs/catalog/cat-27
-data: runs/data/data-09
+# the runs of the final chain (FINAL_01; is-06, is-07: stats-13, cat-27, data-09); named, so a new upstream run does
+# not change this one
+stats: runs/stats/stats-18
+catalog: runs/catalog/cat-35
+data: runs/data/data-11
 procs: 8
 
 # sub-classes of the fits and their short names; shallow and intermediate are smoothed over all in-slab cells and
@@ -67,9 +68,9 @@ sources:
 # catalogue rows (D-LT-09): the same build from these runs; the NonLinLoc twin and the interface band at +- 20 and
 # +- 12.5 km (bounds; Pablo, 11 Dec); one entry per row of model.yaml inslab.tornado.cat
 catalogues:
-  nll: {stats: runs/stats/stats-14, catalog: runs/catalog/cat-29}
-  band20: {stats: runs/stats/stats-15, catalog: runs/catalog/cat-30}
-  band125: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-33}
+  nll: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-37}
+  band20: {stats: runs/stats/stats-20, catalog: runs/catalog/cat-38}
+  band125: {stats: runs/stats/stats-21, catalog: runs/catalog/cat-39}
 
 checks:
   cities: data/raw/shapes/cities.geojson

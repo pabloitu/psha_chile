@@ -118,6 +118,8 @@ def main(cfg=CFG):
     plots.near_scaling(d, out, scaling(cfg), cfg["select"]["scaling"])
     meta = dict(date=datetime.date.today().isoformat(), reads=dict(catalog=cfg["catalog"]), settings=cfg)
     (out / "run.yaml").write_text(yaml.safe_dump(meta, sort_keys=False, allow_unicode=True))
+    if not T["sets"].same_as_model.all():
+        raise SystemExit(f"the rule's sets differ from the model's (config/model.yaml): {out / 'tables' / 'sets.csv'}")
 
 
 if __name__ == "__main__":

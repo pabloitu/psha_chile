@@ -1,0 +1,8 @@
+# The model on the 0.05° site grid (D-HAZ-05, D-HAZ-07; as haz-09): the three trees with the union of the sets, each
+# tree one job per chunk of sites, no tornado rows; everything else as hazard.yaml. Run with
+# PSHA9_HAZARD_ALT=hazard_grid.yaml
+run: haz-16
+sites: grid
+jobs: {trees: [interface, inslab, crustal], rows: {}, checks: {}}
+# one machine, as haz-09 (Pablo, 6 Dec: "would prefer to use one machine")
+hosts: [rs28]

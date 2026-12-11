@@ -1,0 +1,8 @@
+# The crustal background without faults and without the cut at Mw 6, alone, on the 0.05° site grid (as haz-10; Pablo,
+# 7 Dec: "1 is what I meant"): the tornado row no_faults from the trees' Mmin, one job, to combine with the interface
+# and in-slab trees of the grid run (hazard_grid.yaml); everything else as hazard.yaml. Run with
+# PSHA9_HAZARD_ALT=hazard_nofaults.yaml
+run: haz-17
+sites: grid
+jobs: {trees: [], rows: {}, checks: {crustal: [no_faults]}}
+hosts: [rs80]

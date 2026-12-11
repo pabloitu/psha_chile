@@ -6,7 +6,7 @@ of the manifests (interface: <branch>__<scaling>), read back from the datastore 
 (config sites "grid") a tree is one job per chunk of sites. Ported from psha_chile8 hazard/jobs.py, build.py and
 nrml.py.
 
-Usage: python -m psha9.hazard.jobs [--run <run>] [job ...]
+Usage: [PSHA9_HAZARD_ALT=<file in config/>] python -m psha9.hazard.jobs [--run <run>] [job ...]
 """
 import datetime
 import hashlib
@@ -23,6 +23,11 @@ from ..gmm import sets as G
 
 ROOT = Path(__file__).resolve().parents[3]
 CFG = yaml.safe_load((ROOT / "config" / "hazard.yaml").read_text())
+# another run of the stage (the grid, the disaggregation): PSHA9_HAZARD_ALT names a file in config/ whose keys replace
+# those of hazard.yaml (dictionaries one level deep)
+if os.environ.get("PSHA9_HAZARD_ALT"):
+    for k, v in yaml.safe_load((ROOT / "config" / os.environ["PSHA9_HAZARD_ALT"]).read_text()).items():
+        CFG[k] = {**CFG[k], **v} if isinstance(v, dict) and isinstance(CFG.get(k), dict) else v
 FAM = CFG["families"]
 SHORT = {v["short"]: k for k, v in FAM.items()}
 HEAD = ('<?xml version="1.0" encoding="utf-8"?>\n'

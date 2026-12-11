@@ -7,7 +7,8 @@ OpenQuake (3.26, calculators/disaggregation.py, hazardlib/calc/disagg.py) disagg
 tree weighted by their shares; the total is the sum of the families at the same ground motion. Distance is the
 rupture distance.
 
-Usage: python -m psha9.hazard.disagg [gather <this host>] [table] [figs]
+Usage: python -m psha9.hazard.disagg [targets] | [gather <this host>] [table] [figs]
+(targets: the rows' own totals, row_targets.csv, before the jobs are built)
 """
 import json
 import sys
@@ -114,6 +115,7 @@ def row_targets(run=None):
         J.CFG.clear()
         J.CFG.update(cfg)
     d = pd.DataFrame(out)
+    J.run_dir(run).mkdir(parents=True, exist_ok=True)
     d.to_csv(J.run_dir(run) / "row_targets.csv", index=False, float_format="%.6g")
     return d
 
@@ -292,6 +294,8 @@ def gather(here):
 
 if __name__ == "__main__":
     st = sys.argv[1:] or ["table", "figs"]
+    if st[0] == "targets":
+        print(row_targets().round(4).to_string(index=False))
     if st[0] == "gather":
         gather(st[1])
         st = st[2:]

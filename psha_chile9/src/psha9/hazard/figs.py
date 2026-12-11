@@ -56,6 +56,7 @@ REF = {("interface", "geometry"): "full margin", ("interface", "rate model"): "s
        ("crustal", "class Mmax pad"): "+0.2", ("crustal", "fault linkage"): "multi-fault",
        ("crustal", "aseismic coefficient psi"): "0.8", ("crustal", "scaling law of the linked ruptures"): "Le2010",
        ("crustal", "moment partition of the linked ruptures"): "SHERIFS",
+       ("crustal", "inversion without the implied coupling, psi"): "tied to the catalogue",
        ("crustal", "multi-fault thickness (km)"): "15 km", ("crustal", "max. jump distance (km)"): "15 km",
        ("crustal", "Coulomb filter"): "on", ("crustal", "single-fault Mmax pad"): "+0",
        ("crustal", "fault database, single-fault"): "GEM", ("crustal", "with faults"): "yes"}

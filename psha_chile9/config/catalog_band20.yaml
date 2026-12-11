@@ -1,9 +1,9 @@
 # alternative classification, a tornado row (a bound; Pablo, 6 Dec, CAT_10: "I agree the 20km twin just to test"):
-# the interface band at +- 20 km of the slab top instead of 15 (D-CLS-03); everything else as catalog.yaml (cat-26 / cat-27,
+# the interface band at +- 20 km of the slab top instead of 15 (D-CLS-03); everything else as catalog.yaml (first cat-30 beside cat-26 / cat-27,
 # the Antarctic plane included: the band applies to it as to Slab2). Not the model catalogue.
 # Run with PSHA9_CATALOG_ALT=catalog_band20.yaml python -m psha9.catalog.classify
 classify:
-  run: cat-30
+  run: cat-38
   interface:
     top: 60.0
     offset: 0.0

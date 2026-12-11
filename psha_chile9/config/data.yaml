@@ -1,5 +1,5 @@
 # DATA stage: geometry read by every later stage (design 4.2)
-run: data-09
+run: data-11
 
 inputs:
   # read by the freeze scripts in trials/data_shapes and by CAT, IF, IS; not by the build
@@ -16,7 +16,7 @@ inputs:
 
 # check figures: the classified catalogue whose events they draw (drawn after CAT; not read by the build)
 figs:
-  catalog: runs/catalog/cat-27
+  catalog: runs/catalog/cat-35
 
 # collection box (D-CAT-06)
 box: {lon: [-80.0, -60.0], lat: [-58.0, -15.5]}
