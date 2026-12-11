@@ -678,3 +678,76 @@ Missing papers: montalva_2017 (its data range and stated validity), bastias_mont
   3. The Mw bands of R3 differ between the set test (6.5–7.5, ≥ 7.5) and the per-model columns (6.5–7.0, 7.0–7.5, ≥ 7.5). DECISIONS names none.
   - No DECISIONS number failed to reproduce. Claims resting on unread papers are listed in the note: cotton_2006, the decomposition and score papers, Arteta 2023, the model papers except contreras_boroschek_2015 and parker_2020, and Campbell 2020.
 - **Nothing rerun or changed** except the new note.
+
+### Addendum 5 (11 Dec): the scores checked against their papers; EDR removed from the rule
+- **Papers read** (now in `refs/`, rows in `docs/REFERENCES.md`): cotton_2006 (criteria 2 and 4, p. 139: R1 confirmed); scherbaum_2009 (LLH = −(1/N) Σ log2 g(x_i), eq. 1 p. 3235, as coded; KL weights eq. 14 p. 3244, with expert judgment "still needed" when data are few); kale_2013 (EDR, eq. 6–11 pp. 1073–1075). Held, not read: scherbaum_2004, abrahamson_1992, al_atik_2010. Neither score paper combines scores; the merged mean rank has no source.
+- **κ of the EDR** was fitted the wrong way round (observations on predictions; the paper regresses the predictions on the observations, p. 1075). With the paper's κ, Kuehn 2020 SAM entered the interface set (`trials/gmm_sets/edr_paper.py`), adding about 8 % to the coastal interface hazard (Huasco coast 1.16 → 1.25 g, single-branch trial job on the haz-07 sources).
+- **Pablo (11 Dec):** "remove kale and akkar criteria. It is not cited too much and doesnt sounds a standard criterion in practice."
+- **Rule without EDR** (`trials/gmm_sets/no_edr.py`): R2 = mean rank of LLH and |bias|. The sets are unchanged: interface {Parker SA, AG20 SAM, Zhao 2016} (p_best 1.00 / 0.27 / 0.20; Kuehn 0.04 and Montalva 0.04 just below the cut), set bias +0.05 / −0.02 / 0.00 on Mw ≥ 6.5; in-slab {Parker SA, Zhao 2016} on Mw ≥ 6.5 and on Mw ≥ 6.0.
+- **Also checked:** LLH alone would bring Montalva back on the interface ({Parker, Zhao, Montalva}, passing R3 at the edge); Kuehn is the highest interface model at the coast (Huasco coast 1.53 g alone against 1.02–1.32 for the three).
+- **Requests:** the pipeline still ranks with `config/gmm.yaml` `rank.scores: [llh, edr, abs_bias]` and `decomp.boot` hard-codes the three scores; the rule (R1–R3) itself lives in `trials/gmm_sets/` (method note flag 1). Moving the rule, without EDR, into `src/psha9/gmm/` is a code change and a new run (`gmm-04`) for the orchestrator to schedule. DECISIONS D-GMM-01 needs "LLH, EDR and |bias|" → "LLH and |bias|".
+
+### State saved (11 Dec)
+- **Done since 5 Dec** (all trials, not used; `trials/gmm_sets/`):
+  - LLH and residuals of the proposed models with Montalva and Idini as references (`proposed_*.png`);
+  - the rule on Mw ≥ 7.0 / 7.5 (`large_events.*`: Parker first in all, the set unbiased, ranks loose);
+  - residual against distance on the large events;
+  - interface disaggregation at Fray Jorge coast (`disagg_fjc/`, calc 779: 89 % from Rrup < 30 km, mean Mw 8.4, ε about +1.5) and at 11 coastal sites (`disagg_coast/`: one distance bin per site, Mw ≥ 8 about 70 %);
+  - medians at 25 km against Mw with the near-source records (`near_scaling.*`: no record above Mw 8.3 within 30 km; Zhao and Kuehn the steepest);
+  - within-event residuals and station terms at the coastal stations, per model (`coast_residuals.*`: no distance bias where data exist; station terms mostly negative);
+  - the scores separately and as bar figures at five periods (`score_ranks*.png`);
+  - the papers of Addendum 5; the rule without EDR (`no_edr.py`): same sets.
+- **Decisions with Pablo (11 Dec):** EDR removed from the rule ("remove kale and akkar criteria"). The proposed sets stand.
+- **Left to do:**
+  1. Consolidate the rule into the pipeline: `src/psha9/gmm/` gets R1–R3 (screen flags, LLH + |bias| ranks with p_best, set bias with the drop step), `config/gmm.yaml` `rank.scores: [llh, abs_bias]`, a test of the set-bias and drop step, and a new run `gmm-04` on the final catalogue (`cat-27`; method note flags 1–3). It should reproduce the proposed sets; if so, no hazard rerun.
+  2. In `gmm-04`, report how stable the two borderline models are (Kuehn and Montalva at p_best 0.04): p_best over several bootstrap seeds.
+  3. DECISIONS D-GMM-01: "LLH, EDR and |bias|" → "LLH and |bias|" (orchestrator).
+  4. Papers still to obtain: zhao_2016, kuehn_2020, abrahamson_gulerce_2020, montalva_2017, arteta_2023 (the large-magnitude scaling of Zhao and Kuehn is unchecked against their papers). Read the held abrahamson_1992, al_atik_2010, scherbaum_2004.
+  5. Figures for the paper or supplement (FIG session): the score bars, the near-source scaling with records, the coastal disaggregation with the residuals.
+
+## Brief GMM_03 (11 Dec): the selection rule in the pipeline, without EDR; gmm-04 on the final catalogue
+Drafted by the GMM session at Pablo's request ("write the brief", 11 Dec), from the State saved (11 Dec) above; the orchestrator may edit it before it runs.
+
+**Goal.** The sets of `config/model.yaml` come from a rule that today lives in trial scripts (`trials/gmm_sets/rule.py`, `sets.py`, `inslab_m60.py`, `no_edr.py`) on residuals of `gmm-03`, which read `cat-23`. Make the rule part of the pipeline, without EDR (Pablo, 11 Dec: "remove kale and akkar criteria"), and run it once on the final catalogue as `gmm-04`. Expected outcome: the same sets (interface {Parker 2020 SA SA_S, Abrahamson–Gülerce 2020 SAM, Zhao 2016}; in-slab {Parker 2020 SA SA_S, Zhao 2016}). Nothing else changes.
+
+**Read first.** `CLAUDE.md`; `orchestration/DECISIONS.md` D-GMM-01 to 05; `docs/methods/GROUND_MOTION.md` (rules and flags 1–4); this file from Report GMM_02 down, Addendum 5 and State saved (11 Dec); `trials/gmm_sets/no_edr.py`.
+
+**Tasks.**
+1. **Rule in code.** In `src/psha9/gmm/` (a module `select.py`, or inside `run.py`), with its settings in `config/gmm.yaml` (a `select` block):
+   - R1: the screen from the candidate flags (`successor`, `congress`, the `_GLO` version where the regional one is kept);
+   - R2: per class and subset, the mean rank of LLH and |bias| at the map periods (PGA, SA 0.2, SA 1.0), the event bootstrap (1 000) and p_best; keep p_best ≥ 0.05. `rank.scores: [llh, abs_bias]`; `decomp.boot` takes the score list from the config instead of hard-coding LLH, EDR and |bias|. EDR, κ and MDE stay computed and written as columns, not used;
+   - R3: the equal-weight set's 90 % bias interval (crossed decomposition of the set residual) holds zero on the subset and its bands (interface Mw ≥ 6.5, 6.5–7.5, ≥ 7.5; in-slab Mw ≥ 6.5, and the check on Mw ≥ 6.0 with 6.0–6.5 and ≥ 6.5); else drop the kept model with the lowest p_best and test again;
+   - output `sets.csv` (class, subset, the models kept at R2, the R3 steps, the final set with its bias per band) and the comparison with `config/model.yaml` `proposed`.
+2. **Stability.** p_best of every screened model over five bootstrap seeds (Kuehn 2020 SAM and Montalva 2017 sit at 0.04 on the interface in `gmm-03`): say whether any seed moves either across 0.05.
+3. **Tests** (`tests/test_gmm.py`): the set bias and the drop step on a small synthetic case; R2 with two scores.
+4. **Run `gmm-04`** on the final catalogue (`cat-27`, the catalogue of the final base; the flatfiles unchanged). Report the record and event counts per class against `gmm-03` (the Antarctic plane class and the four overrides may move events between classes), and the sets.
+5. **Check figures** in `runs/gmm/gmm-04/figs/`, ported from the trials: the score bars per period (`trials/gmm_sets/score_ranks.py`), the bias per Mw band of the sets (`decision.py`, top row), the near-source medians against Mw with the records (`near_scaling.py`).
+6. **Method note.** `docs/methods/GROUND_MOTION.md`: run id `gmm-04`, the rule as coded, flags 1–4 closed or restated.
+
+**Out of scope.** No change to `config/model.yaml` and no hazard run: if `gmm-04` gives other sets, stop and ask Pablo with the numbers (a question, not a change). No new candidates. The backbone question (Addendum 6) is not part of this brief.
+
+**Report.** Below this brief, with the headings of `CLAUDE.md`.
+
+### Addendum 6 (11 Dec): would a backbone suit the subduction ground motion?
+- **Question (Pablo):** a backbone approach, and would it lower the hazard?
+- **Sources held.** parker_2020 recommends, for application regions, logic-tree branches on its regional constant c0, sized from the spread of the regional constants: 0.43 for Cascadia interface PGA (pp. 81–82). The NZ NSHM 2022 uses backbone GMMs for subduction, with upper and lower branches at the 10th and 90th percentiles of a lognormal (gerstenberger_2024 p. 18). Atkinson 2022/2024 (the NZ backbones) not read.
+- **Rough estimate** (`trials/gmm_sets/backbone.py`; interface only; per-model curves of the trial job on the haz-07 sources; Parker 2020 SA as the centre, three branches at ±1.645 σμ with weights 0.185 / 0.63 / 0.185; PGA 475 yr):
+
+  | site | proposed set | Parker alone | backbone σμ 0.15 | σμ 0.25 | σμ 0.43 |
+  |---|---|---|---|---|---|
+  | Huasco coast | 1.16 | 1.02 | 1.03 | 1.06 | 1.15 |
+  | Fray Jorge coast | 1.08 | 0.96 | 0.98 | 1.00 | 1.09 |
+  | Mejillones | 0.97 | 0.89 | 0.90 | 0.93 | 1.01 |
+  | Valparaíso | 0.86 | 0.82 | 0.83 | 0.85 | 0.92 |
+  | Concepción | 0.82 | 0.79 | 0.80 | 0.82 | 0.89 |
+  | Calama | 0.23 | 0.29 | 0.30 | 0.30 | 0.33 |
+
+- **Reading.** The backbone lowers the coastal interface hazard only if σμ is small: −9 to −3 % at σμ 0.15–0.25, about the same as the set at 0.43. Inland it raises it (Parker is the highest of the three there). The lowering comes from Parker's flatter scaling above Mw 8.3, which no record tests, so the choice moves from "which models" to "how large σμ": statistical errors from our records (set bias se 0.06–0.14 on Mw ≥ 6.5) would give a small σμ that ignores the untested scaling.
+
+### Addendum 7 (11 Dec): uncertainty inside each model in OpenQuake; state
+- **Pablo:** the backbone "doesnt helps much"; are there options in OpenQuake for epistemic uncertainty inside each model (σ, μ, stress drop)?
+- **σμ (median uncertainty) in OQ 3.26.** `sigma_mu_epsilon` exists in ParkerEtAl2020 (table per saturation region), KuehnEtAl2020 (South America tables) and AbrahamsonGulerce2020 (a general term the OQ docstring says "should be applied only to the global model"); none in Zhao 2016. Measured (σμ in ln, coastal scenarios, Vs30 800): Parker SA_S interface 0.13 PGA / 0.12 SA 1.0, in-slab 0.21 / 0.15; Kuehn SAM interface 0.13–0.15, in-slab 0.15–0.16; AG20 SAM 0.27–0.43. As symmetric branches they widen the fractiles and raise the mean slightly (about +1–2 % from the backbone estimate at σμ 0.15); they do not lower it. The source papers' σμ chapters are not read.
+- **Aleatory σ.** AG20 `ergodic=False` (non-ergodic σ) would lower the hazard but is for site-specific use; the national map keeps the ergodic σ.
+- **Stress drop.** Not a parameter of the empirical models in the set; not checked in other OQ models.
+- **The lever that lowers the coast** is the σ truncation (3σ, D-GMM-05, for the co-authors): about 19 % of the Fray Jorge coast interface hazard comes from ε 2–3 (`disagg_fjc/`). Not computed.
+- **State.** Left to do is unchanged from "State saved (11 Dec)", with Brief GMM_03 written above; add for Pablo and the co-authors: σμ branches (no) and the truncation level (open, D-GMM-05). The backbone stays an option for a tornado row with a stated σμ (Addendum 6).

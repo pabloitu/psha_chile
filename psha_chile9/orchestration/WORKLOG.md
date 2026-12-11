@@ -56,6 +56,24 @@ The record of how the model got here: sessions, runs and where the reasoning is 
 | 3–4 Dec | HAZ | `haz-06`, `haz-07` | the pruned model at the sites and its tornado; seg3 analysed; rs80 environment built |
 | 4 Dec | CSN (addendum) | – | the largest limits of CSN_01: their model has no in-slab below the interface |
 | 2–3 Dec | FIG | – | crustal block closed with the figures as drawn |
+| 4–5 Dec | IS_05 | `is-05` | the kernel calibrated on Mw ≥ 5.5–6.5 targets; n 7, power 2.0, floor 2.5 km |
+| 4–6 Dec | IF_05 to IF_12 | – (trials `segment_rule`, `interface_audit`, `master_segments`) | segmentation explored and closed; full margin alone; Antarctic coupling 0.12 |
+| 5 Dec | GMM_02 | `gmm-03` | Contreras & Boroschek 2015 implemented; residual decomposition; sets `proposed`, `csn_exact` |
+| 5 Dec | CAT (note) | – | 1647 rows; coarse historical points; references |
+| 6 Dec | CAT_09, STATS_09 | `cat-26` / `cat-27`, `cat-28` / `cat-29`, `stats-13`, `stats-14` | base update: overrides 1751, 1575, 1647; Antarctic class; NonLinLoc twins |
+| 6 Dec | CAT_10 | `cat-30`, `stats-15` | interface band ± 20 km, a bound: shallow in-slab −24 % at Mw ≥ 5 |
+| 6 Dec | CAT_11 | – (trial `class_certainty`) | NonLinLoc does not make the shallow in-slab or forearc weights firmer (Q-99 closed) |
+| 6 Dec | IF_13 | `if-07`, then `stats-16`, `if-08` | interface on the new base; Antarctic coupling 0.072; the `hg` row added (`if-08`) |
+| 6 Dec | IS_06 | `is-06` | in-slab on the new base; rows `crop_from50`, `cat_nll`, `cat_band20` |
+| 6 Dec | CR_04 | `cr-22` | crustal on the new base; fits within their spread |
+| 6 Dec | METHODS_02 (in each session) | – | method notes of the interface, in-slab, crustal and ground motion; base notes updated |
+| 6 Dec | HAZ_03 | `haz-08` | trees and tornado at 25 sites; Huasco coast 1.54 g, Fray Jorge coast 1.46 g (PGA 475 yr) |
+| 6–7 Dec | HAZ_03 addendum | `haz-09` | the grid, three IMTs, 475 and 2475 yr; datastores on rs80 |
+| 7 Dec | HAZ (trial) | – (`trials/nov2025_model/`) | Nov 2025 model exported to grids; faults add +19 to +49 % now against +45 to +126 % then |
+| 9 Dec | Pablo with Sergio Ruiz | – | outcomes in DECISIONS (9 Dec block) |
+| 9 Dec | HAZ | `haz-10` (rs80) | crustal background without faults on the grid |
+| 9 Dec | HAZ_04 | `haz-11` (rs28, overnight) | disaggregation at the 25 sites and key rows |
+| 9 Dec | orchestrator | – | DECISIONS, QUESTIONS, PLAN, STATUS, WORKLOG brought to 9 Dec; current runs listed in STATUS |
 
 ## Lessons about the way of working (23 Nov)
 - Going back upstream after each finding cost more than the findings were worth once the fits were stable; the freeze point ended it.
@@ -63,7 +81,3 @@ The record of how the model got here: sessions, runs and where the reasoning is 
 - Reports given only in a session's chat were lost to the orchestrator; reports go in the session file.
 - No figure registry existed: figures were settled inside many sessions and recorded nowhere, so FIG_01 redrew old versions. A decision made in a session is written into a file when it is made.
 - The orchestrator reads what changed in the repository at every turn, not only the reports it is told about.
-| 4–5 Dec | IS_05 | `is-05` | the kernel calibrated on Mw ≥ 5.5–6.5 targets; n 7, power 2.0, floor 2.5 km |
-| 4–6 Dec | IF_05 to IF_12 | – (trials `segment_rule`, `interface_audit`, `master_segments`) | segmentation explored and closed; full margin alone; Antarctic coupling 0.12 |
-| 5 Dec | GMM_02 | `gmm-03` | Contreras & Boroschek 2015 implemented; residual decomposition; sets `proposed`, `csn_exact` |
-| 5 Dec | CAT (note) | – | 1647 rows; coarse historical points; references |

@@ -69,8 +69,8 @@ What the decomposition shows (`stats.csv`):
 
 ### Scores
 Three scores per model, class and subset (all events, Mw ≥ 6.0, Mw ≥ 6.5):
-- the log-likelihood LLH (scherbaum_2009, no PDF);
-- the Euclidean distance-based ranking EDR (kale_2013, no PDF);
+- the log-likelihood LLH, −(1/N) Σ log2 g(x_i) (scherbaum_2009 eq. 1, p. 3235);
+- the Euclidean distance-based ranking EDR (kale_2013 eq. 11, p. 1075), computed but not used in the rule (Pablo, 11 Dec; see below);
 - |c|.
 
 Each score is ranked at PGA, SA 0.2 s and SA 1.0 s (the mapped periods), and the ranks are averaged into a mean rank. 1 000 resamples of whole events give the interval of the mean rank. p_best is the share of resamples in which a model's mean rank is at least as good as the best model's.
@@ -82,8 +82,8 @@ One rule for every subduction zone, with no free choice of the set size:
   - the global version where the South America version is kept;
   - papers not peer reviewed.
 
-  These are criteria 2 and 4 of Cotton et al. (cotton_2006, not read) as the CSN applies them (bravo_2026 p. 88).
-- **R2 (scores).** On Mw ≥ 6.5, keep the screened models with p_best ≥ 0.05.
+  These are criteria 2 ("not published in an international peer-reviewed journal") and 4 ("superseded by more recent publications") of Cotton et al. (cotton_2006 p. 139), as the CSN also applies them (bravo_2026 p. 88).
+- **R2 (scores).** On Mw ≥ 6.5, rank the screened models by LLH and |bias| at PGA, SA 0.2 and SA 1.0, average the six ranks, and keep the models with p_best ≥ 0.05. EDR was dropped (Pablo, 11 Dec: "remove kale and akkar criteria. It is not cited too much and doesnt sounds a standard criterion in practice"); the sets do not change (`trials/gmm_sets/no_edr.py`): interface p_best Parker 1.00, AG20 0.27, Zhao 0.20, Kuehn 0.04, Montalva 0.04; in-slab Parker 1.00, Zhao 0.23 (on Mw ≥ 6.0 Zhao 1.00, Parker 0.30).
 - **R3 (bias).** The equal-weight set's 90 % bias interval must hold zero on Mw ≥ 6.5 and on its Mw bands, at PGA, SA 0.2 and SA 1.0. If the set fails, drop the kept model with the lowest p_best and test again. Near-source bins are reported, not used to choose.
 
 Mw ≥ 6.5 chooses because those events drive the hazard and there the data's σ matches the models'. The rule is the same on Mw ≥ 6.0 for the in-slab (36 events against 10); the extra step of R3 was added for that case.
@@ -219,6 +219,7 @@ Entries in `docs/methods/TRIED_AND_DROPPED.md`:
 1. Rules R1–R3 run in trial scripts (`trials/gmm_sets/rule.py`, `sets.py`, `inslab_m60.py`), not in the pipeline. `python -m psha9.gmm.run` writes the scores and p_best of all 17 candidates, unscreened (`model_table.csv`). The screened p_best (`screened_boot.csv`), the 0.05 threshold and the set bias test exist only in the trials. The sets were copied into `config/model.yaml` by hand. Moving R1–R3 into `src/psha9/gmm/` would need a code change and a rerun (out of scope).
 2. `gmm-03` reads `cat-23` (`run.yaml`). The final base is `cat-26` / `cat-27`, with the Antarctic plane class (D-CLS-14) and the four overrides. The class and Mw of the scored events are therefore those of `cat-23`. Whether any scored event changes class or Mw in `cat-27` cannot be checked without rerunning the record match.
 3. R3's "Mw bands ≥ 6.5": the set test in `trials/gmm_sets/sets.py` uses 6.5–7.5 and ≥ 7.5, while the per-model columns of `rule.py` use 6.5–7.0, 7.0–7.5 and ≥ 7.5. DECISIONS names no bands.
+4. κ of the EDR is fitted the wrong way round (moot since EDR left the rule, 11 Dec). Kale and Akkar correct the medians with the line of the predictions Y regressed on the observations a (kale_2013 eq. 9–10, p. 1075: "Y_fit,i is the predicted value from the regression of Y_i on a_i"); `gmm/scores.py:kappa` and `gmm/decomp.py:boot` regress the observations on the predictions. With the paper's κ (`trials/gmm_sets/edr_paper.py`, Mw ≥ 6.5), the interface p_best becomes Parker 1.00, AG20 0.47, Zhao 0.38, Kuehn 2020 SAM 0.11, Montalva 0.01: Kuehn passes R2, and the set {Parker, AG20, Zhao, Kuehn} passes R3 (+0.08 ± 0.13 / +0.05 ± 0.14 / 0.00 ± 0.10; 6.5–7.5 and ≥ 7.5 hold zero). In-slab is unchanged ({Parker, Zhao}, also on Mw ≥ 6.0, where Idini falls below 0.05). A fix is a code change and a new run (`gmm-04`).
 
 **Numbers in DECISIONS that the runs do not reproduce**
 - None found. Checked:
@@ -227,9 +228,9 @@ Entries in `docs/methods/TRIED_AND_DROPPED.md`:
 - Not checked: whether `haz-08` reproduces the `haz-07` readout (not read by this session).
 
 **Claims resting on citations not read or without a PDF**
-- cotton_2006: the screen criteria; only as the CSN applies them (bravo_2026 p. 88).
-- abrahamson_1992 and Al Atik et al. 2010 (not in REFERENCES): the decomposition.
-- scherbaum_2009 (LLH) and kale_2013 (EDR): the scores.
+- cotton_2006: read (11 Dec); the screen criteria checked against p. 139.
+- abrahamson_1992 and al_atik_2010: the decomposition (PDFs held, not read).
+- scherbaum_2009 and kale_2013: read for the score definitions (LLH eq. 1 p. 3235; EDR eq. 6–11 pp. 1073–1075; flag 4). Neither combines scores across methods; Scherbaum et al. turn LLH into weights (eq. 14, p. 3244) and say expert judgment is still needed when data are few. The merged mean rank of LLH, EDR and |bias| has no source.
 - Arteta et al. 2023 (not in REFERENCES): its validity range.
 - The model papers of Montalva 2017, Idini 2017, Youngs 1997, Zhao 2016, Kuehn 2020, Abrahamson–Gülerce 2020 and NGA-West2: descriptions come from the OpenQuake implementations.
 - Campbell 2020: Parker's sub-region boundary.
@@ -245,7 +246,7 @@ Rows in review order: first the rules that are not Pablo's (1–9), then his (10
 | 3 | (none) | Scores on the records every candidate can evaluate | the same records for every model | inherited (GM1) | `gmm/run.py:common` | not measured |
 | 4 | (none) | Crossed random effects by EM: c ± se, δB, δS2S, δWS, τ, φS2S, φSS | bias, event and station terms apart | session default (GMM_02, brief) | `gmm/decomp.py:crossed`, `decompose` | `stats.csv` |
 | 5 | (none) | Scores LLH, EDR, \|c\| at PGA, SA 0.2, SA 1.0; mean rank; 1 000 event resamples; p_best | ranks with their uncertainty | session default (GMM_02); LLH and EDR inherited | `config/gmm.yaml` `rank`; `gmm/scores.py`; `gmm/decomp.py:boot` | `boot.csv`, `model_table.csv` |
-| 6 | D-GMM-01 (R1) | Screen: superseded models, global versions where the regional is kept, papers not peer reviewed | the CSN's criteria (bravo_2026 p. 88; cotton_2006 not read) | session default (GMM_02 Part D), taken with the set | flags in `config/gmm.yaml`; applied in `trials/gmm_sets/rule.py` (flag 1) | Zhao 2006 (first on interface Mw ≥ 6.5) and Montalva 2016 out |
+| 6 | D-GMM-01 (R1) | Screen: superseded models, global versions where the regional is kept, papers not peer reviewed | criteria 2 and 4 of cotton_2006 p. 139, as the CSN applies them (bravo_2026 p. 88) | session default (GMM_02 Part D), taken with the set | flags in `config/gmm.yaml`; applied in `trials/gmm_sets/rule.py` (flag 1) | Zhao 2006 (first on interface Mw ≥ 6.5) and Montalva 2016 out |
 | 7 | D-GMM-03 | Contreras & Boroschek 2015 as a local model; Vs30 800 is soil by its own rule, stated, not changed | the CSN uses it; our Vs30 is 800 | session default (GMM_02 Part B) | `gmm/gsims.py`; `gmm/oqrun.py`; `hazard/remote.py` | × 1.6–2.2 on its median; residual bias PGA −0.81 (all interface) against −0.24 if all rock |
 | 8 | D-GMM-05 | Truncation 3σ | until the co-authors set it | orchestrator | `config/model.yaml` `gmm.truncation` | not measured |
 | 9 | D-GMM-04 | Not in our set: Idini 2017, Abrahamson 2015, Montalva 2016 and 2017, Zhao 2006, Youngs 1997, Contreras & Boroschek | screened out or failed R2 | orchestrator, from GMM_02 | `config/model.yaml` `proposed` | see the choice table |

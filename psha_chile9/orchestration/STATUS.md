@@ -1,49 +1,42 @@
-# STATUS (6 Dec)
+# STATUS (9 Dec)
 
-## The base: final and closed (D-ORC-05)
-| stage | run | what it holds |
+## Current runs: the model as it stands
+Everything below is what the model reads now. Any run not in this table is kept on disk as history and is not used (Pablo, 9 Dec: no clean-up of old runs; keep track of the current ones).
+
+| stage | current run | what it holds |
 |---|---|---|
-| DATA | `runs/data/data-09` | frozen geometry (`data/raw/shapes/`), areas cut to the western edge, Antarctic plane, grids, site files with Vs30 800; inputs documented in `data/raw/README.md`, `CHANGES.md` |
-| CAT | `runs/catalog/cat-22` (build), `cat-23` (classified); final, 27 Nov | Mw ≥ 4.5 catalogue with class weights; interface 4 972.6, in-slab 8 781.0, crustal 1 304.4, outer rise 688.0. Tornado row: NonLinLoc depths for Potin, being rebuilt on the final recipe |
-| STATS | `runs/stats/stats-11`; final, 27 Nov | completeness, fits (both shapes, pads, three uncertainty methods), declustered fits, nodal planes, crustal cell classes, in-slab depth model, moment rates, moment-constrained fits (rule H), regional units `arc_lofs` and `forearc_inland`, files for FMD figures |
-| IF | `runs/interface/if-06`; 3 Dec (superseded, `if-07` to build) | the tree decided 5–6 Dec: full margin alone, 4 branches, 26 tornado rows, Antarctic coupling 0.12 (D-IF-03, D-IF-16) |
-| IS | `runs/inslab/is-05`; 5 Dec | in-slab sources with the kernel n 7, power 2.0, floor 2.5 km; tree and rows as `is-04` |
-| CR | `runs/crustal/cr-21`; 1 Dec | crustal sources, the tree after the tornado: 12 paths (SHERIFS × ψ × law, inversion × law); 26 tornado rows with the single-fault rows at four couplings; coupling tables |
-| HAZ | `runs/hazard/haz-03`, `haz-05` (grid, before the pruning), `haz-06`, `haz-07`; 1–4 Dec | the pruned model at 21 sites and its tornado at 25 coastal-heavy sites; the grid of the pruned model not run |
-| GMM | `runs/gmm/gmm-03`; 5 Dec | residuals of 17 candidates (with Contreras & Boroschek 2015); the model set `proposed` and `csn_exact` in `config/model.yaml`; launcher `psha9.gmm.oqrun` |
-| compare | `runs/compare/csn-01`; 2 Dec | the CSN model (MASCSN26) at our 21 sites and on our grid, with their and our GMMs (`src/psha9/compare/`) |
-| tornado row | `cat-24` / `cat-25`, `stats-12` | the same chain with NonLinLoc depths for Potin |
+| DATA | `runs/data/data-09` | geometry, Antarctic plane (15°, from 46.2° S, 114 266 km² as built), grids, site files (Vs30 800) |
+| CAT | `runs/catalog/cat-26` (build), `cat-27` (classified) | the base update of 6 Dec: overrides 1751, 1575, 1647; the Antarctic class (D-CLS-14) |
+| CAT, rows | `cat-28` / `cat-29` (NonLinLoc depths for Potin); `cat-30` (interface band ± 20 km, a bound) | tornado rows only |
+| STATS | `runs/stats/stats-13` | fits, completeness (a staircase that only goes down in time), depth model, moment budgets, master-unit fits |
+| STATS, rows | `stats-14` (NonLinLoc), `stats-15` (± 20 km band), `stats-16` (Hakimhashemi–Grünthal historical completeness), `stats-11` (old magnitudes, for `mags`) | tornado rows only |
+| IF | `runs/interface/if-08` | 4 branches, 29 tornado rows; = `if-07` plus the `hg` files (tree byte-identical) |
+| IS | `runs/inslab/is-06` | 3 paths, 22 rows (with `crop_from50`, `cat_nll`, `cat_band20`) |
+| CR | `runs/crustal/cr-22` | 12 paths, 28 rows (with `cat_nll`, `cat_band20`); `Bmm` dropped from the tornado list (9 Dec) |
+| GMM | `runs/gmm/gmm-03` | residuals of 17 candidates; sets `proposed` (the model), `csn_exact`, `csn_nga` in `config/model.yaml` |
+| HAZ, sites | `runs/hazard/haz-08` | the trees and the tornado at 25 sites, PGA, SA(0.2), SA(1.0), 475 / 2475 yr (read `if-07`: the same tree) |
+| HAZ, grid | `runs/hazard/haz-09` | the 0.05° grid, three IMTs, 475 / 2475 yr, sets `proposed`, `csn_exact`, `csn_nga`; datastores on rs80 |
+| HAZ, grid check | `runs/hazard/haz-10` (running on rs80 since 9 Dec 17:22) | the crustal background without faults on the grid, for later "seismicity only" maps |
+| HAZ, disaggregation | `runs/hazard/haz-11` (running overnight 9–10 Dec, rs28) | HAZ_04: disaggregation of `proposed` at the 25 sites and key rows |
+| compare | `runs/compare/csn-01` | the CSN model on our setup |
 
-Method notes, reviewed rule by rule with Pablo (METHODS_01, 24 Nov): `docs/methods/DATA.md`, `CATALOGUE.md`, `CLASSIFICATION.md`, `STATS.md`, `SEGMENTATION.md`. Changes from the review wait for the final run (PLAN, "Final run").
+Superseded and kept: `data-07`, `data-08`, `cat-01`…`cat-25`, `stats-01`…`stats-12`, `if-01`…`if-07` (`if-07` = `if-08` without `hg`), `is-01`…`is-05`, `cr-01`…`cr-21`, `gmm-01`, `gmm-02`, `haz-01`…`haz-07`.
 
-Figures: the base figures (topics 1–44) are final, 63 approved (`docs/FIGURES.md`); next the interface, in-slab and crustal figures on `if-05`, `is-04`, `cr-21` (same files as `if-04`, `is-03`, `cr-20`). Decided and waiting for the next base update: the Antarctic plane and rule (D-CLS-14).
+## Key numbers (`haz-08`, `proposed`, PGA 475 yr)
+Huasco coast 1.54 g (interface 1.24, in-slab 0.98), Fray Jorge coast 1.46 g (1.15, 0.96); the CSN 0.90 and 0.85 g. The in-slab crop at 50 km lowers the totals 8–9 %, the CSN ground-motion models raise Fray Jorge 6 %; the excess is mainly the interface (Q-92).
 
-## What each source stage reads
-- **IF:** footprints `data/raw/shapes/interface_footprints.geojson` (edge to 50 km; 60 km tornado row); seismic fits `stats-11` (`fits.csv`, nearest-neighbour rows of `fits_declustered.csv`, `fits_pad.csv`); moment-constrained fits `stats-11/fits_geodetic.csv`, construction H, taper, bottom 50, χ 0.7 / 0.8 / 0.9: the tapered GR to `list_end` plus `char` per year spread over the 0.1 bins within `cap` ± 2 × 0.286 (normal weights summing to 1); Antarctic rows unit `antarctic`.
-- **IS:** `stats-11/npd.csv`, `depth_cells.csv`, fits; area and grid from `data-09`.
-- **CR:** `stats-11/npd.csv`, `crustal_cell_class.csv`, fits and the regional units `arc_lofs`, `forearc_inland`; database A `data/raw/faults/faults_A_2026-11-22`; B in `data/restricted/faults/`.
-- **GMM:** flatfiles `data/raw/ground_motion/bastias_2026-11-15/`.
-- **HAZ:** `data-09/sites_cities.csv` (16), `sites_grid.csv` (0.05°, Vs30 800).
-
-## What each source stage reads
-- **IF:** footprints `data/raw/shapes/interface_footprints.geojson` (edge to 50 km; 60 km tornado row); seismic fits `stats-11` (`fits.csv`, nearest-neighbour rows of `fits_declustered.csv`, `fits_pad.csv`); moment-constrained fits `stats-11/fits_geodetic.csv`, construction H, taper, bottom 50, χ 0.7 / 0.8 / 0.9: the tapered GR to `list_end` plus `char` per year spread over the 0.1 bins within `cap` ± 2 × 0.286 (normal weights summing to 1); Antarctic rows unit `antarctic`.
-- **IS:** `stats-11/npd.csv`, `depth_cells.csv`, fits; area and grid from `data-09`.
-- **CR:** `stats-11/npd.csv`, `crustal_cell_class.csv`, fits and the regional units `arc_lofs`, `forearc_inland`; database A `data/raw/faults/faults_A_2026-11-22`; B in `data/restricted/faults/`.
-- **GMM:** flatfiles `data/raw/ground_motion/bastias_2026-11-15/`.
-- **HAZ:** `data-09/sites_cities.csv` (16), `sites_grid.csv` (0.05°, Vs30 800).
+## Method notes (`docs/methods/`)
+Written: DATA, CATALOGUE, CLASSIFICATION, STATS, SEGMENTATION, INTERFACE, INTERFACE_SEGMENTATION, INSLAB, CRUSTAL, GROUND_MOTION, CSN_COMPARISON, TRIED_AND_DROPPED. Missing: the hazard note (HAZ_05). Then Pablo reviews all of them by hand.
 
 ## Next
-After the pruning the coast is still 1.1–1.4 × the CSN with their GMMs (D-HAZ-13). Two tasks, briefed 4 Dec, both judging the model on the large events it must forecast: IS_05 (the in-slab and crustal patterns scored on Mw ≥ 6.5 targets) and IF_05 (one rule for the segment rates). Then new source runs, HAZ at the 25 sites, the grid once. Open: Q-90 (shallow in-slab), Q-91, Q-92, Q-93, Q-94, Q-30. Next catalogue run: the 1751 and 1575 overrides. Not started: method notes of the three source stages; the spectral periods on the grid.
-
-Configs still pointing to old runs: `config/fig.yaml` (`cat-15` / `cat-17`).
-
-## Next (6 Dec)
-The trees are decided in every family (DECISIONS, first block). Before the final round: Q-96 (a base update or not), Q-97 (in-slab fits at Mw ≥ 6.5), the tornado rows to run. Then `if-07` (and `is-06` / a new crustal run only if the base changes), `haz-08` at the 25 sites with `proposed` and `csn_exact`, the grid once, then 2475 yr and the spectral periods. `config/model.yaml`: `gmm.model` still `fit` and `hazard.yaml` `gmm_union` still [fit, fit65, csn]; switched in the HAZ brief. Not started: method notes of the three source stages.
-
-Configs still pointing to old runs: `config/fig.yaml` (`cat-15` / `cat-17`).
+1. Read the disaggregation (`haz-11`, HAZ_04) on 10 Dec; spar on Huasco and Fray Jorge.
+2. Consolidate the model: the hazard method note and the `hg` row (HAZ_05); the reference list (CAT_12); `Bmm` out of the configs and the database-B naming (CR_05).
+3. Then reproduce the CSN model factor by factor, interface first (Q-92).
+4. Ground motion: to extend (Q-101, "the biggest question").
+5. NonLinLoc: more analysis, undecided (Q-84).
+6. Paper split (Q-100) and figures.
 
 ## Pablo
-- Papers to place in `refs/`: Bergman et al. 2023 (GCCEL), Hausman and Wise 1977, Maldonado et al. 2021, Frohlich 1992 and 2006, Kostrov 1974, Zaliapin and Ben-Zion 2013, Gardner and Knopoff 1974, Uhrhammer 1986, Weichert 1980, Woessner and Wiemer 2005, Kijko and Smit 2012, Helmstetter et al. 2007, van der Elst 2021, Keefer and Bodily 1983; quoted secondhand: Moernaut et al. 2018, Marinière et al. 2021, Kagan, Jackson and Geller 2012, Scholz and Campos 2012. `docs/REFERENCES.md` is behind `refs/` (15 PDFs without a row); to sync.
-- A source for the 30° dip of the Antarctic plane, if there is one; the Puerto Williams coordinates.
-- Send the note to Sergio Ruiz (`trials/depth_error/nonlinloc/note_sergio.md`, Q-84) and the co-author questions (QUESTIONS.md, first table).
+- Commit (nothing since 7 Dec).
 - The Liquiñe–Ofqui slip-rate question for the co-authors (Q-23).
+- The original database-B slip rates, if they can be had (the "CSN" row uses the restored ones meanwhile).

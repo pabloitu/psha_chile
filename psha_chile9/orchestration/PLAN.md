@@ -18,7 +18,7 @@ One session per stage, end to end. Each brief lists its stage's questions from `
 - [x] CAT_06 (27 Nov): final catalogue `cat-22` / `cat-23` (every class total within 1 % of before)
 - [x] NonLinLoc catalogue on the final recipe (27 Nov): `cat-24` / `cat-25`, tornado row
 - [x] STATS_08 (27 Nov): final fits `stats-11` on `cat-23`; NonLinLoc row `stats-12`; nothing outside its spread. **Base closed (D-ORC-05).**
-- [ ] Source method notes (interface, in-slab, crustal) in `docs/methods/`, reviewed rule by rule as the base
+- [x] METHODS_02 (6 Dec): method notes of every stage after the base (INTERFACE, INSLAB, CRUSTAL, GROUND_MOTION) and the base notes brought up to date; the hazard note still to write (HAZ_05)
 - [x] IF_01 (27 Nov): interface sources `if-02`, published for HAZ (Q-88 open: the largest rupture)
 - [x] IS_01 (27 Nov): in-slab sources `is-03` (n = 3, historical events kept), published for HAZ
 - [x] FIG_03 (27–29 Nov): the base figures final, 63 approved; registry `docs/FIGURES.md`
@@ -41,18 +41,26 @@ One session per stage, end to end. Each brief lists its stage's questions from `
 - [x] IF_05 to IF_12 (4–6 Dec): the interface tree is the full margin alone; 26 tornado rows; Antarctic coupling 0.12 (D-IF-03, D-IF-10, D-IF-16)
 - [x] GMM_02 (5 Dec): `gmm-03`; the set `proposed` and `csn_exact` (D-GMM-01, D-GMM-03)
 - [x] CAT (5 Dec): 1647 rows prepared (D-CAT-27); four `proposed` rows wait
-- [ ] Base update (6 Dec): CAT_09 (`cat-26` / `cat-27`, NonLinLoc `cat-28` / `cat-29`), STATS_09 (`stats-13`, `stats-14`); then `if-07`, `is-06`, `cr-22` on it
-- [ ] Final round: the tornado rows to run; then `if-07`, `haz-08` (25 sites, `proposed` and `csn_exact`, rs1 / rs28 / rs80), the grid, 2475 yr, spectral periods
-- [ ] GMM, open: Q-98 (Graeme's "downscale"); papers Al Atik 2010, Bommer 2010, Cotton 2006, Montalva 2017, Arteta 2023 (its range first)
-- [ ] IS, open: Q-91 (in-slab scaling at the coast); the fine n–power grid (stopped by Pablo; not needed)
+- [x] Base update (6 Dec): CAT_09 (`cat-26` / `cat-27`, NonLinLoc `cat-28` / `cat-29`), CAT_10 (`cat-30`, ± 20 km band), STATS_09 (`stats-13`, `stats-14`, `stats-15`, later `stats-16`); then `if-07` / `if-08`, `is-06`, `cr-22` on it
+- [x] CAT_11 (6 Dec): how firm the shallow in-slab and forearc weights are (Q-99): NonLinLoc does not make them firmer; the band moves them 5–10 times more
+- [x] Final round (6–7 Dec): `haz-08` (trees and tornado, 25 sites), `haz-09` (grid, PGA, SA(0.2), SA(1.0), 475 and 2475 yr)
+- [x] Meeting with Sergio Ruiz (9 Dec); outcomes in DECISIONS (9 Dec block)
+- [ ] `haz-10` (9 Dec, rs80): crustal background without faults on the grid; combining it with `haz-09` later (Pablo: "not now")
+- [ ] HAZ_04 (9–10 Dec): disaggregation `haz-11` at the 25 sites and key rows; then spar on Huasco and Fray Jorge (Q-92)
+- [ ] HAZ_05: the hazard method note; the `hg` interface row at the 25 sites
+- [ ] CAT_12: `docs/REFERENCES.md` in step with `refs/`
+- [ ] CR_05: `Bmm` out of the tornado configs; database B named "CSN" in tables and figures
+- [ ] Pablo reviews all method notes by hand
+- [ ] After the model is consolidated: the CSN model reproduced factor by factor, interface first (Q-92)
+- [ ] Ground motion extended (Q-101); NonLinLoc decided (Q-84); paper split (Q-100)
+- [ ] GMM, papers to read: Al Atik 2010, Bommer 2010, Cotton 2006, Montalva 2017, Arteta 2023 (its range first) (Q-98 closed 9 Dec: left as is)
 - [ ] IS: the in-slab scaling at the coastal sites (Q-91); `from50` ran as a trial row in haz-07
-- [ ] References: add hocking_2021 and leonard_2014 to `docs/REFERENCES.md` (both read); still to fetch: Carvajal et al. 2017a (1730), 2025 (1877, 1868), Udías et al. 2012, Contreras & Boroschek 2015
+- [ ] References: folded into CAT_12; still to fetch: Carvajal et al. 2017a (1730), 2025 (1877, 1868)
 - [ ] STATS, small: in `historical_checks.csv` mark a Hakimhashemi–Grünthal year equal to the band's oldest event as "no change found" (the 8.0 band's 1570)
 - [x] GMM_01 (2 Dec): the fit redone on `cat-23` (`gmm-01`); the sets hold among the old candidates, Zhao 2006 and Montalva 2016 would enter as full candidates (Q-30)
 - [x] CR_03 (1 Dec): the arc slip rate partitioned across all faults by orientation (trial; D-CR-19)
 - [x] IF_02 (30 Nov): moment-constrained lists cut at cap + 0.5 σ → `if-04`; rows + 2 σ and budget from 10 km; the segmented branch's excess on 32–23.3° S a stated limitation
-- [ ] HAZ, later: grid runs and 2475 yr (Q-33), comparison with the CSN and GEM maps (Q-66)
-- [ ] Tornado and tree: `config/model.yaml`, rows (catalogue NonLinLoc, uncertainty methods, …), verdicts (D-LT-01)
+- [ ] HAZ, later: comparison with the GEM maps (Q-66); uniform hazard spectra if the papers need them
 - Figures: when Pablo builds a presentation or the manuscript, from the kept versions (D-FIG-02)
 - [ ] Paper
 
@@ -75,9 +83,5 @@ Written down on 1 Dec so it is not lost (Pablo). The work itself is Brief CR_02.
 ## Final run of 27 Nov: applied
 Segments by footprints; new arc; no Moho fade; no Mw ≥ 8 rule (1600 own row); Aysén 1960 at the Centennial epicentre; acceptance tests drawn; moment constant 9.05; Antarctic 1.82 cm/yr; arc Mmax 7.7; three uncertainty methods; regional units for the faults; NonLinLoc row. Not applied, left to its stage: the depth-model kernel (IS); the Puerto Williams coordinates (HAZ checks them before its first run).
 
-## Next base update (not now; one pass of DATA, CAT, STATS, then the sources read it)
-Pablo, 29 Nov: another data update will come, probably as the final run. Collected for it:
-1. Antarctic interface (D-CLS-14, decided 29 Nov): DATA builds the plane from 46.2° S, dip 15°, 5–50 km (`config/data.yaml` `interface.antarctic`); CAT switches the rule on (`config/catalog_antarctic.yaml` into `catalog.yaml`); STATS recomputes the Antarctic budget (area × 1.76) and the crustal fits (about 3 more weighted events south of 45° S); IF rebuilds the Antarctic source (Mmax 8.5 against 8.73 the area holds: to decide then); DECISIONS D-IF-10, D-CLS-07, D-CLS-13 and the method note reworded; figures that show the plane (39, 41) redrawn.
-2. The Puerto Williams coordinates (DATA).
-3. Catalogue (D-CAT-26): 1751 to Mw 8.5 by override (lomnitz_2004 p. 370); 1730 checked the same way; 1575 to Mw 9.0 once Hocking et al. 2021 is read.
-4. Asked, not decided (Pablo in FIG, 1 Dec): the arc's nodal-plane split at 20° S instead of 19.1° S (a STATS setting, D-CR-05; planes unchanged, arc-north weights ± 0.07).
+## Base update of 6 Dec: applied
+The Antarctic plane and class (D-CLS-14), the Puerto Williams check (unchanged, 9 Dec), the 1751, 1575 and 1647 overrides (D-CAT-26, D-CAT-27). Not applied, asked only: the arc's nodal-plane split at 20° S (D-CR-05 stays at 19.1° S).
