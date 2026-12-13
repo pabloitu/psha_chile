@@ -647,3 +647,44 @@ The five points of the orchestrator, nothing else. The chain is not started.
 Left before a start: Pablo's commit and tag. The machines of the night's runs are as in FINAL_01 (grid rs28, without faults rs80, disaggregation rs80 twice, rs1, rs28); changing them later needs a commit.
 
 `haz-20`: the VPN was down from about 15:50 to about 18:40; the fetch saw nothing in between (rs1 134, rs28 127 jobs not fetched at 18:32; rs80 all in). The jobs ran on; the fetch goes on by itself. The five overlays of FINAL_02 (`config/hazard_*2*.yaml`) now name the frozen source runs and sites themselves (`if-10`, `is-08`, `cr-25`, `data-11`), since `hazard.yaml` names the new ones; without that the table of `haz-20` would look for `data-12`. For the same reason `hz-status` cannot list a run until the chain has built `if-11`.
+
+## Report FINAL_03 (REV_HAZ), step 3
+
+### State on 13 Dec, 18:54: the chain is running
+- Pablo committed (`c49454f`) and tagged `final-2026-12c`; the `--dry` header showed no refusal. He deleted the staging folder `data/for_raw/faults`; the database in `data/raw/faults/` holds Mesamávida (138 faults, one Mesamávida row), no tracked file changed.
+- Pablo, 13 Dec, to "Do you want me to start the chain now?": "yes".
+- Started 18:54:09: `python -m psha9.pipeline` (script `logs/final3/start.sh`, output `logs/final3/pipeline.log`, times in `logs/final3/chain.log`, one log per step in `logs/final/`, appended to those of FINAL_01). It ends by itself after `haz_sites` (`haz-21`, the 25 sites).
+- `data-12` built at 18:54:10 (Puerto Williams at −67.610, −54.934; `tag: final-2026-12c` in its `run.yaml`).
+- `haz-20` is still being fetched from rs1 and rs28; the jobs of `haz-21` on those two machines queue behind what is left of it.
+
+### State on 13 Dec, 20:23: the chain stopped at the ground-motion step (a question for Pablo)
+- Steps 1 to 14 ran in 87 min: `data-12`, `cat-40` to `cat-45`, `stats-23` to `stats-27`, `if-11`, `is-09`, `cr-26` (35.8 min, its OpenQuake check and the 32+ crustal tests of the step passed). Nothing is sent to the servers.
+- Step 15 (`python -m psha9.gmm.run`) wrote `gmm-07` whole and then stopped as built: "the rule's sets differ from the model's". The selection rule on the new catalogue keeps four interface models, Parker 2020, Abrahamson–Gülerce 2020, Zhao 2016 and **Kuehn 2020 (South America)**; the model (`config/model.yaml`) has the first three. In-slab is unchanged (Parker, Zhao).
+- Why, traced: one event more among the records. `cl20140401235804`, the Mw 7.0 aftershock of Iquique (1 April 2014, 23:58), enters with 6 records: the matching correction of the catalogue audit (`AUDIT_MW.md`, case `cl20140401235758`; DECISIONS, "One final run", item 4). Nothing else differs between the two record sets: the other 965 events have the same class, Mw and record count (10 649 records against 10 643).
+- The numbers (`gmm-07` and `gmm-06`, `tables/select_boot.csv`, `tables/stability.csv`), interface, Mw ≥ 6.5:
+
+  | | `gmm-06` (37 events, 730 records) | `gmm-07` (38 events, 736 records) |
+  |---|---|---|
+  | Kuehn 2020, share of resamples where it is among the best (the rule keeps ≥ 0.05) | 0.043 (0.041–0.051 over five seeds) | 0.065 (0.065–0.086 over five seeds) |
+  | Parker / Abrahamson–Gülerce / Zhao | 1.00 / 0.27 / 0.20 | 1.00 / 0.27 / 0.18 |
+  | Montalva 2017 (next below) | 0.037 | 0.021 |
+  | the set after the bias test | three models, no drop | four models, no drop |
+
+- What it would change: `GROUND_MOTION.md` (the borderline note) gives "about 8 %" more coastal interface hazard with Kuehn in the set; that number is from an earlier run, not measured on this catalogue.
+- `gmm-07/run.yaml` has no `tag` line: the chain writes it when a step ends, and this one did not.
+- Not done: nothing changed in code or config; the chain is not restarted. Either way it goes on from the 25 sites; the hazard reads the set from `config/model.yaml`.
+- Figure: `logs/final3/gmm_pbest.png` (script beside it): the five best interface models, five seeds, before and after the new event, with the 0.05 line.
+- **Question for Pablo (asked in chat, 20:30): which interface set runs?**
+  1. The rule's four (Parker, Abrahamson–Gülerce, Zhao, Kuehn, 1/4 each). Needs `config/model.yaml` (the set), `config/gmm.yaml` (`gmm-08`), a commit and a new tag; then the chain goes on from the ground-motion step. The interface jobs run four models instead of three.
+  2. The validated three ("Ground motion: no change", item 7). No commit; the chain goes on from the 25 sites. The paper then says that the rule on the final catalogue keeps Kuehn too.
+  Recommendation: 1. The rule is the approved method and it is in the chain so that the set follows the catalogue; Kuehn passes at all five seeds now, not at one of five as before.
+
+### State on 13 Dec, 20:45: the three interface models stay; the restart waits for a commit
+- Pablo, 13 Dec, to "Which interface ground-motion set should the final run use?": "No, none more hazard from the ground motions." The model's three interface models stay (Parker, Abrahamson–Gülerce, Zhao); `config/model.yaml` is not changed. To state in the paper: on the final catalogue the rule keeps Kuehn 2020 too (0.065; 0.065–0.086 over five seeds), after one event more (the Mw 7.0 aftershock of 1 April 2014).
+- The chain is not restarted yet. Its start check refuses a changed tracked file, and this report (`orchestration/FINAL.md`) is one since the tag. Code and config are as tagged. Ways on: Pablo commits this file and tags again, or the chain starts with its own `--no-tag` (the run then carries `final-2026-12c-dirty`). Asked in chat.
+- Pablo asked how a record's event gets its class when the catalogue gives weights. As the code does it (`gmm/records.py`): the flatfile event is matched to the nearest catalogue event in time (within 90 s and 150 km; else within 330 s, 50 km and 0.3 in Mw); the event takes the class of its largest weight, whole, and all its records count fully in that class; nothing is weighted. Counts on `gmm-07`: interface 383 of 530 events have a largest weight below 1 (104 below 0.9, 32 below 0.75, 12 below 0.6, lowest 0.51); in-slab 41 of 384 (lowest 0.54). On Mw ≥ 6.5, where the models are chosen: interface 17 of 38 below 1, one below 0.9 (0.76, the Mw 6.6 of 3 April 2014, 27 records); in-slab 2 of 10 (0.74 and 0.82).
+
+### State on 13 Dec, 21:10: Pablo's question on the edge of the selection ("Kuehn is right on the edge")
+- Inside the present rule there is no way to keep Kuehn out on the final catalogue: it is above the 0.05 line at all five seeds (0.065–0.086), by more than the noise of 1 000 resamples (about ± 0.007 near 0.05). On the catalogue before, it was on the line (0.041–0.051).
+- Trial, not used (`logs/final3/gmm_weights.py`, `.csv`; on the frozen 25 sites, `haz-18`): the three models weighted by their support in the selection (Parker 0.69, Abrahamson–Gülerce 0.19, Zhao 0.12) instead of 1/3 each. Total at 475 yr: PGA −3.5 to +6.8 % (median +1.2), SA(1.0) 0.0 to +9.9 % (median +4.5); Santiago centro +4.6 %, Arica +3.0 %, Antofagasta −1.5 %. Each model alone against the set, total PGA 475 yr: Parker −6.1 to +12.0 %, Abrahamson–Gülerce −2.7 to +4.5 %, Zhao −13.9 to +7.7 %.
+- Ways put to Pablo: (1) keep the three and state the edge; (2) weights by support, no in/out line (more hazard, a new method); (3) a stricter line, 0.10, which gives the same three on both catalogues but is a number chosen after the result. Recommended: 1, with Kuehn as a measured row of the tornado if he wants its size on the final model.
