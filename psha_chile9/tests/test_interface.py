@@ -69,9 +69,23 @@ def test_antarctic_list_is_the_seismic_row_scaled(monkeypatch):
 
 def test_antarctic_coupling_by_the_rule(tmp_path):
     from scipy.stats import poisson
-    pd.DataFrame([dict(unit="antarctic", construction="seismic", shape="taper", chi_an=0.5, N6=0.31681, obs6_1964=1.0, events6_1964=1,
-                       area_km2=66065.0, b=0.861)]).to_csv(tmp_path / "fits_geodetic.csv", index=False)
+    # the Antarctic row of stats-18 (N6 at coupling 0.5) with the footprint counts of DECISIONS 13 Dec, item 17; the
+    # class count (1.03 weighted, the rule until if-10) is in the row and must not be read
+    row = dict(unit="antarctic", construction="seismic", shape="taper", chi_an=0.5, N6=0.568733, obs6_1964=1.0349, events6_1964=2,
+               footprint6_1960=5, footprint6_1964=2, area_km2=116012.0, b=0.844051)
+    pd.DataFrame([row]).to_csv(tmp_path / "fits_geodetic.csv", index=False)
     (tmp_path / "run.yaml").write_text("found: {end: 2026.8592}\n")
     chi, q = B.coupling(tmp_path)
-    # the 0.12 of D-IF-10 (stats-11): one event allowed on the 5 % tail of the Poisson count
-    assert abs(q["chi_exact"] - 0.1191) < 2e-4 and abs(poisson.cdf(1, q["expected_at_stats"] * q["chi_exact"] / 0.5) - 0.05) < 1e-9
+    assert B.C["antarctic"]["since"] == 1960 and q["events"] == 5 and abs(q["years"] - 66.8592) < 1e-9
+    assert abs(q["tail_mean"] - 10.513) < 1e-3 and chi == 0.138 and abs(q["N6"] - 0.157) < 5e-4
+    assert abs(poisson.cdf(5, q["expected_at_stats"] * q["chi_exact"] / 0.5) - 0.05) < 1e-9
+    assert q["events_1964"] == 2 and q["chi_1964"] == 0.088 and abs(q["N6_1964"] - 0.100) < 5e-4
+
+
+def test_antarctic_coupling_needs_the_footprint_count(tmp_path):
+    import pytest
+    pd.DataFrame([dict(unit="antarctic", construction="seismic", shape="taper", chi_an=0.5, N6=0.568733, obs6_1964=1.0349, events6_1964=2,
+                       area_km2=116012.0, b=0.844051)]).to_csv(tmp_path / "fits_geodetic.csv", index=False)
+    (tmp_path / "run.yaml").write_text("found: {end: 2026.8592}\n")
+    with pytest.raises(AssertionError, match="footprint6_1960"):
+        B.coupling(tmp_path)

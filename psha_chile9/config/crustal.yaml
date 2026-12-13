@@ -1,16 +1,16 @@
 # CR stage: crustal background, fault sources, the multi-fault system and the join (D-CR-01 to D-CR-19, D-MF-01 to D-MF-04)
-run: cr-24
+run: cr-26
 # the state of the code, copied into run.yaml with the settings
-code: "the final run (FINAL_01); the commit is the tag in run.yaml (key tag)"
+code: "the final run, crust again (FINAL_02): thickness by fault group; the commit is the tag in run.yaml (key tag)"
 # the runs read, named so a new upstream run does not change this one
-stats: runs/stats/stats-18
-catalog: runs/catalog/cat-35
-data: runs/data/data-11
+stats: runs/stats/stats-23
+catalog: runs/catalog/cat-41
+data: runs/data/data-12
 # catalogue tornado rows (D-LT-09): the reference path rebuilt on another base (`build.py --cat <row>` before the run)
 catalogues:
-  nll: {stats: runs/stats/stats-19, catalog: runs/catalog/cat-37, label: "NonLinLoc depths for Potin (cat-37, stats-19)"}
-  band20: {stats: runs/stats/stats-20, catalog: runs/catalog/cat-38, label: "interface band at +/- 20 km (cat-38, stats-20), a bound"}
-  band125: {stats: runs/stats/stats-21, catalog: runs/catalog/cat-39, label: "interface band at +/- 12.5 km (cat-39, stats-21)"}
+  nll: {stats: runs/stats/stats-24, catalog: runs/catalog/cat-43, label: "NonLinLoc depths for Potin (cat-43, stats-24)"}
+  band20: {stats: runs/stats/stats-25, catalog: runs/catalog/cat-44, label: "interface band at +/- 20 km (cat-44, stats-25), a bound"}
+  band125: {stats: runs/stats/stats-26, catalog: runs/catalog/cat-45, label: "interface band at +/- 12.5 km (cat-45, stats-26)"}
 
 # magnitude grid of the source lists: 0.1 bins, centres from the source Mmin (D-CR-04, D-HAZ-03)
 grid: {dm: 0.1, mmin: 5.0, n: 48}
@@ -21,8 +21,10 @@ classes: [forearc, arc, backarc, patagonia]
 # the arc south of lofs_lat, the forearc faults against the inland forearc (epicentres on the land polygon). Each
 # region has its own rate and the b and Mmax of its class; the two regions with mapped faults are the STATS rows
 # arc_lofs and forearc_inland, the arc north of lofs_lat and the offshore forearc the class row minus the region row
+# lofs_lat (Pablo, 13 Dec): 37.8° S, so the region holds every trace of the system (the northernmost end at 37.87° S);
+# the same number as stats.yaml crustal regions arc_lofs.lat_max (a test compares them)
 regions:
-  lofs_lat: -38.0
+  lofs_lat: -37.8
   land: data/raw/catalog/land/ne_10m_land.shp
 
 # the class fits (D-CR-01): full-catalogue rows of fits.csv, declustered rows of fits_declustered.csv (D-CR-02)
@@ -47,13 +49,19 @@ background:
   patterns: [nn, gk, gk_gruenthal, gk_uhrhammer]
   mlow: 5.0
   kernel: {power: 1.5, floor_km: 5.0, dmax_km: 500.0}
-  calibration: {split: 2010.0, cands: [1, 3, 5, 10, 15, 25, 50, 100], n_min: 5}
-  n_fixed: {patagonia: 5}
+  # n from 3 (Pablo, 13 Dec: "we gotta use 3"; the floor of 5 of 11 Dec was meant for the in-slab: with the sparse
+  # crustal events 5 neighbours mean a bandwidth of 90 km in the arc); Patagonia has too few events to test
+  calibration: {split: 2010.0, cands: [1, 3, 5, 10, 15, 25, 50, 100], n_min: 3}
+  n_fixed: {patagonia: 3}
   # check of the pattern mass the grid pulls in: the box of the extended grid (longitudes), the width of the eastern edge
   outside: {lon: [-80.04, -59.95], edge_deg: 0.5}
-  # point sources (D-CR-04): 0-30 km, hypocentre 10 km; planes per cell by the cell's class (D-CR-05), the arc north
+  # point sources (D-CR-04): 0-30 km, hypocentre by class (`hypo`); planes per cell by the cell's class (D-CR-05), the arc north
   # of arc_north the arc_north planes of npd.csv
-  point: {usd: 0.0, lsd: 30.0, hypo: 10.0, msr: WC1994, aspect: 1.0}
+  point: {usd: 0.0, lsd: 30.0, msr: WC1994, aspect: 1.0}
+  # hypocentre depth per class (Pablo, 13 Dec): from the events of a sure class (class weight at least weight_min) of
+  # Mw >= mmin with a measured depth from `sources`, inside the layer of the sources: the median (the reference) and
+  # the medians of the three tertiles at 1/3 each (the tornado row depth3)
+  hypo: {sources: [gccel, ehb1, potin], mmin: 4.0, weight_min: 0.99}
   arc_north: -19.1
 
 faults:
@@ -65,7 +73,12 @@ faults:
   rows: [B]
   # moment rate psi mu L W s, W = thickness / sin dip (D-CR-08, D-CR-12)
   mu: 3.0e+10
-  thickness: [20.0]
+  # seismogenic thickness by class, km, single and linked faults alike (Pablo, 13 Dec): the arc 15 (the Liquiñe–Ofqui
+  # as an upper value), the forearc 30 but not below the slab top under the trace (Slab2: the shallowest node under
+  # points every step_km, whole kilometres), the backarc 20, the Magallanes–Fagnano 15. The width is thickness /
+  # sin(dip) and is not capped: at a dip of 20 degrees it is 2.9 times the thickness
+  thickness: {forearc: 30.0, arc: 15.0, backarc: 20.0, patagonia: 15.0}
+  slab: {file: data/raw/slab2/sam_slab2_dep_02.23.18_2026-11-15.xyz, classes: [forearc], step_km: 2.0}
   psi: [0.6, 0.8, 1.0]
   # fault Mmin (D-CR-09); Leonard (2014) Mmax on the fault or system area (D-CR-10), plus the single-fault pad
   mmin: 6.0
@@ -90,7 +103,15 @@ join:
   # in the files the seismicity model ends at this magnitude in every region with mapped faults and the faults carry
   # the rest (D-CR-13); the offshore forearc has no mapped faults and keeps the fit
   cut: 6.0
+  # the cut acts inside the fault buffers only (D-CR-13 as reversed on 13 Dec): the surface projection of each fault
+  # plane to the thickness of its class plus buffer_km each side, merged; a cell is cut if its centre is inside;
+  # outside, the background keeps its class Mmax. cut_regions is the rule before, kept for the checks of old runs
+  buffer_km: 10.0
   cut_regions: [forearc_inland, arc_north, lofs, backarc, patagonia]
+  # regions cut whole (Pablo, 13 Dec): where a linked fault system has a region of its own and is built against that
+  # region's catalogue, the system carries everything above the cut in the whole region (the Liquiñe–Ofqui: its
+  # seismicity is the fault's); elsewhere the buffers decide
+  whole_regions: [lofs]
   ref: [6.0, 6.5, 7.0]
   near_event_km: 10.0
   near_city_km: 50.0
@@ -160,7 +181,8 @@ multifault:
     mmax_range: [0.0, 10.0]
     nb_sample: 1
     seed: 805
-    # the original code never applies its seed (an assignment, not a call), so a branch is the mean of this many runs
+    # the original code never applies its seed (an assignment, not a call): our wrapper seeds the generators before
+    # it starts, run i with seed + i (Pablo, 13 Dec); a branch is still the mean of this many runs
     runs: 5
     fit_quality: 10
     # the on-fault share R(M) at Mw 4, 4.5, ..., 8: 1, so the faults carry their whole moment as one truncated GR of the

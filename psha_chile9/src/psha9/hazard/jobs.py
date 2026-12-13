@@ -12,6 +12,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 
 import numpy as np
@@ -32,6 +33,7 @@ FAM = CFG["families"]
 SHORT = {v["short"]: k for k, v in FAM.items()}
 HEAD = ('<?xml version="1.0" encoding="utf-8"?>\n'
         '<nrml xmlns:gml="http://www.opengis.net/gml" xmlns="http://openquake.org/xmlns/nrml/0.4">\n')
+MFD = re.compile(r'(<incrementalMFD minMag="([\d.]+)" binWidth="([\d.]+)">\s*<occurRates>)([^<]*)(</occurRates>)')
 
 
 def run_dir(run=None):
@@ -135,7 +137,7 @@ def rows(fam, ids):
             a = r[k]["against"]
             job = dict(paths=paths(fam, k), gmm=None, against=f"row_{s}_{a}" if a else None)
             todo += [a] if a else []
-        out[f"row_{s}_{k}"] = dict(job, fam=fam, kind="row", row=k, mmin=CFG["tornado_mmin"].get(fam), part=1.0)
+        out[f"row_{s}_{k}"] = dict(job, fam=fam, kind="row", row=k, mmin=CFG["mmin"].get(fam), part=1.0)
     return out
 
 
@@ -165,9 +167,11 @@ def parts(ps):
 
 
 def specs():
-    """Every job of this run (config jobs): the trees (on the grid one job per chunk), the tornado rows, and checks
-    (a tornado row from the trees' Mmin, kind "check"). The trees run the union of the GMM sets of config gmm_union,
-    each model once (null: the model's set); the rows run the model's set."""
+    """Every job of this run (config jobs): the trees (on the grid one job per chunk), the tornado rows, checks (a
+    tornado row alone, kind "check") and the measurement jobs of config jobs mmax (a family's tree, one job, with its
+    magnitude lists ended at a magnitude, kind "mmax", model's set). The trees run the union of the GMM sets of config
+    gmm_union, each model once (null: the model's set); the rows run the model's set. Every job of a family starts at
+    the same magnitude (config mmin)."""
     out = {}
     n = CFG["grid"]["chunks"] if CFG["sites"] == "grid" else 1
     for f in CFG["jobs"].get("trees") or []:
@@ -175,13 +179,16 @@ def specs():
             for c in range(n):
                 nm = "_".join(x for x in ("tree", FAM[f]["short"], k, f"c{c + 1:02d}" if n > 1 else "") if x)
                 out[nm] = dict(fam=f, kind="tree", row=None, paths=ps, gmm=CFG.get("gmm_union"), against=None, part=w,
-                               mmin=None, chunk=c if n > 1 else None)
+                               mmin=CFG["mmin"].get(f), chunk=c if n > 1 else None)
     for f, ids in (CFG["jobs"].get("rows") or {}).items():
         out |= rows(f, ids)
     for f, ids in (CFG["jobs"].get("checks") or {}).items():
         for k in ids:
             j = rows(f, [k])[f"row_{FAM[f]['short']}_{k}"]
-            out[f"check_{FAM[f]['short']}_{k}"] = dict(j, kind="check", mmin=None, against=None)
+            out[f"check_{FAM[f]['short']}_{k}"] = dict(j, kind="check", against=None)
+    for f, m in (CFG["jobs"].get("mmax") or {}).items():
+        out[f"mmax_{FAM[f]['short']}"] = dict(fam=f, kind="mmax", row=None, paths=paths(f), gmm=None, against=None,
+                                              part=1.0, mmin=CFG["mmin"].get(f), mmax=m)
     return out | disagg_specs()
 
 
@@ -238,7 +245,7 @@ def disagg_specs():
                     im = "pga" if s["imts"] == ["PGA"] else "sa"
                     nm = "_".join(x for x in (f"dis{s['step']}", FAM[f]["short"], k, slug, im, str(rp(s["poe"]))) if x)
                     out[nm] = dict(fam=f, kind="disagg", row=None, paths=ps, gmm=None, against=None, part=w,
-                                   mmin=None, site=n, step=s["step"], poe=s["poe"],
+                                   mmin=CFG["mmin"].get(f), site=n, step=s["step"], poe=s["poe"],
                                    iml={m: float(t[n, m, s["poe"]]) for m in s["imts"]})
     f = run_dir() / "row_targets.csv"
     if not c.get("rows") or not f.exists():
@@ -261,7 +268,7 @@ def disagg_specs():
                     nm = "_".join(x for x in (f"dis{s['step']}", r["id"], FAM[fam]["short"], k, slug, "pga",
                                               str(rp(s["poe"]))) if x)
                     out[nm] = dict(fam=fam, kind="disagg", row=r["id"], paths=p, gmm=gs, against=None, part=w,
-                                   mmin=None, site=n, step=s["step"], poe=s["poe"],
+                                   mmin=CFG["mmin"].get(fam), site=n, step=s["step"], poe=s["poe"],
                                    iml={m: float(rt[r["id"], n, m]) for m in s["imts"]})
     return out
 
@@ -353,11 +360,29 @@ mean = true
 """ + ("" if iml else f"poes = {' '.join(str(p) for p in CFG['poes'])}\n")
 
 
+def capped(f, mmax, d):
+    """
+    Copy of a source file in folder d with every magnitude list ended at the bin centred on mmax: the bins above it
+    are dropped, the rates below stay as they are (no moment is moved). A file holding another kind of MFD, or a list
+    the pattern does not find, is refused.
+    """
+    txt = f.read_text()
+    n = lambda m: int(np.floor((mmax - float(m[2])) / float(m[3]) + 1e-6)) + 1
+    out, k = MFD.subn(lambda m: m[1] + " ".join(m[4].split()[:n(m)]) + m[5], txt)
+    if set(re.findall(r"<(\w*MFD)\b", txt)) != {"incrementalMFD"} or k != txt.count("<incrementalMFD"):
+        raise ValueError(f"{f.name}: magnitude lists not all read")
+    d.mkdir(exist_ok=True)
+    (d / f.name).write_text(out)
+    return d / f.name
+
+
 def build(name, job, hd=None):
     """Write the folder of one job (default runs/hazard/<run>/jobs/<name>); returns build.json as a dict. An
-    unchanged job keeps its calc id."""
+    unchanged job keeps its calc id. A job with mmax reads copies of its source files, in its own folder src/."""
     hd = hd or run_dir() / "jobs" / name
     hd.mkdir(parents=True, exist_ok=True)
+    if job.get("mmax"):
+        job = dict(job, paths=[(k, [capped(f, job["mmax"], hd / "src") for f in fs], w) for k, fs, w in job["paths"]])
     fam, trt = job["fam"], FAM[job["fam"]]["trt"]
     st = sites([job["site"]]) if job.get("site") else sites(chunk=job.get("chunk"))
     (hd / "sites.csv").write_text("lon,lat\n" + "".join(f"{x},{y}\n" for x, y in zip(st.lon, st.lat)))
@@ -377,7 +402,7 @@ def build(name, job, hd=None):
         (hd / "site_model.csv").write_text("lon,lat," + ",".join(cols) + "\n" + "".join(
             f"{x},{y}," + ",".join(str(val[c]) for c in cols) + "\n" for x, y in zip(st.lon, st.lat)))
     txt = ini("", fam, job["mmin"], model, job.get("iml"))
-    h = hashlib.sha1(txt.encode())
+    h = hashlib.sha1((txt + (f"mmax {job['mmax']}" if job.get("mmax") else "")).encode())
     for f in ("source_lt.xml", "gmm_lt.xml", "site_model.csv" if model else "sites.csv"):
         h.update((hd / f).read_bytes())
     desc = f"psha9 {CFG['run']} {name} {h.hexdigest()[:8]}"
@@ -385,14 +410,14 @@ def build(name, job, hd=None):
     old = json.loads((hd / "build.json").read_text()) if (hd / "build.json").exists() else {}
     keep = {k: old[k] for k in ("calc_id", "host", "datastore", "run_time_s", "no_sources", "imtls") if k in old} \
         if old.get("description") == desc else {}
-    files = sorted({str(f.relative_to(ROOT)) for _, fs, _ in job["paths"] for f in fs})
+    files = sorted({os.path.relpath(f, ROOT) for _, fs, _ in job["paths"] for f in fs})
     info = dict(name=name, description=desc, family=fam, trt=trt, kind=job["kind"], row=job["row"],
                 against=job["against"], gmm_set=gs, gmm={trt: [g for g, _ in gmm[trt]]}, gmm_ids=ids,
                 gmm_weights={trt: [w for _, w in gmm[trt]]}, truncation=G.CFG["truncation"], mmin=job["mmin"],
                 part=job["part"], site_names=list(st.name), lonlat=st[["lon", "lat"]].to_numpy().tolist(),
                 paths=[(k, w) for k, _, w in ps], files=files, n_source_paths=len(ps),
                 n_realizations=len(ps) * len(gmm[trt]),
-                **{k: job[k] for k in ("step", "poe", "iml") if k in job}, **keep)
+                **{k: job[k] for k in ("step", "poe", "iml", "mmax") if k in job}, **keep)
     (hd / "build.json").write_text(json.dumps(info, indent=1, ensure_ascii=False))
     print(f"{name}: {len(ps)} source paths, {info['n_realizations']} realizations, {len(files)} files"
           + (f", unchanged (calc {keep['calc_id']} on {keep['host']})" if keep else ""))

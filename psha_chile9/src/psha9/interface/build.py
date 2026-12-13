@@ -114,26 +114,38 @@ def below(dat, z0):
 
 def coupling(st):
     """
-    Coupling of the Antarctic plane by Pablo's rule (D-IF-10): the largest at which its list allows the observed events
-    of the Antarctic class of Mw >= mw since `since` on the 5 % tail of the Poisson count.
+    Coupling of the Antarctic plane by Pablo's rule (D-IF-10; DECISIONS 13 Dec, item 17): the largest at which its
+    list allows, on the 5 % tail of the Poisson count, the events of Mw >= mw with their epicentre in the surface
+    footprint of the plane since `since`.
 
+    The count is the one STATS writes in the Antarctic row (column footprint<mw>_<since>: whole events of any class).
     The STATS rows hold the list at their own coupling and the rates are linear in it, so the coupling is the STATS one
-    times the Poisson mean of the tail over the count the row expects. The observed count is the weighted count of the
-    class, rounded to an event. Returns the coupling (to `digits`) and the numbers behind it.
+    times the Poisson mean of the tail over the count the row expects in the years from `since`. Returns the coupling
+    (to `digits`) and the numbers behind it, with the same rule from each year of `beside` (written, not used).
     """
     A = C["antarctic"]
     g = pd.read_csv(st / "fits_geodetic.csv")
     r = g[(g.unit == "antarctic") & (g.construction == "seismic") & (g["shape"] == "taper")].iloc[0]
     te = yaml.safe_load((st / "run.yaml").read_text())["found"]["end"]
-    k = f"{A['mw']:g}_{A['since']}"
-    n = int(round(r[f"obs{k}"]))
-    lam = brentq(lambda x: poisson.cdf(n, x) - A["tail"], 1e-9, 1e3)
-    e = float(r[f"N{A['mw']:g}"]) * (te - A["since"])
-    chi = round(float(r.chi_an) * lam / e, A["digits"])
-    return chi, dict(stats=st.name, area_km2=float(r.area_km2), b=float(r.b), chi_stats=float(r.chi_an), weighted=float(r[f"obs{k}"]),
-                     events=int(r[f"events{k}"]), counted=n, years=te - A["since"], expected_at_stats=e, tail_mean=lam,
-                     chi_exact=float(r.chi_an) * lam / e, chi=chi, factor=chi / float(r.chi_an), N6=float(r.N6) * chi / float(r.chi_an),
-                     p_at_chi=float(poisson.cdf(n, e * chi / float(r.chi_an))))
+    cs, rate = float(r.chi_an), float(r[f"N{A['mw']:g}"])
+
+    def rule(y):
+        k = f"footprint{A['mw']:g}_{y}"
+        assert k in r.index and np.isfinite(r[k]), f"no column {k} in {st.name}/fits_geodetic.csv: a STATS run of before 13 Dec"
+        n = int(r[k])
+        lam = brentq(lambda x: poisson.cdf(n, x) - A["tail"], 1e-9, 1e3)
+        e = rate * (te - y)
+        return n, lam, e, cs * lam / e
+
+    n, lam, e, x = rule(A["since"])
+    chi = round(x, A["digits"])
+    q = dict(stats=st.name, area_km2=float(r.area_km2), b=float(r.b), chi_stats=cs, since=A["since"], events=n, years=te - A["since"],
+             expected_at_stats=e, tail_mean=lam, chi_exact=x, chi=chi, factor=chi / cs, N6=float(r.N6) * chi / cs,
+             p_at_chi=float(poisson.cdf(n, e * chi / cs)))
+    for y in A["beside"]:
+        n, lam, e, x = rule(y)
+        q |= {f"events_{y}": n, f"tail_mean_{y}": lam, f"chi_{y}": round(x, A["digits"]), f"N6_{y}": float(r.N6) * round(x, A["digits"]) / cs}
+    return chi, q
 
 
 def sources(s, T, mmin, kb, kan):

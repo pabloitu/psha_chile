@@ -17,7 +17,7 @@ from ..stats import gr as G
 J, CK = C.CFG["join"], C.CFG["checks"]
 CENTRES = C.CENTRES
 MJOIN = J["mjoin"]
-CUT, CUTR = J["cut"], set(J["cut_regions"])
+CUT, CUTR, WHOLE = J["cut"], set(J["cut_regions"]), set(J["whole_regions"])
 K0 = int(round((F.MMIN - CENTRES[0]) / C.DM))
 
 
@@ -54,10 +54,18 @@ def cut(fit, m):
     return np.where(CENTRES >= m - 1e-6, 0.0, fit)
 
 
+# share of each unit's pattern outside the fault buffers, set by the build (D-CR-13 as reversed on 13 Dec)
+OUT = {}
+
+
 def model_bg(fit, fm, r, m=None):
     """The background of a unit as it goes into the files: in a region with mapped faults (CUTR) the fit cut at CUT, or
     at m when given (the first bin the faults of the branch fill, D-CR-18), the faults carrying the rest; elsewhere,
     and for a class as a whole (the checks), the join."""
+    if r in OUT:
+        # the buffers: the fit below the cut everywhere; above it only the share of the unit outside the buffers
+        c = cut(fit, CUT if m is None else m)
+        return c + (fit - c) * OUT[r]
     return cut(fit, CUT if m is None else m) if r in CUTR else background(fit, fm)
 
 
@@ -122,7 +130,7 @@ def tables(ft, fc, obs):
         for sh in ("taper", "trunc"):
             for c in C.UNITS:
                 fm = fc[db][c][0] if db != "none" else np.zeros(CENTRES.size)
-                bg = background(ft[(c, sh)], fm)
+                bg = model_bg(ft[(c, sh)], fm, c)
                 mfds += [dict(db=db, shape=sh, cls=c, mag=m, rate=r) for m, r in zip(CENTRES, bg) if r > 0]
     for db in fc:
         for c in C.UNITS + ["all"]:
@@ -132,7 +140,7 @@ def tables(ft, fc, obs):
             ob = sum(obs[k] for k in cs)
             for sh in ("taper", "trunc"):
                 fit = sum(ft[(k, sh)] for k in cs)
-                bg = sum(background(ft[(k, sh)], fc[db][k][0]) for k in cs)
+                bg = sum(model_bg(ft[(k, sh)], fc[db][k][0], k) for k in cs)
                 if c == "all":
                     ex = sum(bulge(ft[(k, sh)], fc[db][k][0])[1] for k in cs)
                     txt = "; ".join(f"{k}: {bulge(ft[(k, sh)], fc[db][k][0])[0]}" for k in cs if bulge(ft[(k, sh)], fc[db][k][0])[0])
@@ -265,7 +273,7 @@ def count_test(d, c, fit, fb, b, table):
                          exp_lo=float(e.min()), exp_hi=float(e.max()), p_mean=float(stats.poisson.cdf(np.round(obs), F.W @ e)),
                          weight_pass=float(F.W[p >= CK["p_pass"]].sum()), psi_eff=max(obs - eb, 0) / ef * C.MODEL["reference"]["psi"] if ef > 0 else np.nan))
         if lo == MJOIN and hi > 9:
-            brs += [dict(cls=c, psi=ps, thickness=z, shape=k, weight=F.W[j], expected=e[j], p=p[j]) for j, (ps, z, k) in enumerate(F.BR)]
+            brs += [dict(cls=c, psi=ps, thickness="class", shape=k, weight=F.W[j], expected=e[j], p=p[j]) for j, (ps, z, k) in enumerate(F.BR)]
     return pd.DataFrame(rows), pd.DataFrame(brs)
 
 

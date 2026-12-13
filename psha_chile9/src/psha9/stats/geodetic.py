@@ -275,16 +275,40 @@ def geodetic(fx, A, name, bottoms=None):
     return pd.DataFrame(rows), keep
 
 
-def antarctic(x, A_an, v):
+def footprint(ed):
+    """Surface footprint of the Antarctic plane from its edges (trench to bottom): the strips between consecutive
+    edges, merged, so the folds of the deeper edges count once."""
+    P = [q[["lon", "lat"]].to_numpy() for _, q in ed.groupby("edge")]
+    return shapely.union_all([shapely.make_valid(shapely.Polygon([p[i], p[i + 1], q[i + 1], q[i]])) for p, q in zip(P, P[1:]) for i in range(len(p) - 1)])
+
+
+def footprint_events(d, fp, K):
+    """The events of the coupling rule of the Antarctic plane (DECISIONS 13 Dec, item 17): every event of Mw >= K.mw
+    with its epicentre in the footprint fp, whatever its class, each as one event; `counted_<year>` for each first
+    year of K.since. An event of K.exclude (a published mechanism rules out the interface) is listed and not counted."""
+    ex = {q["event_id"]: q["reason"] for q in K.get("exclude", [])}
+    s = (d.mw >= K["mw"] - 1e-6) & (d.t >= min(K["since"])) & (shapely.contains_xy(fp, d.lon.to_numpy(), d.lat.to_numpy()) | d.event_id.isin(ex))
+    e = d.loc[s, [c for c in ("event_id", "time", "t", "lon", "lat", "depth", "mw", "w_interface", "sub_interface", "w_inslab", "w_crustal") if c in d]].copy()
+    e["inside"] = shapely.contains_xy(fp, e.lon.to_numpy(), e.lat.to_numpy())
+    e["excluded"] = e.event_id.map(ex).fillna("")
+    for y in K["since"]:
+        e[f"counted_{y}"] = e.inside & (e.excluded == "") & (e.t >= y)
+    return e.reset_index(drop=True)
+
+
+def antarctic(x, A_an, v, ev=None):
     """The Antarctic interface for the seismic rows of `b_from`: b of that row, Mmax 8.5, the corner by the Kagan
-    rule, the rate at Mw 5.0 set by chi mu A v (D-IF-10); with the events of the Antarctic class since `count.since`
-    (weighted and their number), for the coupling of D-IF-10. The plane has a budget and no rule H: its coupling is
-    the column chi_an, the column chi stays empty."""
+    rule, the rate at Mw 5.0 set by chi mu A v (D-IF-10). With the counts for its coupling: the events of
+    `footprint_events` (columns footprint<mw>_<year>, the count of the rule since 13 Dec) and, for the record, the
+    events of the Antarctic class since `count.since` (weighted and their number). The plane has a budget and no
+    rule H: its coupling is the column chi_an, the column chi stays empty."""
     P = X["antarctic"]
     K = P["count"]
     e = D[(D.sub_interface == "antarctic_interface") & (D.w_interface > 0) & (D.t >= K["since"])]
     obs = {f"obs{m:g}_{K['since']}": float(e.w_interface[e.mw >= m - 1e-6].sum()) for m in K["mw"]} | \
           {f"events{m:g}_{K['since']}": int((e.mw >= m - 1e-6).sum()) for m in K["mw"]}
+    if ev is not None:
+        obs |= {f"footprint{K['footprint']['mw']:g}_{y}": int(ev[f"counted_{y}"].sum()) for y in K["footprint"]["since"]}
     rows = []
     g = budget(A_an, P["chi"], P["v"])
     for r in x[(x.unit == P["b_from"]) & (x.construction == "seismic")].itertuples():
@@ -415,7 +439,10 @@ def main():
         xs.append(x)
         K[sh] = keep
     x = pd.concat(xs, ignore_index=True)
-    x = pd.concat([x, antarctic(x, A_an, v)], ignore_index=True)
+    ev = footprint_events(D, footprint(ed), X["antarctic"]["count"]["footprint"])
+    ev.to_csv(out / "antarctic_events.csv", index=False)
+    print("Antarctic footprint events:\n", ev.to_string(index=False))
+    x = pd.concat([x, antarctic(x, A_an, v, ev)], ignore_index=True)
     x.round(6).to_csv(out / "fits_geodetic.csv", index=False)
     pd.set_option("display.width", 300, "display.max_columns", 40)
     q = mr[(mr.bottom == X["bottom"]) & (mr.chi == 0.8)]

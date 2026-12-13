@@ -659,8 +659,39 @@ def merged(L, e, m):
     return L, keep
 
 
+def moved(L, f):
+    """
+    Links after the accepted rows of the moves file (src, src_id, into): the record leaves its event and joins the
+    event `into` (rule "moved", its offsets to the old reference emptied), unless that event already has a record of
+    the source (one record per source, as in the merges); then it is left out. Stops on a row whose record or event
+    is not there, and on an event left without records.
+    Returns the links and the rows applied (with the event the record came from and what was done).
+    """
+    d = pd.read_csv(f, dtype=str)
+    d = d[d.status == "accepted"]
+    own = L.src != "rm2018"
+    ids, rows = set(L.event_id[own]), []
+    for r in d.itertuples():
+        k = ((L.src == r.src) & (L.src_id == r.src_id)).to_numpy()
+        if not k.any() or r.into not in ids:
+            raise SystemExit(f"{Path(f).name}: {r.src} {r.src_id} -> {r.into}: record or event not in the catalogue")
+        was = L.event_id[k].iloc[0]
+        has = ((L.event_id == r.into) & (L.src == r.src)).any()
+        if has:
+            L = L[~k]
+        else:
+            L = L.assign(event_id=np.where(k, r.into, L.event_id), rule=np.where(k, "moved", L.rule),
+                         **{c: L[c].where(~k) for c in ("dt", "dd", "dz") if c in L})
+        rows.append((r.src, r.src_id, was, r.into, "left out: the event has a record of the source" if has else "moved"))
+    lost = ids - set(L.event_id[L.src != "rm2018"])
+    if lost:
+        raise SystemExit(f"{Path(f).name}: events left without records: {sorted(lost)}")
+    return L.reset_index(drop=True), pd.DataFrame(rows, columns=["src", "src_id", "event_id", "into", "done"])
+
+
 def run():
-    """C1-C2: events (after the merges), links, dropped records, windows, merges, Ruiz and Madariaga matches."""
+    """C1-C2: events (after the merges and the moved records), links, dropped records, windows, merges, moves, Ruiz
+    and Madariaga matches."""
     o, A = load()
     res = match(o, A)
     e, L, dropped, ox = tables(o, A, res)
@@ -674,5 +705,6 @@ def run():
         pd.MultiIndex.from_frame(dropped[["src", "src_id"]])).sum() == len(A)
     m = merges(e, L, ROOT / CFG["inputs"]["duplicates"])
     L, e = merged(L, e, m)
-    return {"events": e, "links": L, "dropped": dropped, "windows": res["wt"], "merges": m, "rm_matches": hit,
-            "rm_missing": miss}
+    L, mv = moved(L, ROOT / CFG["inputs"]["moves"])
+    return {"events": e, "links": L, "dropped": dropped, "windows": res["wt"], "merges": m, "moves": mv,
+            "rm_matches": hit, "rm_missing": miss}

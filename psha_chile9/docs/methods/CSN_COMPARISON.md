@@ -1,5 +1,7 @@
 # CSN_COMPARISON: our model against the CSN model (MASCSN26), what we found and what we decided
 
+**Parked (13 Dec 2026, METHODS_03).** Pablo, 11 Dec: "No need to reproduce the CSN model yet." (Q-92); the comparison is not rerun until the collaborators send their files. This note is the record as it stood on 6–10 Dec: its numbers are of the runs named in it (`haz-07` to `haz-09`, `csn-01`), not of the final run (`haz-14`, `haz-16`), and it was not brought in line with the reviewed code. The code of the comparison (`src/psha9/compare/`, `config/compare.yaml`) is outside the chain of the final run.
+
 Running record, kept by HAZ, so the comparison can be gone through again systematically. Started 3 Dec 2026 (Pablo: "These analysis needs to be written somewhere, please keep track of what we are discovering"). The full numbers and Pablo's words are in `orchestration/HAZ.md` (Report HAZ_02), `orchestration/CSN.md` (CSN_01) and `orchestration/CAT.md` (3 Dec); the rules in `orchestration/DECISIONS.md` (D-HAZ-12 summarises). Everything below the line "trial" is outside the pipeline. PGA 475 yr, Vs30 800, unless said.
 
 ## 1. Where we stand

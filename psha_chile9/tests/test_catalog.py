@@ -48,3 +48,76 @@ def test_added_event_from_overrides():
     assert list(n.event_id) == ["cl1"]
     r = n.iloc[0]
     assert (r.lat, r.lon, r.mw, r.mw_sigma, r.a6_class_hint) == (-20.48, -69.33, 7.7, 0.5, "in-slab") and pd.isna(r.depth)
+
+
+def test_old_neic_codes_take_the_neic_mb_relation():
+    import re
+    import pandas as pd
+    assert G.C["via"] == {"NEIS mb": "NEIC mb", "USCGS mb": "NEIC mb"}
+    assert (G.scale("isc", "USCGS", "mb"), G.scale("isc", "NEIS", "mb")) == ("USCGS mb", "NEIS mb")
+    p = G.C["priority"]
+    assert p.index("ISC mb") < p.index("NEIC mb") < p.index("NEIS mb") < p.index("USCGS mb") < p.index("SJA ML")
+    # no fit: the regular expression of the fitted scales does not take them
+    assert not re.match(G.C["proxy"], "NEIS mb") and not re.match(G.C["proxy"], "USCGS mb") and re.match(G.C["proxy"], "NEIC mb")
+    rng = np.random.default_rng(2)
+    n = 400
+    y = rng.uniform(4.0, 6.5, n)
+    ids = [f"e{i}" for i in range(n)]
+    M = pd.DataFrame({"event_id": ids + ["old1", "old2", "old3", "old3"], "scale": ["NEIC mb"] * n + ["USCGS mb", "NEIS mb", "NEIC mb", "NEIS mb"],
+                      "mag": list(np.round(0.4 + 0.9 * y + rng.normal(0, 0.15, n), 1)) + [5.1, 5.1, 5.1, 4.0]})
+    R = pd.DataFrame({"y": y, "sig": 0.1, "fit": True, "scale": "GCMT Mw"}, index=ids)
+    e = pd.DataFrame({"event_id": ids + ["old1", "old2", "old3"], "yr": [2000.0] * n + [1967.0, 1971.0, 1972.0], "z": 30.0})
+    F = G.relations(M, R, e, boot=0)
+    assert F["USCGS mb"]["via"] == F["NEIS mb"]["via"] == "NEIC mb" and F["NEIC mb"]["parts"] is F["NEIS mb"]["parts"]
+    assert sum(f["n"] for q, f in F["NEIC mb"]["parts"].items() if q != "no depth") == n
+    P = G.proxies(e, M, F, [s for s in p if s in F])
+    a, b, c = (P[s].raw.iloc[n + i] for i, s in enumerate(["USCGS mb", "NEIS mb", "NEIC mb"]))
+    assert np.isclose(a, b) and np.isclose(a, c) and abs(a - (5.1 - 0.4) / 0.9) < 0.1 and P["USCGS mb"].rel.iloc[n].startswith("NEIC mb")
+    t = G.rel_table(F)
+    assert set(t.via[t.relation_id.str.startswith(("NEIS", "USCGS"))]) == {"NEIC mb"}
+
+
+def test_moved_records(tmp_path):
+    import pandas as pd
+    import pytest
+    from psha9.catalog.match import moved
+    L = pd.DataFrame({"event_id": ["a", "a", "a", "b", "c", "c", "c"], "src": ["potin", "isc", "isc", "isc", "potin", "isc", "rm2018"],
+                      "src_id": ["1", "10", "10", "20", "2", "30", "X"], "origin_id": ["1", "100", "101", "200", "2", "300", "X"],
+                      "rule": ["ref", "window", "window", "ref", "ref", "window", "rm18"], "dt": [0.0, 25.0, 26.0, 0.0, 0.0, 5.0, None]})
+    cols = ["src", "src_id", "into", "reference", "reason", "status"]
+    f = tmp_path / "moves.csv"
+    pd.DataFrame([["potin", "1", "b", "", "", "accepted"], ["potin", "2", "a", "", "", "proposed"]], columns=cols).to_csv(f, index=False)
+    M, mv = moved(L, f)
+    r = M[(M.src == "potin") & (M.src_id == "1")].iloc[0]
+    assert (r.event_id, r.rule) == ("b", "moved") and pd.isna(r["dt"])
+    assert list(M[M.src_id == "2"].event_id) == ["c"] and len(M) == len(L)
+    assert list(M[M.src == "isc"].event_id) == ["a", "a", "b", "c"] and list(M[M.src == "isc"]["dt"]) == [25.0, 26.0, 0.0, 5.0]
+    assert mv.values.tolist() == [["potin", "1", "a", "b", "moved"]]
+    # the event has a record of the source: the moved record is left out, its other records stay
+    pd.DataFrame([["potin", "1", "c", "", "", "accepted"]], columns=cols).to_csv(f, index=False)
+    M, mv = moved(L, f)
+    assert not ((M.src == "potin") & (M.src_id == "1")).any() and len(M) == len(L) - 1 and mv.done[0].startswith("left out")
+    assert set(M.event_id[M.src == "isc"]) == {"a", "b", "c"}
+    # a row that names no record, a row that names no event, a move that empties an event
+    for row in (["potin", "9", "b"], ["potin", "1", "z"], ["isc", "20", "a"]):
+        pd.DataFrame([row + ["", "", "accepted"]], columns=cols).to_csv(f, index=False)
+        with pytest.raises(SystemExit):
+            moved(L, f)
+
+
+def test_depth_override_without_value_leaves_no_depth(tmp_path, monkeypatch):
+    import pandas as pd
+    from psha9.catalog import build as B
+    cols = ["event_id", "property", "old_value", "new_value", "sigma", "reference", "page", "reason", "status"]
+    f = tmp_path / "ov.csv"
+    pd.DataFrame([["cl1", "depth", "25", "", "", "", "", "", "accepted"], ["cl2", "depth", "80", "60", "20", "", "", "", "accepted"]],
+                 columns=cols).to_csv(f, index=False)
+    monkeypatch.setitem(B.CFG["inputs"], "overrides", str(f))
+    d = pd.DataFrame({"event_id": ["cl1", "cl2", "cl3"], "depth": [25.0, 80.0, 30.0], "depth_sigma": [20.0, 5.0, 5.0],
+                      "depth_kind": ["low quality", "measured", "measured"], "depth_src": ["iscgem"] * 3, "depth_src_id": ["1", "2", "3"],
+                      "depth_sigma_kind": ["low quality", "reported", "reported"], "loc_flags": ["x", "", ""]})
+    o, rows = B.overrides(d, ["depth"], "loc_flags")
+    a, b, c = (o.iloc[i] for i in range(3))
+    assert pd.isna(a.depth) and pd.isna(a.depth_sigma) and a.depth_kind == "unknown" and pd.isna(a.depth_src) and a.loc_flags == "x;a6_depth"
+    assert (b.depth, b.depth_sigma, b.depth_kind, b.depth_src, b.depth_sigma_kind) == (60.0, 20.0, "measured", "a6", "literature")
+    assert (c.depth, c.depth_kind, c.depth_src) == (30.0, "measured", "iscgem") and len(rows) == 2

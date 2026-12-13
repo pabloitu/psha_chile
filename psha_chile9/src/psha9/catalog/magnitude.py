@@ -320,7 +320,8 @@ def relations(M, R, e, ref_scales=None, boot=None):
     Relations of the converted scales with at least n_line pairs against the reference (pairs below fit_min and
     pairs on the CSN Mw of the ISC Bulletin left out). ref_scales keeps only pairs whose reference is one of those
     scales (Q-67 trial). CSN web Ml takes the GUC ML relation; CSN web Mlv its own with n_all pairs, otherwise the ML
-    relation shifted by its median residual.
+    relation shifted by its median residual. The scales of `via` take the relation of another scale as it is and
+    enter no fit (the mb of the NEIC under its earlier agency codes).
     """
     a = e.set_index("event_id")
     R = R[R.fit & (R.y >= C["fit_min"])]
@@ -346,6 +347,9 @@ def relations(M, R, e, ref_scales=None, boot=None):
             d = np.concatenate([p.mag[g == q] - pl(f["p"], p.y[g == q].to_numpy()) for q, f in F[ml]["parts"].items()
                                 if q != "no depth"])
             F[mlv] = {**F[ml], "scale": mlv, "via": ml, "shift": round(float(np.median(d)), 2), "n_shift": len(d)}
+    for sc, of in C.get("via", {}).items():
+        if of in F:
+            F[sc] = {**F[of], "scale": sc, "via": of}
     return F
 
 

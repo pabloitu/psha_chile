@@ -6,11 +6,15 @@ A real start needs no change in tracked files, no file in src/ or config/ outsid
 `git describe --tags` goes into the run.yaml of every run (key `tag`). A step whose run exists stops: a run is never
 edited.
 
+The chain is in two parts (brief FINAL_03): a start ends after the step STOP, the hazard at the 25 sites with the
+tornado, whatever --to says; the grid, the grid without faults and the disaggregation start with
+--from haz_nofaults_start, after Pablo has read the tornado.
+
 Usage: python -m psha9.pipeline [--dry] [--no-tag] [--from <step>[:<n>]] [--to <step>]
 (--no-tag: start without the git check; run.yaml then holds `git describe --tags --dirty`)
 (--from <step>:<n>: from the n-th command of the step, after a stop inside it)
---dry runs nothing and prints the chain: per step its commands, the runs it writes, the runs its config names (with
-the step that makes each) and every input path of the config, marked when it is not on disk.
+--dry runs nothing and prints the chain, both parts: per step its commands, the runs it writes, the runs its config
+names (with the step that makes each) and every input path of the config, marked when it is not on disk.
 """
 import datetime
 import glob
@@ -56,6 +60,7 @@ STEPS = [
     ("haz_nofaults", "hazard", "hazard_nofaults", [], ["hazard.remote wait"]),
     ("haz_disagg", "hazard", "hazard_disagg", ["run"], ["hazard.disagg targets"] + QUEUE + ["hazard.disagg table figs"]),
 ]
+STOP = "haz_sites"
 ID = re.compile(r"^(?:runs/\w+/)?((?:data|cat|stats|if|is|cr|gmm|haz)-\d+)(?:/.*)?$")
 PATH = re.compile(r"^(data/|\.\./|/)\S+$")
 
@@ -124,6 +129,8 @@ def dry(steps):
         for x in cmds:
             x = x.format(**c)
             print("     run     " + (x[1:] if x[0] == "!" else f"python -m psha9.{x}"))
+        if s == STOP and i + 1 < len(STEPS):
+            print(f"\n   STOP: a start ends here; the steps below start with --from {STEPS[i + 1][0]}")
     print("\nruns named by a config that the chain does not make:", sorted(old) or "none")
 
 
@@ -149,10 +156,20 @@ def run(i, s, cfg, alt, keys, cmds, tag, skip=0):
     print(f"{i + 1:2d} {s}: done in {(time.time() - t0) / 60:.1f} min ({datetime.datetime.now():%F %T})", flush=True)
 
 
-def main(a):
+def span(a):
+    """First and last step of a call and the command to start from: --from and --to as given; a real start from STOP
+    or before it ends at STOP at the latest."""
     names = [s[0] for s in STEPS]
     s0, _, n0 = (a[a.index("--from") + 1] if "--from" in a else names[0]).partition(":")
     i0, i1 = names.index(s0), names.index(a[a.index("--to") + 1]) if "--to" in a else len(names) - 1
+    if "--dry" not in a and i0 <= names.index(STOP):
+        i1 = min(i1, names.index(STOP))
+    return i0, i1, int(n0 or 1) - 1
+
+
+def main(a):
+    names = [s[0] for s in STEPS]
+    i0, i1, n0 = span(a)
     tag, why = state()
     print(f"git describe --tags: {tag or 'no tag'}" + (f"; a real start is refused: {why}" if why else ""))
     if "--dry" in a:
@@ -163,7 +180,9 @@ def main(a):
         raise SystemExit("commit and tag first")
     LOG.mkdir(parents=True, exist_ok=True)
     for i in range(i0, i1 + 1):
-        run(i, *STEPS[i], tag, int(n0 or 1) - 1 if i == i0 else 0)
+        run(i, *STEPS[i], tag, n0 if i == i0 else 0)
+    if names[i1] == STOP and i1 + 1 < len(names):
+        print(f"stopped after {STOP}: the rest starts with --from {names[i1 + 1]}", flush=True)
 
 
 if __name__ == "__main__":

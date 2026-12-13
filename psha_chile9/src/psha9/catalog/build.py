@@ -17,13 +17,17 @@ from .match import CFG, CODE, ROOT, year
 ALSO = {"mw": {"mw_kind": "a6", "mw_src": "a6"}, "depth": {"depth_kind": "measured", "depth_src": "a6", "depth_sigma_kind": "literature"},
         "lon": {"loc_src": "a6"}, "lat": {"loc_src": "a6"}, "strike1": {"mech_src": "a6"}}
 COL = {"exists": "a6_exists", "class_hint": "a6_class_hint"}
+# a depth row without a value: the depth of the sources is not used, the event has no depth (an event classed by
+# the literature then takes the assigned depth of D-CLS-02)
+NODEPTH = {"depth_sigma": np.nan, "depth_kind": "unknown", "depth_src": None, "depth_src_id": None, "depth_sigma_kind": None}
 
 
 def overrides(d, props, flag):
     """
     Accepted rows of the overrides file for the properties `props`, applied to d (one row per event, D-CAT-17).
     The value replaces the column's, the row's sigma goes to <column>_sigma where d has it, the columns of ALSO are
-    set and the flag a6_<property> added. Returns the table and the rows applied.
+    set (of NODEPTH for a depth row without a value) and the flag a6_<property> added. Returns the table and the
+    rows applied.
     """
     o = pd.read_csv(ROOT / CFG["inputs"]["overrides"], dtype=str)
     o = o[(o.status == "accepted") & o.property.isin(props) & o.event_id.isin(d.event_id)]
@@ -37,7 +41,8 @@ def overrides(d, props, flag):
         d.loc[j, c] = (float(r.new_value) if pd.notna(r.new_value) else np.nan) if num else r.new_value
         if c + "_sigma" in d and pd.notna(r.sigma):
             d.loc[j, c + "_sigma"] = float(r.sigma)
-        for k, v in ALSO.get(r.property, {}).items():
+        also = NODEPTH if r.property == "depth" and pd.isna(r.new_value) else ALSO.get(r.property, {})
+        for k, v in also.items():
             if k in d:
                 d.loc[j, k] = v
         old = d.loc[j, flag]
@@ -119,7 +124,7 @@ def main(out=None):
     cat = cat.sort_values("time", kind="stable").reset_index(drop=True)
 
     files = {"catalog": cat, "links": L, "events_matched": e.drop(columns="t"), "dropped_records": m["dropped"],
-             "windows": m["windows"], "merges": m["merges"], "rm_matches": m["rm_matches"], "rm_missing": m["rm_missing"],
+             "windows": m["windows"], "merges": m["merges"], "moves": m["moves"], "rm_matches": m["rm_matches"], "rm_missing": m["rm_missing"],
              "outside_box": cut[["event_id", "time", "lat", "lon", "depth", "mw", "loc_src"]],
              "no_location": noloc[["event_id", "mw"]].merge(e[["event_id", "time", "lat", "lon", "sources", "mmax"]], on="event_id"),
              "removed_exists_false": pd.DataFrame({"event_id": gone}), "added_events": new, "defaults": dflt,

@@ -2,10 +2,10 @@
 # reference with the band at +- 12.5 km of the slab top (catalog_band125.yaml), the same settings, the completeness tables of the reference run
 # (completeness does not depend on the class, D-STA-01); the other side of stats_band20.yaml. Not the model run. Run with
 # PSHA9_STATS_ALT=stats_band125.yaml
-run: stats-21
-catalog: runs/catalog/cat-39
-completeness_from: stats-18
-extend: {base: stats-21, run: stats-21}
-planes: {run: stats-21, stats_in: stats-21}
-geodetic: {base: stats-21, run: stats-21}
-uncertainty: {base: stats-21, run: stats-21}
+run: stats-26
+catalog: runs/catalog/cat-45
+completeness_from: stats-23
+extend: {base: stats-26, run: stats-26}
+planes: {run: stats-26, stats_in: stats-26}
+geodetic: {base: stats-26, run: stats-26}
+uncertainty: {base: stats-26, run: stats-26}

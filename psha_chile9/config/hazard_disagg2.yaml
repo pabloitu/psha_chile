@@ -1,0 +1,10 @@
+# FINAL_02 (13 Dec): the disaggregation again, whole, on cr-25: the totals of haz-18 (haz-19 where haz-18 has no
+# value); everything else as hazard.yaml and hazard_disagg.yaml. Run with PSHA9_HAZARD_ALT=hazard_disagg2.yaml
+run: haz-20
+# the frozen model (final-2026-12 + cr-25): every source run and the sites named here, hazard.yaml has moved on
+sources: {interface: runs/interface/if-10, inslab: runs/inslab/is-08, crustal: runs/crustal/cr-25}
+cities: runs/data/data-11/sites_cities.csv
+jobs: {trees: [], rows: {}, checks: {}, mmax: {}}
+disagg: {run: haz-20, targets: {run: haz-18, gmm: proposed, grid: haz-19}}
+# equal shares: in haz-15 rs80, with two shares, was the last to finish
+hosts: [rs80, rs1, rs28]

@@ -1,0 +1,9 @@
+# FINAL_02 (13 Dec): haz-18 whole, for the tables: its own crustal jobs (cr-25, sent with hazard_sites2.yaml) and the
+# interface and in-slab jobs of haz-14 (if-10, is-08, files unchanged; taken over by logs/final2/combine.py)
+run: haz-18
+# the frozen model (final-2026-12 + cr-25): every source run and the sites named here, hazard.yaml has moved on
+sources: {interface: runs/interface/if-10, inslab: runs/inslab/is-08, crustal: runs/crustal/cr-25}
+cities: runs/data/data-11/sites_cities.csv
+compare: {run: haz-14}
+jobs: {mmax: {}}
+hosts: [rs80]

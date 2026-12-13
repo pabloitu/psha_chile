@@ -164,3 +164,124 @@ def test_combination_against_joint_realizations():
         assert np.allclose(q[:, s, 0], P.wquant(cj[s, :, 0], wj, K.QUANTILES), rtol=1e-10)
     one = [parts[0]]
     assert np.allclose(K.mean(one), np.einsum("r,srml->sml", one[0][1] / one[0][1].sum(), one[0][0]))
+
+
+MMIN = {"interface": 5.5, "inslab": 5.5, "crustal": 5.0}
+
+
+def test_every_job_of_a_family_starts_at_its_magnitude(tmp_path, monkeypatch):
+    """Trees, rows, checks and the measurement job alike (DECISIONS, One final run, item 9), and as OpenQuake reads
+    the job.ini of a tree."""
+    os.environ.setdefault("OQ_DISTRIBUTE", "no")
+    from openquake.commonlib import readinput
+    assert J.CFG["mmin"] == MMIN
+    monkeypatch.setitem(J.CFG, "jobs", dict(J.CFG["jobs"], checks={"crustal": ["no_faults"]}))
+    sp = J.specs()
+    assert {j["kind"] for j in sp.values()} == {"tree", "row", "check", "mmax"}
+    assert all(j["mmin"] == MMIN[j["fam"]] for j in sp.values())
+    for n in ("tree_if", "tree_is", "check_cr_no_faults"):
+        J.build(n, sp[n], tmp_path / n)
+        oq = readinput.get_oqparam(str(tmp_path / n / "job.ini"))
+        trt = J.FAM[sp[n]["fam"]]["trt"]
+        assert oq.minimum_magnitude[trt] == MMIN[sp[n]["fam"]]
+
+
+@pytest.mark.skipif(not (J.run_dir(J.CFG["disagg"]["run"]) / "row_targets.csv").exists(), reason="no disaggregation run")
+def test_disaggregation_jobs_start_at_the_family_magnitude(monkeypatch):
+    monkeypatch.setitem(J.CFG, "run", J.CFG["disagg"]["run"])
+    sp = J.disagg_specs()
+    assert sp and all(j["kind"] == "disagg" and j["mmin"] == MMIN[j["fam"]] for j in sp.values())
+    assert any(j["row"] for j in sp.values()) and any(j["row"] is None for j in sp.values())
+
+
+def lists(f):
+    return [(float(a), float(b), r.split()) for _, a, b, r, _ in J.MFD.findall(f.read_text())]
+
+
+def test_lists_end_at_the_bin_of_mmax(tmp_path):
+    """Bins above Mw 9.5 dropped, every rate below and everything else in the file as it was; a file that is not
+    read whole is refused."""
+    f = J.paths("interface")[0][1][0]
+    g = J.capped(f, 9.5, tmp_path)
+    old, new = lists(f), lists(g)
+    assert len(old) == len(new) == f.read_text().count("<incrementalMFD") > 0
+    assert max(m + d * (len(r) - 1) for m, d, r in old) > 9.55
+    for (m, d, r), (m1, d1, r1) in zip(old, new):
+        assert (m, d) == (m1, d1) and r1 == r[:len(r1)]
+        assert len(r1) == min(len(r), round((9.5 - m) / d) + 1)
+        assert m + d * (len(r1) - 1) <= 9.5 + 1e-9
+    assert J.MFD.sub("", g.read_text()) == J.MFD.sub("", f.read_text())
+    ET.parse(g)
+    for k, (a, b) in enumerate([('<incrementalMFD minMag="5.00" binWidth="0.10">', '<incrementalMFD binWidth="0.10" minMag="5.00">'),
+                                ("</sourceModel>", '<truncGutenbergRichterMFD aValue="1" bValue="1" minMag="5" maxMag="9"/></sourceModel>')]):
+        bad = tmp_path / f"bad{k}.xml"
+        bad.write_text(f.read_text().replace(a, b, 1))
+        with pytest.raises(ValueError):
+            J.capped(bad, 9.5, tmp_path / "out")
+
+
+def test_the_measurement_job_is_the_tree_on_capped_lists(tmp_path):
+    """The interface tree's branches and weights, the model's set, every file a copy in the job's folder ending at
+    Mw 9.5; the magnitude is in the job's hash."""
+    os.environ.setdefault("OQ_DISTRIBUTE", "no")
+    from openquake.commonlib import readinput
+    j = J.specs()["mmax_if"]
+    assert (j["kind"], j["mmax"], j["mmin"], j["gmm"], j["part"]) == ("mmax", 9.5, 5.5, None, 1.0)
+    assert [(k, w) for k, _, w in j["paths"]] == [(k, w) for k, _, w in J.paths("interface")]
+    hd = tmp_path / "mmax_if"
+    info = J.build("mmax_if", j, hd)
+    assert info["mmax"] == 9.5 and info["gmm_set"] == G.CFG["model"] and info["n_source_paths"] == len(j["paths"])
+    fs = [x.text for x in ET.parse(hd / "source_lt.xml").iter(NS + "uncertaintyModel")]
+    assert len(fs) == len(j["paths"]) and all(f.startswith("src/") for f in fs)
+    for f in fs:
+        assert all(m + d * (len(r) - 1) <= 9.5 + 1e-9 for m, d, r in lists(hd / f))
+    oq = readinput.get_oqparam(str(hd / "job.ini"))
+    src, _, w = P.labels(readinput.get_full_lt(oq).get_realizations(), info)
+    assert sorted(set(src)) == sorted(k for k, _, _ in J.paths("interface")) and abs(w.sum() - 1) < 1e-9
+    other = J.build("mmax_if", dict(j, mmax=9.4), tmp_path / "other" / "mmax_if")
+    assert other["description"].split()[-1] != info["description"].split()[-1]
+
+
+def test_capped_job_against_the_tree(tmp_path, monkeypatch):
+    """tables.mmax on power-law curves: the family's rate times 0.9 moves its ground motion by sqrt(0.9), the total
+    by the square root of the summed rates' ratio."""
+    from psha9.hazard import tables as T
+    lv = np.geomspace(0.001, 10, 45)
+    mk = lambda a: dict(curves=(1 - np.exp(-a * lv ** -2.0))[None, None, None, :], w=np.array([1.0]), src=["p"],
+                        gmm=["g"], imtls={"PGA": lv}, names=["x"], calc_id=1, host="h")
+    a = {"interface": 4e-5, "inslab": 2e-5, "crustal": 1e-5}
+    monkeypatch.setattr(J, "specs", lambda: {"mmax_if": dict(kind="mmax", fam="interface", mmax=9.5),
+                                             "tree_if": dict(kind="tree", fam="interface")})
+    monkeypatch.setattr(P, "load", lambda n, run=None: mk(0.9 * a["interface"]))
+    monkeypatch.setattr(J, "run_dir", lambda run=None: tmp_path)
+    (tmp_path / "tables").mkdir()
+    d = T.mmax({G.CFG["model"]: {f: mk(v) for f, v in a.items()}})
+    assert len(d) == len(J.CFG["poes"]) and (d.family == "interface").all()
+    assert np.allclose(d.family_pct, 100 * (0.9 ** 0.5 - 1), atol=0.02)
+    assert np.allclose(d.total_pct, 100 * (((0.9 * 4 + 3) / 7) ** 0.5 - 1), atol=0.02)
+    assert np.allclose(d.tree_g, (a["interface"] / -np.log(1 - np.array(J.CFG["poes"]))) ** 0.5, rtol=1e-3)
+
+
+def test_a_row_of_three_depths_is_three_branches_of_a_third(tmp_path, monkeypatch):
+    """The crustal row depth3 (item 13) in the form of three branches: against the reference, from Mw 5.0, each
+    branch read back by its label at a third; its labels in the tornado figure."""
+    os.environ.setdefault("OQ_DISTRIBUTE", "no")
+    from openquake.commonlib import readinput
+    from psha9.hazard import figs as F
+    orig = J.manifests
+    d, t, r = orig("crustal")
+    ref = next(x for x in r["rows"] if x["id"] == J.reference("crustal"))
+    three = [next(x for x in r["rows"] if x["id"] == k)["branches"][0] for k in (ref["id"], "pattern_gk", "fit_cut")]
+    row = dict(id="depth3", level="hypocentre depth", value="three depths, 1/3 each", against=ref["id"],
+               branches=[dict(x, id=f"depth_{i}", weight=1 / 3) for i, x in enumerate(three)])
+    r2 = dict(r, rows=[x for x in r["rows"] if x["id"] != "depth3"] + [row])
+    monkeypatch.setattr(J, "manifests", lambda fam: (d, t, r2) if fam == "crustal" else orig(fam))
+    j = J.rows("crustal", "all")["row_cr_depth3"]
+    assert (j["against"], j["mmin"], j["gmm"], j["kind"]) == (f"row_cr_{ref['id']}", 5.0, None, "row")
+    info = J.build("row_cr_depth3", j, tmp_path / "row_cr_depth3")
+    assert written(tmp_path / "row_cr_depth3" / "source_lt.xml") == pytest.approx([1 / 3] * 3, abs=1e-11)
+    oq = readinput.get_oqparam(str(tmp_path / "row_cr_depth3" / "job.ini"))
+    src, _, w = P.labels(readinput.get_full_lt(oq).get_realizations(), info)
+    for k in ("depth_0", "depth_1", "depth_2"):
+        assert abs(w[[s == k for s in src]].sum() - 1 / 3) < 1e-9
+    assert F.SHORT["depth3"] == "three depths" and F.REF[("crustal", row["level"])] == "one depth"

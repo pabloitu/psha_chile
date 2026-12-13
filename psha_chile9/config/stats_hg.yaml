@@ -4,10 +4,10 @@
 # historical_checks.csv): 7.0 from 1904, 7.5 from 1834, 8.0 from 1570, and no 8.5 step (hakimhashemi_2012 Table 1,
 # p. 2539: too few events above 8.5); the instrumental tables of the reference run. Not the model run. stats-16 held
 # 8.0 from 1730 (the method's year for Mw >= 8.1). Run with PSHA9_STATS_ALT=stats_hg.yaml
-run: stats-22
-completeness_from: stats-18
+run: stats-27
+completeness_from: stats-23
 completeness: {historical: [[7.0, 1904], [7.5, 1834], [8.0, 1570]]}
-extend: {base: stats-22, run: stats-22}
-planes: {run: stats-22, stats_in: stats-22}
-geodetic: {base: stats-22, run: stats-22}
-uncertainty: {base: stats-22, run: stats-22}
+extend: {base: stats-27, run: stats-27}
+planes: {run: stats-27, stats_in: stats-27}
+geodetic: {base: stats-27, run: stats-27}
+uncertainty: {base: stats-27, run: stats-27}

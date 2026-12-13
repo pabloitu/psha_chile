@@ -25,3 +25,21 @@ def test_tag_goes_into_run_yaml_once_and_a_failed_command_stops(tmp_path, monkey
     except SystemExit:
         pass
     assert not (tmp_path / "never").exists()
+
+
+def test_a_start_ends_after_the_25_sites():
+    n = [s[0] for s in P.STEPS]
+    stop = n.index(P.STOP)
+    assert P.STOP == "haz_sites" and n[stop + 1:] == ["haz_nofaults_start", "haz_grid", "haz_nofaults", "haz_disagg"]
+    assert P.span([]) == (0, stop, 0)
+    assert P.span(["--no-tag", "--to", "haz_disagg"])[1] == stop
+    assert P.span(["--from", "haz_sites:3"]) == (stop, stop, 2)
+    assert P.span(["--to", "crustal"])[1] == n.index("crustal")
+    assert P.span(["--from", "haz_nofaults_start"]) == (stop + 1, len(n) - 1, 0)
+    assert P.span(["--dry"]) == (0, len(n) - 1, 0)
+
+
+def test_the_measurement_job_is_in_the_run_of_the_25_sites_only():
+    for s, c, a, _, _ in P.STEPS:
+        if c == "hazard":
+            assert bool(P.config(c, a)["jobs"].get("mmax")) == (s == "haz_sites")

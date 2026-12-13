@@ -144,3 +144,104 @@ def run(out):
     o.round(4).to_csv(tab / "grid_outside.csv", index=False)
     print(o.round(3).to_string(index=False))
     return pats
+
+
+_DEPTHS = {}
+
+
+def depths():
+    """
+    Hypocentre depths of the point sources per class (Pablo, 13 Dec): from the events of a sure class (class weight at
+    least weight_min) of Mw >= mmin whose depth is measured by one of `sources` and lies inside the layer of the
+    sources. `one`: the median (the reference); `three`: the medians of the three tertiles, 1/3 each (the row depth3).
+    Returns {class: dict(n, one, three)} for the catalogue of the run (or of the catalogue row).
+    """
+    key = str(C.RUNS["catalog"])
+    if key not in _DEPTHS:
+        H, P = C.CFG["background"]["hypo"], C.CFG["background"]["point"]
+        d = C.catalogue(H["mmin"])
+        ok = d.depth_src.isin(H["sources"]) & (d.depth_kind == "measured") & (d.depth >= P["usd"]) & (d.depth <= P["lsd"])
+        out = {}
+        for c in C.CLASSES:
+            z = np.sort(d.depth[ok & (d[f"W_{c}"] >= H["weight_min"])].to_numpy(float))
+            q = lambda p: float(round(z[max(int(np.ceil(p * len(z))) - 1, 0)], 1))
+            out[c] = dict(n=int(len(z)), one=q(0.5), three=[q(1 / 6), q(0.5), q(5 / 6)])
+        _DEPTHS[key] = out
+    return _DEPTHS[key]
+
+
+_BUF = {}
+
+
+def buffers(db):
+    """
+    The fault buffers of a database (D-CR-13 as reversed on 13 Dec): per fault the surface projection of its plane down
+    to the thickness of its class, plus buffer_km on each side; all merged. Returns the merged polygon in lon / lat
+    and a table of the faults (fid, class, thickness, dip, the horizontal reach of the plane in km).
+    """
+    from pyproj import Transformer
+    from shapely.geometry import LineString, Polygon
+    from shapely.ops import transform, unary_union
+    from . import faults as F
+    if db not in _BUF:
+        fw = Transformer.from_crs("EPSG:4326", "EPSG:32719", always_xy=True).transform
+        bk = Transformer.from_crs("EPSG:32719", "EPSG:4326", always_xy=True).transform
+        s = F.sources(F.read(db), split_system=True)
+        s["z"] = F.thickness(s)
+        polys, rows = [], []
+        for q in s.itertuples():
+            xy = np.c_[fw(*np.asarray(q.trace, float)[:, :2].T)]
+            off = q.z * 1e3 / np.tan(np.radians(q.dip)) if q.dip < 90 else 0.0
+            parts = [LineString(xy)]
+            for a, b in zip(xy[:-1], xy[1:]):
+                d = np.hypot(*(b - a))
+                if off > 0 and d > 0:
+                    n = np.array([(b - a)[1], -(b - a)[0]]) / d * off
+                    parts.append(Polygon([a, b, b + n, a + n]))
+            polys.append(unary_union(parts).buffer(C.CFG["join"]["buffer_km"] * 1e3))
+            rows.append(dict(fid=q.fid, cls=q.cls, z=q.z, dip=q.dip, reach_km=off / 1e3))
+        _BUF[db] = (transform(bk, unary_union(polys)), pd.DataFrame(rows))
+    return _BUF[db]
+
+
+def inside(db, lon, lat):
+    """Whether points (cell centres) lie inside the fault buffers of a database."""
+    import shapely
+    return shapely.contains_xy(buffers(db)[0], np.asarray(lon, float), np.asarray(lat, float))
+
+
+def outside_share(pat, db):
+    """Per unit the share of its pattern outside the buffers (what the background keeps above the cut), and the mask
+    of the cells inside."""
+    ins = inside(db, pat.lon, pat.lat)
+    out = {}
+    for u in C.UNITS:
+        c = C.unit_class(u)
+        m = np.ones(len(pat), bool) if u in C.CLASSES else C.region_of(np.full(len(pat), c, object), pat.lon.to_numpy(), pat.lat.to_numpy()) == u
+        p = pat[c].to_numpy()
+        # a region cut whole (join.whole_regions) keeps nothing above the cut
+        reg = C.region_of(np.full(len(pat), c, object), pat.lon.to_numpy(), pat.lat.to_numpy())
+        cut = ins | np.isin(reg, C.CFG["join"]["whole_regions"])
+        out[u] = float(p[m & ~cut].sum() / p[m].sum()) if p[m].sum() > 0 else 0.0
+    return out, ins
+
+
+def buffer_figure(path, db, pat):
+    """Map of the buffers: the cells inside and outside, the outline, the traces."""
+    import geopandas as gpd
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from . import faults as F
+    ins = inside(db, pat.lon, pat.lat)
+    fig, ax = plt.subplots(figsize=(5.2, 11), layout="constrained")
+    ax.scatter(pat.lon[~ins], pat.lat[~ins], s=0.3, color="0.8", label="Cell outside: background to the class Mmax")
+    ax.scatter(pat.lon[ins], pat.lat[ins], s=0.3, color="#d95f02", label="Cell inside a buffer: background ends at Mw 6")
+    gpd.GeoSeries([buffers(db)[0]], crs=4326).boundary.plot(ax=ax, color="k", lw=0.4)
+    F.read(db).plot(ax=ax, color="k", lw=0.8)
+    ax.set_xlabel("Longitude")
+    ax.set_ylabel("Latitude")
+    ax.legend(fontsize=7, loc="lower left", markerscale=12)
+    ax.set_title(f"Fault buffers, database {db}", fontsize=9, loc="left")
+    fig.savefig(path, dpi=170)
+    plt.close(fig)

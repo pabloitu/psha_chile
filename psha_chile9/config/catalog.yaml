@@ -1,10 +1,13 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
-run: cat-34
+run: cat-40
 
 inputs:
   sources: data/raw/catalog
   overrides: data/raw/catalog/manual/overrides_A6.csv
   duplicates: data/raw/catalog/manual/duplicates.csv
+  # single records the matching put on the wrong event, moved by hand to the event `into` (13 Dec, after the two
+  # blind audits): src, src_id, into, reference, reason, status
+  moves: data/raw/catalog/manual/record_moves.csv
   named: data/raw/catalog/manual/named_events.csv
   # arc polygon of the Potin rule (locate.backarc): class arc of the crustal classes; cat-01 to cat-17 used the
   # psha_chile8 polygon outlines/intraarc, archived 23 Nov (Pablo: "Keep the freeze", "leave the arc polygon as the new")
@@ -167,12 +170,16 @@ magnitude:
   web_ml: CSN Ml
   web_mlv: CSN Mlv
   mb_family: [ISC mb, NEIC mb]
+  # scales converted with the relation of another scale, as it is, and left out of every fit: the mb of the NEIC
+  # under its earlier agency codes in the ISC Bulletin (USCGS, NEIS), which the locations already read as NEIC
+  # (locate.isc_agencies). They fill the events of 1964-72 that have no other converted scale (Pablo, 13 Dec)
+  via: {NEIS mb: NEIC mb, USCGS mb: NEIC mb}
   # converted scales (D-MAG-04)
   proxy: "^(?:(?:ISC|NEIC) (?:mb|MS|MSZ|Ms_20)|GUC ML|CSN Mlv?|SJA ML)$"
   # surface-wave scales only for events not deeper than sw_z (D-MAG-05)
   sw: ".* [Mm][Ss]\\w*$"
   sw_z: 60.0
-  priority: [NEIC Ms_20, ISC MS, NEIC MS, NEIC MSZ, GUC ML, CSN Ml, CSN Mlv, ISC mb, NEIC mb, SJA ML]
+  priority: [NEIC Ms_20, ISC MS, NEIC MS, NEIC MSZ, GUC ML, CSN Ml, CSN Mlv, ISC mb, NEIC mb, NEIS mb, USCGS mb, SJA ML]
   # before 1976 (D-MAG-03); Centennial types: Mw 0, mB 1, Ms 2, untyped 3
   pre76: 1976
   old: [Centennial Mw, ISC-GEM direct, Centennial converted, ISC-GEM proxy]
@@ -222,9 +229,9 @@ checks:
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
-  run: cat-35
-  catalog: runs/catalog/cat-34
-  data: runs/data/data-11
+  run: cat-41
+  catalog: runs/catalog/cat-40
+  data: runs/data/data-12
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
   # nearest Slab2 node within this many km at the sides of the grid
   slab_km: 15.0

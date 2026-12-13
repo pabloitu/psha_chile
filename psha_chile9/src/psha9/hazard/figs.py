@@ -59,7 +59,8 @@ REF = {("interface", "geometry"): "full margin", ("interface", "rate model"): "s
        ("crustal", "inversion without the implied coupling, psi"): "tied to the catalogue",
        ("crustal", "multi-fault thickness (km)"): "15 km", ("crustal", "max. jump distance (km)"): "15 km",
        ("crustal", "Coulomb filter"): "on", ("crustal", "single-fault Mmax pad"): "+0",
-       ("crustal", "fault database, single-fault"): "GEM", ("crustal", "with faults"): "yes"}
+       ("crustal", "fault database, single-fault"): "GEM", ("crustal", "with faults"): "yes",
+       ("crustal", "hypocentre depth"): "one depth"}
 SHORT = {"seg": "seven segments", "geo08": "moment-constrained", "ab_p05": "5th", "ab_p95": "95th", "decl_nn": "NN",
          "decl_gk": "GK74", "decl_gruenthal": "Grünthal", "decl_uhrhammer": "Uhrhammer", "b_shared": "shared b",
          "b_margin": "whole-margin b", "nb_p05": "NB 5th", "nb_p95": "NB 95th", "poisson_p05": "Poisson 5th",
@@ -78,7 +79,8 @@ SHORT = {"seg": "seven segments", "geo08": "moment-constrained", "ab_p05": "5th"
          "fault_pad02": "+0.2", "fault_pad04": "+0.4", "db_B": "CSN", "no_faults": "no",
          "master_own": "six master units", "band20": "± 20 km band", "cat_band20": "± 20 km band",
          "band125": "± 12.5 km band", "cat_band125": "± 12.5 km band",
-         "mags": "Mw before D-CAT-26", "crop_from50": "from 50 km", "hg": "Hakimhashemi–Grünthal"}
+         "mags": "Mw before D-CAT-26", "crop_from50": "from 50 km", "hg": "Hakimhashemi–Grünthal",
+         "depth3": "three depths"}
 GSIM = {"AbrahamsonGulerce2020": "AG20", "ParkerEtAl2020": "Parker", "KuehnEtAl2020": "Kuehn",
         "MontalvaEtAl2017": "Montalva17", "ZhaoEtAl2016": "Zhao16", "YoungsEtAl1997": "Youngs97",
         "IdiniEtAl2017": "Idini17", "AbrahamsonEtAl2015": "BCHydro", "AbrahamsonEtAl2014": "ASK14",

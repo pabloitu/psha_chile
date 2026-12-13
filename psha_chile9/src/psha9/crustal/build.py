@@ -36,7 +36,7 @@ def tag(p):
 
 
 def tt(z):
-    return f"t{int(z):02d}"
+    return "tcls" if z is None else f"t{int(z):02d}"
 
 
 def fk(m):
@@ -47,17 +47,35 @@ def fp(pad):
     return f"fpad{int(round(pad * 10)):02d}"
 
 
-def bgfile(nr, fn, title, lists, pat, keys, rows):
+def hypo(key, three=False):
+    """Hypocentre depths of a cell as (probability, depth): the one depth of its class, or its three at 1/3 each
+    (equal depths merged)."""
+    h = BG.depths()["arc" if key == "arc_north" else key]
+    if not three:
+        return [(1.0, h["one"])]
+    w = (0.3334, 0.3333, 0.3333)
+    return [(round(sum(p for p, z in zip(w, h["three"]) if z == u), 4), u) for u in sorted(set(h["three"]))]
+
+
+def bgfile(nr, fn, title, lists, pat, keys, rows, three=False, db="A"):
     """Point sources of one background: lists the rates on CENTRES per region after the join, pat the pattern of one
     declustering option (normalised within each region, so a region's cells carry its own rate), keys the plane set
     of every cell."""
     cell = np.zeros((len(pat), C.CENTRES.size))
+    ins = BG.inside(db, pat.lon, pat.lat)
     for r, c in C.REGIONS.items():
         idx = C.region_of(np.full(len(pat), c, object), pat.lon.to_numpy(), pat.lat.to_numpy()) == r
         p = pat[c].to_numpy()[idx]
         if p.sum() > 0:
-            cell[idx] += (p / p.sum())[:, None] * lists[r][None, :]
+            # a list alone: no cut (the row without faults); (fit, m): inside the buffers the cell ends below m
+            fit, m = lists[r] if isinstance(lists[r], tuple) else (lists[r], None)
+            part = (p / p.sum())[:, None] * fit[None, :]
+            if m is not None:
+                # inside the buffers; the whole region where the linked system has a region of its own
+                part[np.ones(len(p), bool) if r in J.WHOLE else ins[idx]] *= (C.CENTRES < m - 1e-6)[None, :]
+            cell[idx] += part
     nd = {k: BG.npd_rows(k) for k in set(keys)}
+    hd = {k: hypo(k, three) for k in set(keys)}
     srcs = []
     for j in range(len(pat)):
         q = cell[j]
@@ -65,7 +83,7 @@ def bgfile(nr, fn, title, lists, pat, keys, rows):
             continue
         q = q[:np.nonzero(q > 0)[0].max() + 1]
         i = f"bg{j:05d}"
-        srcs.append(X.point(i, pat.lon[j], pat.lat[j], PT["usd"], PT["lsd"], PT["hypo"], TRT, X.mfd(MMIN_SRC, q), PT["msr"], PT["aspect"], nd[keys[j]]))
+        srcs.append(X.point(i, pat.lon[j], pat.lat[j], PT["usd"], PT["lsd"], hd[keys[j]], TRT, X.mfd(MMIN_SRC, q), PT["msr"], PT["aspect"], nd[keys[j]]))
         rows.append(dict(file=fn, source=i, N=q.sum(), m_top=round(MMIN_SRC + C.DM * (len(q) - 1), 2)))
     X.model(nr / fn, title, srcs)
     print(fn, len(srcs), "sources, N", round(float(cell.sum()), 4), flush=True)
@@ -73,9 +91,9 @@ def bgfile(nr, fn, title, lists, pat, keys, rows):
 
 
 def joined(fit, fm, shape="taper", cuts=None):
-    """The background per region of the files: cut at the fault threshold where faults are mapped (or at cuts[region],
-    the first bin the branch's faults fill), joined elsewhere."""
-    return {r: J.model_bg(fit[(r, shape)], fm[r], r, (cuts or {}).get(r)) for r in C.REGIONS}
+    """The fit per region and the magnitude where its background ends inside the fault buffers (the fault threshold,
+    or cuts[region], the first bin the branch's faults fill); outside the buffers the background keeps the fit."""
+    return {r: (fit[(r, shape)], (cuts or {}).get(r, J.CUT)) for r in C.REGIONS}
 
 
 def sf(q, z, r, fn, rows):
@@ -95,12 +113,12 @@ def seg_files(nr, db, s, rr, rows, pad, psis=None, scale=None):
             continue
         if scale is None:
             fn, c, f = f"cr_seg_{db}_psi{tag(p)}_{tt(z)}_{k}_{fp(pad)}.xml", p, 1.0
-            title = f"crustal faults {db}, segmented, psi {p}, thickness {z:g} km, {k}, fault pad {pad}"
+            title = f"crustal faults {db}, segmented, psi {p}, thickness by class, {k}, fault pad {pad}"
         else:
             fn, c, f = f"cr_seg_{db}_c{tag(scale)}_{tt(z)}_{k}_{fp(pad)}.xml", scale, scale / p
-            title = f"crustal faults {db}, segmented, effective coupling {scale:.3f}, thickness {z:g} km, {k}, fault pad {pad}"
-        X.model(nr / fn, title, [sf(q, z, rr[i, j] * f, fn, rows) for i, q in s.iterrows()])
-        files.append(dict(file=fn, kind="faults", system="seg", db=db, psi=c, **({} if scale is None else {"coupling": c}), thickness=z, fshape=k, fault_pad=pad))
+            title = f"crustal faults {db}, segmented, effective coupling {scale:.3f}, thickness by class, {k}, fault pad {pad}"
+        X.model(nr / fn, title, [sf(q, q.z, rr[i, j] * f, fn, rows) for i, q in s.iterrows()])
+        files.append(dict(file=fn, kind="faults", system="seg", db=db, psi=c, **({} if scale is None else {"coupling": c}), thickness="class", fshape=k, fault_pad=pad))
     return files
 
 
@@ -149,11 +167,10 @@ def mf_file(nr, r, S, s, rr, rows, db="A", suffix=""):
     fn = f"cr_mf_{db}_{r['method']}_j{r['jump']:g}{'c' if r['coulomb'] else 'n'}_psi{tag(psi)}_{tt(z)}_{r['scl']}{suffix}.xml"
     inv = r["method"] in INV
     sec = f"cr_sections_{db}_{tt(z)}{'_u3' if inv else ''}.xml"
-    z0 = C.FM["thickness"][0]
-    j = [i for i, (p, zz, k) in enumerate(F.BR) if p == psi and zz == z0]
+    j = [i for i, (p, zz, k) in enumerate(F.BR) if p == psi]
     other, xi = mf_other(S, s), r["extra_idx"]
     other[xi] = False
-    srcs = [sf(s.loc[i], z0, rr[i, j].mean(axis=0), fn, rows) for i in np.flatnonzero(other)]
+    srcs = [sf(s.loc[i], s.z[i], rr[i, j].mean(axis=0), fn, rows) for i in np.flatnonzero(other)]
     srcs += [sf(s.loc[i], z, x, fn, rows) for i, x in zip(xi, r["extra_rates"]) if x.sum() > 0]
     secs, nrup, nsc = [], 0, 0
     for sl, q in mf_parts(r, S):
@@ -202,7 +219,8 @@ def mf_branch(out, S, chains, sA, rA, xi, fit, b, log, z, p, sc, jk, cf, me):
     other linked system by SHERIFS, and the fault MFD per unit."""
     sl, extra = S["lofs"], sA.iloc[xi]
     if me in INV:
-        r = U.branch(out, "lofs", sl, z, p, sc, fit, extra, log, jump=jk, coulomb=cf, implied=me == "u3")
+        # the inversion fits the whole regional fit: the region is cut whole, its share outside is 0 (item 22)
+        r = U.branch(out, "lofs", sl, z, p, sc, fit * (1.0 - J.OUT.get("lofs", 0.0)), extra, log, jump=jk, coulomb=cf, implied=me == "u3")
     else:
         r = MF.branch(out, "lofs", sl, chains["lofs"], z, p, sc, b["lofs"], log, jump=jk, coulomb=cf, extra=extra)
     r["extra_idx"], r["method"] = xi, me
@@ -242,7 +260,7 @@ def coupling(d, sA, rA, mfr, keys, fit, b, tab):
     pt = lambda r: 1 - np.exp(-J.nge(r, T["m"]) * (te - T["since"]))
     rows = []
     for p in C.FM["psi"]:
-        jb = [i for i, (pp, z, kk) in enumerate(F.BR) if pp == p and z == C.FM["thickness"][0]]
+        jb = [i for i, (pp, z, kk) in enumerate(F.BR) if pp == p]
         r = np.array([J.on_centres(rA[inreg][:, j].sum(axis=0)) for j in jb])
         m = r.mean(axis=0)
         rows.append(dict(method="single", psi=p, scaling=f"{len(jb)} shapes", unspent=0.0, c=p, moment=J.mom(m), N6=J.nge(m, 6.0),
@@ -305,6 +323,7 @@ def cat_row(cat):
     d = C.crustal(C.catalogue())
     b = {u: C.unit_fit(u)["b"] for u in C.UNITS}
     pats = BG.run(sub)
+    J.OUT.update(BG.outside_share(pats[REF["pattern"]], "A")[0])
     ft = J.fits("full")
     pd.DataFrame([dict(unit=u, rates="full", **{q: v for q, v in C.unit_fit(u, sh).items() if q not in ("row", "unit")}) for u in C.UNITS for sh in ("taper", "trunc")]).to_csv(tab / "class_fits.csv", index=False)
     sA, rA = F.load("A", pad=REF["fault_pad"])
@@ -395,9 +414,24 @@ def main():
     assert M["tree"]["psi"]["options"] == C.FM["psi"] and M["tree"]["scaling"]["options"] == MFC["scaling"]
     assert M["tornado"]["jump"] == MFC["jump_rows"] and M["tornado"]["mf_thickness"] == MFC["thickness_rows"]
     assert M["tornado"]["db"] == C.FM["rows"] and [p0] + M["tornado"]["fault_pad"] == C.FM["pads"]
+    # the linked systems run at the thickness of their class
+    assert MFC["thickness"] == [C.FM["thickness"]["arc"]] == [C.FM["thickness"]["patagonia"]]
 
-    # background patterns and the class fits
+    # background patterns, the hypocentre depths and the class fits
     pats = BG.run(out)
+    pd.DataFrame([dict(cls=c, **v) for c, v in BG.depths().items()]).to_csv(tab / "hypo_depths.csv", index=False)
+    # fault buffers (D-CR-13 as reversed on 13 Dec): the share of every unit's pattern outside them, their outline, the map
+    from shapely.geometry import mapping
+    shares, ins = BG.outside_share(pats[pat0], C.FM["model"])
+    J.OUT.update(shares)
+    buf, bt = BG.buffers(C.FM["model"])
+    (out / "buffers.geojson").write_text(json.dumps(dict(type="FeatureCollection", features=[dict(
+        type="Feature", properties=dict(database=C.FM["model"], buffer_km=C.CFG["join"]["buffer_km"]), geometry=mapping(buf))])))
+    bt.round(3).to_csv(tab / "buffer_faults.csv", index=False)
+    pd.DataFrame([dict(unit=u, share_outside=v, cells_inside=int(ins.sum()), cells=len(ins)) for u, v in shares.items()]).round(5).to_csv(tab / "buffer_shares.csv", index=False)
+    (out / "figs").mkdir(exist_ok=True)
+    BG.buffer_figure(out / "figs" / "buffers.png", C.FM["model"], pats[pat0])
+    print("buffers: share of the pattern outside,", {u: round(v, 3) for u, v in shares.items()}, flush=True)
     ft = {k: J.fits(k) for k in ("full", "declustered")}
     ftp = {pad: J.fits("full", pad) for pad in C.FT["pad_rows"]}
     pd.DataFrame([dict(unit=u, rates=k, **{q: v for q, v in C.unit_fit(u, sh, k).items() if q not in ("row", "unit")})
@@ -411,7 +445,7 @@ def main():
             s, rr = F.load(db, pad=pad)
             S[(db, pad)], RR[(db, pad)] = s, rr
             np.savez_compressed(tab / f"fault_rates_{db}_{fp(pad)}.npz", rates=rr, weights=F.W, fid=s.fid.to_numpy(),
-                                branches=np.array([f"psi{p:g}_z{z:g}_{k}" for p, z, k in F.BR]))
+                                branches=np.array([f"psi{p:g}_{k}" for p, _, k in F.BR]))
             rows_f.append(F.table(db, s, rr).assign(fault_pad=pad))
             cls_f += [dict(fault_pad=pad, **o) for o in F.summary(db, s, rr)]
             print(db, "pad", pad, len(s), "sources;", int(s.system.sum()), "system source", flush=True)
@@ -525,10 +559,10 @@ def main():
     keys = C.plane_key(C.cells().cls, C.cells().lat)
     bgs = {}
 
-    def add(key, title, lists, pat, **kw):
+    def add(key, title, lists, pat, three=False, **kw):
         fn = f"cr_bg_{key}.xml"
         bgs[key] = fn
-        files.append({**bgfile(nr, fn, title, lists, pats[pat], keys, rows_r), "pattern": pat, **kw})
+        files.append({**bgfile(nr, fn, title, lists, pats[pat], keys, rows_r, three, kw.get("db") or "A"), "pattern": pat, "hypo": "three" if three else "one", **kw})
 
     seg_m = {(db, pad): {u: v[0] for u, v in J.fault_classes(S[(db, pad)], RR[(db, pad)]).items()} for db, pad in S}
     fills = sorted({mfr[q]["mmin_fill"] for q in mfr if q[5] in INV})
@@ -542,6 +576,8 @@ def main():
                 joined(ft[k], mf_mean, cuts={"lofs": fill}), pat0, rates=k, shape="taper", system="mf", db="A", method="u3", fill=fill)
     for m in M["tornado"]["pattern"]:
         add(f"{r0}_{m}_taper_mfA", f"crustal background, {m} pattern, mf A", joined(ft[r0], mf_mean), m, rates=r0, shape="taper", system="mf", db="A")
+    add(f"{r0}_{pat0}_taper_mfA_depth3", "crustal background, three hypocentre depths per class, mf A", joined(ft[r0], mf_mean), pat0, three=True,
+        rates=r0, shape="taper", system="mf", db="A")
     for sh in M["tornado"]["shape"]:
         add(f"{r0}_{pat0}_{sh}_mfA", f"crustal background, {sh} fit, mf A", joined(ft[r0], mf_mean, sh), pat0, rates=r0, shape=sh, system="mf", db="A")
     for pad in M["tornado"]["pad"]:
@@ -585,7 +621,7 @@ def main():
         w = np.prod([wt[s][v] for s, v in br.items()])
         paths.append(dict(id=f"mf_{r0}_{f['file'][6:-4]}", branches=br, files=[bgu(key), f["file"], f["sections"]], weight=float(w)))
     tj = dict(family="crustal", run=C.CFG["run"], trt=TRT, investigation_time=OQ["itime"], min_mag=MMIN_SRC, branch_sets=sets,
-              fixed=dict(fault_database="A", background_rates=r0, thickness_km=C.FM["thickness"][0], class_mmax_pad=C.FT["pad"], arc_mmax=C.FT["mmax_fixed"],
+              fixed=dict(fault_database="A", background_rates=r0, thickness_km=C.FM["thickness"], slab_cap=C.FM["slab"]["classes"], class_mmax_pad=C.FT["pad"], arc_mmax=C.FT["mmax_fixed"],
                          background_mfd="tapered", pattern=pat0, source_mmin=MMIN_SRC, fault_mmin=F.MMIN, regions=dict(C.REGIONS), lofs_lat=C.RG["lofs_lat"],
                          multifault=dict(thickness_km=MFC["thickness"], jump_km=MFC["jump"], coulomb_filter=cf0, systems=list(MFC["systems"]), fagnano_method="sherifs")),
               note="A path is one sourceModel: its files, its branch of every set that applies, its weight (the product).", paths=paths)
@@ -603,6 +639,7 @@ def main():
     add_row("rates_declustered", "background rates", "declustered fits", mfrow(bgs[f"declustered_{pat0}_taper_mfA"], kref))
     for m in M["tornado"]["pattern"]:
         add_row(f"pattern_{m}", "spatial pattern", NM[m], mfrow(bgs[f"{r0}_{m}_taper_mfA"], kref))
+    add_row("depth3", "hypocentre depth", "three depths per class", mfrow(bgs[f"{r0}_{pat0}_taper_mfA_depth3"], kref))
     for sh in M["tornado"]["shape"]:
         add_row("fit_cut", "background MFD", "cut at Mmax", mfrow(bgs[f"{r0}_{pat0}_{sh}_mfA"], kref))
     for pad in M["tornado"]["pad"]:
@@ -650,7 +687,7 @@ def main():
     X.logic_tree(nr / "lt_crustal_reference.xml", [("sourceModel", [(x["id"], x["files"], x["weight"]) for x in rows_t[0]["branches"]])])
     pd.DataFrame(rows_r).to_csv(tab / "rates.csv", index=False, float_format="%.6e")
     (nr / "branches.json").write_text(json.dumps(dict(run=C.CFG["run"], trt=TRT, min_mag=MMIN_SRC, investigation_time=OQ["itime"],
-                                                      max_distance_km=OQ["max_distance_km"], point=PT, fault=dict(usd=0.0, msr=C.FM["msr"], aspect=C.FM["aspect"]),
+                                                      max_distance_km=OQ["max_distance_km"], point=PT, hypo=BG.depths(), fault=dict(usd=0.0, msr=C.FM["msr"], aspect=C.FM["aspect"]),
                                                       reference=REF, files=files,
                                                       note="Families add in rate space. A multi-fault file lists its sections file; jobs need investigation_time = 1.0."),
                                                  indent=1, ensure_ascii=False, default=float))
@@ -667,10 +704,11 @@ def main():
     found["N6_faults_over_fit_mf_A"] = {r.cls: round(float(r.faults / r.fit), 3) for r in y.itertuples()}
     found["mf_branches"] = int(len(mfr))
     found["inversion_top"] = sorted({float(r["mtop"]) for r in mfr.values() if "mtop" in r})
+    found["buffer_share_outside"] = {u: round(float(v), 4) for u, v in J.OUT.items()}
     found["mf_systems"] = {k: int(len(S_mf[k])) for k in S_mf}
     found["lofs_fit"] = {k: (round(float(v), 4) if isinstance(v, float) else v) for k, v in C.unit_fit("lofs").items() if k in ("b", "rate", "nev", "n", "mmax_bin")}
     found["fault_sources"] = {db: int(len(s0[db])) for db in dbs}
-    found["fagnano_mmax"] = {f"{z:g}": float(s0["A"][s0["A"].system][f"mmax{z:g}"].iloc[0]) for z in C.FM["thickness"]}
+    found["fagnano_mmax"] = float(s0["A"][s0["A"].system].mmax.iloc[0])
     found["kernel_n"] = pd.read_csv(tab / "kernel_n.csv").query("option == @pat0").set_index("unit").n.to_dict()
     found["files"], found["paths"], found["tornado_rows"] = len(files), len(paths), len(rows_t)
     (out / "run.yaml").write_text(yaml.safe_dump(dict(date=str(datetime.date.today()), reads={k: str(v.relative_to(C.ROOT)) for k, v in C.RUNS.items()},

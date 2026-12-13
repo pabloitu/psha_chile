@@ -507,13 +507,13 @@ def lofs_model(R, me="sherifs"):
     inreg = J.unit_masks(sA)["lofs"]
     lofs = sA.fid.isin(set(z["lofs_fid"])).to_numpy()
     nl, no = int(lofs.sum()), int((inreg & ~lofs).sum())
-    psi, zs = RF["psi"], C.FM["thickness"][0]
+    psi = RF["psi"]
     ref = (t.thickness == MF["thickness"][0]) & (t.jump == MF["jump"]) & t.coulomb & (t.method == me) & (t.psi == psi)
     # the background of this method's files runs to the first bin its faults fill (decision 17; 6.0 for SHERIFS)
     mcut = float(t[ref].mmin_fill.max()) if "mmin_fill" in t and ref.any() else J.CUT
     bgc = J.model_bg(fit, None, "lofs", mcut)
     cum = lambda v: np.cumsum(v[::-1])[::-1]
-    jb = {k: next(i for i, (p, zz, kk) in enumerate(F.BR) if p == psi and zz == zs and kk == k) for k in F.SHAPES}
+    jb = {k: next(i for i, (p, zz, kk) in enumerate(F.BR) if p == psi and kk == k) for k in F.SHAPES}
     sf = np.array([J.on_centres(rA[inreg][:, jb[k]].sum(axis=0)) for k in F.SHAPES])
     oth = J.on_centres(rA[inreg & ~lofs][:, list(jb.values())].mean(axis=1).sum(axis=0))
     rows = {sc: t[ref & (t.scaling == sc)] for sc in MF["scaling"]}
@@ -526,7 +526,7 @@ def lofs_model(R, me="sherifs"):
         oth = J.on_centres(z[f"{names[rs]}_x"].sum(axis=0))
     sys_lo, sys_hi = np.min(list(sysr.values()), axis=0), np.max(list(sysr.values()), axis=0)
     fmod = sref + oth
-    mx1 = float(sA[f"mmax{zs:g}"][inreg].max())
+    mx1 = float(sA.mmax[inreg].max())
     lo, up, fm = m < mcut - 0.06, m >= mcut - 0.06, m >= F.MMIN - 0.06
     c_obs, c_sf, c_me, c_ot = CLASS_COLOR["arc"], SERIES[0], SERIES[1] if me == "sherifs" else SERIES[3], SERIES[2]
     fig, axs = plt.subplots(1, 2, figsize=(13, 5.6), layout="constrained")

@@ -113,6 +113,14 @@ def test_run_manifests_add_up_and_rates_read_back():
         assert (np.abs(q.N - q.N_oq) / q.N).max() < 1e-4 and np.allclose(q.m_top, q.m_top_oq)
 
 
+def test_lofs_region_limit_is_the_same_in_the_crustal_and_the_stats_settings():
+    import re
+    m = re.search(r"arc_lofs: \{cls: arc, lat_max: (-?[\d.]+)", (C.ROOT / "config/stats.yaml").read_text())
+    assert float(m.group(1)) == C.RG["lofs_lat"] == -37.8
+    from psha9.crustal import multifault as MF
+    assert max(max(p[1] for p in t) for t in MF.system("lofs").trace) < C.RG["lofs_lat"]
+
+
 def test_regions_partition_the_classes_and_their_fits_sum_to_the_class_rate():
     k = C.cells()
     for c, parts in (("forearc", ("forearc_inland", "forearc_offshore")), ("arc", ("arc_north", "lofs"))):
@@ -336,3 +344,86 @@ def test_subsection_planes_sit_on_the_subsection_ends():
     assert len(sub) == max(1, int(round(sub.L.sum() / RS.P["sub_km"]))) and all(len(p) == 1 for p in pls)
     assert np.allclose(pls[0][0][0][:2], (-72.3, -41.5), atol=1e-4) and np.allclose(pls[-1][0][1][:2], (-72.0, -40.9), atol=1e-4)
     assert np.allclose([p[0][2][2] for p in pls], 15.0)
+
+
+def test_thickness_by_class_with_the_slab_cap_on_the_forearc():
+    """Arc 15 km, backarc 20, Fagnano 15, forearc 30 but not below the slab top under the trace; the linked systems
+    run at the thickness of their class; the width follows the dip whatever it is, and the moment rate the width."""
+    s, rr = F.load("A")
+    zc = C.FM["thickness"]
+    for c in ("arc", "backarc", "patagonia"):
+        assert (s.z[s.cls == c] == zc[c]).all()
+    fo = s[s.cls == "forearc"]
+    top = np.array([F.slab_top(t) for t in fo.trace])
+    assert np.allclose(fo.z, np.minimum(zc["forearc"], np.floor(top))) and (fo.z < zc["forearc"]).any() and (top > 0).all()
+    assert zc["arc"] == zc["patagonia"] == C.CFG["multifault"]["thickness"][0]
+    q = s.iloc[int(np.argmin(s.dip))]
+    _, mx, mo = F.branch(q.L, q.dip, q.rake, q.sr, q.b, q.z, 0.8, "al2")
+    W = q.z / np.sin(np.radians(q.dip))
+    assert W > 2 * q.z and np.isclose(mo, 0.8 * F.MU * q.L * 1e3 * W * 1e3 * q.sr * 1e-3) and mx == q.mmax
+
+
+def test_hypocentre_depths_per_class_lie_in_the_layer_and_the_three_add_up():
+    from psha9.crustal import background as BG
+    from psha9.crustal import nrml as X
+    h, P = BG.depths(), C.CFG["background"]["point"]
+    for c in C.CLASSES:
+        t3 = h[c]["three"]
+        assert P["usd"] <= t3[0] <= h[c]["one"] == t3[1] <= t3[2] <= P["lsd"] and h[c]["n"] >= 1
+    for k in list(C.CLASSES) + ["arc_north"]:
+        three = B.hypo(k, True)
+        assert abs(sum(p for p, _ in three) - 1) < 1e-9 and len({z for _, z in three}) == len(three)
+    assert B.hypo("arc_north") == [(1.0, h["arc"]["one"])]
+    x = X.point("p", -70.0, -30.0, 0.0, 30.0, B.hypo("forearc", True), "Active Shallow Crust", "", "WC1994", 1.0, [(1.0, 0, 90, 0)])
+    assert x.count("<hypoDepth ") == len(B.hypo("forearc", True)) and 'probability="0.3334"' in x
+
+
+def test_sherifs_runs_repeat_with_the_seed_of_the_wrapper(tmp_path):
+    """Two builds of one branch (five seeded runs each) give the same rates, and the five runs differ among them."""
+    import os
+    from psha9.crustal import multifault as MF
+    if not os.path.exists(MF.SH["python"]) or not os.path.exists(MF.SH["repo"]):
+        pytest.skip("no SHERIFS environment on this machine")
+    s = MF.system("fagnano")
+    ch = MF.scenarios(s, "fagnano", 15.0, True)[0]
+    b = C.unit_fit("patagonia")["b"]
+    r = [MF.branch(tmp_path / k, "fagnano", s, ch, 15.0, 0.8, "Le2010", b, tmp_path / f"{k}.log") for k in ("a", "b")]
+    assert np.array_equal(r[0]["fault_rates"], r[1]["fault_rates"]) and np.array_equal(r[0]["scenario_rates"], r[1]["scenario_rates"])
+    assert np.array_equal(r[0]["n6_runs"], r[1]["n6_runs"]) and len(set(np.round(r[0]["n6_runs"], 12))) > 1
+
+
+def test_database_A_of_the_final_run_has_fagnano_at_rake_0_and_the_mesamavida_fault():
+    """The database prepared beside data/raw (data/for_raw) until Pablo copies it in; then data/raw itself."""
+    import geopandas as gpd
+    f = C.ROOT / "data/for_raw/faults/faults_A_2026-11-22.shp"
+    g = gpd.read_file(f) if f.exists() else F.read("A")
+    fg = g[g.system == "Magallanes–Fagnano"]
+    assert len(fg) == 6 and (fg.rake == 0).all() and (fg.dip == 90).all() and np.allclose(fg.sr, 5.9)
+    m = g[g.fid == "CHAF-390601"].iloc[0]
+    assert m.dip == 35 and m.sr == 0.58 and m.rake == 90 and 25 < m.length < 27 and len(g) == 138
+
+
+def test_fault_buffers_cut_the_background_inside_and_keep_it_outside():
+    from psha9.crustal import background as BG
+    buf, bt = BG.buffers("A")
+    assert buf.is_valid and len(bt) >= 130 and (bt.reach_km[bt.dip >= 90] == 0).all() and (bt.reach_km[bt.dip < 90] > 0).all()
+    s = F.sources(F.read("A"), split_system=True)
+    tr = np.asarray(s.trace.iloc[0], float)
+    assert BG.inside("A", [tr[len(tr) // 2][0]], [tr[len(tr) // 2][1]])[0] and not BG.inside("A", [-60.0], [-30.0])[0]
+    k = C.cells()
+    ins = BG.inside("A", k.lon, k.lat)
+    assert 0 < ins.mean() < 0.5
+    fit = np.exp(-C.CENTRES)
+    hi, i60 = C.CENTRES >= J.CUT - 1e-6, int(np.argmin(np.abs(C.CENTRES - 6.0)))
+    J.OUT["_t"] = 0.25
+    try:
+        bg, bg1 = J.model_bg(fit, None, "_t"), J.model_bg(fit, None, "_t", 6.1)
+        assert np.allclose(bg[~hi], fit[~hi]) and np.allclose(bg[hi], 0.25 * fit[hi]) and np.isclose(bg1[i60], fit[i60])
+        lists = {r: (fit, J.CUT) for r in C.REGIONS}
+        assert set(B.joined({(r, "taper"): fit for r in C.REGIONS}, None)) == set(lists)
+    finally:
+        del J.OUT["_t"]
+    # the Liquiñe–Ofqui region is cut whole: nothing of its pattern is left above the cut, the others keep a share
+    pat = pd.DataFrame(dict(lon=k.lon, lat=k.lat, **{c: 1.0 for c in C.CLASSES}))
+    sh = BG.outside_share(pat, "A")[0]
+    assert J.WHOLE == {"lofs"} and sh["lofs"] == 0 and 0 < sh["arc"] < sh["arc_north"] < 1 and 0.5 < sh["backarc"] < 1

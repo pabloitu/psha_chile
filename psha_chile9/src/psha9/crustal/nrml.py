@@ -22,12 +22,13 @@ def mfd(m0, r):
 
 
 def point(i, lon, lat, usd, lsd, hypo, trt, mfd_xml, msr, aspect, npd):
-    """npd: list of (probability, strike, dip, rake)."""
+    """npd: list of (probability, strike, dip, rake); hypo: list of (probability, depth)."""
     nps = "".join(f'<nodalPlane probability="{p}" strike="{s}" dip="{d}" rake="{r}"/>' for p, s, d, r in npd)
+    hds = "".join(f'<hypoDepth probability="{p}" depth="{z:.1f}"/>' for p, z in hypo)
     return (f'<pointSource id="{i}" name="{i}" tectonicRegion="{trt}"><pointGeometry><gml:Point><gml:pos>{lon:.4f} '
             f"{lat:.4f}</gml:pos></gml:Point><upperSeismoDepth>{usd:.1f}</upperSeismoDepth><lowerSeismoDepth>{lsd:.1f}"
             f"</lowerSeismoDepth></pointGeometry><magScaleRel>{msr}</magScaleRel><ruptAspectRatio>{aspect}</ruptAspectRatio>"
-            f'{mfd_xml}<nodalPlaneDist>{nps}</nodalPlaneDist><hypoDepthDist><hypoDepth probability="1.0" depth="{hypo:.1f}"/>'
+            f'{mfd_xml}<nodalPlaneDist>{nps}</nodalPlaneDist><hypoDepthDist>{hds}'
             "</hypoDepthDist></pointSource>\n")
 
 

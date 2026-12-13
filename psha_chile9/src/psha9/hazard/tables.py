@@ -3,8 +3,9 @@ three families combined in rate space (mean and quantiles, D-LT-03; a family run
 post.family; the trees run the union of the sets, each set read out by its models, post.gset), the mean of every
 model alone, and the tornado rows against the row each is measured against (D-LT-06), alone and in the total; the
 family shares; an earlier run against this one; the single-fault rows; the CSN's published hazard read
-twice (D-GMM-03). Writes runs/hazard/<run>/tables/hazard.csv, hazard_models.csv, tornado.csv, shares.csv, compare.csv,
-csn.csv and single.csv. Ported from psha_chile8 hazard/tables.py, tornado_final.py and tornado_prelim.py (the numbers
+twice (D-GMM-03); the measurement jobs with the magnitude lists ended at a magnitude against the tree. Writes
+runs/hazard/<run>/tables/hazard.csv, hazard_models.csv, tornado.csv, shares.csv, compare.csv, csn.csv, single.csv and
+mmax.csv. Ported from psha_chile8 hazard/tables.py, tornado_final.py and tornado_prelim.py (the numbers
 only).
 
 Usage: python -m psha9.hazard.tables
@@ -241,6 +242,37 @@ def csn(h):
     return o
 
 
+def mmax(ss):
+    """
+    The jobs of config jobs mmax (a family's tree with its magnitude lists ended at Mw mmax; a measurement, DECISIONS
+    11 Dec) against the family's tree, both at the model's set: the family alone (family_pct) and the total of the
+    three families, the mean curves added in rate space (total_pct). Negative: what the bins above mmax add.
+    """
+    rs = ss[G.CFG["model"]]
+    rt = {f: K.rate(P.mean(r)) for f, r in rs.items()}
+    out = []
+    for n, j in J.specs().items():
+        if j["kind"] != "mmax":
+            continue
+        f, r = j["fam"], P.load(n)
+        b = rs[f]
+        if r["names"] != b["names"] or sorted(set(r["src"])) != sorted(set(b["src"])):
+            raise RuntimeError(f"{n}: sites or source branches differ from the tree of {f}")
+        c, cb, oth = P.mean(r), P.mean(b), sum(v for k, v in rt.items() if k != f)
+        for i, s in enumerate(r["names"]):
+            for m, (imt, lv) in enumerate(r["imtls"].items()):
+                for poe in J.CFG["poes"]:
+                    x, x0 = P.iml(c[i, m], lv, poe), P.iml(cb[i, m], lv, poe)
+                    y, y0 = (P.iml(1 - np.exp(-(K.rate(v[i, m]) + oth[i, m])), lv, poe) for v in (c, cb))
+                    out.append(dict(family=f, mmax=j["mmax"], site=s, imt=imt, poe=poe, cut_g=x, tree_g=x0,
+                                    family_pct=100 * (x / x0 - 1), total_cut_g=y, total_g=y0,
+                                    total_pct=100 * (y / y0 - 1),
+                                    calcs=f"{r['calc_id']}@{r['host']} / {b['calc_id']}@{b['host']}"))
+    d = pd.DataFrame(out)
+    d.to_csv(J.run_dir() / "tables" / "mmax.csv", index=False, float_format="%.6g")
+    return d
+
+
 def single(t):
     """The crustal rows of config single (the single-fault rows) at its sites, in the family and in the total."""
     c = J.CFG["single"]
@@ -266,6 +298,9 @@ if __name__ == "__main__":
         if {"csn_exact", "csn_nga"} <= set(ss):
             o = csn(h)
             print(o[(o.imt == "PGA") & (o.poe == J.CFG["poes"][0])].round(2).to_string(index=False))
+        if J.CFG["jobs"].get("mmax"):
+            o = mmax(ss)
+            print(o[(o.imt == "PGA") & (o.poe == J.CFG["poes"][0])].drop(columns="calcs").round(3).to_string(index=False))
     t = tornado()
     if len(t):
         print(f"tornado: {t.groupby(['family', 'level']).ngroups} levels, {t.site.nunique()} sites, {len(t)} lines")

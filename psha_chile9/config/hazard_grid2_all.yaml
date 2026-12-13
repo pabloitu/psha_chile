@@ -1,0 +1,10 @@
+# FINAL_02 (13 Dec): haz-19 whole, for the grid tables: its own crustal chunks (cr-25, sent with hazard_grid2.yaml)
+# and the interface and in-slab chunks of haz-16
+run: haz-19
+sites: grid
+# the frozen model (final-2026-12 + cr-25): every source run and the sites named here, hazard.yaml has moved on
+sources: {interface: runs/interface/if-10, inslab: runs/inslab/is-08, crustal: runs/crustal/cr-25}
+cities: runs/data/data-11/sites_cities.csv
+jobs: {trees: [interface, inslab, crustal], rows: {}, checks: {}, mmax: {}}
+grid: {cities: haz-18}
+hosts: [rs1, rs28]

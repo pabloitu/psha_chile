@@ -178,11 +178,17 @@ def write_run(w, name, tag, s, bud, z, scl, chains, b):
     toml.dump(p, open(w / f"input/{name}/sherifs_in.toml", "w"))
 
 
-def run(w, name, log):
-    """One SHERIFS run in its environment; raises on a failure."""
+# the published code never applies its seed: the generators are seeded here, then the code runs unchanged
+SEEDED = ("import random, runpy, sys\nimport numpy as np\nseed = int(sys.argv[1])\nrandom.seed(seed)\nnp.random.seed(seed)\n"
+          "sys.argv = ['1_SHERIFS.py', sys.argv[2]]\nrunpy.run_path('1_SHERIFS.py', run_name='__main__')\n")
+
+
+def run(w, name, log, seed):
+    """One SHERIFS run in its environment, the random generators seeded first (D-CR-17; Pablo, 13 Dec); raises on a
+    failure."""
     with open(log, "a") as lg:
-        r = subprocess.run([SH["python"], "1_SHERIFS.py", f"input/{name}/sherifs_in.toml"], cwd=w, stdout=lg, stderr=lg,
-                           env=dict(os.environ, MPLBACKEND="Agg", OMP_NUM_THREADS="1"))
+        r = subprocess.run([SH["python"], "-c", SEEDED, str(seed), f"input/{name}/sherifs_in.toml"], cwd=w, stdout=lg, stderr=lg,
+                           env=dict(os.environ, MPLBACKEND="Agg", OMP_NUM_THREADS="1", PYTHONHASHSEED="0"))
     if r.returncode:
         raise RuntimeError(f"SHERIFS {name} failed, see {log}")
 
@@ -240,7 +246,7 @@ def branch(out, key, s, chains, z, psi, scl, b, log, jump=None, coulomb=True, ex
         nm = name if k == 1 else f"{name}_r{i + 1}"
         if not (w / nm / "ssm" / "lt_branches_id.txt").exists():
             write_run(w, nm, q["tag"], s2, bud, z, scl, chains, b)
-            run(w, nm, log)
+            run(w, nm, log, SH["seed"] + i)
         res.append(read_run(w, nm, len(s2), bud))
     mags, mem = res[0][0], res[0][2]
     assert all(r[2] == mem for r in res), name

@@ -3,7 +3,7 @@
 # the Antarctic plane included: the band applies to it as to Slab2). Not the model catalogue.
 # Run with PSHA9_CATALOG_ALT=catalog_band20.yaml python -m psha9.catalog.classify
 classify:
-  run: cat-38
+  run: cat-44
   interface:
     top: 60.0
     offset: 0.0

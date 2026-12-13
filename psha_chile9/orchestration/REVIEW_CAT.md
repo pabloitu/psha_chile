@@ -455,3 +455,367 @@ Read by me on 11 Dec in `refs/ruiz_2018.pdf` (page by page): every quoted senten
 
 ### Left to do
 - Nothing of the task. The catalogue and the crustal sources are not rebuilt (as asked); the 1936 depth and the six-trace Fagnano system enter at the final run.
+
+## Report METHODS_03 (REV_CAT, 12 Dec)
+
+Brief: `orchestration/METHODS.md`, "Brief METHODS_03". Notes only: no code, config, data, test or run touched.
+
+### Done
+
+**Notes changed:** `docs/methods/DATA.md`, `CATALOGUE.md`, `CLASSIFICATION.md`; `TRIED_AND_DROPPED.md` (two entries); `docs/REFERENCES.md` (three keys and a note on the ISC-GEM version).
+
+**How each note is built now.** The format of METHODS_02 is kept. New at the top of each: "0. State of this note", with the origin of the rules, the flags of today, what is ours and not approved, and "Chosen after a result". The rules table has a new column `origin`, one tag per row. The flags of 23 Nov stay below as the record, marked resolved. Numbers are those of `data-09`, `cat-26`, `cat-27`; what the final run rewrites is marked `[final]` (CATALOGUE 8 marks, CLASSIFICATION 7, DATA 3).
+
+**Count of rules per origin tag** (rows of the three tables):
+
+| note | rows | published, as published | ours, approved: Pablo's own words | ours, approved: only the batch of 23 Nov | ours, approved: reviews of 11 Dec | ours, not approved | superseded, removed or no longer a rule |
+|---|---|---|---|---|---|---|---|
+| DATA | 30 | 0 | 22 | 6 | 0 | 0 | 2 (rows 9, 12) |
+| CATALOGUE | 47 | 1 (row 11) | 19 | 21 | 5 | 1 (row 47) | 0 |
+| CLASSIFICATION | 31 | 0 | 11 | 11 | 3 | 3 (rows 27, 29, 30) | 3 (rows 11, 13, 21) |
+| all | 108 | 1 | 52 | 38 | 8 | 4 | 5 |
+
+- Two more CATALOGUE rows carry a part that is not approved: row 7 (the six corrected dates of the Ruiz and Madariaga table) and row 40 (the σ 0.3 of 1821).
+- "Published, as published" is one row because almost every rule is our own construction on published data. Published pieces inside our rules, each opened on the page: the moment scale (hanks_1979 p. 2348), the Gardner–Knopoff windows of the tests (vanstiphout_2012 p. 9), the ± 15 km zone (haynie_2026 p. 1192), Frohlich's thrust class as the switched-off alternative (frohlich_1992 p. 195), the PB2002 poles (bird_2003 p. 6).
+- Four methods the text gave "as" or "after" a paper are tagged ours, since nobody compared them with the paper: the offsets and the GCMT lowering (lolli_2023), the order of scales (Allen et al. 2018; Christophersen et al. 2024), the inverse regression (Hausman and Wise 1977; lolli_2014), the dither (Stallone and Spassiani 2026).
+- 38 rows rest only on the batch answer of 23 Nov ("As recommended"). They are approved, and told apart from the 52 with words of their own, so Pablo can go through them by hand.
+
+**Flags found** (note, code and DECISIONS disagree):
+
+| # | note | flag |
+|---|---|---|
+| 1 | CATALOGUE | D-CAT-26 still says the "~9" of 1751 is not in ruiz_2018, "an entry error". It is (p. 45). The block of 11 Dec and the override row are right; the entry is not |
+| 2 | CATALOGUE | D-CAT-24 still names 1600-02-28 "interface by the Mw ≥ 8 rule"; the rule is gone (D-CAT-23) |
+| 3 | CATALOGUE | D-MAG-02 says "the scale with the smallest scatter"; the code has a fixed order, kept on 11 Dec |
+| 4 | CATALOGUE | D-CAT-26 says the CSN magnitudes are a tornado row; the row `mags` left on 11 Dec and never carried the CSN magnitudes (D-IF-16) |
+| 5 | CATALOGUE | D-CAT-08: "before 1964 … reviewed": the list of 21 matches has no decision on record |
+| 6 | CATALOGUE | D-CAT-01 names `cat-22` / `cat-23` |
+| 7 | CATALOGUE | ISC-GEM version: "v13.0" in the overrides, "v12" in REFERENCES, none in the manifest |
+| 8 | CATALOGUE | the acceptance tests were last drawn on `cat-22`; no `compare_17g_*` output from the final run |
+| 9 | CLASSIFICATION | D-CLS-06 still ends with "Mw ≥ 8 → interface" and the count of `cat-23` (1 429; `cat-27` 1 442) |
+| 10 | CLASSIFICATION | D-CLS-04 does not say how "reverse" is decided |
+| 11 | CLASSIFICATION | D-CLS-03 gives as the reason for ± 15 km an argument written after the choice |
+| 12 | CLASSIFICATION | the equal split is in no decision |
+| 13 | CLASSIFICATION | D-CLS-07 says "south of 45.55° S"; the plane starts at 46.2° S |
+| 14 | DATA, CLASSIFICATION | the DATA run still writes the old Antarctic plane (30°, from 45.55° S), which no stage reads; D-DAT-03 says DATA "builds the Antarctic plane" |
+| 15 | DATA | database A has 137 faults under the file name of 22 Nov; earlier runs read 138 |
+| 16 | DATA | D-DAT-01 states the footprint rule for the segments; whether STATS follows it was not checked here |
+| 17 | DATA | still not read or without a source: Puerto Williams coordinates, Marga Marga's 0.4–0.6 mm/yr, Mendoza et al. (2015) |
+
+**The points of the brief, where they are now:**
+- The reverse type with its asterisk and the Frohlich table: CLASSIFICATION, section 0 and rule 6; row 28.
+- The equal split as a safety net no event of `cat-27` takes: CLASSIFICATION, section 0, rule 8, row 29.
+- The matching: CATALOGUE, "Matching" and row 41. Duplicates reviewed by Pablo on cards on 17 Nov (psha_chile8 `catalog/A6/duplicates_2026-11-17.md`, opened: the review went pair by pair from the largest magnitude down); the 7 second-pass and 3 same-source merges made by the rule, not checked by hand.
+  - I checked the brief's sentence on ISC-GEM against the frozen table (reading only), and it holds: one ISC-GEM entry within ten minutes of each of the seven merged events of Mw ≥ 6.4 (the six second-pass events and 2014-04-01). The two smaller same-source events of 2025 (Mw 6.3, 5.7) are later than ISC-GEM's coverage, so nothing independent checks them; the note says so.
+- The 1751 reason: CATALOGUE, flag 1, section 4 and row 46.
+- The band trial of 21 Nov, with that of 20 Nov: CLASSIFICATION, "Chosen after a result" and "Why ± 15 km".
+- The polygons redrawn after the events were seen: DATA, "Chosen after a result"; a pointer in CLASSIFICATION.
+- The 32 inherited settings in one table: CATALOGUE, section 2, "Settings inherited without a reference", written from `docs/review/CAT_provenance.csv` by a script, row for row.
+- From REVIEW_AUDIT (A 4, A 5, A 13, B 3, B 5 to B 8, E): CATALOGUE and CLASSIFICATION, "Ours, not approved" and "Chosen after a result".
+- The ± 12.5 km twin (`cat-33`) beside the ± 20 km one: CLASSIFICATION, "Twins" and row 31.
+- CL-056d: DATA, row 30 and flag 2 (the argument against it in the row).
+
+**TRIED_AND_DROPPED:** of the dropped paths REVIEW_AUDIT lists for my area, all but two were there already (entries 1 to 28). Added: 113, a regional slab plane in the mechanism test (`CAT_arch2-16`); 114, the segmentation scheme with limits at Iquique and Baranquilla (`CAT_arch1-40`).
+
+**REFERENCES:** keys `csn_web_great`, `noaa_significant`, `isc_bulletin`, and a note row on the ISC-GEM version. None has its address or DOI filled in: I did not open the pages, and wrote "to add" instead of a DOI from memory.
+
+### Outputs (run ids, paths)
+- `docs/methods/DATA.md` (112 lines), `CATALOGUE.md` (289), `CLASSIFICATION.md` (205); `docs/methods/TRIED_AND_DROPPED.md` (entries 113, 114 and two index rows); `docs/REFERENCES.md` (four rows before `frohlich_2006`).
+- No run, no code, no config, no data file.
+
+### Figures to look at
+- None made.
+
+### Decisions with Pablo (in his words)
+- None in this brief. Quoted in the notes from DECISIONS (11 Dec): "mientras esté claro en la lectura" (order of the scales); "mientras mostremos los resultados y cualquier sensibilidad" (reverse type); "Esto sí es importante revisar" (equal split).
+
+### Defaults taken
+- A row approved only in the batch of 23 Nov is tagged "ours, approved (batch, 23 Nov)", not "not approved".
+- The inherited settings and the four steps of REVIEW_02 (a) are tagged approved on the strength of the DECISIONS block "After the code review" (11 Dec), which gives Pablo's words for two of them and the orchestrator's summary for the rest.
+- The equal split stays "ours, not approved": Pablo asked for its review, and no words of his on the result are on record.
+- A row whose rule is gone keeps its number, tagged "superseded" or "removed", so the row numbers of section 3 still point right.
+- The old method text was corrected in place where it was wrong (the Moho fade, the Mw ≥ 8 rule, "Frohlich 1992 type", the counts); the sections "Review with Pablo (23 Nov)" and "Final run" were left as the record.
+- Where a new row needed a "why" that no file records, the cell says "no reason recorded".
+- `[final]` is put on run-dependent counts and on the twins; the final run is expected to change only the depth of 1936-07-13.
+- Entry 114 of TRIED_AND_DROPPED is about segmentation (a STATS note) but comes from a CAT session file, so I added it.
+
+### Questions for Pablo
+- None on the science. For the hand review of the notes, the four rows tagged "ours, not approved" are the place to start: CATALOGUE row 47 (a Ruiz and Madariaga range read as its middle), CLASSIFICATION rows 27 (two defaults on the Antarctic plane), 29 (the equal split, 0 events) and 30 (the nearest Slab2 node within 15 km). My recommendation for each: accept as it is; none moves a rate.
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS:** flags 1 to 6 and 9 to 16 are wording in entries (D-CAT-01, -08, -24, -26; D-MAG-02; D-CLS-03, -04, -06, -07; D-DAT-03); a line for the equal split.
+- **Orchestrator or Pablo, REFERENCES:** the address of the CSN table and the DOIs of the NOAA significant earthquake database and the ISC Bulletin; the ISC-GEM version of the download of 10 Nov; `bird_2003` and `bird_2002` are one paper, read at p. 6.
+- **Second pass of METHODS_03, after FINAL_01 reports:** replace the `[final]` marks with the numbers of `data-11`, `cat-34`, `cat-35` and the twins `cat-37` to `cat-39`; the count "equal split: n"; the Frohlich table on `cat-35`; the acceptance tests of `cat-34`.
+- **Pablo:** the ten merged events (`trials/review2/cat/second_pass_events.csv`, `same_source_events.csv`); then CATALOGUE "Matching" and row 41 can say "checked by Pablo".
+
+### Learnings (proposed lines)
+- A sentence passed on in a brief is checked before it goes into a note; the check of "ISC-GEM lists each one as a single event" took one small script and it held.
+- An origin tag per rule is cheap to keep when it is a column of the rules table; written as prose it drifts.
+
+### Left to do
+- The second pass on the `[final]` marks.
+- Not done, as before: the 66 class hints below Mw 7.5 were not re-read; the four "as in" papers were not opened and compared with the code; the events behind the borrowed CSN web relations are not counted (it needs a run table).
+- Section 1 of CATALOGUE still gives the acceptance-test numbers of `cat-04`, marked as such.
+
+## Audit corrections (REV_CAT, 13 Dec)
+
+After the DECISIONS block "After the blind audit of the merged catalogue (Pablo, 13 Dec)" and Report AUDIT_MATCH_01. **State: the two changed files are prepared beside `data/raw/`; they are not in it until Pablo copies them** (command under Outputs). No run, no code or config change. They enter the next catalogue build.
+
+### Done
+
+What the next build will show, against `cat-34` (built in memory with the prepared files, nothing written to `runs/`):
+
+| | `cat-34` | with the prepared files |
+|---|---|---|
+| events | 200 400 | 200 398 |
+| events of Mw ≥ 4.5 | 15 748 | 15 747 |
+| events of both with a changed value | | 2 (`cl20250502130947`, `cl18591005120000`) |
+| merges read from the duplicates file | 22 | 24 |
+
+Every other event comes out as in `cat-34`. The three corrected events of the audit are outer rise or crustal outside the fit areas, so they move no fitted rate. The one change inside a fit unit is the Mw of Copiapó 1859, 7.0 → 7.5 (interface), decided by Pablo after the question below.
+
+**1. Copiapó 1859: the date was already corrected; the Mw becomes 7.5 ± 0.5 after Lomnitz (Pablo, 13 Dec).**
+- What the paper says (`ruiz_2018` p. 45, section 4.1, read today): it names "the events of 5 October 1959 and 18 December 1918" among several Mw 7.0 events near Copiapó reported in the literature, and sends the reader to Greve (1964) and Lomnitz (2004). So the printed date is 5 October 1959, and the magnitude is a round 7.0 given to a group of events, not to this one alone. The same sentence includes the 1918 event, which the paper's own Table 1 (p. 52) lists as 4 December 1918, Mw 7.8.
+- The date: `config/catalog.yaml` (`match.rm.dates`) has read "Copiapo 1959" as 1859-10-05 since CAT_03 (commit 497c135; one of the six corrected dates Pablo approved on 13 Dec). That is why `cat-34` holds the record on `cl18591005120000` (Cabello entry 120, 1859-10-05 12:00, 27.24° S; the only candidate). The blind audit did not read the config, so it saw a 100-year gap. The source table keeps the printed date; it is a frozen table.
+- **The Mw that results from the source order: 7.0 ± 0.3**, from Ruiz and Madariaga. Before 1976 their value comes first; "~7.0" is read as 7.0 with σ 0.2 + 0.1 for an approximate value. Cabello's 7.51 (CERESIS; 7.7 as its final magnitude) is not used. This is what `cat-34` has. The audit's figure for the consequence: the event is not counted at Mw ≥ 7.5, about −0.8 % of the interface rate at Mw ≥ 7 (not recomputed here).
+- Lomnitz (2004, Table 1, p. 373; row and page read today), the source the paper points to, lists 1859, 5 October, 8 AM, Copiapó, magnitude 7.5.
+- **Applied after Pablo's answer ("Yes, 7.5 ± 0.5"): one override row, Mw 7.5 ± 0.5 after Lomnitz**, σ of historical values as for Concepción 1751. In the check the event comes out at Mw 7.5, σ 0.5, kind `a6`; nothing else of it changes.
+
+**2. M1, 1986-11-28: merged.** `cl19861128203448` (ComCat `usp00030fh` alone, Mw 5.3) joins `cl19861128203450`. The ComCat record is the NEIC origin of ISC event 482545: same epicentre (45.712° S, 75.655° W), 0.08 s apart. The kept event holds that ISC event with ISC-GEM, GCMT `B112886A` (Mw 5.22) and ComCat's ISC-GEM copy. One outer-rise event of Mw 5.3 less; the kept event stays at Mw 5.2.
+
+**3. M2, 2025-07-04: merged; the records say one earthquake.** `cl20250704154739` (ISC 646809689, a GUC origin alone: ML 6.1, 55.28° S 63.46° W, stated error 92 km) joins `cl20250704154747` (NEIC 15:47:45.6 at 57.05° S 67.42° W, GCMT Mw 5.6, 11 origins of 9 agencies in ISC 643593883). The reasons:
+- CSN's own web catalogue lists one earthquake in that quarter of an hour (15:47:47, Mww 5.9, 57.14° S), and ComCat one.
+- ISC has no origin of any other agency for the GUC event. An earthquake of magnitude 6 would be reported by NEIC, IDC and GFZ, which all report the Mw 5.6 one.
+- It is the solution CSN sent to ISC, 6 s early and 315 km away, far outside its network. The hand review of 17 Nov merged the same kind of copy for 2 May 2025, 2022 and 2023.
+
+One crustal event of Mw 6.1 outside the fit areas less; the kept event stays at Mw 5.6, outer rise.
+
+**4. M5, 2010-02-27 08:52:05: not merged; the records do not say one earthquake.** `cl20100227085205` is ISC event 600327308 with a GUC origin alone (ML 5.1, 35.00° S 71.75° W, onshore, 22 km deep), one hour after Maule.
+- The nearest listed aftershock is 31 s earlier and 104 km to the west (ISC 08:51:34.4; NEIC 08:51:38.4, 95 km); the next is 78 s later and 141 km away.
+- GUC has no origin in either of those ISC events, and ISC, which reviewed this period, kept the GUC event apart.
+- A network that places an offshore event 100 km too far east would put its origin time about 13 s late (my estimate, 95 km at 7 km/s), not 31 s.
+- The CSN web catalogue (from 2020), Potin and GCCEL have no record in those minutes, so there is no second local source.
+
+It stays as it is (Mw 5.2, crustal 0.98).
+
+**5. W3, 2025-05-02: uncrossed in the catalogue rows.** Two Drake Passage aftershocks 28 s apart: ComCat `us7000pwkz` (13:09:40.6, mb 5.7) and `us7000pwl0` (13:10:08.3, mb 5.6). In `cat-34` both events sit on the first one: `cl20250502130940` (Mw 5.9) and `cl20250502130947` (same origin, Mw 4.0 from GUC ML), and the second earthquake has no event. Now:
+- `cl20250502130947` is set to the second earthquake by its own ComCat record: time 13:10:08.321, 57.121° S 67.4986° W, Mw 5.8 ± 0.236 (four override rows). The Mw is mb 5.6 through the catalogue's own relation for NEIC mb without a depth (5.76), as the first earthquake's mb 5.7 gives its 5.9.
+- The hand-review row that put the IDC origin (13:10:05.8) on the first earthquake is marked superseded. A new row puts it on `cl20250502130947`: it is 2.5 s and 15 km from `us7000pwl0`.
+- `cl20250502130940` is unchanged (Mw 5.9).
+
+Result: one event per earthquake, Mw 5.9 and 5.8, both outer rise (class of the moved event not recomputed; it moves about 22 km). What stays crossed is the list of linked records: the CSN, GUC and other ISC origins of the first earthquake are still listed under `cl20250502130947` (see item 6).
+
+**6. W5, Potin 94794: not moved. The manual files cannot move a single record.** The overrides file sets properties of an event; the duplicates file joins whole events. Moving one record needs a change in `match.py`.
+- The record is on the wrong event, as the audit says: its Ml 5.5 is the GUC ML 5.5 of `cl20170424214604` (21:46:04), 5.5 s later; the event it sits on (21:46:24) has GUC ML 5.1.
+- Nothing in either catalogue row comes from it. The Potin epicentre is 98 and 102 km from the two events, beyond the 50 km limit of the location rule, so both rows take ISC or GCCEL, and Potin is not a magnitude source. After a move both rows would be the same.
+- What is wrong is the id `cl20170424214558` (the Potin time on a 21:46:24 event) and one line of `links.csv`.
+
+**7. W2, 2025-09-04: untouched**, as the hand review of 17 Nov left it.
+
+### Outputs (run ids, paths)
+- No run.
+- **Prepared files** (the whole files, ready to copy): `trials/review2/cat/apply_2026-12-13/data/raw/catalog/manual/duplicates.csv` (25 rows: 24 accepted, 1 superseded; three rows added) and `overrides_A6.csv` (177 rows: 169 accepted, 8 superseded; five rows added, no other byte changed).
+- **Copy command for Pablo** (one line):
+  `cp -r /data/PyCharmProjects/psha_chile/psha_chile9/trials/review2/cat/apply_2026-12-13/data/raw/. /data/PyCharmProjects/psha_chile/psha_chile9/data/raw/`
+- The files as they are now: `archive/data_provenance/data_raw/catalog/before_2026-12-13/`.
+- Script that wrote the prepared files: `archive/data_provenance/data_provenance/audit_corrections_2026-12-13.py`.
+- Check, trial, not used: `trials/review2/cat/check_audit_corrections.py` and `.log` (the build of `build.main` in memory with the prepared files, compared with `cat-34`).
+
+### Figures to look at
+- None.
+
+### Decisions with Pablo (in his words)
+- From DECISIONS, 13 Dec: "we can assume a typo could be present in RM, that could have happened"; "Ok, you can do the small corrections too".
+- Copiapó 1859, asked "use Lomnitz's Mw 7.5 instead of the 7.0 the source order gives?" (13 Dec): "Yes, 7.5 ± 0.5". This replaces "the source order of the catalogue decides the Mw" for this event; it is a single-event row with a source, no new rule.
+
+### Defaults taken
+- W3 is corrected by setting the event's time, place and Mw, not by moving records, because the files cannot move records. Merging the two events instead would have dropped the ComCat record of the second earthquake and given the first one Mw 4.0 from GUC ML.
+- The Mw 5.8 of the second W3 earthquake is a fixed number in the overrides file. If the mb relation changes in a later build, the row keeps 5.8 (the relation gives 5.76 today).
+- The hand-review row of W3 is kept with status "superseded", as the overrides file does; the code reads accepted rows only.
+- W5 is left as it is. No code written for one line of `links.csv` that changes no value.
+- M5: "the records do not say one earthquake" is my reading of the times and distances above.
+- A new folder `apply_2026-12-13`; the old `trials/review2/cat/apply/` holds the files of 11 Dec and must not be copied again (its README and CHANGES may be older than the ones in `data/raw/` now).
+- `data/raw/README.md` and `CHANGES.md` are not touched: the new rows carry their date and reason, and other sessions may be editing those two files.
+- Copiapó: no row added to the overrides for the date; the correction lives in the config, where the other five corrected dates are.
+
+### Questions for Pablo
+1. **Copiapó 1859, Mw 7.0 or 7.5? Answered: "Yes, 7.5 ± 0.5"; applied.** The source order gives 7.0 ± 0.3 from Ruiz and Madariaga. Their 7.0 is a round value for a group of events, and it also covers the 1918 event that their own table lists at 7.8. Lomnitz (2004, Table 1), whom they cite for these events, gives 7.5, and Cabello 7.51. Recommended and taken: one override row, Mw 7.5 ± 0.5 after Lomnitz, as for Concepción 1751. Effect by the audit's figure: about +0.8 % of the interface rate at Mw ≥ 7 (not recomputed).
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS:** the Copiapó line can say that the date was already corrected in `config/catalog.yaml` since CAT_03, and that the Mw is 7.5 ± 0.5 after Lomnitz (Pablo, 13 Dec: "Yes, 7.5 ± 0.5"), not the 7.0 of the source order. Its cross-check says "about 20:00 local"; Lomnitz (2004, Table 1) has 8 AM, which fits Cabello's 12:00 UTC.
+- **Orchestrator:** W5 is open. If the Potin record should be moved, it is a brief with a code change: a third manual file of single records and about ten lines in `match.py`, with a test. Recommendation: leave it and state it; it changes no value.
+- **AUDIT_MW:** W3 is one more case of a GUC ML far outside the network taken before a teleseismic mb (4.0 against mb 5.7). The override hides it for this event only.
+- **Whoever next edits `data/raw/README.md`:** the row of `manual/duplicates.csv` gets "17 Nov, 13 Dec 2026".
+
+### Learnings (proposed lines)
+- The manual files of the catalogue work on events (properties, merges), not on records. A record on the wrong event can be corrected only through what the event shows.
+- Before reading a 100-year gap as an error of the matching, look at `match.rm.dates` in the config: six dates of Ruiz and Madariaga are corrected there.
+- Building in memory with the prepared files and comparing with the last run shows exactly what a manual row does (here: one event changed, two gone, all else identical).
+
+### Left to do
+- Pablo's copy of the two files (not copied yet when this was written; `data/raw/` still holds the files of 11 Dec).
+- STATS at the next build: the interface count at Mw ≥ 7.5 gains Copiapó 1859.
+- CATALOGUE.md: the Mw row of Copiapó 1859, the page of the Copiapó sentence (p. 45) and today's words in the row of the corrected dates, and the 24 merges, at the second pass of METHODS_03.
+
+## Report METHODS_03, second pass (REV_CAT, 13 Dec)
+
+**In one line:** the three notes (DATA, CATALOGUE, CLASSIFICATION) now carry the frozen runs in place of every `[final]` mark; the frozen catalogue equals the one the notes described except for one depth and five magnitudes; the audits, the items stated in the paper and the post-freeze items are written in, each with its size.
+
+### Done
+1. **`[final]` marks: none left** (2 in DATA, 7 in CATALOGUE, 6 in CLASSIFICATION replaced, and the sentence that announced them in each head). Each note opens with the frozen runs (`data-11`; `cat-34` / `cat-35`; tag `final-2026-12` plus `cr-25`) and says that the numbers written for `data-09`, `cat-26`, `cat-27` hold for them, with the exceptions listed.
+2. **What the frozen runs give** (read from the runs today; `orchestration/FINAL.md`, Phase B, for the comparisons):
+
+   | | notes before (`cat-26` / `cat-27`) | frozen (`cat-34` / `cat-35`) |
+   |---|---|---|
+   | events; with Mw; Mw ≥ 4.5 | 200 400; 116 623; 15 748 | the same, same ids |
+   | class weights | | none differs (largest difference 0.0) |
+   | rule counts, split events, equal split | 2 798 split; equal split 0 | the same |
+   | magnitude kinds, depth-error kinds at Mw ≥ 4.5 | | the same counts |
+   | 1936-07-13 depth | 80 km | 60 km ± 20 (expected) |
+   | Abe's mB offset for deep events | −0.08 on 10 pairs | −0.06 on 9 pairs: 31 magnitudes +0.02, five cross a rounding step (not expected; cause in FINAL.md) |
+   | in-slab weight at Mw ≥ 7 | 72.7 (deep focus 7) | 73.7 (deep focus 8): one of the five |
+   | acceptance tests | drawn on `cat-22` | on `cat-34`: the same three conversion bins fail (NEIC mb +0.11, +0.12; SJA ML +0.10), the rest pass; rate drift 14.4 % (limit 15 %) |
+   | reverse type against Frohlich's class | measured on `cat-27` | repeated on `cat-35` by the final run, same numbers |
+
+3. **Twins of the frozen catalogue** in CLASSIFICATION, each against `cat-35`: `cat-39` (± 12.5 km) interface −9.9 % at Mw ≥ 4.5, shallow in-slab +16.7 %, forearc crustal +31.1 %; `cat-38` (± 20 km) +14.5 %, −26.4 %, −38.8 %; `cat-37` (NonLinLoc depths, build `cat-36`) interface −1.5 %, in-slab +1.0 %, crustal −1.5 %. The first two are as their old twins; the third is now measured against the model itself, which closes a flag of 6 Dec.
+4. **Decisions of 13 Dec written in.**
+   - Approved rules: CATALOGUE rows 7, 40, 47 and CLASSIFICATION rows 27, 29, 30 now read "ours, approved (Pablo, 13 Dec: "ok")". No row of the three notes is "not approved" any more.
+   - CATALOGUE, new section "Frozen runs": the table above in words, and the effect on the fits (declustered crustal backarc 75 → 76 events, forearc 421 → 422; inside 0.8 % in the hazard).
+   - CATALOGUE, new section "After the freeze": the blind audit of the matching (the matching holds; counts of the tests; the corrections made and not made; Copiapó 1859 at Mw 7.5 ± 0.5 after lomnitz_2004 p. 373, the Ruiz and Madariaga sentence at ruiz_2018 p. 45); the blind audit of the Mw choice (no event ignores a global moment magnitude; 98 of 7 726 events with an Mw-type value more than 0.5 from the chosen Mw, none a clear error); the post-freeze table; the three items "stated in the paper".
+   - CLASSIFICATION and DATA: a short "After the freeze" each. DATA says that `data/raw` is ahead of the frozen runs and where the files read by `cat-34` are kept, and carries Mesamávida (not added) with its size.
+5. **Post-freeze items of my area, as marked in the notes, with their sizes** (from DECISIONS and the audit reports, not recomputed):
+
+   | item | size |
+   |---|---|
+   | Copiapó 1859 at Mw 7.5 ± 0.5; 1986 and 2025-07-04 merged; 2025-05-02 set right (in `data/raw`) | about +0.8 % of the interface rate at Mw ≥ 7; the rest no fitted rate. Next build: 200 398 events, 15 747 of Mw ≥ 4.5 |
+   | NEIC mb of 1964–72 under the codes USCGS and NEIS not converted (57 events) | 6 events at Mw ≥ 5: +0.13 % interface, +0.11 % in-slab |
+   | Two matching cases of the Mw audit (Potin 75761; the PAS copy of Valdivia 1960) | no counted effect |
+   | Potin 94794 on the wrong event of 2017-04-24 (needs code) | no value changes |
+   | Mesamávida fault, not added (DATA) | N(≥ 6) about 0.0014 per year |
+
+### Outputs (run ids, paths)
+- No run, no code, no config. Notes: `docs/methods/DATA.md`, `CATALOGUE.md`, `CLASSIFICATION.md`.
+- Nothing kept in `trials/`; the numbers were read with a scratch script from `runs/catalog/cat-34` to `cat-39`, `cat-27` and `logs/final/sens.log`.
+
+### Figures to look at
+- None made.
+
+### Decisions with Pablo (in his words)
+- None in this pass. Words of 13 Dec quoted in the notes from DECISIONS: "ok" (the rules), "Ok, you can do the small corrections too", "we can assume a typo could be present in RM, that could have happened", "Yes, 7.5 ± 0.5", "Ok, we can check the comcat events", "super" (the NEIC codes).
+
+### Defaults taken
+- The many sentences that name `cat-26` or `cat-27` without a mark were not rewritten one by one; the head of each note says they hold for `cat-34` / `cat-35` and lists the exceptions.
+- The older sections ("Final run (6 Dec)", the twins `cat-33`, `cat-29`, `cat-30`) stay as the record; the frozen numbers are in a new section "Frozen runs" at the end of CATALOGUE and CLASSIFICATION.
+- The thickness by fault group is not in my notes (it belongs to CRUSTAL, REV_CR); DATA points to it in one line.
+- Sizes of the post-freeze items are copied from DECISIONS and the audit reports, and said so.
+- The second-pass and same-source merges (7 and 80 events) were not counted again on `cat-34`; the note says the events are the same because the ids are.
+- CATALOGUE keeps the acceptance numbers of `cat-04` beside those of `cat-34`.
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- **Orchestrator:** the NonLinLoc build `cat-36` has 15 747 events of Mw ≥ 4.5, one fewer than `cat-34`; not looked into (notes only). A line for whoever next opens the twin.
+- **Orchestrator, DECISIONS:** the flags of section 0 of CATALOGUE and CLASSIFICATION (D-CAT-26 on 1751, D-CAT-24, D-MAG-02, D-CAT-01 run ids, D-CLS-06, D-CLS-04) are still open; D-CAT-01 can now name `cat-34` / `cat-35`.
+- **Orchestrator:** the copy of the audit corrections into `data/raw` is done (seen today: the rows of `cl20250502130947` are in `overrides_A6.csv`); the reminder is closed.
+
+### Learnings (proposed lines)
+- A rebuild that changes one input can still equal the old run in every count; say what was compared (ids, weights, kinds) rather than "unchanged".
+- `run.yaml` of a catalogue build lists `abe_offset` and `priority_by_sigma`: the first place to look when magnitudes move without a magnitude change.
+
+### Left to do
+- Nothing from this brief.
+- At the one rerun at the end: the notes take the numbers of the new catalogue (Copiapó, the merges, the NEIC codes if converted).
+
+## Report FINAL_03 (REV_CAT), step 1 (13 Dec)
+
+**In one line:** every item of my part is in code, config or prepared data files, with tests (64 pass); built in memory, the new catalogue differs from `cat-34` in the events the list names and in nothing else. **One step is Pablo's before the chain:** copy six prepared files into `data/raw/` (command under Outputs); without it the catalogue build stops, and `--dry` shows `record_moves.csv  MISSING`.
+
+### Done
+Each item with the line of DECISIONS it implements ("One final run", items 4 and 6; "Tanda 3"; "Validation of CATALOGUE.md and CLASSIFICATION.md").
+
+| item | DECISIONS | where | tested or checked how |
+|---|---|---|---|
+| Copiapó 1859 at Mw 7.5 and the audit corrections, read by the build | item 4 | already in `data/raw` (copied by Pablo); no code | in-memory build: Copiapó Mw 7.5 ± 0.5 kind `a6`; 1986-11-28 and 2025-07-04 merged; 2025-05-02 at 13:10:08, Mw 5.8 |
+| USCGS and NEIS mb of 1964–72 converted as NEIC | item 4 | `config/catalog.yaml` `magnitude.via` and `priority`; `magnitude.py:relations` | `test_old_neic_codes_take_the_neic_mb_relation`; in-memory build |
+| Mw audit, case 1: Potin 75761 out of `cl20140401235758` | item 4 | new file `record_moves.csv`; `match.py:moved` | `test_moved_records`; in-memory build |
+| Mw audit, case 2: `cl19600522191045` is a copy of the Valdivia mainshock | item 4 | one row in `duplicates.csv` | in-memory build: the event is gone, the mainshock unchanged |
+| Potin 94794 to `cl20170424214604` | item 4 | `record_moves.csv`; `match.py:moved` | the same test; in-memory build: the record is on the event, no value changes |
+| 1913-08-06 depth by D-CLS-02 | item 4, Tanda 3 | one row in `overrides_A6.csv` (a depth row without a value); `build.py:overrides` | `test_depth_override_without_value_leaves_no_depth`; in-memory classes: assigned depth 52.6 km ± 20, class and sub-class unchanged |
+| 1946-08-02 interface after Métois et al. 2014 | item 4, Tanda 3 | one row in `overrides_A6.csv` | in-memory classes: interface 1.0 by the literature (was 1.0 by depth) |
+| Acceptance tests drawn on the final catalogue | item 4 | no change: the chain runs `catalog.figs` on the build, which writes `acceptance.csv` and `figs/mw_acceptance.png` (`--dry`, step `cat`; both exist in `cat-34`) | read in the dry listing |
+| DATA builds the model's Antarctic plane | item 6 | `config/data.yaml` `interface.antarctic` (from 46.2° S, dip 15°, 5–50 km) | `test_data_builds_the_antarctic_plane_of_the_classes`; the plane equals the one of `stats-18` node for node |
+| Puerto Williams at −67.610, −54.934 | item 6 | `shapes/cities.geojson`, prepared | read back from the prepared file; no other place holds the old coordinates |
+| ISC-GEM v13 (21 Oct 2026) | Validation of CATALOGUE | `docs/REFERENCES.md`, row `isc_2025` and its note | – |
+
+What each change does, from the in-memory build (`trials/review2/cat/check_final03.log`; trial, nothing written to `runs/`):
+
+1. **Events.** 200 400 → 200 397: three events leave by merging (`cl19861128203448`, `cl20250704154739`, `cl19600522191045`), none is new. Mw ≥ 4.5: 15 748 → 15 780 (−2 merged, +1 the Drake Passage event, +33 from the old NEIC codes).
+2. **The old NEIC codes.** 394 events of 1964–72 gain an Mw (262 USCGS, 132 NEIS); none outside those years. 33 reach Mw 4.5 and **3 reach Mw 5.0** (1967, Mw 5.0–5.2, at 23.8–25.7° S). The audit expected 6 at Mw ≥ 5.1 with Cabello's relation; ours, the relation of NEIC mb, gives fewer. No other magnitude changes: the two scales take the NEIC mb relation as it is and enter no fit, so the relations of `cat-34` are untouched.
+3. **Potin 75761.** The aftershock `cl20140401235804` already has a Potin record, so 75761 is left out. `cl20140401235758` (Mw 4.6) is then located by its own records: 23:57:28, 20.08° S 70.75° W, 30 s earlier and about 40 km from where it was. Its class weight moves (interface 0.90 → 0.46, crustal 0.10 → 0.54); it is below Mw 5. It keeps its id, which still carries the old time.
+4. **Potin 94794.** On `cl20170424214604` now; neither event changes a value.
+5. **Other events:** four change a location, depth or hint (1913, 1946, the 2014 event, the Drake Passage event); two change an existing Mw (Copiapó, the Drake Passage event). Everything else equals `cat-34`.
+6. **Classes** (summed weights, `cat-35` → new): Mw ≥ 5: interface 2 125.9 → 2 127.6, in-slab 3 011.8 → 3 012.9, crustal 581.4 → 580.5; Mw ≥ 6: crustal 95.1 → 94.1 (the merged copy of 2025-07-04), the rest equal; Mw ≥ 7: equal. One event moves by more than 0.1 (the 2014 event above). 1 241 events move by less than 0.1, all without a depth: their shares follow the 394 events that now have an Mw. Equal split 0.
+7. **Antarctic plane.** DATA wrote 675 nodes from 45.51° S; it now writes 612 from 46.11° S, the same numbers STATS builds. No later stage read the old file, so nothing downstream changes; the two DATA check figures now draw the model's plane.
+
+### Outputs (run ids, paths)
+- No run. Code: `src/psha9/catalog/match.py` (`moved`, called in `run`), `build.py` (`NODEPTH`, the file `moves.csv` in the build), `magnitude.py` (`via` in `relations`). Config: `config/catalog.yaml` (`inputs.moves`, `magnitude.via`, `magnitude.priority`), `config/data.yaml` (`interface.antarctic`). Tests: `tests/test_catalog.py` (3 new), `tests/test_data_grid.py` (1 new). `docs/REFERENCES.md`.
+- **Tests run:** `test_catalog`, `test_data_grid`, `test_classify`, `test_pipeline`, `test_geodetic`, `test_interface`, `test_planes`, `test_stats`: 64 passed. The whole suite was not run (other sessions are editing their stages).
+- **Prepared beside `data/raw/`** (`trials/review2/cat/apply_2026-12-13b/data/raw/`, made by `archive/data_provenance/data_provenance/final03_2026-12-13.py`; the files as they were in `archive/data_provenance/data_raw/before_2026-12-13b/`):
+  - `catalog/manual/overrides_A6.csv`: 179 rows (two added; the first 177 unchanged).
+  - `catalog/manual/duplicates.csv`: 26 rows (one added).
+  - `catalog/manual/record_moves.csv`: new, 2 rows.
+  - `shapes/cities.geojson`: Puerto Williams.
+  - `README.md`, `CHANGES.md`: the row of the new file, the dates, section 11 with every change of 13 Dec.
+- **Pablo's copy, before the chain:**
+
+  `cp -r /data/PyCharmProjects/psha_chile/psha_chile9/trials/review2/cat/apply_2026-12-13b/data/raw/. /data/PyCharmProjects/psha_chile/psha_chile9/data/raw/`
+- Check: `trials/review2/cat/check_final03.py` and `.log` (trial, not used).
+
+### Figures to look at
+- None made. After the chain: `runs/data/<new>/figs/overview.png` and `zoom_45_47S.png` (the Antarctic plane now starts at 46.2° S), and `runs/catalog/<new>/figs/mw_acceptance.png`.
+
+### Decisions with Pablo (in his words)
+- None in this step. Implemented: "yeah to all" (catalogue), "Ok, démosle" (Tanda 3), "hay que reconstruir el plano antártico con el último dip".
+
+### Defaults taken
+- **The old NEIC codes borrow the NEIC mb relation and enter no fit.** Reading them as NEIC mb everywhere was tried first: it refits the NEIC relations and moves about 130 small events by ± 0.1 and the σ of 2 358. Borrowing changes only the events the item names.
+- Their place in the order: after NEIC mb, before SJA ML (body-wave before SJA ML, as now). No event that had an Mw changes by it.
+- No year limit in the config: the codes are converted wherever they are the only converted scale. In the data that is 1964–72 only.
+- **Record moves are a third manual file** (`record_moves.csv`: source, record, event, reference, reason, status), read after the merges. A row whose record or event does not exist, or that leaves an event empty, stops the build.
+- A missing `record_moves.csv` stops the build (no silent skip).
+- **1913: a depth row without a value** means "the depth of the sources is not used". The event then has no depth and the rule of D-CLS-02 assigns one. The other in-slab events classed by the literature that have a low-quality depth (1910, 1912, 1914, 1918, 1926, 1927) are not touched: the list names 1913 only.
+- 1946: the class comes out the same by the rule; the row only makes it a class from the literature. Pages 2 and 9 of the PDF (the paper gives the year, not the day; it is the catalogue's only event of Mw ≥ 7 of 1946 on the margin at 25.5–28° S).
+- `cl20140401235758` keeps its id after its Potin record leaves. An id is a label.
+- The `events_matched.csv` of a build still shows the record as matched; `moves.csv` in the build lists what was moved.
+- DATA takes the plane from its own config, with the same numbers as `config/catalog.yaml`; a test fails if the two differ.
+- `README.md` and `CHANGES.md` of `data/raw` are prepared too this time, since a new file needs its row.
+- Run ids in the configs (`data-11`, `cat-34` ...) are not changed: the chain's session sets them.
+
+### Questions for Pablo
+- None.
+
+### Requests for other sessions
+- **Orchestrator / REV_CR:** my copy brings `README.md` and `CHANGES.md` of `data/raw`. If REV_CR prepares the same two files for Mesamávida, the second copy overwrites the first: one of us should build on the other's file. Mine were made from `data/raw` as it is now.
+- **Orchestrator, readiness check:** `--dry` marks `data/raw/catalog/manual/record_moves.csv` MISSING until Pablo copies.
+- **Orchestrator, post-run notes:** CATALOGUE.md needs the third manual file, the borrowed relation for USCGS / NEIS mb, the depth row without a value, the two new rows; DATA.md flag 1 (the Antarctic plane) and flag 6 (Puerto Williams) close; CLASSIFICATION.md flag 6 closes. I did not edit the notes: the list is the scope.
+- **REV_STATS / REV_HAZ:** the catalogue gains 3 events of Mw ≥ 5 in 1967 (interface or in-slab, 23.8–25.7° S), loses the Mw 6.1 crustal copy of 2025-07-04 outside the areas, and Copiapó 1859 is Mw 7.5. Nothing else of Mw ≥ 5 changes.
+
+### Learnings (proposed lines)
+- Giving an old agency code the name of the present one refits the relation. To convert without refitting, let the scale borrow the relation (`magnitude.via`).
+- Build in memory against the last run before choosing between two ways to implement an item: here it showed 3 400 side changes that the narrower way avoids.
+- With our NEIC mb relation the mb of 1964–72 gives 3 events of Mw ≥ 5, not the 6 of the audit, which used Cabello's relation.
+
+### Left to do
+- Pablo's copy (command above), then commit with the rest of FINAL_03.
+- After the chain: one line per stage comparing the new DATA and CAT runs with `data-11` and `cat-34` / `cat-35` against the numbers above, and the notes.
+
+### Addendum (13 Dec, evening): the prepared README.md and CHANGES.md now describe the fault files
+REV_CR's seven fault files are in `data/raw/faults/` (copied with Pablo's word; `REVIEW_CR.md`, Report FINAL_03). The request to REV_CAT in that report is done: the two prepared files say what `data/raw/faults/` holds now, checked against the files themselves.
+- Checked in `data/raw/faults/`: `faults_A_2026-11-22.csv` and `.shp` 138 rows each; `CHAF-390601` Mesamávida (reverse, rake 90, dip 35° E, 0.58 mm/yr, 26.0 km, CHAF strands 390601–390603); rake 0 on CL-056b, CL-056c and the four Argentine sections, all vertical, 5.9 mm/yr; total trace 5 836 km (5 810 + 26); `CHANGES_faults.csv` 503 rows, three dated 13 Dec. The seven files equal those of `data/for_raw/faults/`.
+- `README.md` (prepared): database A "138 faults", its date cell with Mesamávida and the two rakes; `CHANGES_faults.csv` "three rows on 13 Dec 2026 (503 rows)".
+- `CHANGES.md` (prepared): heading of 1.2 "138 faults"; a new bullet of 13 Dec under it (Mesamávida, the rakes, where the replaced files are: `archive/faults_A_before_2026-12-13/`); section 1.4 with the three rows; one line in section 11.
+- `README.md` and `CHANGES.md` of `data/raw` were still the files of 11 Dec, so nothing of REV_CR's is overwritten.
+- **To copy, six files, none of them a fault file:** `catalog/manual/overrides_A6.csv`, `catalog/manual/duplicates.csv`, `catalog/manual/record_moves.csv` (new), `shapes/cities.geojson`, `README.md`, `CHANGES.md`. The folder `trials/review2/cat/apply_2026-12-13b/data/raw/` holds exactly these six, so the one command under Outputs copies them and nothing else.
+- **Copied by Pablo (13 Dec, from his terminal).** Verified after the copy: the six files in `data/raw/` equal the prepared ones byte for byte; the seven fault files still equal `data/for_raw/faults/` (untouched by the copy); `python -m psha9.pipeline --dry` shows no MISSING input for DATA, CAT and the twins; `test_catalog`, `test_data_grid`, `test_pipeline`: 15 pass. `data/raw/` needs nothing more from REV_CAT.
+- Seen, not changed: `CHANGES.md` section 1.4 says "497 rows" for 22 Nov; the file had 499 rows dated before 11 Dec (500 after CL-056d). The prepared text adds the present count (503) and leaves the old sentence.

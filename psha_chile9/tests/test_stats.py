@@ -109,7 +109,9 @@ def test_mc_of_a_thinned_sample():
     m, _ = sample(1, 60000, 3.5)
     rng = np.random.default_rng(2)
     m = m[rng.uniform(size=m.size) < np.where(m >= 4.95, 1, 10 ** (-(5.0 - m) / 0.5))]
-    assert 4.8 <= T.mc(m) <= 5.2
+    # complete from 5.0: b-stability finds it; the cutoff of the smallest KS distance lies at it or a little above
+    b, k = T.mc_both(m)
+    assert b == 5.0 and 5.0 <= k <= 5.3 and T.mc(m) == k
 
 
 def test_mc_where_one_estimate_fails(monkeypatch):
@@ -120,6 +122,57 @@ def test_mc_where_one_estimate_fails(monkeypatch):
         assert np.isclose(T.mc(m), v, equal_nan=True)
         if not np.isnan(v):
             assert T.mc_one((m, 1, 3))[3:] == (int(np.isnan(k)), 3 * int(np.isnan(k)))
+
+
+def test_bstab_averages_five_cutoffs(monkeypatch):
+    # woessner_wiemer_2005 p. 689: b_ave over Mco to Mco + 0.4; a sixth cutoff would move b_ave by 0.1 here
+    m = np.full(1000, 6.9)
+    monkeypatch.setattr(T, "shibolt", lambda *q: 0.05)
+    for b, mc in (([0.9] * 5 + [1.5] * 40, 3.5), ([0.9] * 4 + [1.5] * 40, 3.9)):
+        monkeypatch.setattr(T.G, "tinti", lambda m, w, c, b=b: (b[int(round((c - 3.5) / 0.1))], 1000.0))
+        assert T.mc_bstab(m, np.ones(m.size)) == mc
+
+
+def plain_scan(h, nmin):
+    # the cutoff of the smallest KS distance, one cutoff and one bin at a time
+    best, D = -1, np.inf
+    for i in range(36):
+        t = h[i:]
+        n = t.sum()
+        mb = sum(j * v for j, v in enumerate(t)) / n if n else 0
+        if n < nmin or mb <= 0:
+            continue
+        q, s, d = 1 + 1 / mb, 0.0, 0.0
+        for j, v in enumerate(t):
+            s += v
+            d = max(d, abs(s / n - (1 if j == t.size - 1 else 1 - q ** -(j + 1))))
+        if d < D:
+            best, D = i, d
+    return best, D
+
+
+def thinned(seed, n=3000):
+    m, _ = sample(seed, n, 3.5)
+    rng = np.random.default_rng(seed + 50)
+    return m[rng.uniform(size=m.size) < np.where(m >= 4.45, 1, 10 ** (-(4.5 - m) / 0.4))]
+
+
+def test_ks_scan_against_a_plain_loop():
+    H = np.array([np.bincount(G.kbin(thinned(s)), minlength=80) for s in range(6)])
+    i, D = T.ks_scan(H, 50)
+    for h, a, b in zip(H, i, D):
+        assert (a, round(b, 12)) == tuple(np.round(plain_scan(h.astype(float), 50), 12))
+    assert T.ks_scan(np.r_[np.zeros(30), 40.0, np.zeros(49)], 50)[0][0] == -1
+
+
+def test_ks_of_clauset_finds_the_cutoff_or_rules_the_fit_out():
+    K = T.S["ks"]
+    r = [T.mc_ks(thinned(s, 6000), np.random.default_rng(5), **K) for s in range(8)]
+    # complete from 4.5: never below it, at most 0.2 above, the fit plausible
+    assert np.nanmin(r) >= 4.5 and np.nanmax(r) <= 4.7 and not np.isnan(r).any()
+    # two spikes: no cutoff leaves an exponential, so the best one is ruled out (p <= 0.1)
+    assert np.isnan(T.mc_ks(np.r_[np.full(500, 4.0), np.full(500, 6.0)], np.random.default_rng(5), **K))
+    assert np.isnan(T.mc_ks(np.full(20, 5.0), np.random.default_rng(5), **K))
 
 
 def test_published_checks_find_a_known_start():

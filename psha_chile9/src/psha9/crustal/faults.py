@@ -7,6 +7,7 @@ traces of the Magallanes-Fagnano system are one joined source; every other row i
 the crustal cell nearest to its midpoint. A source with no trace point in a crustal cell is dropped (D-CR-09).
 """
 import math
+from functools import lru_cache
 from itertools import product
 
 import numpy as np
@@ -19,8 +20,9 @@ F = C.FM
 MU, MMIN, DM, NB = F["mu"], F["mmin"], C.DM, F["nbins"]
 SHAPES = tuple(F["shapes"])
 SP = F["shape_pars"]
-# branches of the single-fault rows: psi x thickness x shape, equal weights (D-CR-12, D-LT-04)
-BR = [(p, z, k) for p, z, k in product(F["psi"], F["thickness"], SHAPES)]
+# branches of the single-fault rows: psi x shape, equal weights (D-CR-12, D-LT-04); the middle item is the thickness,
+# None: that of the fault's class (`thickness`)
+BR = [(p, None, k) for p, k in product(F["psi"], SHAPES)]
 W = np.full(len(BR), 1.0 / len(BR))
 
 
@@ -177,6 +179,42 @@ def sources(f, split_system=False):
     return pd.DataFrame(rows)
 
 
+@lru_cache(maxsize=None)
+def slab():
+    """The Slab2 depth grid: a tree of its (lon, lat) nodes and the depth of the slab top, km, positive down."""
+    from scipy.spatial import cKDTree
+    f = C.ROOT / F["slab"]["file"]
+    try:
+        g = np.loadtxt(f, delimiter=",")
+    except ValueError:
+        g = np.loadtxt(f)
+    g = g[np.isfinite(g[:, 2])]
+    g[:, 0] = np.where(g[:, 0] > 180, g[:, 0] - 360, g[:, 0])
+    return cKDTree(g[:, :2]), -g[:, 2]
+
+
+def slab_top(tr):
+    """Shallowest depth of the slab top under a trace, km: the nearest Slab2 node of points every `step_km`."""
+    from shapely.geometry import LineString
+    g = LineString(np.asarray(tr, float)[:, :2])
+    n = max(2, int(g.length * 111.0 / F["slab"]["step_km"]) + 1)
+    t, z = slab()
+    return float(z[t.query([g.interpolate(x, normalized=True).coords[0] for x in np.linspace(0, 1, n)])[1]].min())
+
+
+def thickness(s):
+    """
+    Seismogenic thickness of every source, km (D-CR-12; Pablo, 13 Dec): the value of its class; in the classes under
+    the slab cap, not below the slab top under the trace (whole kilometres, rounded down). The width of a source is
+    the thickness over sin(dip) whatever the dip: at 20 degrees it is 2.9 times the thickness, and may exceed the
+    length of the fault.
+    """
+    z = s.cls.map(F["thickness"]).to_numpy(float).copy()
+    for i in np.flatnonzero(s.cls.isin(F["slab"]["classes"]).to_numpy()):
+        z[i] = min(z[i], math.floor(slab_top(s.trace.iloc[i])))
+    return z
+
+
 def load(db, pad=0.0):
     """
     Sources of a database with the rates of every branch.
@@ -190,18 +228,18 @@ def load(db, pad=0.0):
     Returns
     -------
     (DataFrame, array (n, len(BR), NB))
-        Sources inside the crustal grid (with b, mmax per thickness, sr_used) and their branch rates.
+        Sources inside the crustal grid (with b, the thickness z, mmax, sr_used) and their branch rates.
     """
     s = sources(read(db))
     b = C.bvals()
+    s["z"] = thickness(s)
     rr, mx = np.zeros((len(s), len(BR), NB)), {}
     for i, q in s.iterrows():
-        for j, (p, z, k) in enumerate(BR):
-            rr[i, j], mx[(i, z)], _ = branch(q.L, q.dip, q.rake, q.sr, b[q.cls], z, p, k, pad)
+        for j, (p, _, k) in enumerate(BR):
+            rr[i, j], mx[i], _ = branch(q.L, q.dip, q.rake, q.sr, b[q.cls], q.z, p, k, pad)
     s["sr_used"] = s.sr
     s["b"] = [b[c] for c in s.cls]
-    for z in F["thickness"]:
-        s[f"mmax{z:g}"] = [mx[(i, z)] for i in s.index]
+    s["mmax"] = [mx[i] for i in s.index]
     g = C.grid()
     keep = np.array([(S.cells(g.lon.to_numpy(), g.lat.to_numpy(), *np.asarray(t).T) >= 0).any() for t in s.trace])
     if (~keep).any():
@@ -237,7 +275,7 @@ def table(db, s, rr):
     """One row per source: the weighted-mean N(>= 6, 6.5, 7), the branch range at Mw 6 and the moment rate."""
     mean = np.tensordot(W, rr, axes=(0, 1))
     n6 = n_ge(rr, 6.0)
-    cols = {f"mmax{z:g}": s[f"mmax{z:g}"] for z in F["thickness"]}
+    cols = {"z": s.z, "mmax": s.mmax}
     return pd.DataFrame({"db": db, "fid": s.fid, "name": s.name, "cls": s.cls, "L": s.L, "dip": s.dip, "rake": s.rake,
                          "sr": s.sr_used, "b": s.b, **cols, "N6": n_ge(mean, 6.0), "N6_lo": n6.min(1), "N6_hi": n6.max(1),
                          "N65": n_ge(mean, 6.5), "N7": n_ge(mean, 7.0), "mo": moment(mean), "lon": s.lon, "lat": s.lat})

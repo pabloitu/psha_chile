@@ -1,44 +1,41 @@
-# STATUS (11 Dec, evening)
+# STATUS (13 Dec)
 
-## Current runs: the model as it stands
-Everything below is what the model reads now. Any run not in this table is kept on disk as history and is not used (Pablo, 9 Dec: no clean-up of old runs; keep track of the current ones).
+**Nothing runs until every note is validated** (DECISIONS, "One final run, after every note is validated", 13 Dec). Present results (`final-2026-12` + `cr-25`; `haz-18`, `haz-19`, `haz-20`) are for drafting only. Changes are collected in that block (first: crustal buffers); then all are implemented with tests and the model runs once.
 
-| stage | current run | what it holds |
+## Current runs: the model (final run, tag `final-2026-12`, plus the crust again)
+| stage | run | note |
 |---|---|---|
-| DATA | `runs/data/data-09` | geometry, Antarctic plane (15°, from 46.2° S, 114 266 km² as built), grids, site files (Vs30 800) |
-| CAT | `runs/catalog/cat-26` (build), `cat-27` (classified) | the base update of 6 Dec: overrides 1751, 1575, 1647; the Antarctic class (D-CLS-14) |
-| CAT, rows | `cat-28` / `cat-29` (NonLinLoc depths for Potin); `cat-30` (interface band ± 20 km, a bound) | tornado rows only |
-| STATS | `runs/stats/stats-13` | fits, completeness (a staircase that only goes down in time), depth model, moment budgets, master-unit fits |
-| STATS, rows | `stats-14` (NonLinLoc), `stats-15` (± 20 km band), `stats-16` (Hakimhashemi–Grünthal historical completeness), `stats-11` (old magnitudes, for `mags`) | tornado rows only |
-| IF | `runs/interface/if-08` | 4 branches, 29 tornado rows; = `if-07` plus the `hg` files (tree byte-identical) |
-| IS | `runs/inslab/is-06` | 3 paths, 22 rows (with `crop_from50`, `cat_nll`, `cat_band20`) |
-| CR | `runs/crustal/cr-22` | 12 paths, 28 rows (with `cat_nll`, `cat_band20`); `Bmm` dropped from the tornado list (9 Dec) |
-| GMM | `runs/gmm/gmm-03` | residuals of 17 candidates; sets `proposed` (the model), `csn_exact`, `csn_nga` in `config/model.yaml` |
-| HAZ, sites | `runs/hazard/haz-08` | the trees and the tornado at 25 sites, PGA, SA(0.2), SA(1.0), 475 / 2475 yr (read `if-07`: the same tree) |
-| HAZ, grid | `runs/hazard/haz-09` | the 0.05° grid, three IMTs, 475 / 2475 yr, sets `proposed`, `csn_exact`, `csn_nga`; datastores on pansito (rs80's deleted 11 Dec) |
-| HAZ, grid check | `runs/hazard/haz-10` | the crustal background without faults on the grid, for later "seismicity only" maps |
-| HAZ, disaggregation | `runs/hazard/haz-11` | HAZ_04: disaggregation of `proposed` at the 25 sites and key rows |
-| HAZ, tornado | `runs/hazard/haz-12` | the tornado of the model: `haz-08`'s table plus the `hg` row |
-| compare | `runs/compare/csn-01` | the CSN model on our setup |
+| DATA | `data-11` | |
+| catalogue | `cat-34` (built), `cat-35` (classified) | twins `cat-37` (NonLinLoc), `cat-38` (± 20 km), `cat-39` (± 12.5 km) |
+| statistics | `stats-18` | rows `stats-19` (NonLinLoc), `-20` (± 20 km), `-21` (± 12.5 km), `-22` (Hakimhashemi–Grünthal, 8.0 from 1570) |
+| interface | `if-10` | |
+| in-slab | `is-08` | |
+| crustal | `cr-25` (building 13 Dec 00:37) | thickness by fault group (arc 15, forearc 30 capped by Slab2, backarc 20, Fagnano 15 km); replaces `cr-24` |
+| ground motion | `gmm-06` | sets as `config/model.yaml` |
+| hazard, 25 sites | `haz-18` (crustal jobs, rs80) + interface and in-slab jobs of `haz-14` | replaces `haz-14` once combined |
+| hazard, grid | `haz-19` (crustal jobs, rs1 and rs28) + interface and in-slab jobs of `haz-16` | replaces `haz-16` once combined |
+| hazard, disaggregation | `haz-20` (to send, after `haz-18`) | `haz-15` (old crust) still running, fetched for the record |
+| grid without faults | `haz-17` | not rerun |
 
-Superseded and kept: `data-07`, `data-08`, `cat-01`…`cat-25`, `stats-01`…`stats-12`, `if-01`…`if-07` (`if-07` = `if-08` without `hg`), `is-01`…`is-05`, `cr-01`…`cr-21`, `gmm-01`, `gmm-02`, `haz-01`…`haz-07`.
+Superseded and kept: `cr-24`, `haz-14`, `haz-16` (their interface and in-slab jobs are reused, checksums in `logs/final2/checksums.log`), everything before the final run.
 
-## Key numbers (`haz-08`, `proposed`, PGA 475 yr)
-Huasco coast 1.54 g (interface 1.24, in-slab 0.98), Fray Jorge coast 1.46 g (1.15, 0.96); the CSN 0.90 and 0.85 g. The in-slab crop at 50 km lowers the totals 8–9 %, the CSN ground-motion models raise Fray Jorge 6 %; the excess is mainly the interface (Q-92).
+## Running tonight
+- `cr-25`, then `logs/final2/send.sh` sends `haz-18` and `haz-19` by itself when the crust is done and the VPN is up. If pansito disconnects, the jobs keep running on the servers.
+- `haz-15` on the servers (69 of 585 jobs left at 00:27).
+- AUDIT_MATCH_01 (blind audit of the merged catalogue), if started: `orchestration/AUDIT_MATCH.md`.
 
-## Method notes (`docs/methods/`)
-Written: DATA, CATALOGUE, CLASSIFICATION, STATS, SEGMENTATION, INTERFACE, INTERFACE_SEGMENTATION, INSLAB, CRUSTAL, GROUND_MOTION, CSN_COMPARISON, TRIED_AND_DROPPED. Missing: the hazard note (HAZ_05). Then Pablo reviews all of them by hand.
+## Tomorrow (FINAL_02, "Left to do")
+1. Fetch `haz-15`, `haz-18`, `haz-19`; combine; compare with `haz-14` / `haz-16`; `cr-25` against `cr-24`.
+2. Send the disaggregation `haz-20`.
+3. Second pass of METHODS_03: the `[final]` numbers in every note; REV_HAZ writes GROUND_MOTION.md and HAZARD.md.
+4. Pablo: commit and tag (`final-2026-12b`).
 
-## Next (11 Dec evening)
-1. REVIEW phase 2 (`orchestration/REVIEW.md`): CAT, STATS, CR, HAZ (existing sessions), MODEL, AUDIT, MOMENT (new); then SRC.
-2. METHODS_03: the notes brought in line with the code and DECISIONS; then Pablo reviews them.
-3. The final run: one chain from `data/raw/`, from a tagged commit, overnight.
-4. Writing: Pablo's introductions (methods paper, faults paper).
+## Writing (Pablo)
+- The introductions of the methods paper and the faults paper. They depend on nothing pending.
+- Method notes for his hand review: `docs/methods/`. Decisions in `orchestration/DECISIONS.md`, the blocks of 11–13 Dec at the top.
 
-## Pablo
-- Commit (everything since the morning of 11 Dec).
-- Into `refs/`: Angermann et al. 1999, Quiero et al. 2022, Kostrov 1974, Idini et al. 2017; access to oq-mbtk for REVIEW_MOMENT.
-- The 12 references without a PDF (`orchestration/CAT.md`, Report CAT_12); rename `refs/Toward_a_…pdf` to `refs/boyd_2008.pdf` on rs80 too, or `sync.sh pull` brings it back.
-- `.gitignore`: whitelist `trials/tree_range_split/` and `trials/tornado_tree_levels/` if their scripts should be in git.
-- The Liquiñe–Ofqui slip-rate question for the co-authors (Q-23).
-- The original database-B slip rates, if they can be had (the "CSN" row uses the restored ones meanwhile).
+## Open, not blocking
+- Effective convergence (secondary trial, REV_STATS): partitioning measured in Cembrano et al. 2026 (slip vector N89°E against N78°E, about 2 % of the budget); permanent shortening by latitude from the literature.
+- Papers to download: `refs/TO_DOWNLOAD.md`; also Farías et al. 2011, the Bishop paper, Vega-Ruiz et al. 2025 (Mesamávida; not in the CSN, so not added; for the faults paper).
+- Tanda 3 of the not-approved rules (catalogue events left as they were).
+- Future tornado row: crustal hypocentre-depth distribution.

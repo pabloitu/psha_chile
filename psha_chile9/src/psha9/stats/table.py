@@ -1,9 +1,9 @@
 """T2: the completeness table, read on all events (D-STA-01 to 03), ported from psha_chile8 fits/table.py and
 mc_maps.py.
 
-Instrumental steps (from hist_from) are measured: Mc(t) in moving windows of nwin events (Woessner and Wiemer 2005),
-each the larger of b-stability (Cao and Gao 2002) and a Kolmogorov-Smirnov test (Clauset et al. 2009), with a
-bootstrap of the window; a magnitude is complete from the end of the last window whose Mc and its 16th percentile are
+Instrumental steps (from hist_from) are measured: Mc(t) in moving windows of nwin events, each the larger of two
+estimates, b-value stability (Woessner and Wiemer 2005, p. 689) and the lower bound of Clauset et al. (2009, sections
+3.3 and 4.1), both as their papers give them (DECISIONS 13 Dec, item 19), with a bootstrap of the window; a magnitude is complete from the end of the last window whose Mc and its 16th percentile are
 above it. Historical steps: the automatic rule (the earliest year from which the counts of a 0.5 band in 5-year
 blocks stay consistent with the instrumental Gutenberg-Richter line, BIC) and two published checks, Hakimhashemi and
 Grünthal (2012) and Albarello et al. (2001), run on the same events.
@@ -31,54 +31,78 @@ def shibolt(m, w, mc, b):
 
 
 def mc_bstab(m, w, span=S["bstab"]["span"], nmin=S["bstab"]["nmin"]):
-    """Lowest cut where b differs from the mean b of the next `span` by less than its Shi-Bolt error (Cao and Gao
-    2002; Woessner and Wiemer 2005)."""
+    """Mc by b-value stability (Woessner and Wiemer 2005, p. 689; after Cao and Gao 2002): the first cutoff Mco where b
+    differs from b_ave by no more than its Shi and Bolt (1982) error (eq. 4). b_ave is the mean b of the cutoffs in
+    half a magnitude from Mco: five cutoffs at 0.1 bins, Mco to Mco + 0.4."""
     cuts = np.arange(G.M0, 7.01, G.DM)
     b = np.array([G.tinti(m, w, c)[0] for c in cuts])
     nn = np.array([w[m >= c - 1e-6].sum() for c in cuts])
     ns = int(round(span / G.DM))
-    for i, c in enumerate(cuts[:-ns]):
+    for i, c in enumerate(cuts[:cuts.size - ns + 1]):
         if nn[i] < nmin or np.isnan(b[i]):
             break
-        if abs(np.nanmean(b[i:i + ns + 1]) - b[i]) <= shibolt(m, w, c, b[i]):
+        if abs(np.nanmean(b[i:i + ns]) - b[i]) <= shibolt(m, w, c, b[i]):
             return round(float(c), 1)
     return np.nan
 
 
-def mc_ks(m, w, rng, p, nsim, ncap, nmin):
-    """Lowest cut where a Kolmogorov-Smirnov test does not reject the binned exponential with the fitted b (Clauset et
-    al. 2009); the p-value from simulated samples of the weighted size, capped at ncap."""
-    for c in np.arange(G.M0, 7.01, G.DM):
-        ok = m >= c - 1e-6
-        sw = w[ok].sum()
-        if sw < nmin:
+def ks_scan(h, nmin):
+    """Per row of counts h in 0.1 bins from M0: the cutoff bin that minimises the Kolmogorov-Smirnov distance between
+    the events at and above it and the binned exponential fitted to them (Clauset et al. 2009, eq. 3.9), and that
+    distance. Cutoffs to Mw 7.0 that keep nmin events; -1 and inf where there is none. The last bin holds the tail."""
+    h = np.atleast_2d(h).astype(float)
+    nb = h.shape[1]
+    best, D = np.full(h.shape[0], -1), np.full(h.shape[0], np.inf)
+    for i in range(min(nb - 1, G.kbin(7.0) + 1)):
+        t = h[:, i:]
+        n = t.sum(1)
+        if not (n >= nmin).any():
             break
-        b, _ = G.tinti(m, w, c)
-        if np.isnan(b):
-            break
-        kk = G.kbin(m[ok]) - G.kbin(c)
-        nb = kk.max() + 30
-        grid = np.arange(nb) + 1
-        D = np.abs(np.cumsum(np.bincount(kk, w[ok], minlength=nb)) / sw - (1 - 10 ** (-b * G.DM * grid))).max()
-        n = int(min(sw, ncap))
-        s = np.minimum(np.floor(rng.exponential(1 / (b * G.LN10), (nsim, n)) / G.DM).astype(int), nb - 1)
-        bj = np.log(1 + 1 / s.mean(1)) / G.DM / G.LN10
-        Ds = np.array([np.abs(np.cumsum(np.bincount(s[j], minlength=nb)) / n - (1 - 10 ** (-bj[j] * G.DM * grid))).max()
-                       for j in range(nsim)])
-        if (Ds >= D).mean() >= p:
-            return round(float(c), 1)
-    return np.nan
+        mb = (t * np.arange(nb - i)).sum(1) / np.where(n > 0, n, 1)
+        ok = (n >= nmin) & (mb > 0)
+        q = 1 + 1 / np.where(ok, mb, 1.0)
+        P = 1 - q[:, None] ** -(np.arange(nb - i) + 1.0)
+        P[:, -1] = 1
+        d = np.where(ok, np.abs(np.cumsum(t, 1) / np.where(n > 0, n, 1)[:, None] - P).max(1), np.inf)
+        k = d < D
+        best[k], D[k] = i, d[k]
+    return best, D
+
+
+def mc_ks(m, rng, p, nsim, nmin):
+    """Mc of a sample of binned magnitudes as the lower bound of Clauset et al. (2009): the cutoff that minimises the
+    KS distance to the fitted exponential (section 3.3), kept only if the exponential is plausible above it
+    (section 4.1): p is the share of nsim synthetic samples, each fitted again with its own cutoff, whose distance is
+    larger than the sample's, and the fit is ruled out at p or below. A synthetic sample draws each event from the
+    fitted exponential with probability n_tail / n and from the events below the cutoff otherwise. The exponential is
+    the binned one with the maximum-likelihood b of the bins (Tinti and Mulargia 1987); nan where ruled out."""
+    k = G.kbin(m)
+    k = k[k >= 0]
+    if k.size < nmin:
+        return np.nan
+    h = np.bincount(k, minlength=k.max() + 40).astype(float)
+    i, D = ks_scan(h, nmin)
+    i, D = int(i[0]), float(D[0])
+    if i < 0:
+        return np.nan
+    t = h[i:]
+    q = 1 + t.sum() / (t * np.arange(t.size)).sum()
+    pm = q ** -np.arange(t.size) * (1 - 1 / q)
+    pm[-1] = q ** -(t.size - 1.0)
+    pv = np.r_[h[:i], t.sum() * pm] / h.sum()
+    Ds = ks_scan(rng.multinomial(int(h.sum()), pv / pv.sum(), size=nsim), nmin)[1]
+    return round(float(G.M0 + G.DM * i), 1) if (Ds > D).mean() > p else np.nan
 
 
 def mc_both(m):
-    """The two estimates of a sample: b-stability and KS (nan where one finds no cut)."""
+    """The two estimates of a sample: b-stability and KS (nan where one gives no Mc)."""
     w = np.ones(m.size)
-    return mc_bstab(m, w), mc_ks(m, w, np.random.default_rng(5), **S["ks"])
+    return mc_bstab(m, w), mc_ks(m, np.random.default_rng(5), **S["ks"])
 
 
 def mc(m):
-    """Mc of a sample: the larger of b-stability and KS; b-stability alone where KS finds no cut, none where
-    b-stability finds none."""
+    """Mc of a sample: the larger of b-stability and KS; b-stability alone where KS gives none (the exponential ruled
+    out at its best cutoff), none where b-stability finds none."""
     return max(mc_both(m))
 
 

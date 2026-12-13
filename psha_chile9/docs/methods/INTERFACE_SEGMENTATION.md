@@ -214,6 +214,12 @@ Trial figures; a figure for the paper or the supplement has to be ported by FIG.
 
 South of the triple junction the Antarctic plate subducts under South America at 1.82 cm/yr (PB2002 poles; bird_2002 p. 6). The source is a plane of 66 065 km² (D-IF-10).
 
+**Since this section was written (note of 12 Dec).** The section is the record of the decision of 5 Dec, on the plane and the numbers of that day. Three things changed after it; the rule did not.
+- The plane is now that of D-CLS-14 (dip 15°, 116 012 km² in `stats-13`), and the class is counted against it.
+- The plate rate was typed from poles with the wrong sign of longitude (bird_2002 p. 6, Table 1, read by REV_STATS). With the signs of the table it is 1.97 cm/yr trench-normal, not 1.82.
+- The same rule therefore gives 0.072 at 1.82 cm/yr on the new plane (`if-08`) and 0.066 at 1.97 (`if-10` on `stats-18`, the frozen model: N(≥ 6) 0.0751 per year against 0.0757 in `if-08`). The rule fixes the rate of the list, N(≥ 6) 0.075 per year, so the coupling is written with its plate rate, never alone (DECISIONS, block after phase 2 of the review).
+- Present numbers and the table of the rule: `docs/methods/INTERFACE.md`, "The Antarctic plane".
+
 **Decision (Pablo, 5 Dec): coupling 0.12**, in place of 0.5. "Yes. 0.12. Keep our reasoning to choose that coupling."
 
 **The reasoning, step by step**
@@ -256,7 +262,7 @@ Files: `trials/interface_audit/antarctic.py`, `antarctic_chi.py`, `antarctic_chi
 
 ## 13. The tree and the tornado (decided 5 and 6 Dec)
 
-**The tree.** The full margin alone; rate model seismic / moment-constrained (coupling 0.8) 0.5 / 0.5; (a, b) at the 5th percentile, the fit and the 95th percentile 0.185 / 0.63 / 0.185 under the seismic model; Strasser / Allen–Hayes 0.5 / 0.5; the Antarctic plane always on at coupling 0.12. It replaces the two geometries of D-IF-03, and it is an exception to D-LT-01: the segment geometry spreads −26 to +28 %, and it leaves the tree because the record does not support it, not because it is small.
+**The tree.** The full margin alone; rate model seismic / moment-constrained (coupling 0.8) 0.5 / 0.5; (a, b) at the 5th percentile, the fit and the 95th percentile 0.185 / 0.63 / 0.185 under the seismic model; Strasser / Allen–Hayes 0.5 / 0.5; the Antarctic plane always on at coupling 0.12 (the value of 5 Dec on the old plane; by the same rule 0.066 at 1.97 cm/yr on the present plane, section 12). It replaces the two geometries of D-IF-03, and it is an exception to D-LT-01: the segment geometry spreads −26 to +28 %, and it leaves the tree because the record does not support it, not because it is small.
 
 **Words.** The moment-constrained model ("rule H" in DECISIONS and in the code) keeps the catalogue's line and puts the plate budget that the line leaves over into a characteristic earthquake at the top: a bell of magnitudes centred on the larger of the fitted corner and the magnitude of the whole surface, σ 0.286, from 2 σ below to 0.5 σ above (D-IF-01, D-IF-13).
 
@@ -283,3 +289,5 @@ Files: `trials/interface_audit/antarctic.py`, `antarctic_chi.py`, `antarctic_chi
 - **The three percentile rows** differ only in how the spread of (a, b) is measured (D-STA-08): whole sequences resampled 2 000 times in the tree; a negative binomial on the counts in 2-year windows (kagan_2010 eq. 32, p. 1317; rollins_2024 pp. 155, 161–163); the covariance of the fit with every event independent.
 - **Everything else that was tried** is written up only (section 3): the two units, the 64 segmentations, area sharing and the switch at Mw 7 on seven segments, automatic completeness per unit, every segmented moment-constrained model on the six units, Taltal at 26° S, the Antarctic plane at 0.5.
 - The full record of this decision is Report IF_12 in `orchestration/IF.md`.
+- **Since 6 Dec (note of 12 Dec):** the table above is the tornado as measured in `haz-07`. The rows of the model now, with the catalogue rows added and dropped since (the ± 20 km and ± 12.5 km bands, the Hakimhashemi–Grünthal table, the old magnitudes out), are in `docs/methods/INTERFACE.md`, "The tornado: 29 rows".
+- **How the judgement was reached** (the criteria changed while the models were compared) is recorded in `docs/methods/INTERFACE.md`, "Chosen after a result".

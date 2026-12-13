@@ -391,3 +391,329 @@ None.
 ### Left to do
 - With the final run: the first in-slab build on the new columns, and the pairs of the negative-binomial and Poisson rows (`unc_nb`, `unc_poisson`), which no table holds yet.
 - Closed from the report above: the pairs from STATS; the provenance rows.
+
+## Report METHODS_03 (12 Dec)
+
+Brief: `orchestration/METHODS.md`, Brief METHODS_03, for the notes of REV_SRC. Notes only: no code, config, data, test or run was touched.
+
+### Main result
+- **`docs/methods/INTERFACE.md` and `docs/methods/INSLAB.md` are rewritten** to what the reviewed code does and what DECISIONS says on 12 Dec. Every rule has an origin tag, each part of the method text ends with its tags, and each note has a new section "Chosen after a result".
+- **Rules per origin tag:**
+
+  | note | rules | published (with or without stated differences) | ours, approved | ours, not approved | tagged in another note |
+  |---|---|---|---|---|---|
+  | INTERFACE | 31 | 4 | 18 | 8 | 1 (the 600 km and `strict`, HAZ's) |
+  | INSLAB | 20 | 3 | 15 | 2 | 0 |
+
+  Of the "approved" rules, 3 of the interface and 4 of the in-slab rest on an attribution without a quote (said so in the table). Where a published method is used with our own changes, the difference is written beside the tag.
+- **Ours, not approved** (the list Pablo reviews first):
+  - interface: the discretisation of the surface (0.25° nodes, nine edges, rows not reaching 20 km out); three details of the moment-constrained list; the Antarctic count taken as one event and the three decimals; the same Antarctic list in every row; the Antarctic edges read sorted by latitude; the cut of the master units along the 25.5° S parallel; the file organisation; the checks.
+  - in-slab: the organisation of the stage; the S-test calibration still scored though not used. Also flagged, without a row of their own: the end of the catalogue one day after its last event, and the north / south shift of the pattern.
+- **Flags found** (note, code and DECISIONS disagree): 5 in the interface note (flags 6–10), 6 in the in-slab note (flags 5–10). The ones that matter:
+  - both notes carry the numbers of `if-08` and `is-06`, and the reviewed code differs from those runs by decision: Antarctic plate rate 1.97 cm/yr and coupling 0.066, the row `band125` in and `mags` out, `hg` at 1570, in-slab lists ending at Mmax, (a, b) pairs read from STATS;
+  - DECISIONS entries behind its own top blocks: the first block ("coupling 0.072", `mags` among the 29 rows), D-IF-10 (1.80 cm/yr, 0.072), D-IF-04 and D-IS-06 (sources "from 5.5"), D-IF-13 (no page for the + 0.5σ; the figure against the text), D-IS-04 (25-neighbour kernel, `stats-11`), D-IS-07 (planes "per sub-class");
+  - D-IF-16 puts the two b rows under Pablo's "bad fits" sentence, which names three other rows.
+- **One correction of a citation:** the in-slab note cited Strasser's Table 1, p. 944 (the interface) for the intraslab relation; it is Table 2, p. 945.
+
+### Done
+- `INTERFACE.md`:
+  - the moment-constrained model described as GEM's hybrid with the budget conserved, with its two differences; + 0.5σ at p. 235; − 2σ as ours (oq-mbtk's default by DECISIONS; that function read by REVIEW_MOMENT, not by me); the paper's text against its Fig. 6; GEM's 32 GPa against our 30;
+  - 6.6 cm/yr cited to Angermann et al. (1999) and Quiero et al. (2022), marked **not read** (no PDF);
+  - the Antarctic plane: the rule's table at 1.82 and at 1.97 cm/yr, the coupling always with its rate, what the rule leaves out (33 against 14 events of Mw ≥ 5; the three Mw ≥ 6 of 1960–1963; the window table), its lists as the seismic rows of STATS;
+  - the tornado: `band125` in, `mags` out with its citable size, `hg` at 1570, and the three sizes of the moment trial as "not rows";
+  - "Chosen after a result": 12 items, first the path of the rate-model judgement (REVIEW_AUDIT C 1), with the per-unit check that was not applied to the full margin.
+- `INSLAB.md`:
+  - the lists end at Mmax (with the dry-test numbers); the (a, b) pairs read from STATS, with a table of the pairs and a new subsection for the branches;
+  - the 18 % shortfall at Mw ≥ 6.5 with its numbers by area, kept (Pablo, 11 Dec); the north / south shift of the pattern; the kernel's history; the 500 km reach and the normalisation inside the area as a modelling choice; how our kernel differs from the paper's;
+  - Strasser intraslab at Table 2, p. 945; the row `cat_band125`;
+  - "Chosen after a result": 8 items.
+- `INTERFACE_SEGMENTATION.md`, only where it was wrong: a dated note at the head of section 12 (the plane, the plate rate 1.97 cm/yr, the coupling with its rate), one clause in section 13, and two pointers at its end. The record of 5 Dec is left as written.
+- `TRIED_AND_DROPPED.md`: two entries added from REVIEW_AUDIT section D, #115 (three more rules for the rate of a segment: GEM's join, sharing by seismicity, partial pooling) and #116 (the kernel n 10, power 2.5). The other dropped paths of the section in my area were already there (#58–#60, #69). REV_CAT had added #113 and #114 before me.
+- `[final]`: put on each block of run numbers and on each number that changes by a decision of 11 Dec, not on every single number.
+
+### Outputs
+- `docs/methods/INTERFACE.md`, `docs/methods/INSLAB.md` (rewritten); `docs/methods/INTERFACE_SEGMENTATION.md` (three small edits); `docs/methods/TRIED_AND_DROPPED.md` (two index rows, two entries).
+- No run, no trial. Three read-only helper scripts in the session's scratch folder, not in the repository.
+
+### Figures to look at
+None made.
+
+### Decisions with Pablo
+None in this session.
+
+### Defaults taken
+- A rule keeps one row; where part of it is published and part ours, the tag names both and the count takes the published part.
+- "Approved" needs Pablo's words or a line of DECISIONS that names him; a batch answer ("As recommended") counts and is marked as a batch.
+- `[final]` at block level (a table, a list of fit numbers), so the notes stay readable.
+- The code name of the moment-constrained model is kept out of the text; it appears only in function names.
+- The numbers of the "Chosen after a result" sections and of the two new entries are copied from `AUDIT_after_result.csv` and from my REVIEW_02 report, not re-read in `IF.md` and `IS.md`; the two entries say so in their source comment.
+- The stale flags on missing rows of `REFERENCES.md` are replaced by a list of who read which page.
+- Section 4 of both notes ("Review with Pablo") stays empty for the second step.
+
+### Questions for Pablo
+None. The second step is his review of the notes, the "ours, not approved" rules first.
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS** (wording only):
+  - the first block: "coupling 0.072" and `mags` among the 29 rows;
+  - D-IF-10: 1.97 cm/yr and the coupling with its rate; D-IF-04 and D-IS-06: lists from Mw 5.0; D-IF-13: p. 235, and the figure against the text; D-IF-07: the margin's spread in place of a segment's; D-IF-16: the two b rows left with the segments, not for bad fits;
+  - D-IS-04 (the pattern kernel, not 25 neighbours; the present table), D-IS-07 (planes by the cell's slab top), D-IS-01 (the 500 km reach), D-STA-11 (the list ends at Mmax).
+- **Orchestrator / Pablo, papers:** Angermann et al. (1999) and Quiero et al. (2022) are cited for 6.6 cm/yr and are not in `refs/`.
+- **Second pass after FINAL_01** (this session): replace the `[final]` blocks of both notes: the fit tables, the Antarctic table, the (a, b) pairs, the tornado sizes, the file counts and checks, the master units.
+- **REV_STATS:** both notes point to `STATS.md` for the tags of the fits, the depth model's slices and the nodal planes.
+
+### Learnings (proposed lines)
+- A note that says "as X's lists" needs the page and the difference; "after X" was true for one cut of four.
+- A table that mixes runs and decisions needs a mark for what the next run changes, at the block, not at each digit.
+- Two sessions adding entries to one numbered file at the same time: read the index again just before writing.
+
+### Left to do
+- The second pass on `[final]` when FINAL_01 reports.
+- Not re-read for this pass: D-IF-01's own text in DECISIONS (METHODS_02 flagged its "± 2σ"); `IF.md` and `IS.md` themselves.
+- Not checked, and said so in the notes: rollins_2024 and werner_2011 p. 1634 at the pages cited; the effects measured on `stats-11` and not rerun.
+
+## Report METHODS_03, second pass (13 Dec)
+
+Brief: Pablo, 13 Dec, in chat: replace every `[final]` mark with the numbers of the frozen runs, add what the DECISIONS blocks of 13 Dec decided for my area, mark the post-freeze items with their size. Notes only: no code, config, data, test or run was touched.
+
+### Main result
+- **No `[final]` mark is left** in `INTERFACE.md` and `INSLAB.md`. Every number is now of `if-10`, `is-08`, `stats-18` to `stats-22` and `haz-18`, or names the older run it comes from.
+- **The frozen fits equal the ones the notes had.** `stats-18` against `stats-13`: the margin and the three in-slab sub-classes have the same events, b, rates, Mmax and corner in every digit the notes show. What moved:
+
+  | | runs of the first pass (`stats-13`, `if-08`, `is-06`) | frozen runs |
+  |---|---|---|
+  | margin N(≥ 5), 5–95 % | 22.2–38.5 | 22.1–38.3 |
+  | margin N(≥ 8), 5–95 % | 0.027–0.053 | 0.028–0.052 |
+  | margin N(≥ 8) at the 5th / 95th (a, b) | 0.0286 / 0.0536 | 0.0288 / 0.0532 |
+  | 95th / 5th of N(≥ 8.8), whole sequences | 2.10 | 2.07 |
+  | budget share of the seismic fit, 5–95 % | 0.48–1.00 | 0.50–0.99 |
+  | characteristic rate over the resamples, upper end | once per 641 yr | once per 659 yr |
+  | Antarctic coupling (plate rate) | 0.072 (1.82 cm/yr) | 0.066 (1.97); N(≥ 6) 0.0757 → 0.0751 |
+  | in-slab top bin, slab / nest | 8.4 / 7.6 | 8.2 / 7.4 |
+  | in-slab files | 50 | 52 |
+
+- **The tornado sizes are new**: all rows of both families from one run against one base (`haz-18`; the interface and in-slab jobs are those of `haz-14`), PGA at 475 yr, as the range over the 23 sites from Arica to Puerto Aysén, in the family and in the total. They are wider than the `haz-07` sizes of the first pass, which were of 13 coastal sites: e.g. the (a, b) percentiles of the interface −18 to −13 / +16 to +22 % (before −13 to −12 / +14 to +15 %), the moment-constrained branch +5 to +14 % (before +5 to +7 %). The rows that had no size now have one:
+
+  | row | family, % | total, % |
+  |---|---|---|
+  | interface `band20` | −3.0 to −1.2 | −1.9 to −0.1 |
+  | interface `band125` | +0.4 to +1.6 | +0.1 to +0.9 |
+  | interface `hg` (8.0 from 1570) | −3.8 to −2.5 | −2.7 to −0.1 |
+  | interface `master_own` | −37 to +10 | −23 to +4 |
+  | in-slab `cat_band125` | −0.5 to +8.3 | −0.2 to +2.9 |
+  | in-slab `cat_band20` | −13.1 to +5.1 | −3.9 to +0.4 |
+  | in-slab `crop_from50` | −32 to 0 | −9.0 to 0 |
+
+- **Rules per origin tag after the block of 13 Dec:**
+
+  | note | rules | published | ours, approved | ours, not approved | tagged in another note |
+  |---|---|---|---|---|---|
+  | INTERFACE | 31 | 4 | 25 (was 18) | 1 (was 8) | 1 |
+  | INSLAB | 20 | 3 | 17 (was 15) | 0 (was 2) | 0 |
+
+  The one left is interface rule 12 (the same Antarctic list in every catalogue row): the block of 13 Dec does not name it. No effect on a rate of the tree.
+- **One error of the first pass corrected:** the interface run has 27 branches and 81 files, in `if-08` as in `if-10`; the note said 28 and 84.
+
+### Done
+- `INTERFACE.md`:
+  - header: the frozen runs, what changed against `if-08` (Report FINAL_01), the two blind audits as DECISIONS reports them;
+  - every block of numbers reread from the runs: the fit, the checks, the moment share, the moment-constrained list and its record check, the (a, b) pairs, the Antarctic table (now `if-10`'s own `antarctic_coupling.csv`, the model in the first column), the file count and the checks, the master units, the tree's weighted N(≥ 8);
+  - the tornado table with two size columns (interface, total), a table of what the four catalogue rows change in the fit of the margin, and the levels against the 10 % line (`verdicts.csv`);
+  - the decisions of 13 Dec: rule 16 approved ("sí, está bien"); rule 14 decided ("ocupa la solución más rigurosa y que más se atenga a la referencia": the Gaussian as built, the list end as on 11 Dec, the corner-lowering case to become a stop with an error at the clean-up); rules 2, 9, 11, 13, 15 approved with the technical rules;
+  - a new section "After the freeze" with six items and their size, and the one "stated in the paper" item that could touch the interface fits;
+  - flags brought up to date against DECISIONS as it reads now (the first block was corrected for the coupling and `mags`, but still names `if-08` and `haz-12`; D-IF-01 read: still "± 2σ" and `stats-11`).
+- `INSLAB.md`:
+  - header: the frozen runs, what changed against `is-06`, the Abe-offset side effect of FINAL_01 (31 deep events +0.02), the audits;
+  - the fits, the pairs (now `stats-18`'s own table), the zone fractions of the three catalogue rows, the top bins, the OpenQuake check, the crop row;
+  - a table of the sizes of all 22 rows, the levels against the 10 % line, and what the catalogue rows change in the shallow fit;
+  - the decisions of 13 Dec: rule 2 and the catalogue end approved; the S-test calibration out at the clean-up (Pablo's words); the completeness read on all events of the area (STATS's rule, his words and caveat); the pattern shift as "to check", not done;
+  - "After the freeze": four items with their size; the 1971 item "stated in the paper" quoted from DECISIONS.
+- `INTERFACE_SEGMENTATION.md`: one clause (section 12): the coupling 0.066 is now `if-10`'s, with the two source rates.
+- `TRIED_AND_DROPPED.md`: not changed (no mark, nothing of 13 Dec for my entries).
+
+### Outputs
+- `docs/methods/INTERFACE.md`, `docs/methods/INSLAB.md`, `docs/methods/INTERFACE_SEGMENTATION.md` (one clause).
+- No run, no trial. Read-only helper scripts in the session's scratch folder, not in the repository.
+
+### Figures to look at
+None made. The run's own, for the numbers above: `runs/hazard/haz-18/figs/tornado_matrix.png`; `runs/interface/if-10/figs/n8_branches.png`, `closure.png`.
+
+### Decisions with Pablo
+None in this session. Quoted in the notes from DECISIONS, 13 Dec: "sí, está bien" (interface rule 16; the technical rules); "ocupa la solución más rigurosa y que más se atenga a la referencia" (rule 14); "Si no se ocupa, entonces la sacamos en la limpieza" (the S-test calibration); "es un supuesto razonable" with "quizás los terremotos profundos son más difíciles de detectar que unos terremotos grandes de interfaz" (completeness on all events of the area); "es un gran problema porque ese 9% al norte está inflando Huasco ... Sería bueno revisar" (the pattern shift).
+
+### Defaults taken
+- Tornado sizes as the range over the 23 sites from Arica to Puerto Aysén (all sites with Nazca interface and in-slab hazard), not the 13 coastal sites of `haz-07`: one definition for both notes and both columns. The notes say that the inland sites widen the ranges.
+- Which technical rule of the block of 13 Dec covers which rule of my tables is my reading of its list: "interface discretisation" → rule 2; "file organisation" → interface rule 9 and in-slab rule 2; "master-unit details" → rule 11; "the Antarctic surface" → rule 13; "checks" → rule 15; "catalogue end" → the in-slab flag. Rule 12 fits none, so it stays not approved.
+- Sizes of post-freeze items that I did not measure are copied from the DECISIONS list and marked "as DECISIONS gives it".
+- Numbers that the frozen runs do not repeat keep their old run and say so: the 18 % shortfall and the pattern shift (`stats-11`), the rates within 50 km of the coast for the crop and the catalogue rows (`is-06`), the sizes of the dropped segment rows (`haz-07`), the moment trial of 11 Dec.
+- The two audit files (`AUDIT_MATCH.md`, `AUDIT_MW.md`) were not read; the notes cite DECISIONS for them and say so.
+
+### Questions for Pablo
+1. **The pattern shift of the in-slab (+9 % north of 30° S, −10 % south)** is assigned to this session in DECISIONS ("REV_SRC finds the cause and measures its size at Huasco and Fray Jorge") and is not on the post-freeze list. It needs a measurement on `is-08` and `cat-35` (no rebuild): the pattern against the observed rate by latitude band, with and without the aftershocks, and the in-slab rate within 50 km of the two sites. Recommendation: brief it now as a trial in `trials/`, read-only on the runs; its result decides whether it is a post-freeze item. Do I go ahead?
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS:**
+  - interface rule 12 (the same Antarctic list in every catalogue row, from the reference STATS run) is the one "ours, not approved" rule left in my notes: add it to the technical rules if Pablo's "sí, está bien" covers it;
+  - the pattern-shift check and the job with the interface lists cut at Mw 9.5 (block of 11 Dec: "measured after the final run") are on no list: put them on the post-freeze list or drop them;
+  - the first block still names `if-08`, `is-06` and the tornado table of `haz-12` as the model's; D-IF-12 names `if-08`; D-IF-10 reads 1.80 cm/yr and 0.072; D-IF-01 reads "± 2σ" and `stats-11`; the other wording points of the first pass stand.
+- **REV_HAZ:** `HAZARD.md` still gives the tornado on `haz-14`; my two notes cite `haz-18` for the same interface and in-slab jobs (the family columns are equal, the totals hold the crust of `cr-25`).
+- **Clean-up (whoever gets it):** the corner-lowering case of `interface/mfd.py:rule_h` becomes a stop with an error; `inslab/build.py:calibration` and `smooth.calibrate` go out with their tables and figure (two trials import them).
+
+### Learnings (proposed lines)
+- A size without its site set cannot be compared across runs: 13 coastal sites and 25 sites give different ranges for the same row.
+- A count typed from memory (28 branches) survived a review; counts come from the run's files.
+- When a decision block approves rules by a list of topics, the note should say which topic covers which rule, and which rule none covers.
+
+### Left to do
+- The pattern-shift check (question 1).
+- Section 4 of both notes ("Review with Pablo") is still empty.
+- At the end, if the one rerun is made: the numbers of both notes once more.
+
+## Report: the in-slab pattern shift (13 Dec)
+
+Asked by Pablo in chat after the second pass ("Yes, run it"); the task is in DECISIONS, "The rules not yet approved", last item: find the cause of the shift (+9 % north of 30° S, −10 % south, against the observed rate at Mw ≥ 5) and measure its size at Huasco and Fray Jorge; "the check is of the pattern against the data; the value at Huasco is not the criterion". A trial, read-only on the frozen runs; no code, config or run of the model was touched.
+
+### Main result
+- **The shift is real and its cause is the declustering.** The pattern is built from mainshocks and carries the full-catalogue rate, so the aftershock rate is spread like the mainshocks. Aftershocks are 10 % of the shallow rate north of 30° S and 28 % south of it, so rate moves north.
+- **The pattern agrees with the data within the 90 % interval of the observed rate** in the four areas, in 14 of 15 two-degree bands of the shallow area, and around both sites at 30, 50 and 100 km. The one band outside is 28–30° S, Huasco's: +16 %, at the upper end of the interval.
+- **Size at the sites, as a bound:** about −2 % of the total PGA at 475 yr at Huasco coast if the in-slab rate there were the observed one, −0.6 to −0.8 % at Fray Jorge coast.
+
+| | observed (90 %) | model | model / observed |
+|---|---|---|---|
+| shallow area, north of 30° S | 4.57 (4.16–5.00) | 4.99 | 1.09 |
+| shallow area, south of 30° S | 4.14 (3.37–5.20) | 3.74 | 0.90 |
+| deeper than 50 km, north | 21.17 (20.36–21.98) | 21.28 | 1.01 |
+| deeper than 50 km, south | 4.45 (3.90–5.05) | 4.26 | 0.96 |
+| Huasco coast, within 50 km (38 events) | 0.367 (0.257–0.481) | 0.428 | 1.17 |
+| Huasco coast, within 100 km (131 events) | 1.270 (1.051–1.496) | 1.436 | 1.13 |
+| Fray Jorge coast, within 50 km (105 events) | 0.443 (0.321–0.569) | 0.460 | 1.04 |
+| Fray Jorge coast, within 100 km (234 events) | 1.269 (1.042–1.502) | 1.331 | 1.05 |
+
+N(≥ 5) per year. Observed: full catalogue (`cat-35`), complete from 1964, with the magnitude-error count of the fit; interval from resampling whole nearest-neighbour sequences. Model: each sub-class pattern of `is-08` × its fitted N(≥ 5) of `stats-18`.
+
+### Done
+- **The numbers of Report IS_05 are reproduced on the frozen runs** (4.99 against 4.57; 3.74 against 4.14). The pattern rebuilt in the trial equals the table of `is-08` to 5 × 10⁻¹⁰.
+- **The difference split by cause**, in steps from the observed rate to the model, each changing one thing (% of the observed rate):
+
+  | | shallow north | shallow south | Huasco 50 km | Huasco 100 km | Fray Jorge 50 km | Fray Jorge 100 km |
+  |---|---|---|---|---|---|---|
+  | declustering | +10.2 | −11.7 | +19.5 | +19.2 | +6.2 | +5.4 |
+  | kernel, shallow rate leaving | −10.7 | −4.7 | −7.3 | −2.8 | −7.8 | −2.5 |
+  | kernel, intermediate rate entering | +9.9 | +5.9 | +3.7 | −1.8 | +3.0 | +2.1 |
+  | magnitude-error count | −0.5 | +0.5 | +1.0 | −1.6 | +2.6 | +0.7 |
+  | historical periods in the pattern | +0.2 | 0.0 | −0.5 | 0.0 | −0.4 | −1.0 |
+  | fit against the data | +0.1 | +0.2 | +0.2 | +0.1 | +0.2 | +0.1 |
+  | total | +9.2 | −9.8 | +16.6 | +13.1 | +3.7 | +4.9 |
+
+  - The kernel exchanges 0.5–0.7 events per year across the 50 km contour in each direction and nearly cancels over an area. It is not the cause.
+  - Around Huasco nearly every event is a mainshock (aftershocks 2 % of the shallow rate within 100 km), so it receives the class's aftershock share in full: +19 %.
+- **By 2° bands** (`bands_shallow.csv`, `bands_all.csv`; left and middle panels of the figure). Shallow area: north of 30° S every band is 0 to +16 % above the observed; 32–38° S is 16–36 % below, inside wide intervals. Whole slab: every band inside its interval, −18 to +15 %.
+- **The other declustering patterns** shift more: shallow north 5.06 (Uhrhammer), 5.24 (Gardner–Knopoff, Grünthal) against 4.57 observed.
+- **Size in the hazard** (`hazard_size.csv`): the in-slab rate of the whole family scaled by observed / model of the disc, each family's curve as a power law through its 475 and 2475 yr PGA of `haz-18`.
+
+  | site | disc | in-slab PGA 475 yr | total PGA 475 yr | total, over the observed interval |
+  |---|---|---|---|---|
+  | Huasco coast | 30 km | +2.0 % | +0.7 % | −6.2 to +7.8 % |
+  | | 50 km | −6.4 % | −2.3 % | −6.5 to +1.9 % |
+  | | 100 km | −5.1 % | −1.8 % | −4.3 to +0.6 % |
+  | Fray Jorge coast | 30 km | −4.9 % | −1.9 % | −8.0 to +4.0 % |
+  | | 50 km | −1.5 % | −0.6 % | −5.2 to +3.8 % |
+  | | 100 km | −2.0 % | −0.8 % | −3.7 to +2.1 % |
+
+  The approximation gives the total within 2 % (1.51 against 1.54 g at Huasco coast; 1.43 against 1.45 g at Fray Jorge coast) and the in-slab share within 0.6 points. It is a bound: it scales every in-slab source by the local ratio.
+- `docs/methods/INSLAB.md`: the result written under "Rate pattern" (the two tables, the bound, the reading), the row of "After the freeze", flag 4, item 3 of "Chosen after a result", flag 10.
+
+### Outputs
+- `trials/pattern_shift/` (trial, not used): `shift.py`, `run.sh`, `shift.log`, `shift.png`, `areas.csv`, `areas_steps.csv`, `bands_shallow.csv`, `bands_all.csv`, `patterns.csv`, `hazard_size.csv`.
+- No run of the model.
+
+### Figures to look at
+- `trials/pattern_shift/shift.png`: left, the shallow area by 2° band, observed with its 90 % interval against the model; middle, the whole slab; right, the difference by cause for the two areas and the two sites. Compare the band of Huasco (28–30° S) with the bands 32–38° S.
+
+### Decisions with Pablo
+- Pablo, 13 Dec, in chat: "Yes, run it".
+- Pablo, 13 Dec, on question 1 below: "Keep and state". The in-slab pattern stays as it is; the shift, its cause and its size are stated in the in-slab note and the paper. It is not a post-freeze item.
+
+### Defaults taken
+- The observed rate as Report IS_05 took it (from 1964, with the magnitude-error count, the event in its nearest cell), so the numbers can be compared.
+- Discs of 30, 50 and 100 km around the two sites (the mean distance of the in-slab contribution at these sites is 46–47 km of rupture distance, `HAZARD.md`).
+- The hazard size from the two tabulated return periods of `haz-18`, not from a new OpenQuake job: the model is frozen, and the bound is enough to place the size against the 5 % line.
+- The intermediate and shallow sub-classes are measured together where an area is named; the Jujuy nest is left out (its own region and pattern).
+
+### Questions for Pablo
+None open. Question 1 is answered (13 Dec: "Keep and state"); it is kept here as asked.
+1. **What to do with the shift.** It is the consequence of two decisions taken together: rates from the full catalogue (D-STA-07) and the pattern from the declustered one (D-STA-13; "It is settled no declustering for rates, yes for spatial field"). Options:
+   - keep the model as it is and state it in the note and the paper, with the numbers above (the model inside the observed interval; about −2 % of the total PGA at Huasco coast if the local rate were the observed one);
+   - put a change of the pattern on the post-freeze list (a rule would be needed for where the aftershock rate goes; none is proposed here).
+   Recommendation: keep and state. The size is under the 5 % line, the observed rate near Huasco (38 events within 50 km) cannot tell the model from the data, and the 62 years without a sequence near Huasco are not evidence that it has none.
+
+### Requests for other sessions
+- **Orchestrator:** the item "the in-slab pattern shift" of DECISIONS ("To check before approving") is checked and decided: kept and stated (Pablo, 13 Dec: "Keep and state"). For DECISIONS: move it to "Stated in the paper, no change", with the cause (declustered pattern, full-catalogue rates), +9 % / −10 % in the shallow area, and the bound of about −2 % of the total PGA at 475 yr at Huasco coast.
+- **REV_STATS:** the declustered share of the rate per sub-class (shallow 0.81, intermediate 0.96 at Mw ≥ 5, with the count) is a number `STATS.md` may want beside D-STA-13.
+
+### Learnings (proposed lines)
+- A pattern from declustered events scaled to full-catalogue rates moves the aftershock rate to where the mainshocks are; compare the pattern with the full catalogue by region before reading a local rate.
+- A difference between a model and the data is easier to judge when it is split into steps that each change one thing and sum to the total.
+
+### Left to do
+- Nothing for this check. The sentence for the paper is Pablo's; the numbers are in `INSLAB.md` ("Rate pattern").
+- Not done: a hazard job with a changed pattern (not needed for the bound; the model is frozen).
+
+## Report FINAL_03 (REV_SRC)
+
+13 Dec. Brief: Pablo's message of 13 Dec, for DECISIONS "One final run", item 17 (the request of REV_STATS, "Report FINAL_03 (REV_STATS), additions: items 17 and 19", Requests). Code, config and test changed; no model run; nothing written under `runs/` or `data/raw/`.
+
+### Main result
+- **The coupling rule of the Antarctic plane now reads the footprint count from 1960.** `interface/build.py:coupling` takes the column `footprint6_1960` of the Antarctic row of the STATS run's `fits_geodetic.csv` (whole events, any class) and counts the years from 1960. It writes the same rule from 1964 (`footprint6_1964`) beside it; that one is not used.
+- **On the numbers of `stats-18` it gives what item 17 expects:**
+
+  | count | events | years | Poisson mean on the 5 % tail | coupling | N(≥ 6) of the source, per yr |
+  |---|---|---|---|---|---|
+  | footprint, from 1960 (the model) | 5 | 66.9 | 10.513 | 0.138 | 0.157 |
+  | footprint, from 1964 (written beside) | 2 | 62.9 | 6.296 | 0.088 | 0.100 |
+  | before: the class, from 1964 (`if-10`) | 1 | 62.9 | 4.744 | 0.066 | 0.075 |
+
+- **Tests: 169 passed** (the whole of `tests/`; the interface file 9).
+
+### Done
+- `src/psha9/interface/build.py`, `coupling`:
+  - the count is `footprint<mw>_<since>` of the STATS row, read as it is (an integer); the weighted class count (`obs6_1964`) is no longer read or rounded;
+  - the years are `end − since` with `since: 1960`;
+  - the same rule for each year of `beside` (1964), written as `events_1964`, `tail_mean_1964`, `chi_1964`, `N6_1964` in `tables/antarctic_coupling.csv` and in `run.yaml` (`found.antarctic`);
+  - a STATS run without the column stops the build with a message that names it ("a STATS run of before 13 Dec"). So `if-10`'s base, `stats-18`, can no longer be built on: the final run makes a new STATS run first.
+- `config/interface.yaml`: `antarctic: {mw: 6.0, since: 1960, beside: [1964], tail: 0.05, digits: 3}`, with the rule and Pablo's words in the comment.
+- `tests/test_interface.py`:
+  - `test_antarctic_coupling_by_the_rule` rewritten on the Antarctic row of `stats-18` (N(≥ 6) 0.5687 at coupling 0.5, end 2026.859) with the counts 5 and 2: 5 events over 66.86 yr, tail mean 10.513, coupling 0.138, N(≥ 6) 0.157; from 1964 two events, 0.088. The row also holds the old class count, which must not change the answer.
+  - `test_antarctic_coupling_needs_the_footprint_count` (new): a table without the column stops.
+- For item 17 of DECISIONS: "The coupling rule counts every Mw ≥ 6 whose epicentre lies in the surface footprint of the Antarctic plane ..., whatever its class weight, each as one event, from the first such event of the instrumental record (1960)" is the count STATS writes (REV_STATS) and the years and the rule here; "Stated in the paper beside it: from 1964 ... two events, coupling 0.088" is the `beside` output.
+
+### Outputs
+- Changed: `src/psha9/interface/build.py`, `config/interface.yaml`, `tests/test_interface.py`.
+- Trial, not used: `trials/review2/src/run3.sh`, `tests3_interface.log`, `tests3.log`.
+- No run.
+
+### Figures to look at
+None.
+
+### Decisions with Pablo
+None in this brief. Implemented from item 17 (Pablo, 13 Dec: "we should get all events within the footprint for safety"; "Ok. Approved").
+
+### Defaults taken
+- The year written beside is a list in the config (`beside: [1964]`), so another year needs no code.
+- The table of the run loses the columns `weighted` and `counted` (the class count) and gains `since` and the four `_1964` columns. Nothing else in `src/` reads that table.
+- The coupling from 1964 is rounded to three decimals like the model's.
+- No dry build on `stats-18`: it has no footprint columns. The test carries its row and the two counts of REV_STATS's trial instead.
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- **REV_HAZ (the chain):** the interface stage needs a STATS run made with the code of 13 Dec (the column `footprint6_1960`); on an older one it stops by design.
+- **Orchestrator:** the Antarctic source doubles (N(≥ 6) 0.075 → 0.157 per year, every bin × 2.09). Where it shows is Punta Arenas and Puerto Williams; expect it in the comparison with `haz-18` (interface family) under item 17.
+
+### Learnings (proposed lines)
+- A rule applied in one stage on a count made in another needs the column named in both reports; the count changed in STATS and the model would not have.
+
+### Left to do
+- `docs/methods/INTERFACE.md` still describes the rule of `if-10` (the class count from 1964, rule 16, the table of the Antarctic plane, "After the freeze") and `INTERFACE_SEGMENTATION.md` section 12 the coupling 0.066. Not in this brief; to bring in line with the numbers of the final run.
+- The numbers above are on `stats-18`'s row; the final run recomputes them on its own STATS run (the plane is rebuilt by DATA, item 6, so the surface and the count may move a little).

@@ -1,4 +1,7 @@
 import numpy as np
+import pandas as pd
+import shapely
+import yaml
 from scipy import integrate
 
 from psha9.stats import geodetic as Q
@@ -7,6 +10,35 @@ from psha9.stats import gr as G
 
 def line(shape, b=0.95, mmax=9.25, rate=30.0):
     return dict(shape=shape, b=b, rate=rate, m_lo=4.95, mmax=mmax, corner=float(G.kagan_corner(mmax, b)) if shape == "taper" else None)
+
+
+def test_budget_of_the_margin():
+    # chi mu A v in N m per year: 30 GPa, 67 mm/yr (DECISIONS 13 Dec, item 12), the margin's surface of stats-18
+    assert Q.X["v"] == 0.067 and Q.X["mu"] == 3.0e10
+    g = Q.budget(538743.0, 0.8)
+    assert np.isclose(g, 0.8 * 3.0e10 * 538743.0e6 * 0.067, rtol=1e-12) and np.isclose(g, 8.663e20, rtol=1e-4)
+    assert np.isclose(Q.budget(1.0, 1.0, Q.X["antarctic"]["v"]) / Q.budget(1.0, 1.0), Q.X["antarctic"]["v"] / 0.067)
+
+
+def test_rows_keep_the_budget_of_the_reference():
+    # the runs behind the catalogue rows may name their run in `geodetic`, never another budget
+    for p in (Q.ROOT / "config").glob("stats_*.yaml"):
+        o = yaml.safe_load(p.read_text()).get("geodetic", {})
+        assert set(o) <= {"base", "run"}, p.name
+
+
+def test_antarctic_events_by_the_footprint():
+    # item 17 of the final run: every Mw >= 6 with its epicentre in the footprint, any class, each one event
+    ed = pd.DataFrame([dict(edge=e, lon=-76.0 + e, lat=y, depth=5 + 20 * e) for e in range(3) for y in (-47.0, -48.0, -49.0)])
+    fp = Q.footprint(ed)
+    assert np.isclose(fp.area, 4.0) and fp.contains(shapely.Point(-74.5, -48.5)) and not fp.contains(shapely.Point(-73.9, -48.5))
+    d = pd.DataFrame(dict(event_id=list("abcdefg"), t=[1960.4, 1963.4, 1972.1, 2024.9, 1970.5, 1980.0, 1959.0], mw=[6.1, 6.4, 6.0, 6.3, 6.5, 5.9, 7.0],
+                          lon=[-75.5, -74.5, -75.0, -75.9, -75.0, -75.0, -75.0], lat=[-47.5, -48.5, -48.9, -47.1, -48.0, -48.0, -48.0],
+                          w_interface=[0.8, 0.0, 0.07, 1.0, 0.0, 1.0, 1.0]))
+    K = dict(mw=6.0, since=[1960, 1964], exclude=[dict(event_id="e", reason="strike-slip")])
+    e = Q.footprint_events(pd.concat([d, pd.DataFrame(dict(event_id=["h"], t=[1990.0], mw=[6.2], lon=[-72.0], lat=[-48.0], w_interface=[1.0]))]), fp, K)
+    assert list(e.event_id) == list("abcde") and list(e.counted_1960) == [True] * 4 + [False] and list(e.counted_1964) == [False, False, True, True, False]
+    assert e.excluded[4] == "strike-slip" and bool(e.inside[4])
 
 
 def test_list_keeps_the_rate():

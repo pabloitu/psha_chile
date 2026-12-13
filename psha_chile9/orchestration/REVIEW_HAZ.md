@@ -331,3 +331,76 @@ Brief: `orchestration/REVIEW.md`, Phase 2, REVIEW_03 HAZ (four items), after the
 - Nothing for this brief.
 - For the final run: the settings of `config/hazard.yaml` above; short labels and the base label of the `u3_free` level once the crustal build names it; `compare/csn.py` `maps` is still broken (parked with the CSN comparison, Q-92).
 - Not run on data (imported and unit-tested only), as after REVIEW_01: `hazard/grid.py`, `verdicts.py`, `curves.py`, `disagg.py`, `compare/csn.py`; and now `tables.compare` (the half that stays).
+
+## Report METHODS_03 (13 Dec)
+
+Brief: `orchestration/METHODS.md`, Brief METHODS_03, for the notes of REV_HAZ, done after the final run (Pablo, 12 Dec: "using the final run ids and numbers. Notes only, no code or config changes"). No code, config, data, test or run was touched.
+
+### Main result
+- **`docs/methods/GROUND_MOTION.md` and `docs/methods/HAZARD.md` describe the reviewed code and DECISIONS, with the numbers of the final run** (`gmm-06`, `haz-14`, `haz-16`, `haz-17`). No `[final]` marks: the final run is in. The one part still open is the disaggregation (`haz-15`, running when this was written): the hazard note carries the numbers of `haz-11` there, named as such.
+- **Rules per origin tag:**
+
+  | note | rules | published | ours, approved | ours, not approved |
+  |---|---|---|---|---|
+  | GROUND_MOTION | 27 | 8 | 11 | 8 |
+  | HAZARD | 24 | 1, in part (the engine's calculation) | 11 | 12 |
+
+  Five of the hazard note's "approved" rules rest on DECISIONS (block of 11 Dec, "Hazard rules ours") or on an attribution, without a quote; the table says so.
+- **Ours, not approved** (the list Pablo reviews first):
+  - ground motion: how the records are chosen (213 dropped by the Mw check); the class by the largest weight with split events kept (4 731 of 10 643 records); the rupture geometry built from the catalogue; Idini's soil classes, written "from memory" and never checked; scores on the common records; the EM split of the residuals; the trend and near-source diagnostics; the screen of global versions. Also the numbers inside the approved rule (the cut 0.05, 1 000 resamples, the mean of ranks, the band edges, the 90 % level).
+  - hazard: the job settings (distances, mesh, bins, levels, rows from Mw 5.5); how the hazard is assembled (two crustal jobs, sets read out by reweighting, the sum of rates, the quantiles); the tornado's measure and the 10 % line; a row disaggregated at tree × row / reference; the family shares.
+- **Flags found** (note, code and DECISIONS disagree): 5 in the ground-motion note, 8 in the hazard note. The ones that matter:
+  - DECISIONS still names the runs before the final one (`gmm-04` on `cat-27`; `haz-12`'s table as the tornado of the model; the crustal rows as reused from `haz-02` / `haz-03`). In the final run every tornado row is from `haz-14`.
+  - D-GMM-03 quotes Arteta 2023 at 0.57–0.82 g against 0.05–0.33 g in the south; `haz-14` gives 0.36–0.61 g against 0.04–0.28 g (the crustal sources changed since 5 Dec).
+  - DECISIONS (11 Dec) says of the mixed-base tornado level "(all options against one base)"; the code splits the level by base. Both rows against the reference would put the rate model's change into the "source bottom" row.
+  - D-HAZ-07 gives the grid as PGA only; D-HAZ-03 is silent on crustal rows; the three rules of 11 Dec have no decision id.
+  - Two quotes of Pablo of 5 Dec stand only in the ground-motion note.
+
+### Done
+- `GROUND_MOTION.md`:
+  - header with the final runs and the origin tags; EDR, κ and MDE no longer computed; the result table with the p_best of `gmm-06`;
+  - the in-slab check on Mw ≥ 6.0 as it comes out now (Zhao 2016 and Parker kept at step 0, Idini at 0.01), with the old path (Idini in, then dropped) told as history;
+  - the tornado rows `csn_nga` and `fit`, no "GEM" row, with the sizes of the ground-motion levels in `haz-14`;
+  - Arteta 2023 with the numbers of `haz-14`, and what the final run showed: one fault section taken out moves the crustal hazard by 1.4–3.1 % with the model's set and by 13–15 % with the CSN's own;
+  - a new section "Chosen after a result", 14 items: Mw ≥ 6.5 against all events; the cut 0.05; the seed; EDR out on the day its correct form brought Kuehn in; the per-model bias test that was tried and withdrawn (REVIEW_AUDIT C 2); what the likelihood alone would give; the successor screen; and seven more;
+  - the rules table with an origin column (27 rows), the flags rewritten.
+- `HAZARD.md`, rewritten:
+  - the final runs; the tornado with one base per level and the split "source bottom"; the floor; the ground-motion rows; all 81 rows from `haz-14`;
+  - a new part "Zero hazard and empty cells": no source in range is zero hazard; an empty family cell means under 0.001 g or no source;
+  - a new part "How the runs are made": the chain, the overlays, `start` and `wait` (the request of Report FINAL_01);
+  - "Chosen after a result", 7 items, first a table of the 13 levels where the 10 % line and the tree disagree, each with its spread in `haz-14` and the reason on record;
+  - the rules table with an origin column (24 rows).
+- `CSN_COMPARISON.md`: one paragraph at the top saying it is parked (Q-92) and that its numbers are of the runs of 6–10 Dec. Nothing else changed.
+- `TRIED_AND_DROPPED.md`: eight entries added from REVIEW_AUDIT D and E, each with its index row: 105a EDR as a score; 105b a distance band in the bias test; 105c the backbone; 105d σμ branches; 105e the "GEM" row; 112a the three ways to lower the Fray Jorge coast through the segment rates; 112b the stacked "ingredients" toward the CSN's value; 112c the tornado level averaged over two bases.
+
+### Outputs (run ids, paths)
+- No run. Notes: `docs/methods/GROUND_MOTION.md`, `docs/methods/HAZARD.md`, `docs/methods/CSN_COMPARISON.md` (one paragraph), `docs/methods/TRIED_AND_DROPPED.md` (eight entries; added by `logs/final/tried_add.py`).
+
+### Figures to look at
+- None new. For the notes: `runs/hazard/haz-14/figs/tornado_matrix.png`; `runs/gmm/gmm-06/figs/` (residuals by distance).
+
+### Decisions with Pablo (in his words)
+- "After Brief FINAL_01 is finished (...), do Brief METHODS_03 in orchestration/METHODS.md for your notes: GROUND_MOTION.md and HAZARD.md, using the final run ids and numbers. Notes only, no code or config changes." (12 Dec)
+
+### Defaults taken
+- The numbers are those of the final run, so nothing is marked `[final]`; where a number belongs to an older run by its nature (the effect of the rule on `haz-07`, the trials), the run is named beside it.
+- New TRIED_AND_DROPPED entries are numbered 105a–e and 112a–c, as REV_CR numbered its additions (94a–f), so no existing number moves.
+- What the likelihood alone would choose is read from the mean LLH rank in `gmm-06` `model_table.csv` (no bootstrap; the note says so). Reading a table, not a run.
+- `CSN_COMPARISON.md` was not brought in line with the final run: the brief asks only for the parked line.
+- The record of 5 Dec in the ground-motion note ("Effect", old set → `proposed` on `haz-07`) is kept beside the final values.
+
+### Questions for Pablo
+- None on the science.
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS:** the final run ids in the top block and D-GMM-06 (`gmm-06`, `haz-14`, `haz-16`, `haz-17`, `haz-15`); D-GMM-03's Arteta numbers (0.36–0.61 g against 0.04–0.28 g in `haz-14`); D-HAZ-07 (the grid holds three IMTs); D-HAZ-03 (crustal rows from their files' Mmin); ids for the three rules of 11 Dec; the wording of the mixed-base clause; D-LT-09 (no reused rows).
+- **Orchestrator, REFERENCES:** rows for the OpenQuake engine, the four NGA-West2 models, Arteta et al. (2023), Akkar and Bommer (2006). Papers to get: Arteta et al. (2023) and Idini et al. (2017) (the soil classes are still unchecked).
+- **Pablo:** the two quotes of 5 Dec that stand only in the ground-motion note ("I guess we're choosing MW 6.5"; "Montalva would appear again in the mix…"): confirm them or strike them.
+
+### Learnings (proposed lines)
+- A note written after the final run needs no placeholder marks; write the notes once the numbers exist where the schedule allows.
+- A rule approved "as it stands" still holds numbers nobody spoke on; list them apart from the rule.
+
+### Left to do
+- Done 13 Dec, 07:55: the disaggregation numbers of `haz-15` are in `HAZARD.md` ("Effect", flag 8, rows 4 and 22): the same as `haz-11` to 0.5 points of share. They are on `cr-24`; after FINAL_02 (`cr-25`, `haz-20`) the note's hazard numbers need one more pass.
+- Pablo's review of the two notes by hand (the second step of the brief).

@@ -9,7 +9,7 @@
 **Gaps found while writing** (for the orchestrator; nothing was changed):
 - D-STA-07 cites `psha_chile9/methods/DECLUSTERING_review.md`; it is not on disk, and the source of its × 1.15 and × 1.31 was not found.
 - D-STA-14 (the completeness and fit rules not used) has dropped out of `DECISIONS.md` (it goes from D-STA-13 to D-STA-15); it survives in `archive/DECISIONS_full_2026-11-23.md` and `DECISIONS_history.md`.
-- `docs/methods/STATS.md` reads Albarello two ways: "places completeness late" on synthetic catalogues (line 110) and "53–123 years early at 7.5" (line 15).
+- `docs/methods/STATS.md` reads Albarello two ways: "places completeness late" on synthetic catalogues (line 110) and "53–123 years early at 7.5" (line 15). Resolved on 13 Dec (FINAL_03): early on synthetic catalogues, late on the real one; entry #30.
 - Q-90 (the in-slab above 50 km) is still listed open in `QUESTIONS.md`, though Pablo answered it (HAZ.md:849; entry on the crop below).
 - The `hg` and `mags` rows ran in `haz-07` but are not among the 26 interface rows of D-IF-16, with no written reason.
 
@@ -111,6 +111,12 @@
 | 92 | Crustal and faults | Partitioning the arc slip rate among the LOFS strands | 1 Dec | D-CR-19 |
 | 93 | Crustal and faults | Stress-driven BEM scenarios as relative slip rates | 2 Dec |  |
 | 94 | Crustal and faults | BEM relative rates as partition weights | 2 Dec | D-CR-19 |
+| 94a | Crustal and faults | The inversion's target as a share of the fit, and as the fit minus the other faults | 28 Nov | D-CR-18 |
+| 94b | Crustal and faults | The declustered fit as the inversion's target | 1 Dec | D-CR-18, D-STA-07 |
+| 94c | Crustal and faults | The CSN faults on the CSN's moment budget (row `Bmm`) | 9 Dec | D-CR-07 |
+| 94d | Crustal and faults | The inversion top at UCERF3's Mw 7.85 | 11 Dec | D-CR-18 |
+| 94e | Crustal and faults | Crustal class lists to 0.2 above Mmax | 11 Dec | D-STA-11 |
+| 94f | Crustal and faults | CL-056d as a second Magallanes–Fagnano strand | 11 Dec | D-MF-01 |
 | 95 | Ground motion | Equal-weight subduction set chosen without residuals, "1R" | 15–17 Nov in psha_chile8; tornado row dropped 6 Dec | D-GMM-01, D-GMM-03, D-LT-09 |
 | 96 | Ground motion | Arteta et al. (2023) as the crustal ground-motion model | 1 Dec; confirmed 5 Dec | D-GMM-02, D-GMM-03 |
 | 97 | Ground motion | A bias limit on each model | proposed and withdrawn 2 Dec; replaced 5 Dec | D-GMM-01 |
@@ -122,6 +128,11 @@
 | 103 | Ground motion | Parker 2020 with the northern South America constants, SA_N | 5 Dec | D-GMM-01 |
 | 104 | Ground motion | The CSN's ground-motion set as the model's set | 5 Dec | D-GMM-03, D-LT-09 |
 | 105 | Ground motion | Ranking the crustal models on Chilean records | 5 Dec | D-GMM-02 |
+| 105a | Ground motion | EDR as a score of the choice rule | 11 Dec | D-GMM-01 |
+| 105b | Ground motion | A distance band in the bias test | 11 Dec | D-GMM-06 |
+| 105c | Ground motion | A backbone for the interface ground motion | 11 Dec | D-GMM-01 |
+| 105d | Ground motion | Epistemic σμ branches inside each model | 11 Dec | D-GMM-01 |
+| 105e | Ground motion | The "GEM" set as a tornado row | 11 Dec | D-LT-09 |
 | 106 | Logic tree and hazard | Declustered rates as a branch of the tree | 1 Dec | D-STA-07, D-IF-08, D-IS-09, D-CR-02, D-IF-16 |
 | 107 | Logic tree and hazard | Interface coupling 0.7 / 0.8 / 0.9 as a branch | 1 Dec | D-IF-02, D-IF-16 |
 | 108 | Logic tree and hazard | Lighter interface settings for the hazard grid | 1 Dec | D-HAZ-07, D-HAZ-10 |
@@ -129,6 +140,16 @@
 | 110 | Logic tree and hazard | Rates per latitude band as the reason our interface is above the CSN's | 3 Dec | D-HAZ-12 |
 | 111 | Logic tree and hazard | Re-spreading the pruned interface weights, one third each | 3 Dec | D-IF-03 |
 | 112 | Logic tree and hazard | Cropping the in-slab at 50 km depth, as the CSN does | 4 Dec | D-IS-13, D-LT-09 |
+| 112a | Logic tree and hazard | Lowering the Fray Jorge coast through the segment rates | 4 Dec | D-IF-03, D-IF-15 |
+| 112b | Logic tree and hazard | The stacked "ingredients" toward the CSN's value | 6 Dec | D-HAZ-12 |
+| 112c | Logic tree and hazard | A tornado level averaged over two bases | 11 Dec | DECISIONS, block of 11 Dec |
+| 113 | Classification | A regional slab plane in the mechanism test | 21 Nov | D-CLS-04 |
+| 114 | Interface | Nine segments with limits at Iquique and Baranquilla (scheme PB) | 20 Nov | D-IF-03 |
+| 115 | Interface | Three more rules for the rate of a segment: GEM's join, sharing by seismicity, partial pooling | 4–5 Dec | D-IF-15, D-IF-03 |
+| 116 | In-slab | The kernel n 10, power 2.5 | 5 Dec | D-IS-01 |
+| 117 | Statistics | The Kagan–Jackson plate budget as the budget | 23 Nov | D-IF-02 |
+| 118 | Statistics | A segment limit at 23° S, and the northern end at the Arica elbow | 20 Nov | D-IF-03, D-DAT-01 |
+| 119 | Statistics | Merging neighbouring segments under the moment-constrained model | 23 Nov | D-IF-01, D-IF-03 |
 
 ## Data and geometry
 
@@ -379,7 +400,7 @@
 ### 30. Later historical steps (completeness, decided 15 Nov, psha_chile8)
 - **Question.** Should the historical steps start later than the table's, as other rules suggest (Albarello's table; 7.0 from 1920; 7.5 from 1907)?
 - **Tried.** Three later tables, each refitted.
-- **Result.** Albarello's table (7.0 and 7.5 from 1907, 8.5 from 1747): b moves by 0.01 and the fit runs under the great events. 7.0 from 1920 instead of 1905: interface N(≥ 7) 1 % (confirmed in psha_chile9 STATS_01: "the Mw 7.0 step at 1905 or 1920 changes the interface N(≥ 7) by 1 %"). 7.5 from 1907 instead of 1834: interface N(≥ 8) about 10 %, inside the fit's uncertainty. The note gives two readings of Albarello on synthetic catalogues that do not agree: "places completeness late" (its reason column) and "53–123 years early at 7.5" (its completeness section); not resolved here.
+- **Result.** Albarello's table (7.0 and 7.5 from 1907, 8.5 from 1747): b moves by 0.01 and the fit runs under the great events. 7.0 from 1920 instead of 1905: interface N(≥ 7) 1 % (confirmed in psha_chile9 STATS_01: "the Mw 7.0 step at 1905 or 1920 changes the interface N(≥ 7) by 1 %"). 7.5 from 1907 instead of 1834: interface N(≥ 8) about 10 %, inside the fit's uncertainty. The note gives two readings of Albarello on synthetic catalogues that do not agree: "places completeness late" (its reason column) and "53–123 years early at 7.5" (its completeness section). Resolved on 13 Dec (FINAL_03): psha_chile8 `fits/FITS.md` says early on synthetic catalogues and late on the real one (1907 then, 1927 in `stats-18`, for Mw ≥ 7.5); "late on synthetic catalogues" was a shortening in psha_chile8 DECISIONS. A check with our code agrees (`trials/review2/stats/albarello_synth.py`: a median of 23 years early at 7.5 where three in ten of the earlier events survive).
 - **Decision.** Historical steps 7.0 from 1905, 7.5 from 1830, 8.5 from 1550; Hakimhashemi–Grünthal and Albarello run as checks only (D-STA-03). No sensitivity fit (Pablo, 15 Nov, as the note reports it, no verbatim quote). The paper states instead that on synthetic catalogues the automatic rule puts the steps 30–75 years early (N(≥ 7) 6–14 % low).
 - **Where.** `docs/methods/STATS.md`, "Tried and not used", last row, and Completeness; `orchestration/archive/STATS_1.md`, Report STATS_01, Learnings; check outputs `runs/stats/stats-06/historical_checks.csv`, `runs/stats/stats-06/figs/historical.png`; psha_chile8 `../psha_chile8/fits/FITS.md` (historical steps), `../psha_chile8/fits/tables/synth_table.csv`.
 <!-- src: docs/methods/STATS.md:13,15,110; orchestration/archive/STATS_1.md:118; orchestration/DECISIONS.md:96; orchestration/archive/DECISIONS_full_2026-11-23.md:145 -->
@@ -600,6 +621,30 @@
 - **Where.** `orchestration/HAZ.md`, Report HAZ_01 (verdict table, Questions 2, Decisions Q2a); `runs/hazard/haz-02/figs/ab_uncertainty.png`, `runs/hazard/haz-02/tables/tornado.csv`; `runs/stats/stats-10/figs/uncertainty_widths.png`.
 <!-- src: orchestration/HAZ.md:60,111,156; orchestration/DECISIONS.md:122,131,191 -->
 
+### 117. The Kagan–Jackson plate budget as the budget (moment budget, decided 23 Nov)
+- **Question.** Should the interface budget be the one of Kagan and Jackson (2013) instead of χ μ A v on our surface? The brief of STATS_06 named it "a reference point (via Rong et al.)".
+- **Tried.** Their budget as the report reads it through rong_2014 (p. 2363: χ 0.85, μ 30 GPa, W 100 km), on the margin's length (3 620 km), against ours at χ 0.8 (W = A / L = 149 km). The paper of Kagan and Jackson was not read.
+- **Result.** It is 0.71 of ours; it equals about χ 0.57 on our area. Our margin seismic fit releases 0.98 of it, so with that budget the moment-constrained model would be almost the seismic fit.
+- **Decision.** A reference point only; the budget stays χ μ A v on the edge–50 km surface (D-IF-02). Session default (the brief delegated the budget's settings); no words of Pablo.
+- **Where.** `orchestration/archive/STATS_5.md`, Brief STATS_06 item c and Report STATS_06, Defaults. No trial folder (arithmetic in the report).
+<!-- src: orchestration/archive/STATS_5.md:27,209; docs/review/AUDIT_after_result.csv:STATS_b-13 -->
+
+### 118. A segment limit at 23° S, and the northern end at the Arica elbow (segments, trials of 20 Nov)
+- **Question.** Asked by Pablo after the report of STATS_01: move the 26° S limit to 23° S ("It is only a trial, dont wanna change the segments unless it has its merits"), and end the interface at the Arica elbow ("I believe seting the bend is more realistical right? even if we lose historical events").
+- **Tried.** The fits of `stats-01` with only the limit moved; then the northern end at 18.5° S (the largest change of the coast's strike, the session's pick), in both combinations.
+- **Result.** With 26° S the segment 32–26° S fails the Mw ≥ 7 check (17.1 fitted, 9.8 observed). With 23° S every segment passes, but the mismatch "is moved, not removed": the northern segment has 13.4 observed against 8.0 fitted at Mw ≥ 7 (3.2 against 1.6 at Mw ≥ 8), inside the band because it holds fewer events, and its N(≥ 7) interval widens from a factor 2.6 to 3.7. b does not differ between the two segments with either limit. "On the fits alone the two limits are a draw." With the elbow nine events of Mw ≥ 7 leave the fits (1513, 1604 and Arica 1868 among them), Mmax of the northern segment goes 9.2 → 9.1, and with 23° S and the elbow together the northern segment holds 242 events (b 1.00 ± 0.08, N(≥ 7) uncertain by a factor 8); no interface source would be left north of Arica.
+- **Decision.** Trials only. The seven segments of 21 Nov (limits at 23.3 and 19.1° S added, 32–26° S split at 29.9° S) came from CAT_03 and DATA_03; the model ends at 15.5° S (D-DAT-01); the segments are the record since 5 Dec (D-IF-03).
+- **Where.** `orchestration/archive/STATS_1.md`, Addendum and Addendum 2; `trials/segments_23/seg23.py`, `bend.py`, `seg23.csv`, `bend.csv`, `bend_lost.csv`, `seg23.png`, `bend.png`; `docs/methods/SEGMENTATION.md`.
+<!-- src: orchestration/archive/STATS_1.md:125-157; orchestration/archive/STATS_3.md:13,53 (as docs/review/AUDIT_after_result.csv:STATS_a-10 reads them) -->
+
+### 119. Merging neighbouring segments under the moment-constrained model (segments, decided 23 Nov)
+- **Question.** Does fitting pairs of neighbouring segments as one unit remove the excess of great events that the moment-constrained model gives on the seven segments?
+- **Tried.** Each pair of neighbours as one unit (weights added; completeness the later year of the two; area the sum), under the seismic fit and the moment-constrained model with the 0.5-wide box (#47).
+- **Result.** Expected Mw ≥ 8.5 since 1550 at χ 0.8, against 7.9 observed: seven segments 18.1; one pair merged 14.7 (seg7 + seg6) to 18.9 (seg4 + seg3); every other pair merged 14.0 and 15.0; the margin 6.5. "Merging lowers the overshoot only a little": the moment is never overshot, the same moment in smaller ruptures needs more events.
+- **Decision.** Pablo: "Ok, keep the previous segments." (`orchestration/archive/STATS_5.md`). The Gaussian then replaced the box (#47), and on 5 Dec the segments left the model (#58).
+- **Where.** `orchestration/archive/STATS_5.md`, Report STATS_06 ("Merged neighbours"); `trials/stats06_geodetic/merge.py`, `merge.csv`, `merge_geometry.csv`.
+<!-- src: orchestration/archive/STATS_5.md:109-117,201 -->
+
 
 ## Interface
 
@@ -727,6 +772,26 @@
 - **Where.** `orchestration/HAZ.md`, Questions for Pablo Q8; `trials/interface_bridge/tree_scaling.csv`; `trials/scaling_chile/scaling.csv`.
 <!-- src: orchestration/HAZ.md:980-983, 999; orchestration/DECISIONS.md:120, 131 -->
 
+### 115. Three more rules for the rate of a segment: GEM's join, sharing by seismicity, partial pooling (interface, 4–5 Dec)
+Added on 12 Dec (METHODS_03) from REVIEW_AUDIT, section D. It completes entry 59.
+- **Question.** With the seven segments kept, can another rule give each segment a rate that matches its own record of large events?
+- **Tried.**
+  - GEM's join on the segments: in every bin the larger of the segment's own rate and the margin's rate shared by area (pagani_etal_2021 p. 230).
+  - The margin's rate shared by seismicity (declustered events of Mw ≥ 5.1 since 1964).
+  - Partial pooling: each segment's rate density at Mw 5.0–6.9 pulled toward the mean of the seven (random effects, τ 0.37).
+- **Result.**
+  - **GEM's join:** no change from Huasco to Valparaíso (on 37–29.9° S the own rate is the larger one in every bin); +10 % at Valdivia and Puerto Montt.
+  - **Sharing by seismicity:** −1.9 in log-likelihood on the Mw ≥ 7 record against the own fits; Fray Jorge coast −2 %, Valdivia and Puerto Montt −11 to −13 %.
+  - **Partial pooling:** it goes halfway. Expected over observed Mw ≥ 7, segments numbered from the south: seg3 (Illapel) 2.30 → 1.53, seg1 0.80 → 1.36, seg2 1.17 → 0.85, seg4 stays at 1.57. Not run in hazard.
+- **Decision.**
+  - None taken. In the audit of 5 Dec each is listed as a rule that "does no harm and solves nothing".
+  - Superseded with the segments (D-IF-15, D-IF-03).
+  - No words of Pablo on these three. D-IF-15 names "GEM's join, pooling" among the rules he rejected, but the quotes there are about the switch at Mw 7 and the area rule (entry 59).
+- **Where.**
+  - `orchestration/IF.md`, lines 468–471 (pooling) and 756–758 (the three in the table of what fails).
+  - The audit did not find where the first two were computed; not searched further here.
+<!-- src: docs/review/AUDIT_after_result.csv rows IF_a-27, IF_a-30, IF_b-19, IF_b-20, IF_b-21 (numbers copied from the audit table, not re-read in IF.md); orchestration/DECISIONS.md D-IF-15 -->
+
 
 ## In-slab
 
@@ -785,6 +850,21 @@
 - **Decision.** Together kept (D-IS-02); no pooled tornado row (D-LT-09).
 - **Where.** `orchestration/IS.md`, Addendum to IS_05 and Report IS_05; `trials/pattern_large/edge50.py`, `edge50.png`, `edge50.csv`, `observed.py`, `observed.csv`, `areas.csv`, `ll_pooled.py`, `ll_pooled_n.png`, `calib2_pooled.png`.
 <!-- src: orchestration/IS.md:418,470,473,497,520,569,600; orchestration/DECISIONS.md:135,198 -->
+
+### 116. The kernel n 10, power 2.5 (in-slab, 5 Dec)
+Added on 12 Dec (METHODS_03) from REVIEW_AUDIT, section D. It belongs with entry 69.
+- **Question.** Which n and power for the kernel, as one rule for the shallow, the intermediate and the pooled pattern?
+- **Tried.** The calibration on large targets of entry 69: learning from 1964 to 2000, 2005, 2010 and 2015, and leave one out; targets Mw ≥ 5.5, 6 and 6.5; powers 1.5, 2.0, 2.5, then 3.0 and 3.5.
+- **Result.**
+  - The best n and power are 10–15 and 2.5 in most sets. n 10 at power 2.5 is inside the 95 % interval of the best for every pattern, design and target magnitude.
+  - n 3 at power 1.5 is lower by 0.005–0.12 per target, and still best or inside the interval of the best in 45 of 45 panels.
+  - Powers 3.0 and 3.5 score 0.000–0.008 per target above 2.5: a plateau, not a peak. The best n moves between learning windows (15, 15, 7, 15).
+- **Decision.**
+  - Recommended by the session; not adopted. Pablo, 5 Dec: "Otherwise, I'm inclined with using p=2 and 1964-2010 just as a sensible choice".
+  - The kernel was then read from one surface (pooled events, 1964–2010, Mw ≥ 6 targets), which gave n 7, power 2.0 (entry 69, D-IS-01).
+  - The recommendation leaned on a published model that had chosen a smoother kernel (UCERF3 Appendix M), read by the session only in extracts from a web search, not in `refs/`.
+- **Where.** `orchestration/IS.md`, lines 451–470 and 568; `trials/pattern_large/calib2.py`, `calib2_scores.csv`.
+<!-- src: docs/review/AUDIT_after_result.csv rows IS-15, IS-16 (numbers copied from the audit table, not re-read in IS.md); docs/methods/TRIED_AND_DROPPED.md entry 69 -->
 
 
 ## Crustal and faults
@@ -973,6 +1053,54 @@
 - **Where.** `orchestration/BEM.md`, Report BEM_01; `trials/bem_partition/bem_partition.py`, `README.md`, `step4.csv`, `bem_sharing.csv`, `unspent_per_fault.csv`, `bem_unspent.png`, `bem_partition.png`.
 <!-- src: orchestration/BEM.md:28-31,66,89; orchestration/DECISIONS.md:164; orchestration/PLAN.md:71 -->
 
+### 94a. The inversion's target as a share of the fit, and as the fit minus the other faults (crustal faults, decided 28 Nov)
+- **Question.** What should the magnitude rows of the inversion be held to?
+- **Tried.** First the form of psha_chile8 run 14: the regional fit times SHERIFS's on-fault share (0.44–0.60 at Mw 6.1–6.5), the rest left to a background (`cr-06` to `cr-11`). Then the regional fit minus the 22 other faults of the region (`cr-12`, `cr-13`).
+- **Result.** The first does not fit files whose background is cut at Mw 6: the total stepped from 0.84 to 1.27 of the fit at Mw 6.1. The second holds the system at zero where the 22 alone exceed the fit, and at ψ 1.0 it "blows up" (N(≥ 6) 0.25 with Leonard, 0.58 with Hanks–Bakun) until its rows were normalised by the fit. The session listed it as "mine and not in any published method".
+- **Decision.** The target is the regional fit itself, with the 22 inside the inversion (`cr-16`; D-CR-18). Pablo, 28 Nov, on the `cr-13` figures: "Horrible figures. Please step back and rethink the implementation the way it should be. I think you are making things up."
+- **Where.** `orchestration/CR.md`, Report CR_01 ("Defaults taken", "Step back"); REVIEW_AUDIT rows `CR_a-29`, `CR_a-30`, `CR_b-23`. The options left the code in REVIEW_01.
+<!-- src: docs/review/AUDIT_after_result.csv rows CR_a-29, CR_a-30, CR_b-23; orchestration/REVIEW_CR.md Report REVIEW_01 "Cleaned" -->
+
+### 94b. The declustered fit as the inversion's target (crustal faults, decided 30 Nov, gone 1 Dec)
+- **Question.** On a tree path with declustered background rates, should the faults of the inversion follow the declustered fit?
+- **Tried.** Decision 18 of 30 Nov (Pablo: "Ok, go"): the declustered fit as the target on the nine declustered paths, nine more solves, in `cr-20`.
+- **Result.** It was built. On 1 Dec the rates were fixed at the full catalogue after the tornado (declustered rates move the total by −4.5 to 0 %, `haz-02`; D-CR-02, D-STA-07), so the declustered paths left the tree and these files with them. No line of the record says so for the inversion.
+- **Decision.** One target, the full-catalogue fit (D-CR-18). The declustered background is a tornado row that keeps the faults of the reference.
+- **Where.** `orchestration/CR.md` (decisions 17–21); REVIEW_AUDIT rows `CR_a-38`, `CR_b-38`, `CR_c-10`. See also entry 106.
+<!-- src: docs/review/AUDIT_after_result.csv rows CR_a-38, CR_b-38, CR_c-10; orchestration/DECISIONS.md D-CR-02, D-CR-18 -->
+
+### 94c. The CSN faults on the CSN's moment budget, row `Bmm` (crustal faults, decided 9 Dec)
+- **Question.** Should the CSN fault row also be run with the moment budget of MASCSN26 (the "magnitude-corrected" form)?
+- **Tried.** A second single-fault row of database B, in `cr-22` and in the hazard tornado through the reused rows of `haz-02`.
+- **Result.** Its hazard was computed; it was not dropped on a result.
+- **Decision.** Out. Pablo, 9 Dec: "database B can be named (csn), we dont use m-corrected, just need the slip rates as reported". The row `db_B` ("CSN") stays; the code of the moment budget left the package in REVIEW_01, and `cr-23` has no such files.
+- **Where.** `orchestration/DECISIONS.md` (block of 9 Dec, D-CR-07); `orchestration/REVIEW_CR.md`, Report REVIEW_01; `runs/crustal/cr-22` (the files of the row).
+<!-- src: orchestration/DECISIONS.md block "After the meeting with Sergio Ruiz", D-CR-07; docs/review/AUDIT_after_result.csv row CR_d-26 -->
+
+### 94d. The inversion top at UCERF3's Mw 7.85 (crustal faults, decided 11 Dec)
+- **Question.** Where should the magnitude rows of the inversion end?
+- **Tried.** 7.85, UCERF3's value for California, with no source above the last row (from `cr-12`, 27 Nov, to `cr-23`). It came in to remove a spike at Mw 7.9–8.0 seen in a figure, and was not put to Pablo then.
+- **Result.** The inversion topped at Mw 7.8 while D-CR-17 said "no class Mmax cap". With the top at the class Mmax, 7.7 (dry replay): paths kept 34 410 / 31 587 / 20 119 instead of 38 667 / 35 908 / 24 777, the implied coupling 0.238 instead of 0.249 of the slip rate, total rate of a file −0.02 to −0.08 %.
+- **Decision.** 7.7, read from the fit of the region. Pablo, 11 Dec: "ponlo a 7.7 y está bien" (1960 was 7.7 on the Liquiñe–Ofqui).
+- **Where.** `orchestration/REVIEW_CR.md`, Reports REVIEW_02 and REVIEW_03; `trials/review2/cr/sizes.txt`, `compare_replay.txt`.
+<!-- src: orchestration/REVIEW_CR.md Report REVIEW_03 item 1; orchestration/DECISIONS.md block "After the code review" -->
+
+### 94e. Crustal class lists to 0.2 above Mmax (crustal background, decided 11 Dec)
+- **Question.** Where does the list of rates of a tapered fit end?
+- **Tried.** 0.2 above Mmax, the last bin carrying the rest of the line (`fits.taper_end: 0.2`, to `cr-23`).
+- **Result.** With the inversion ending at 7.7 the bins 7.8 and 7.9 of the regional list (6.9 × 10⁻⁵ events per year, 1.7 % of N(≥ 7), 6.8 % of the list's moment above Mw 6) were carried by nothing on the inversion paths. With the lists ending at Mmax (dry replay) every N is unchanged, the moment of a list is 2.2–2.3 % lower, and the inversion carries the whole regional fit (1.000 of it at Mw ≥ 7).
+- **Decision.** Lists end at Mmax, as the interface and the in-slab (Pablo, 11 Dec: "The rest yes.").
+- **Where.** `orchestration/REVIEW_CR.md`, Report REVIEW_03 (Question 4) and its follow-up; `trials/review2/cr/followup.txt`.
+<!-- src: orchestration/REVIEW_CR.md "REVIEW_03, follow-up"; orchestration/DECISIONS.md block "After phase 2 of the review" -->
+
+### 94f. CL-056d as a second Magallanes–Fagnano strand (crustal faults, decided 11 Dec)
+- **Question.** Should two strands that run side by side both carry the GPS rate of the zone?
+- **Tried.** Database A to 11 Dec: CL-056c and CL-056d, 5–8 km apart with 38 km of overlap, each at 5.9 mm/yr (seven sections, 490 km).
+- **Result.** The rate of the whole zone was counted twice over 44 km (9 % of the system's moment), and the joined single-fault source doubled back 37 km (a trace of 620 km for 490 km mapped). Without CL-056d (dry replay): 446 km, a trace of 547 km with no step back, Mmax 7.9 instead of 8.0, moment −8.9 %, Fagnano N(≥ 6) −9 to −12 % on the tree branches.
+- **Decision.** CL-056d out, CL-056c carries the rate: the orchestrator's choice, as Pablo asked, by the rule already applied to six strands on 15 Nov. Against it: the CSN's continuous strand to the Atlantic runs 6 km from CL-056d, and CL-056c lies on the CSN's "Deseado" fault.
+- **Where.** `data/raw/faults/CHANGES_faults.csv` (row of 11 Dec); `orchestration/REVIEW_CR.md`, Report REVIEW_03 and follow-up; `trials/review2/cr/fagnano.png`, `fagnano_traces.csv`, `followup.txt`.
+<!-- src: orchestration/DECISIONS.md block "After phase 2 of the review"; orchestration/REVIEW_CAT.md "REVIEW_03, follow-up" -->
+
 
 ## Ground motion
 
@@ -1065,6 +1193,46 @@
 <!-- src: orchestration/GMM.md:238-245, 427-439, 447, 514, 544; orchestration/DECISIONS.md:177 -->
 
 
+### 105a. EDR as a score of the choice rule (GMM sets, decided 11 Dec)
+- **Question.** Should the Euclidean distance-based ranking of Kale and Akkar (kale_2013) stay as a third score beside the likelihood and the bias?
+- **Tried.** It was in the rule from 5 Dec. On 11 Dec the review found that the code fitted its κ the wrong way round (the observations regressed on the predictions; the paper, p. 1075, does the reverse); the paper's κ was tried (`trials/gmm_sets/edr_paper.py`) and the rule without EDR (`trials/gmm_sets/no_edr.py`).
+- **Result.** With the paper's κ on Mw ≥ 6.5 the interface p_best becomes Parker 1.00, Abrahamson–Gülerce 0.47, Zhao 2016 0.38, Kuehn 2020 SAM 0.11, Montalva 2017 0.01: Kuehn passes the rank step and the set of four passes the bias test. With Kuehn the coastal interface hazard is about 8 % higher (Huasco coast 1.16 → 1.25 g in a trial job). Without EDR the sets are the model's: interface Parker 1.00, Abrahamson–Gülerce 0.27, Zhao 0.20, Kuehn 0.04.
+- **Decision.** EDR out of the rule and then out of the code. Pablo, 11 Dec: "remove kale and akkar criteria. It is not cited too much and doesnt sounds a standard criterion in practice". Kuehn 2020 stays out and is shown as a bracket ("Que Kun quedara fuera del set está bien").
+- **Where.** `docs/methods/GROUND_MOTION.md` ("Scores", "Chosen after a result" 4); `orchestration/REVIEW_HAZ.md`, Reports REVIEW_02 (c) 4 and REVIEW_03 item 1; `trials/gmm_sets/edr_paper.py`, `no_edr.py`.
+<!-- src: orchestration/REVIEW_HAZ.md:153-163, 237-243; orchestration/DECISIONS.md:41, 56, 252 -->
+
+### 105b. A distance band in the bias test (GMM sets, decided 11 Dec)
+- **Question.** Should the bias test of the set (R3) also hold near the source, not only in magnitude bands?
+- **Tried.** The residuals of the model's sets by distance bin (`gmm-04`, `tables/resid_distance.csv`); the model without Zhao 2016 on the interface (`trials/gmm_sets/without_zhao.*`).
+- **Result.** Within 45 km on Mw ≥ 6.5 (14 events, 49 records) Zhao 2016 predicts about 1.7–2.1 × too high at PGA and SA 0.2 (−0.52 / −0.75 ln), the set −0.26 / −0.34. A band under 45 km would drop Zhao 2016 from the interface set at PGA and SA 0.2; at SA 1.0 no set passes there. Without Zhao the coastal hot spots fall by 3–4 % and inland sites rise by up to 7 %.
+- **Decision.** No distance band. Pablo, 11 Dec: "Keep the rule". The over-prediction near the source is a stated limitation.
+- **Where.** `docs/methods/GROUND_MOTION.md` ("Residuals by distance"); `orchestration/GMM.md`, Report GMM_03; D-GMM-06.
+<!-- src: docs/methods/GROUND_MOTION.md "Residuals by distance"; orchestration/DECISIONS.md:253 -->
+
+### 105c. A backbone for the interface ground motion (GMM sets, asked and dropped 11 Dec)
+- **Question.** Pablo asked whether a backbone would do, and whether it would lower the hazard.
+- **Tried.** A rough estimate at six sites: Parker 2020 SA as the centre, branches at ± 1.645 σμ with weights 0.185 / 0.63 / 0.185, σμ 0.15, 0.25 and 0.43.
+- **Result.** PGA 475 yr at Huasco coast: 1.16 g with the set, 1.03 / 1.06 / 1.15 g with the backbone. The coast falls by 9 to 3 % at σμ 0.15–0.25 and is the same as the set at 0.43; inland sites rise (Calama 0.23 → 0.30–0.33 g).
+- **Decision.** Not adopted. Pablo's verdict: it "doesnt helps much". It stays an option for a tornado row with a stated σμ.
+- **Where.** `orchestration/GMM.md`, Brief GMM_03, Addenda 6 and 7.
+<!-- src: orchestration/GMM.md:731-753; docs/review/AUDIT_after_result.csv GMM-27 -->
+
+### 105d. Epistemic σμ branches inside each model (GMM sets, 11 Dec)
+- **Question.** Pablo asked whether OpenQuake has options for the epistemic uncertainty inside each model.
+- **Tried.** The σμ of three models was measured through OpenQuake's `sigma_mu_epsilon`: 0.12–0.21 (Parker), 0.13–0.16 (Kuehn), 0.27–0.43 (Abrahamson–Gülerce).
+- **Result.** As symmetric branches they widen the fractiles and raise the mean by about 1–2 %; they do not lower it.
+- **Decision.** Not added (a session default, no words of Pablo); the ergodic σ is kept. The σμ chapters of the model papers are not read.
+- **Where.** `orchestration/GMM.md`, Brief GMM_03, Addendum 7.
+<!-- src: orchestration/GMM.md:747-753; docs/review/AUDIT_after_result.csv GMM-28 -->
+
+### 105e. The "GEM" set as a tornado row (logic tree, decided 11 Dec)
+- **Question.** Should the tornado hold a row "the GEM South America set"?
+- **Tried.** The row ran in `haz-08` (set `gem` in its `tables/hazard.csv`). The review compared its models with GEM's document.
+- **Result.** The row's models came from a psha_chile8 report (REPORT_GM1, set D); the GEM document held (gem_sam_doc pp. 17–18) lists other models and weights. The row was not GEM's set.
+- **Decision.** Out. The model is compared with GEM's current model directly (Q-66). The ground-motion rows are `csn_nga`, `fit` and each model of the set alone.
+- **Where.** `orchestration/REVIEW_HAZ.md`, Report REVIEW_01 (mismatch 2), REVIEW_02 (a) 6; D-LT-09.
+<!-- src: orchestration/DECISIONS.md:57, 278; docs/review/HAZ_methods.csv (gmm.sets.gem) -->
+
 ## Logic tree and hazard
 
 ### 106. Declustered rates as a branch of the tree (logic tree, decided 1 Dec)
@@ -1125,6 +1293,48 @@
 - **Where.** `orchestration/HAZ.md`, "The pruned interface tree and the shallow in-slab at the control sites", the haz-07 section, Questions for Pablo Q9; `docs/methods/CSN_COMPARISON.md`, section 4; `trials/inslab_coast/cut.py`, `inslab_cut.csv`, `total.py`, `total.csv`, `total.png`; `trials/tornado_rows/ingredients.py`, `ingredients.png`.
 <!-- src: orchestration/HAZ.md:618, 620, 624, 677-695, 849, 1004-1005; orchestration/DECISIONS.md:144, 198, 221; docs/LEARNINGS.md:180 -->
 
+### 112a. Lowering the Fray Jorge coast through the segment rates (hazard trials, 3–4 Dec)
+- **Question.** After the grid of 2 Dec, Pablo asked for "another elegant way to make fray jorge/los vilos hazard reasonable". Can the rate of the segment 29.9–32° S (seg3) be set another way?
+- **Tried.** Three ways, each as a trial: every segment at the full margin's rate per unit area with its b (row `seg_area`); seg3's list times 0.435, the ratio of its record of Mw ≥ 7 to its fit (row `seg3rec`); seg3 merged into seg4 (fits only).
+- **Result.** seg3's own fit expects 2.30 × its record of Mw ≥ 7 (8.7 expected, 3.8 observed). `seg_area`: Fray Jorge −18 to −20 %. `seg3rec`: −17 % on the segment path, −8 % of the total at Fray Jorge coast. The merged fit (b 0.899) still expects 1.85 × its record.
+- **Decision.** None is the model. Two ran as trial tornado rows in `haz-07`; `seg_area` is recorded as rejected (D-IF-15). The segments left the tree on 5 Dec (the full margin alone, D-IF-03), which is what lowered that coast.
+- **Where.** `orchestration/HAZ.md`, the `haz-07` section; `docs/review/AUDIT_after_result.csv` (HAZ_b-08, HAZ_b-09, HAZ_b-21).
+<!-- src: orchestration/HAZ.md:781-803; orchestration/REVIEW_AUDIT.md:84 -->
+
+### 112b. The stacked "ingredients" toward the CSN's value (hazard comparison, 6 Dec)
+- **Question.** Which changes, stacked on the model, bring the coast to the CSN's published value?
+- **Tried.** Three changes at the coast sites (`trials/tornado_rows/ingredients.py`): the in-slab from 50 km down, the CSN magnitudes, the CSN's subduction ground-motion models.
+- **Result.** Fray Jorge coast 1.46 g against the CSN's 0.85 g. Each alone: −8.6 %, −5.4 %, +5.6 %. Stacked: 1.46 → 1.28 g, still 1.51 × the CSN (Huasco coast 1.38 ×, La Serena 1.69 ×).
+- **Decision.** A trial table and figure only. None of the three is in the model; the first is the tornado row `crop_from50`. The comparison with the CSN is parked (Pablo, 11 Dec: "No need to reproduce the CSN model yet").
+- **Where.** `orchestration/HAZ.md`, Report HAZ_03; `trials/tornado_rows/ingredients.py`.
+<!-- src: orchestration/HAZ.md:1214-1227; docs/review/AUDIT_after_result.csv HAZ_c-12 -->
+
+### 112c. A tornado level averaged over two bases (hazard tables, replaced 11 Dec)
+- **Question.** One level, the interface "source bottom", held two rows with two bases (60 km under the seismic rates, against the reference; 60 km under the moment-constrained rates, against that row). How is its size given?
+- **Tried.** Until `haz-12` the level's average was the mean of the two changes and 0. The review tried both rows against the reference, and the level split by base (dry test on `haz-08`).
+- **Result.** Change of the total PGA 475 yr over the 25 sites: the old average −1.58 to +2.71 %; split, the average of the first level −1.89 to +1.47 % and of the second −0.54 to +2.60 %. Both rows against the reference would put the change of the rate model into the row (interface at Santiago centro +25 % instead of +9.5 %).
+- **Decision.** Every level has one base; a level whose rows name two bases is split. The rows do not move, only the average; both levels stay under the 10 % line.
+- **Where.** `orchestration/REVIEW_HAZ.md`, Report REVIEW_03, item 2; `src/psha9/hazard/tables.py` `tornado`.
+<!-- src: orchestration/REVIEW_HAZ.md:245-262; orchestration/DECISIONS.md:56 -->
+
+### 113. A regional slab plane in the mechanism test (Classification, decided 21 Nov)
+Added 12 Dec (METHODS_03) from REVIEW_AUDIT, row `CAT_arch2-16`.
+- **Question.** The mechanism test compares a mechanism with the Slab2 plane at the epicentre, with fixed tolerances (plane within 20°, slip within 45°). Are the interface thrusts it leaves out victims of local wiggles of Slab2, so that a plane fitted over a wider region would take them back?
+- **Tried.** A plane fitted to Slab2 within 100 km of the event in place of the local one (`trials/calibration/regional.py`), with synthetic mechanisms and a one-by-one look at 8 chosen and 29 random events of Mw ≥ 6.5 (CAT_04).
+- **Result.** The regional plane differs from the local one by −4° to +3° in dip, so it explains little. The thrusts left out are steeper than the slab by a median of 24°: they are not made by local Slab2 variability.
+- **Decision.** The local Slab2 plane and its tolerances stay; the steep thrusts are handled by the near-pass rule (D-CLS-04; Pablo, 21 Nov: "Adopt near-pass"). A session default: no words of Pablo on the regional plane itself (his "not error, but variability" is a remark on the slab plane).
+- **Where.** `orchestration/archive/CAT_4.md`, Done and Learnings; `trials/calibration/regional.py`, `mech_events_regional.csv`; `docs/methods/CLASSIFICATION.md`, rule 6.
+<!-- src: orchestration/archive/CAT_4.md:52, 68, 95, 152; docs/review/AUDIT_after_result.csv CAT_arch2-16 -->
+
+### 114. Nine segments with limits at Iquique and Baranquilla, scheme PB (interface segmentation, decided 20 Nov)
+Added 12 Dec (METHODS_03) from REVIEW_AUDIT, row `CAT_arch1-40`.
+- **Question.** North of Los Vilos the coupling studies show two more lows, at Iquique (20.5° S) and Baranquilla (27.7° S). Should the segmented interface have limits there too?
+- **Tried.** Scheme PB: the adopted limits (19.1, 23.3, 26, 29.9° S) plus 20.5 and 27.7° S, seven segments north of 32° S; counted on the catalogue of 20 Nov (events of Mw ≥ 5 since 1964 / events of Mw ≥ 7). The session recommended it as a tornado row (CAT_03).
+- **Result.** PB's northern segments hold 100–140 events each (177/14, 133/7, 109/5, 101/6, 139/8, 121/5, 285/6), too few for a b of their own; it fits only with one b shared across the north. 1922 and 1819 cross Baranquilla, and the older extent of 1877 crosses Iquique.
+- **Decision.** Not used, not a tornado row. Pablo: "PB is most likely wrong, also we wont get statistics". The limits of D-IF-03 stayed; the segments themselves later left the tree (entry 58).
+- **Where.** `orchestration/archive/CAT_3.md`, Addenda 1–5; `docs/methods/SEGMENTATION.md`.
+<!-- src: orchestration/archive/CAT_3.md:65, 261, 265, 268, 271; docs/review/AUDIT_after_result.csv CAT_arch1-40 -->
+
 ## Not entered: items the readers were unsure about
 
 These were found in the sources but are not clearly a path that was tried and dropped on evidence (asked and not built, a correction of single events, a psha_chile8 finding without numbers here, or still open). Listed so nothing is lost.
@@ -1146,12 +1356,12 @@ These were found in the sources but are not clearly a path that was tried and dr
 - (statistics) **psha_chile8 methods named as tried without numbers in psha_chile9 files:** an ensemble of perturbed tables, a stationarity audit, random-effects pooling of b, b averaged over floors (`docs/LEARNINGS.md:53,65`). Their records would be in psha_chile8 only.
 - (statistics) **Fixed corner 9.6 (Bird and Kagan 2004)**, replaced by the Mmax rule and the Kagan corner in psha_chile8 (`orchestration/DECISIONS_history.md:39`); no evidence recorded here.
 - (statistics) **A b shared by the interface segments** (random-effects mean, `trials/stats04/a_bseg.py`, 22 Nov: "it is meant only for a test"; later own / shared in the tree and out on 5 Dec with the segments). Segmentation record, not this one.
-- (statistics) **Merging neighbouring segments under the moment-constrained model** (`trials/stats06_geodetic/merge.py`, 23 Nov: 14.0–18.9 expected Mw ≥ 8.5 against 7.9; Pablo: "Ok, keep the previous segments."). Segmentation record.
+- (statistics) **Merging neighbouring segments under the moment-constrained model** (`trials/stats06_geodetic/merge.py`, 23 Nov: 14.0–18.9 expected Mw ≥ 8.5 against 7.9; Pablo: "Ok, keep the previous segments."). Segmentation record. Entered on 12 Dec as #119.
 - (statistics) **Segment events and completeness by latitude band** (23 Nov perpendicular-limit trial `trials/stats06_geodetic/perp.py`: b ≤ 0.011; replaced on 27 Nov by the footprints, which moved the Mw 5.0 step by up to 36 years). A stated simplification replaced, and segment-related.
 - (statistics) **Clipping seismic branches above the budget** (Q-16): never built; only seg1's 95th percentile is above it (1.37 times, 12 % of resamples) (`orchestration/archive/STATS_5.md:210`).
 - (statistics) **One moment constant (9.1 against 9.05)**: a harmonisation with an 11 % moment effect, not a dropped modelling path (`orchestration/METHODS.md:93`).
 - (statistics) **The normal distribution on the (a, b) covariance** instead of percentiles of the replicates: flagged as a weak link of whole sequences ("the replicates are lumpy"), not changed (`orchestration/archive/STATS_6.md:60`).
-- (statistics) **Segment limit at 23° S and the northern end at the Arica elbow** (`trials/segments_23/`, 20 Nov): segmentation record.
+- (statistics) **Segment limit at 23° S and the northern end at the Arica elbow** (`trials/segments_23/`, 20 Nov): segmentation record. Entered on 12 Dec as #118.
 - (in-slab and crustal) Arc nodal-plane split at 20° S instead of 19.1° S (1 Dec, `trials/arc_split/split20.py`): planes unchanged, arc-north weights ± 0.07; asked, not decided (PLAN.md:83, FIG.md:312), so not yet a dropped path.
 - (in-slab and crustal) In-slab sources only from 50 km down (the CSN's crop, row `from50`): Q-90 is open with default (a), the weights as they are (QUESTIONS.md:28, DECISIONS.md:144).
 - (in-slab and crustal) A separate Fagnano zone with the full Patagonia fit outside it (ESHM13 form), the only form giving 1879 Magallanes a source: recommended, not built; Pablo chose "Limitation honestly" (CR.md:396).

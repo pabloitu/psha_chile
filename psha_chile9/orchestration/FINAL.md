@@ -183,21 +183,467 @@ The servers need the VPN up for that day; a machine that does not answer is aske
 - **Likely stops.** Several mains have not run end to end on the code as changed by the review: the in-slab build on the new (a, b) columns, `stats.extend`, `stats.geodetic` and `stats.uncertainty` with the pairs of every unit, the interface and crustal builds, and in the hazard stage `grid.py`, `verdicts.py`, `curves.py`, `disagg.py`. A stop there is reported before anything is changed.
 - Phase B then: step 13 by hand, the whole test suite, and the comparisons of the brief (every stage against the run it replaces; the 25 sites against `haz-08` with `haz-12`; the grid against `haz-09`).
 
-### Phase B: the chain (started 11 Dec, 22:28; in progress)
+### Phase B: the chain (11 Dec, 22:28 to 13 Dec, 07:52)
 
-#### Decisions with Pablo
-- **The chain runs without a commit and a tag.** Pablo, 11 Dec, after the project's settings refused me `git add` and `git commit`: "No, I don't want to commit, man. We commit later." This replaces the brief's rule "from a tagged commit" for this run.
-  - The chain has a switch `--no-tag` for it. Every `run.yaml` holds `tag: base-final-8-ga46d2f6-dirty`: commit a46d2f6 plus the uncommitted Phase A files.
-  - The code as it runs is kept in `logs/final/code_at_start.tgz` (`src/psha9`, `config`, the tests) and `logs/final/code_at_start.diff` (against a46d2f6), so a later commit can be checked against it.
-  - Nothing protects the run from an edit of `src/` or `config/` while it goes on: each step reads its config when it starts.
+**In one line:** the chain ran from DATA to the grid without a stop; the model's hazard changes by less than 1 % everywhere except around the Magallanes–Fagnano fault, where it falls as expected; one side effect was not on the expected list (31 old magnitudes +0.02) and its cause is found.
+
+| step | run | time | where |
+|---|---|---|---|
+| DATA, catalogue and twins | `data-11`, `cat-34` to `cat-39` | 4 min | pansito |
+| STATS, five chains | `stats-18` to `stats-22` | 36 min | pansito |
+| interface, in-slab | `if-10`, `is-08` | 11 min | pansito |
+| crustal | `cr-24` | 34 min | pansito |
+| ground motion | `gmm-06` | 2 min | pansito |
+| hazard, 25 sites (92 jobs) | `haz-14` | 4.2 h | rs1, rs28, rs80 |
+| hazard, grid (48 jobs) | `haz-16` | 13.7 h | rs28 |
+| hazard, grid without faults | `haz-17` | 72 min | rs80 |
+| hazard, disaggregation (585 jobs) | `haz-15` | 12 Dec 18:02 to 13 Dec 07:52 (13.9 h; the VPN was down 02:24 to 07:29, the jobs went on) | rs1, rs28, rs80 |
 
 #### Done
-- Started: `python -m psha9.pipeline --no-tag --to gmm`, detached, log `logs/final/chain.log`, one log per step beside it. The local steps only (DATA to ground motion, about 4 h); the hazard steps wait for Pablo's word on the servers.
-- The first line of `chain.log` still says "a real start is refused"; it is printed before the switch is read and means nothing here.
+1. **The local steps** (1 to 15 of the chain) ran in 1.5 h, 11 Dec 22:28 to 23:55, with `python -m psha9.pipeline --no-tag --to gmm`. No stop.
+2. **The hazard steps** were sent by `logs/final/continue2.sh` (it replaced `continue.sh`: it sends the sites, the no-faults job and the grid together and waits for the VPN before each submission).
+   - 25 sites in at 04:16 on 12 Dec, grid at 18:00, no-faults grid at 18:01, disaggregation sent at 18:02.
+   - **One change by hand:** on rs28 the sites jobs waited one by one behind the grid jobs (one sites job per grid job of 50 min). At 02:50 I ended that waiting queue (no job was running in it) and sent its 25 jobs to rs1 (`logs/final/move_sites.py`, log beside it). Results do not depend on the machine.
+   - The VPN was down from about 04:20 to 18:00 on 12 Dec. The jobs went on; the fetching waited.
+3. **The code that ran is the tagged commit.** Pablo committed and tagged while the local steps ran (0999496, `final-2026-12`); the files on disk equal the copy taken at the start (`logs/final/code_at_start.tgz`, no difference). The runs of the local steps record `tag: base-final-8-ga46d2f6-dirty`, the four hazard runs `tag: final-2026-12`. Same code.
+4. **Test suite on the final runs: 144 passed** (`logs/final/compare/tests.log`).
+5. **Step 13:** `python trials/review2/cat/measure.py logs/final/sens` (exit 0, log `logs/final/sens.log`, tables in `logs/final/sens/`). Completeness windows: `found.mc_windows` in `runs/stats/stats-18/run.yaml` (margin: 1153 windows, 125 without a completeness magnitude).
+6. **Every stage compared with the run it replaces** (`logs/final/compare/tables.py` reads every csv of both runs; one log per stage beside it).
 
-- **The chain drives the servers itself, and the commit is asked for when the results are back.** Pablo, 11 Dec: "Just do whatever you want, deploy them. When they come back, you ask me to commit".
-  - `logs/final/continue.sh` (detached, log `logs/final/continue.log`) waits for the local steps, goes on only if the ground-motion step is done, waits for the GFZ VPN, then runs `python -m psha9.pipeline --no-tag --from haz_sites` into the same `chain.log`.
-  - At 22:40 the VPN was not connected and `gfzvpn up` cannot open it from here ("Use external browser for SAML authentication" is off in the FortiClient profile): Pablo connects it on pansito; the hazard steps start by themselves then.
+| stage | difference | size | cause |
+|---|---|---|---|
+| DATA `data-11` / `data-09` | none | six tables equal | |
+| catalogue `cat-34`, `cat-35` / `cat-26`, `cat-27` | 1936-07-13 depth | 80 → 60 km | expected |
+| | class totals | equal; no event changes class | expected |
+| | **31 events with Abe's body-wave magnitude** | Mw +0.02; 5 of them +0.1 after rounding | **not on the list**, see 7 |
+| | `equal_split` column | new, 0 events | review |
+| | 12 override texts (reason, page) | wording | review |
+| STATS `stats-18` / `stats-13` | fits of the 48 units, full catalogue | b, a, N5, N7 equal | |
+| | declustered fits | crustal backarc 75 → 76 events, b +0.26 %, rate +1.7 %; forearc 421 → 422, +0.06 % | follows the 5 magnitudes |
+| | b and a standard deviations, covariance | up to 9 % in 16 rows | the (a, b) pairs of every unit, expected |
+| | geodetic fits | 324 → 66 rows; psha_chile8 tables gone | expected |
+| interface `if-10` / `if-08` | Antarctic source | −0.78 % in every row (coupling 0.072 → 0.066) | expected |
+| | row `hg` | N7 −3.4 %, N8 −5.0 %, moment −5.9 % | expected |
+| | `band125` in, `mags` out; weights equal | | expected |
+| | rows p05, p95 | N5 ±0.4 %, moment ±0.9 % | the (a, b) pairs |
+| | row `nn` | +0.1 % | follows the 5 magnitudes |
+| in-slab `is-08` / `is-06` | rates above Mmax | gone (Jujuy nest N7.5 → 0) | expected |
+| | (a, b) rows | within 0.12 % | expected |
+| | `band125` row | new | expected |
+| crustal `cr-24` / `cr-23` | Fagnano system | 7 → 6 sections, 490 → 446 km, Mmax 8.0 → 7.9, moment −8.9 %; linked rates −10 % in every bin from 6.0 to 8.0 | expected (−9 to −12 %) |
+| | lists end at Mmax, inversion top and divisor, `u3_free` rows, `db_Bmm` gone, `cat_band125` in | many tables | expected |
+| | declustered class fits | +1 event in backarc and forearc | follows the 5 magnitudes |
+| ground motion `gmm-06` / `gmm-05` | EDR columns | gone | expected |
+| | sets | the same (the run stops otherwise) | |
+
+7. **The one difference outside the expected list, cause found.** Abe's body-wave magnitudes are converted with an offset measured on the events deeper than 60 km that also have a measured Mw. The 1936-07-13 event at 60 km is no longer "deeper than 60 km", so it leaves that set: 10 pairs → 9, offset −0.08 → −0.06 (`abe_offset` in `run.yaml` of `cat-26` and `cat-34`). All 31 events converted this way gain 0.02; five cross a rounding step (6.7 → 6.8, 6.9 → 7.0, 7.0 → 7.1, 7.1 → 7.2, 7.2 → 7.3). They are deep events of 1909 to 1971. Effect on the model: the full-catalogue fits are equal; the declustered rows move by one event; in the hazard it is inside the 0.8 % below.
+8. **Hazard at the 25 sites, `haz-14` against `haz-08`** (mean; PGA, SA(0.2), SA(1.0); 475 and 2475 yr; 150 values per family).
+
+| ground-motion set | interface | in-slab | crustal | total |
+|---|---|---|---|---|
+| the model's | −0.80 to +0.18 % | −0.79 to −0.03 % | above 1 % only at Puerto Williams (−1.4 to −3.1 %) and Punta Arenas (SA(1.0): −1.3, −2.5 %) | the same two sites |
+| CSN subduction + NGA-West2 crustal | −0.79 to +0.17 % | −0.87 to +0.21 % | the same two sites, to −3.1 % | the same |
+| CSN's own | −0.79 to +0.17 % | −0.87 to +0.21 % | Puerto Williams and Punta Arenas −13 to −15 % (475 yr), −7 % (2475 yr); Talca SA(1.0) −1.3 % | the same two sites |
+
+   - The sets `fit` and `gem` are no longer in `hazard.csv` (decided before the run: `gmm_union` in `config/hazard.yaml`).
+   - **Tornado rows against `haz-08` with `haz-12`:** 74 rows compared. New: `band125` (crustal), the three `u3_free` rows. Gone: `db_Bmm`, `mags`, `z60_geo08`. Interface rows: within 1.3 % in the row's hazard, except `hg` (to −3.4 %, the expected change). Crustal rows differ by up to 7 % in the row's hazard: the old rows were reused from `haz-02` and `haz-03` (older source runs), the new ones are all from this run, as the brief asks.
+9. **Grid, `haz-16` against `haz-09`** (104 523 values, the same nodes; figure `logs/final/compare/grid_diff.png`).
+   - Interface and in-slab: within 0.6 % at every node.
+   - Total, the model's set: no node above 1 % north of 52.3° S. All 2629 nodes above 1 % (PGA, 475 yr) lie between 52.3 and 55.9° S; the largest is −42 % (PGA), −45 % (SA(1.0)) at 68.99° W, 54.38° S, the place of the section taken out (CL-056d, centre 68.93° W, 54.38° S).
+   - Crustal alone, north of 51.9° S: −1.5 to +3.4 %, 268 nodes above 1 % (36 to 48° S); in the total they stay below 0.7 %.
+   - The grid against the 25 sites of `haz-14`, mean of the model's set: −2.2 to +5.0 %, as in `haz-09` (−2.3 to +5.0 %; the largest at Pucón, the nearest node 2.1 km away; `tables/grid_check.csv`).
+10. **The two open points at Puerto Williams and Punta Arenas.**
+    - **Fault rate near Puerto Williams +16.6 % while the hazard falls: explained.** `tables/cities.csv` is built from the single-fault reading of the faults (`crustal/build.py`, lines 420 and 480: the sources `S` and rates `RR` that also make `fault_sources.csv`). There the system is one fault of 446 km instead of 490 km with the same slip rate and Mmax 7.9 instead of 8.0: N(≥ 6) +2.9 %, per kilometre +13 %, and within 50 km of the city +16.6 %. The model's tree does not use that reading; it uses the linked ruptures (`faults_mf` in `class_mfd.csv`), whose rates fall 10 % in every bin. The single-fault reading is one tornado row ("fault linkage: segmented").
+    - **CSN's own set −13 to −15 %: explained by inference, not by a run.** The crustal model of that set is Arteta et al. (2023) (paper not read). With it the crustal hazard is a plateau over the whole region: 0.549 g at Punta Arenas and 0.550 g at Puerto Williams (PGA, 475 yr), 1.657 g at both (2475 yr), five to eleven times the four NGA-West2 models (0.04 to 0.10 g), and equal at two sites 250 km apart, one 95 % controlled by the faults and one 27 % (row "with faults"). The grid shows the same: about 0.55 g everywhere south of 54° S. So with this model the hazard there does not depend on the distance to the fault system; it follows the system's rate. The system lost 10 % of its rate and its top magnitude bin, the plateau fell 13 %, and its northern edge moved south (−48 % at 52.5° S, +4 % at 52.0° S). Same place, same sign, same cause as with the model's set; the size is a property of that ground-motion model in Magallanes.
+
+#### Outputs (run ids, paths)
+- Runs: `data-11`; `cat-34` to `cat-39`; `stats-18` to `stats-22`; `if-10`; `is-08`; `cr-24`; `gmm-06`; `haz-14` (25 sites), `haz-16` (grid), `haz-17` (grid without faults), `haz-15` (disaggregation, running).
+- Logs: `logs/final/chain.log`, one log per step beside it, `continue2.log`, `move_sites.log`, `sens.log`.
+- Comparisons: `logs/final/compare/` (`tables.py`, one log per stage, `tests.log`, `grid_diff.py` and `.png`; trial, not used).
+
+#### Figures to look at
+- `logs/final/compare/grid_diff.png`: change of the mean against `haz-09`; left three maps ±5 %, right the Magallanes region ±45 %. The change is centred on the section taken out.
+- `runs/hazard/haz-16/figs/grid/proposed_PGA_475.png` against `runs/hazard/haz-09/figs/grid/proposed_PGA_475.png`.
+- `runs/hazard/haz-14/figs/tornado/` and `tornado_matrix.png` against `haz-08`'s.
+
+#### Decisions with Pablo
+- **The chain runs without a commit and a tag.** Pablo, 11 Dec: "No, I don't want to commit, man. We commit later." He then committed and tagged it himself during the local steps (0999496, `final-2026-12`).
+- **The chain drives the servers itself.** Pablo, 11 Dec: "Just do whatever you want, deploy them. When they come back, you ask me to commit".
+- **A VPN drop is accepted.** Pablo, 12 Dec: "vpn can disconnect tonight. It is okay if the job deployment occurs nevertheless."
+
+#### Defaults taken
+- The 25 waiting sites jobs moved from rs28 to rs1 (Done 2).
+- The chain was not stopped for the two open points: both sit in Magallanes, on the expected fault change, and the grid was already running. Both are explained above.
+- The stage comparisons are made by one script over every csv, not by reading each table; the crustal tables are summarised by cause, not row by row (`logs/final/compare/cr.log` holds every line).
+- The difference map is a trial figure in `logs/final/compare/`, not a figure of the run.
+
+#### Questions for Pablo
+- None. The behaviour of the CSN's crustal model in the south is already decided (D-GMM-03: Arteta et al. (2023) flagged "out of range for long ruptures", the CSN comparison shown also with the NGA-West2 crustal models; Pablo, 5 Dec: "the A23 model is horrible because of the decay"). The paper is still not read.
+
+#### Requests for other sessions
+- **Orchestrator:** the Abe offset depends on which events are deeper than 60 km; one override changed 31 magnitudes. Worth a line in the catalogue note (METHODS).
+- **Orchestrator:** `cities.csv` and `fault_sources.csv` of the crustal run report the single-fault reading, not the linked rates the tree uses; their headers do not say so.
+- **FIG:** the grid interface jobs took 47 to 52 min each on rs28 against 22 min in `haz-09`; cause not looked for.
+
+#### Learnings (proposed lines)
+- A depth override can change magnitudes: any rule that selects events by depth (here the Abe offset) reads the overridden depth.
+- Two queues on one server take turns job by job; a short job then waits for a long one each time. Keep one run per server, or send the short run elsewhere.
+- A ground-motion model outside its region can turn a local source change into a regional one; compare sets per model before reading a difference.
 
 #### Left to do
-- Everything after the start: the stops, if any; step 13; the test suite; the comparisons; then ask Pablo for the commit (the files of Phase A, checked against `logs/final/code_at_start.tgz`).
+- **Disaggregation `haz-15`: in (13 Dec, 07:52), 585 jobs, no error; table (171 site-IMT-return periods, 684 rows) and 171 figures made by the chain.** Against `haz-11` (`logs/final/compare/disagg.log`, `disagg_sum.py`, `.log`): the same 684 rows; of the 383 family shares above 1 %, none moves by more than 0.5 points (mean 0.1); mean magnitude within 0.04, mean distance within 0.7 km (largest at Punta Arenas and Puerto Williams, crustal: the Fagnano change), ground motion of the target within 1.8 %. The four tornado rows: the sum of the parts against the row's own total is as in `haz-11` (`cat_band20` 1.6 to 8.6 % low, `master_own` up to 7.7 %, the others and the trees within 1.2 %). Nothing to explain. This run is on `cr-24`; FINAL_02 repeats it on `cr-25` (`haz-20`).
+- **Pablo:** commit the report (and `logs/` stays out of git).
+
+## Brief FINAL_02 (13 Dec): the crust again, with the new thickness and Mesamávida
+
+Pablo, 13 Dec: seismogenic thickness by fault group (arc 15 km, forearc 30 km capped by the Slab2 top, backarc 20 km, Magallanes–Fagnano 15 km) and the Mesamávida fault if the CSN holds it (DECISIONS, block "The rules not yet approved, from METHODS_03"). REV_CR implements both (REVIEW_CR.md, "Thickness and Mesamávida"). This brief reruns the crust and what depends on it. Same session, same rules as FINAL_01.
+
+**Start only when all three hold** (check them; do not start on a guess):
+1. REVIEW_CR.md has the report "Thickness and Mesamávida", with its tests passing.
+2. If that report prepared database files for Mesamávida: they are in `data/raw/` (Pablo copies them; the report says which). If the CSN does not hold the fault, nothing to copy.
+3. The disaggregation `haz-15` is in (its tables written), or Pablo has said to stop it.
+
+**Then:**
+- New ids, next free: crustal run, hazard sites, grid, disaggregation. A real start with `--no-tag` as in FINAL_01 (Pablo commits later); keep the code snapshot and diff beside the logs.
+- Crust: `python -m psha9.pipeline --from crustal --to crustal` on the new config (SHERIFS, the 12 inversions, the catalogue rows, the read-back job).
+- Hazard: run the crustal jobs only (trees and every crustal row) and combine them with the interface and in-slab jobs of `haz-14` and `haz-16`, after checking that `if-10` and `is-08` are the sources those jobs read and that their files are unchanged (checksums). Write in the report that the interface and in-slab jobs are reused, and from where.
+- Disaggregation: rerun whole (it is computed on the total).
+- Ground motion: unchanged (`gmm-06`).
+
+**Checks:** the crustal run against `cr-24`: only the thickness groups and Mesamávida move, by the sizes of REVIEW_CR's table; the hazard at the 25 sites against `haz-14` (more than ten sites), per family and total, with Santiago, Valparaíso, Talca, Concepción and the forearc sites named; the grid difference map against `haz-16`.
+
+**Report:** `orchestration/FINAL.md`, under "Report FINAL_02". Then ask Pablo to commit and tag (suggested `final-2026-12b`).
+
+## Report FINAL_02
+
+### State on 13 Dec, 00:39 (written before the waiting starts; the times of the sending are added below)
+
+**In one line:** the crust is being rebuilt with the thickness by fault group (`cr-25`); as soon as it ends well, the crustal hazard jobs go to the servers by themselves; everything else of the brief (fetch, combination, checks, the new disaggregation) is for after.
+
+#### Decisions with Pablo (in his words)
+- Pablo, 13 Dec, on this brief: "Do not wait for haz-15; leave it running, it is fetched tomorrow." "No dry replay: start the crustal rebuild now (the thickness rule; the CSN does not hold Mesamávida, nothing to copy). If it fails, stop and report; nothing is sent." "As soon as the crust is built: build and send the crustal jobs for the 25 sites and the grid (trees and every crustal row), to the least loaded servers." "if pansito disconnects, the jobs keep running and the fetch, the combination, the checks and the new disaggregation are done tomorrow."
+- So two start conditions of the brief are set aside by him: `haz-15` is not in (69 of 585 jobs left at 00:27), and the build runs for the first time end to end with the new rule (REV_CR's dry replay was not run).
+
+#### Done
+1. **Start conditions.** REVIEW_CR.md holds the report "Thickness and Mesamávida": the CSN does not hold the Mesamávida fault, no database file was prepared, nothing to copy into `data/raw/`; the thickness rule is in code, config and tests (32 pass, by that report).
+2. **New ids:** crustal `cr-25`; hazard at the 25 sites `haz-18`; grid `haz-19`. The disaggregation will be `haz-20`. The grid without faults (`haz-17`) is not on the brief's list and is not rerun.
+3. **The code as it runs:** `logs/final2/code_at_start.tgz` and `code_at_start.diff` (against the tag `final-2026-12`: REV_CR's six files, 284 lines of diff). `git describe`: `final-2026-12-dirty`.
+4. **Crust:** `python -m psha9.pipeline --no-tag --from crustal --to crustal`, started 00:36:59, detached. Summary in `logs/final2/chain.log`; the step's own log is appended to `logs/final/14_crustal.log` (the chain's fixed place; the part of `cr-24` is kept as `logs/final2/14_crustal_cr-24.log`).
+5. **Interface and in-slab jobs to be reused: checked** (`logs/final2/checksums.py`, `.log`).
+   - Every interface and in-slab job of `haz-14` (59 jobs) and `haz-16` (23 jobs) reads only files of `runs/interface/if-10/` and `runs/inslab/is-08/`.
+   - The 107 files they read are equal, by md5, here and on the machine that ran each job (rs1 66 files, rs28 20, rs80 41; no difference). Their dates are 11 Dec 23:08 and 23:19, before the jobs.
+   - `haz-18` and `haz-19` name `if-10` and `is-08` as their interface and in-slab sources and run no job of those families.
+6. **The crustal hazard jobs** (two overlays, `config/hazard_sites2.yaml` and `config/hazard_grid2.yaml`; `config/hazard.yaml` is not touched, because the waiting `haz-15` still reads it):
+
+   | run | jobs | machine | why there |
+   |---|---|---|---|
+   | `haz-18`, 25 sites | 33: the two halves of the crustal tree, the reference and the 30 crustal rows | rs80 | idle but for the last `haz-15` jobs; it ran these rows in 0.8 min each |
+   | `haz-19`, grid | 24: the two halves of the crustal tree in 12 chunks each | rs1 and rs28, 12 each | rs28 alone took 2.8 h for them in `haz-16` |
+
+   - rs28 is not free: about 81 of its 96 cores are taken by other jobs of Pablo's own account (`vega`, running for three days). That is also why the grid of `haz-16` took twice the time of `haz-09` there. The queue does not wait for them (it waits only for other users).
+   - `logs/final2/send.sh` (detached) waits for the crustal step, sends nothing unless `chain.log` says "crustal: done" and the VPN is up, then builds, pushes and starts `haz-18` and `haz-19`, writes the time of each into `logs/final2/chain.log`, and then waits and fetches (`logs/final2/haz_sites.log`, `haz_grid.log`).
+
+#### Left to do (tomorrow, in this order)
+- Fetch `haz-15` (the chain of FINAL_01 does it and makes its table and figures); its comparison with `haz-11`.
+- `cr-25` against `cr-24`: only the thickness groups move, by the sizes of REVIEW_CR's table.
+- Fetch `haz-18` and `haz-19` if pansito was away; combine them with the interface and in-slab jobs of `haz-14` and `haz-16`; tables, figures, verdicts, grid maps.
+- The 25 sites against `haz-14`, per family and total, with Santiago, Valparaíso, Talca, Concepción and the forearc sites named; the grid difference map against `haz-16`.
+- The disaggregation again, whole (`haz-20`).
+- Then ask Pablo for the commit and the tag (suggested `final-2026-12b`).
+
+### State on 13 Dec, 02:30: the crust is built, nothing is sent (the VPN is down)
+
+**In one line:** `cr-25` is built and moves as REVIEW_CR's table says; the VPN dropped while it was building, so **no job of FINAL_02 is on the servers**; a detached script sends them the minute the VPN is back.
+
+#### Done
+7. **Crust built: `cr-25`**, 00:36:59 to 02:24:16 (107 min; `cr-24` took 34). The main build alone took 93 min against 23; I did not look for the reason (the laptop was loaded part of the time, load 13). The OpenQuake check of the step ran; the 32 crustal tests pass.
+8. **Nothing sent.** At 02:24:28 the first script found the VPN down and stopped as written ("VPN down: nothing sent" in `logs/final2/chain.log`). The VPN was up at 00:36 (the checksums on the servers ran then). I did not touch the VPN (Pablo, 12 Dec: "no veas nada del VPN").
+9. **The sending is armed again:** `logs/final2/send2.sh`, detached since 02:25:07. It asks for the VPN every minute; when it is connected it does what the first script did: starts `haz-18` on rs80 and `haz-19` on rs1 and rs28, writes each time into `logs/final2/chain.log`, then waits and fetches. To hold it back: create the file `logs/final2/hold`.
+10. **`cr-25` against `cr-24`** (`logs/final2/cr_compare.log`, every table; `cr_classes.py`, `.log`, the classes). Only the thickness groups move.
+
+    Single faults, N(≥ 6) per year (database A, as in REVIEW_CR's table):
+
+    | class | sources | thickness, km | `cr-24` (20 km) | `cr-25` | REVIEW_CR's table | moment rate |
+    |---|---|---|---|---|---|---|
+    | forearc | 35 | 24 to 30 | 0.0589 | 0.0683 | 0.0683 | +49 % |
+    | arc | 80 | 15 | 0.451 | 0.410 | 0.410 | −25 % |
+    | backarc | 16 | 20 | 0.0695 | 0.0695 | 0.0695 | equal |
+    | Magallanes–Fagnano | 1 | 15 | 0.0571 | 0.0484 | 0.0484 | −25 % |
+
+    What the model's tree uses (the linked systems for the south; `faults_mf` in `class_mfd.csv`):
+
+    | fault group | N(≥ 6) | N(≥ 7) | why |
+    |---|---|---|---|
+    | forearc (inland and offshore) | +16 % | about twice (0.0017 → 0.0035 per year) | thicker: Mmax 0.2 higher |
+    | arc north of the Liquiñe–Ofqui system | −7 % | −58 % (0.0003 → 0.0001) | thinner: Mmax lower |
+    | arc, the rest | −1.4 % | −3 % | the faults outside the linked system, at 15 km |
+    | backarc | equal | equal | 20 km as before |
+    | Liquiñe–Ofqui, linked | +0.1 % | +0.2 % | already at 15 km; the change is the run-to-run scatter of the linked rates (0.6 to 1.1 % between `cr-24` and the run before it) |
+    | Magallanes–Fagnano, linked | −0.1 % | −0.1 % | the same |
+
+    - The class totals with a background (forearc) stay: the background takes what the faults do not (forearc total N(≥ 6) +0.1 %, N(≥ 7) +1 to 2 %).
+    - New in the files, as REV_CR announced: `tcls` in the file names, the columns `z` and `mmax`.
+    - So in the hazard I expect the change where forearc faults are near (more M ≥ 7 on them) and at the arc north of 38° S (less); nothing in the south or the backarc beyond the scatter. This is an expectation, not a result.
+
+#### Defaults taken
+- Not waiting at the laptop for the VPN: the script sends by itself. If the VPN only comes back tomorrow, the jobs go out then; the 25 sites take about half an hour on rs80, the grid about 1.5 to 3 hours.
+- The hazard runs started by the script carry no `tag:` line in `run.yaml` (they do not go through `psha9.pipeline`); the code they run is the snapshot `logs/final2/code_at_start.tgz`.
+
+#### Left to do
+- **The VPN** (Pablo's login). Then the sending times are in `logs/final2/chain.log` and are copied here.
+- The rest as listed above, without the `cr-25` comparison (done).
+
+### Sent: 13 Dec, 07:33 and 07:35 (written before the waiting)
+
+The VPN came back at 07:29 (Pablo logged in through the link of `gfzvpn up`); `logs/final2/send2.sh` picked it up at once. Times are pansito's; rs28's own clock is one hour behind.
+
+| run | what | jobs | machine | sent | state at 07:37 |
+|---|---|---|---|---|---|
+| `haz-18` | 25 sites: the two halves of the crustal tree, the reference, the 30 crustal rows, all on `cr-25` | 33 | rs80 | 07:33:41 | first job done in 125 s, the second running |
+| `haz-19` | grid: the two halves of the crustal tree, 12 chunks each | 12 | rs1 | 07:35:31 | chunk 1 running since 07:34:45 |
+| | | 12 | rs28 | 07:35:31 | chunk 2 running since 07:35:36 (06:35:36 there) |
+
+- No error in the three queue logs. Load when sent: rs80 28, rs1 95, rs28 151 (rs28 with the `vega` jobs of Pablo's account).
+- The same script now waits and fetches both runs; "haz-18 fetched" and "haz-19 fetched" are written into `logs/final2/chain.log`. If pansito is away, the jobs go on and the fetch is done afterwards (`python -m psha9.hazard.remote wait` with each overlay).
+- Not yet done: the combination with the interface and in-slab jobs of `haz-14` and `haz-16`, the comparisons, the disaggregation `haz-20`; `haz-15` of FINAL_01 is not fetched yet.
+
+### 25 sites: `haz-18` in and combined (13 Dec, 08:45)
+
+11. **`haz-18` fetched** at 08:40: its 33 crustal jobs on rs80, no error, 0.9 machine-hours.
+12. **Combined with the interface and in-slab jobs of `haz-14`** (`logs/final2/combine.py`, `combine_sites.log`): each of the 59 jobs was built again from the configs as they are now and taken only if its hash (job file, the two trees, the sites) is the old one: all 59 are. Their records in `haz-18/jobs/` point to the datastores of `haz-14`, with the key `from_run`. `run.yaml` is written for the whole run (key `combined`; tag `final-2026-12-dirty`); the one of the sending is kept as `run_sent.yaml`. Config of the whole run: `config/hazard_sites2_all.yaml`.
+13. **Tables, figures, curves, verdicts** made as in the chain (`logs/final2/haz_sites_tables.log`), with the comparison against `haz-14` (`tables/compare.csv`).
+14. **Against `haz-14`** (`logs/final2/sites_diff.log`, `sites_nofaults.log`, `haz18_tables.log`; mean of the model's set).
+    - Interface and in-slab: equal (the same jobs).
+    - **Total: within 1.4 % at every site, IMT and return period.** Above 0.5 % only at Santiago Peñalolén (+0.9 % PGA at 475 yr, +1.4 % SA(1.0)) and Mejillones (+0.7 % SA(1.0)). The 5 % and 16 % fractiles of the total move by up to 2.2 %.
+    - Crustal alone, change in %:
+
+      | site | PGA 475 yr | PGA 2475 yr | SA(1.0) 475 yr | SA(1.0) 2475 yr | total, PGA 475 yr |
+      |---|---|---|---|---|---|
+      | Santiago centro | +2.8 | +1.2 | +6.8 | +5.3 | −0.01 |
+      | Santiago Peñalolén | +4.9 | +10.1 | +7.7 | +15.3 | +0.87 |
+      | Valparaíso | +5.0 | +1.9 | +5.0 | +3.8 | +0.05 |
+      | Talca | +2.3 | +1.2 | +3.6 | +4.6 | 0.00 |
+      | Concepción | +0.3 | 0.0 | +0.6 | +0.2 | 0.00 |
+      | Arica | +1.4 | +0.2 | +4.6 | +3.4 | 0.00 |
+      | Iquique | **−4.1** | −3.6 | −3.9 | −2.5 | −0.26 |
+      | Calama | +2.4 | +0.6 | +7.9 | +6.6 | 0.00 |
+      | Mejillones | +5.7 | +4.4 | +6.6 | +6.0 | +0.16 |
+      | Antofagasta | +3.7 | +2.3 | +6.7 | +5.4 | +0.01 |
+      | Puerto Montt | +2.5 | +2.2 | +2.3 | +3.3 | +0.06 |
+
+      The other 14 sites: crustal within 1 % (Chañaral to Fray Jorge within 0.2 %; Pucón, Hornopirén, Puerto Aysén, Punta Arenas, Puerto Williams within 0.8 %, the linked systems being at 15 km as before).
+    - The direction is the thickness rule: up where forearc faults are near (30 km, Mmax 0.2 higher), nothing in the south. The crustal background alone (the row without faults) is equal at every site.
+    - **Iquique goes down** though its faults are forearc faults. My reading, not tested: the Zofri fault under the town keeps its slip rate, its N(≥ 6) rises only 8 %, and its ruptures are now spread over a plane 31 km wide instead of 21, so fewer of them are shallow under the site. In the total it is −0.3 %.
+    - The single branch of the tornado reference moves by 1 to 2 % at Pucón, Hornopirén, Puerto Aysén (tree: within 0.4 %): the run-to-run scatter of the linked rates, larger in one branch than in the tree's mean.
+    - **Tornado verdicts:** 51 levels as before; one changes. "Max. jump distance" of the linked ruptures: spread 8.6 % → 10.6 % (now largest at Hornopirén), so it crosses the 10 % line and the line says "branch" where the tree holds it fixed. Its inputs did not change (15 km); the move is the scatter of the linked rates between two builds. The other crustal levels move by up to 2 points, except "fault linkage" (50.9 → 40.0 %, Puerto Aysén: single faults of the arc are now 15 km thick).
+
+### Report FINAL_02, whole (13 Dec, 10:41; the disaggregation `haz-20` is running)
+
+**In three lines.** The crust was rebuilt with the thickness by fault group (`cr-25`); its hazard jobs were run at the 25 sites and on the grid and combined with the unchanged interface and in-slab jobs. The total hazard moves by at most 1.4 % at the 25 sites and by more than 1 % at 159 of 34 841 grid nodes (PGA, 475 yr), all next to faults whose thickness changed. Nothing is unexplained; the disaggregation on the new totals is on the servers.
+
+The sections above ("State on 13 Dec, 00:39", "02:30", "Sent", "25 sites") hold the steps 1 to 14 with their times and numbers; this section closes the report.
+
+#### Done
+15. **Grid `haz-19`:** 24 crustal jobs on rs1 (12, 2.0 machine-hours) and rs28 (12, 1.2), 07:35 to 09:44, no error. Combined with the 24 interface and in-slab chunks of `haz-16` (`combine_grid.log`: 24 of 24 with the same hash). Tables, noise, check against the sites and maps made as in the chain (`logs/final2/haz_grid_tables.log`, 09:45 to 10:36). Config of the whole run: `config/hazard_grid2_all.yaml`.
+    - Check against the 25 sites (`haz-18`): −6.1 to +6.2 %, as `haz-16` against `haz-14` (−6.1 to +6.2). Monte Carlo noise of the fractiles: max 3.7 %, p95 3.0 %, as before.
+16. **Grid against `haz-16`** (`logs/final2/grid_diff.py`, `.log`, `.png`; total mean of the model's set; the same 104 523 values):
+
+    | | PGA 475 yr | SA(1.0) 475 yr | PGA 2475 yr | SA(1.0) 2475 yr |
+    |---|---|---|---|---|
+    | range, % | −8.4 to +1.7 | −7.7 to +3.7 | −6.4 to +1.4 | −7.3 to +4.7 |
+    | nodes above 1 % (of 34 841) | 159 | 234 | 99 | 176 |
+    | above 2 % | 53 | 64 | 35 | 48 |
+    | above 5 % | 16 | 7 | 3 | 4 |
+
+    - **Down:** one patch on the arc at 37.1° S, 71.1° W (largest −8.4 %; the arc faults north of the Liquiñe–Ofqui system, now 15 km thick: N(≥ 7) −58 %).
+    - **Up:** next to forearc faults: 17.7–25° S (up to +1.7 % in PGA, +4.7 % in SA(1.0) at 2475 yr), 33–34.5° S (up to +1.6 %), and the forearc faults near 38.5, 39.8 and 42° S (up to +1.9 %). Faint patches of less than 1 % along the arc south of 43° S are the scatter of the linked rates.
+    - **No change:** 27–32° S (within 0.01 %; the backarc faults keep 20 km and lie outside the grid) and south of 47° S (−0.8 to +0.2 %, the scatter of the linked rates).
+17. **Disaggregation `haz-20` sent at 10:39:19:** 585 jobs, 195 each on rs80, rs1 and rs28 (`config/hazard_disagg2.yaml`, `logs/final2/send_disagg.sh`, `haz_disagg.log`). Targets: the totals of `haz-18`. The 77 row targets differ from those of `haz-15` by at most 0.3 %. The first jobs were running on the three machines at 10:40. The script waits, fetches, and makes the table and figures.
+18. **`haz-15` (FINAL_01) came in** at 07:52; its comparison with `haz-11` is in "Left to do" of Phase B above (no share moves by more than 0.5 points).
+
+#### Outputs
+- Runs: `cr-25`; `haz-18` (25 sites, 92 jobs: 33 own, 59 of `haz-14`); `haz-19` (grid, 48 jobs: 24 own, 24 of `haz-16`); `haz-20` (disaggregation, running). `haz-17` (grid without faults) is not rerun: the crustal background alone is equal at the 25 sites.
+- Configs (new, not in git): `config/hazard_sites2.yaml`, `hazard_grid2.yaml` (what was sent), `hazard_sites2_all.yaml`, `hazard_grid2_all.yaml` (the whole runs, for the tables), `hazard_disagg2.yaml`; `config/crustal.yaml` (run id and the `code:` line). `config/hazard.yaml`, `hazard_grid.yaml`, `hazard_disagg.yaml` still name `haz-14`, `haz-16`, `haz-15` and `cr-24`.
+- Logs and scripts: `logs/final2/` (`chain.log` is the summary with every time; code snapshot `code_at_start.tgz`, `.diff`).
+- Notes touched: `docs/methods/HAZARD.md` (the `haz-15` numbers).
+
+#### Figures to look at
+- `logs/final2/grid_diff.png`: the grid, `haz-19` against `haz-16`, four panels, with the faults by thickness group. Trial figure, not used.
+- `runs/hazard/haz-18/figs/tornado/`, `tornado_matrix.png`, `crustal_faults.png`: against the same files of `haz-14`.
+- `runs/hazard/haz-19/figs/grid/proposed_PGA_475.png`: against `haz-16`.
+- `runs/crustal/cr-25/figs/`: against `cr-24`.
+
+#### Decisions with Pablo (in his words)
+- 13 Dec, on this brief: quoted in "State on 13 Dec, 00:39" above.
+- 13 Dec, by the orchestrator's update (DECISIONS, "The model is frozen"): "the paper's model is final-2026-12 + cr-25. Let haz-19 finish and combine it; send the disaggregation haz-20 now on haz-18; then the comparisons and the report. Nothing else is rebuilt."
+- 13 Dec, 09:15: "tell me when the grid is in" (told at 09:47).
+
+#### Defaults taken
+- The interface and in-slab jobs are not copied as results: their records in the new runs point to the datastores of `haz-14` and `haz-16` (key `from_run`). So `haz-18` and `haz-19` need those two runs to stay where they are.
+- `run.yaml` of `haz-18` and `haz-19` was written again at the combination, for the whole run (the disaggregation reads the settings there); the one of the sending is `run_sent.yaml`. Tag recorded: `final-2026-12-dirty`.
+- Machines: 25 sites on rs80; grid on rs1 and rs28; disaggregation in equal shares on the three (in `haz-15` rs80, with two shares, was the last to finish).
+- The comparison against `haz-14` at the sites is the table step's own (`compare: {run: haz-14}` in the overlay).
+- The new overlays are separate files; the configs of the tag are left as they were, so that the tag still runs as it did.
+
+#### Questions for Pablo
+None. Two things to know, both already on the orchestrator's post-freeze list or below 5 %:
+1. Iquique's crustal hazard goes down 4 % (total −0.3 %) under the thicker forearc faults; my reading (ruptures spread over a deeper plane under the town) is not tested.
+2. "Max. jump distance" crossed the 10 % line by the scatter of the linked rates (8.6 → 10.6 %).
+
+#### Requests for other sessions
+- **Orchestrator:** the run ids of the frozen model in DECISIONS are as you wrote them (`haz-18`, `haz-19`, `haz-20`). STATUS: the hazard configs of the tag do not name the frozen runs; the overlays `*2*.yaml` do.
+- **FIG:** the hazard figures of the paper read `haz-18`, `haz-19` (and `haz-20` when in) with `PSHA9_HAZARD_ALT=hazard_sites2_all.yaml` / `hazard_grid2_all.yaml` / `hazard_disagg2.yaml`; crustal file names carry `tcls`.
+- **Notes (my own, METHODS_03):** `HAZARD.md` and `GROUND_MOTION.md` carry the numbers of `haz-14`, `haz-16`, `haz-15`; one pass to `haz-18`, `haz-19`, `haz-20` is needed (the totals move by at most 1.4 % at the sites; the crustal tornado rows by more). Not done here: not in this brief.
+
+#### Learnings (proposed lines)
+- A family whose sources did not change is not run again: build its jobs from the present configs and take the old ones only if the hash is the same; the record points to the old datastore.
+- A sender that needs the VPN waits for it in a loop; it does not stop at the first look.
+- The crustal build took 107 min against 34 with other work on the laptop: give it the machine or expect three times the time.
+- A tornado level within 2 points of the 10 % line can change sides between two builds while the linked rates are not seeded.
+
+#### Left to do
+- `haz-20`: fetch (the script does it; expected this evening, 9 to 14 hours after 10:39), its table and figures, the comparison with `haz-15`, three lines here.
+- Then Pablo's commit and tag (suggested `final-2026-12b`): the code and config of the crust (REV_CR's six files), the five new overlays, the reports and notes.
+
+
+## Brief FINAL_03 (13 Dec): the one final run
+
+Pablo, 13 Dec: one final run after every note is validated; "I would like to see tornado results before sending final model in the night"; "want to be sure we are completely ready before deploying, and then AGAIN finding a detail". The list is DECISIONS, "One final run, after every note is validated", items 1–16, and the validation blocks under it (CRUSTAL, CATALOGUE/CLASSIFICATION, DATA, GROUND_MOTION, HAZARD). That list is the whole scope: nothing else changes. Anything found outside it is reported, not fixed.
+
+Rules as FINAL_01: nothing written under `data/raw/` by any tool (prepare files beside it, Pablo copies them in); no git command that changes the repository; on the servers only your own home and results, no sudo, no remote deletes; say beforehand which steps take long.
+
+### Step 1: implement, each session its part, with tests (no model run)
+Each session writes "Report FINAL_03 (its name)" in its own orchestration file, with the files changed, the tests run and passing, and for each item the line of DECISIONS it implements.
+
+**REV_CR** (crust):
+- Buffers (CRUSTAL block, D-CR-13 reversed): per fault, the surface projection of the fault plane to the thickness of its class, plus 10 km each side; buffers merged; a grid cell is cut at Mw 6 if its centre is inside; outside, the background keeps its class Mmax. Write the buffers as a GeoJSON in the run, and a map figure.
+- The check of the faults against the fit, per region, becomes faults + background above Mw 6 outside the buffers, against the fit (`join.csv`).
+- The inversion in the Liquiñe–Ofqui region fits the in-buffer share of the regional fit (item 14; UCERF3, Field et al. 2014): the share is the smoothed rate inside the buffers over the region's, written in the run.
+- Mesamávida into database A (items 10, 15): geometry from CHAF, slip rate 0.58 mm/yr, dip 35° E (vegaruiz_2025), class by its position. The database file is prepared beside `data/raw/`; say which file Pablo copies where.
+- Magallanes–Fagnano: rake 0° on all six sections; vertical; 5.9 mm/yr (item 8).
+- SHERIFS seed applied in our wrapper; each branch the mean of 5 runs (item 11). Show two builds give the same rates.
+- Hypocentre depth (item 13): from the crustal events of each class with the best depths (GCCEL, ISC-EHB L1, and Potin where the depth rule of CATALOGUE lets it lead), one representative depth per class (the median; the reference, replacing 10 km) and three depths with weights (the tertiles' medians, 1/3 each; a tornado row `depth3` against the reference). Table of the depths and counts per class in the report before building.
+
+**REV_CAT** (catalogue and DATA):
+- Items 4 and 6: Copiapó 1859 and the audit corrections (already in `data/raw`, check the build reads them); USCGS and NEIS mb of 1964–72 converted as NEIC; the two matching cases of AUDIT_MW and Potin 94794 (code in `match.py`); 1913-08-06 depth by D-CLS-02; 1946-08-02 interface after Métois et al. 2014; the acceptance tests drawn on the new catalogue.
+- DATA builds the model's Antarctic plane (from 46.2° S, dip 15°, 5–50 km); the old plane and its figures go. Puerto Williams at −67.610, −54.934.
+- `REFERENCES.md`: ISC-GEM v13 (21 Oct 2026).
+
+**REV_STATS**:
+- Convergence 6.7 cm/yr (item 12), cited to Métois et al. 2013 (and its three sources) in config, note and REFERENCES.
+- Completeness estimators as their papers (DECISIONS item 19): Woessner and Wiemer 2005 b_ave over the 5 cutoffs Mco to Mco + 0.4; Clauset et al. 2009 cutoff at the minimum KS distance, then p ≥ 0.1. Report the new steps against `stats-18` before anything is built on them.
+- The Albarello sentence of STATS.md (flag 5): which is right, early or late, from the run's own check; fix the sentence.
+- The supplementary figure "Full margin per segment", if not done.
+- The Antarctic coupling rule counts every Mw ≥ 6 with its epicentre in the surface footprint of the Antarctic plane, any class, each as one event, from 1960 (the first such event); 1970-06-14 out by its published strike-slip mechanism (DECISIONS item 17: five events, coupling about 0.138). List the events and the new coupling in the report before the chain; the count from 1964 (two events, 0.088) is written beside it.
+
+**REV_HAZ**:
+- Interface and in-slab ruptures from Mw 5.5 in trees and rows; crustal from 5.0 (item 9).
+- The new crustal row `depth3`; the job with the lists cut at Mw 9.5 as a measurement (11 Dec).
+- The chain split as below, with a stop after the 25 sites.
+
+### Step 2: readiness check (a new session, blind)
+A fresh Claude Code session that has not built any of it reads DECISIONS (the list and the validation blocks of 13 Dec), the four reports of step 1, `git diff` against the tag `final-2026-12`, and runs `pytest` and the chain's `--dry`. For every item 1–16: implemented where, tested how, or missing. Any change in the diff that no item asks for is listed. Report: `orchestration/READY.md`. The chain starts only when that report has no "missing" and Pablo has read it.
+
+### Step 3: the chain to the 25 sites, then stop (REV_HAZ)
+After Pablo commits and tags (suggested `final-2026-12c`) and says start, everything from scratch, every run with a new id, nothing reused from earlier runs (Pablo: "Re-run all from scratch and we have a clean slate"): DATA, CAT and twins, STATS and overlays, IF, IS, CR, GMM, then the hazard at the 25 sites (trees, every row, the GMM rows). Then **stop**: report the tornado table and figure (the verdicts at PGA 475 yr as always; also the tornado at PGA 2475 yr and at SA(0.2) and SA(1.0) 475 yr, for Pablo to look at, no verdicts), the depth row and the comparison with `haz-18` per family and total, with every change above 1 % at a site traced to an item of the list. Say how long the grid and the disaggregation will take.
+
+### Step 4: the grid and the disaggregation (night, after Pablo's word)
+The 0.05° grid with the sets of the model, the no-faults grid, the disaggregation on the new totals. Report under "Report FINAL_03", step 4.
+
+## Report FINAL_03 (REV_HAZ), step 1 (13 Dec, 15:50)
+
+Code, config and tests only. No model run, nothing built under `runs/`, nothing sent to a server.
+
+### Done
+1. **Smallest rupture in the hazard** (DECISIONS, "One final run", item 9; "Validation of HAZARD.md", "Smallest rupture in the hazard").
+   - `config/hazard.yaml` holds one setting per family, `mmin: {interface: 5.5, inslab: 5.5, crustal: 5.0}`. It replaces `tornado_mmin`.
+   - Every job of a family reads it: the trees, the tornado rows, the single-row jobs (the grid without faults), the disaggregation jobs and the measurement job of point 3. Before, the trees and the disaggregation ran from the files' Mw 5.0 and only the interface and in-slab rows from 5.5.
+   - The fits and the source files still start at Mw 5.0; the cut is in each `job.ini` (`minimum_magnitude`).
+2. **The crustal row `depth3`** (item 13).
+   - The job builder needs no change: the run of the 25 sites takes every row of the crustal `tornado.json` (`rows: {crustal: all}`), and the tornado table and the verdicts take a new level as it comes.
+   - Added: its labels in the tornado figure ("three depths", base "one depth").
+   - Tested as a row of three branches at 1/3 each, against the reference, from Mw 5.0, each branch read back by its label.
+3. **The job with the lists cut at Mw 9.5** (DECISIONS, block of 11 Dec: "measured after the final run (one job with the lists cut at 9.5); no change before"; "Validation of INTERFACE.md": "run as a measurement by REV_HAZ ... no model change").
+   - `config/hazard.yaml`, `jobs: mmax: {interface: 9.5}` gives one job, `mmax_if`: the interface tree (the same 8 branches and weights as `tree_if`, counted on `if-10`), the model's ground-motion set, from Mw 5.5.
+   - It reads copies of the source files, written into its own job folder, in which every magnitude list ends at the bin centred on Mw 9.5. On `if-10` that drops the bins 9.6 and 9.7 of the margin; the Antarctic list ends at 8.5 and is not touched. The rates below stay as they are: no moment is moved.
+   - `tables.py` writes `tables/mmax.csv`: per site, period and return period, the interface alone and the total of the three families, against the tree read at the model's set. A negative number is what the bins above Mw 9.5 add.
+   - It is a measurement, not a tornado row: it is in no tornado table, figure or verdict.
+4. **The chain in two parts** (brief FINAL_03, steps 3 and 4).
+   - `python -m psha9.pipeline` now ends after the step `haz_sites` (the 25 sites: trees, every row, the GMM rows, tables, tornado figure, verdicts), whatever `--to` says, and prints how to go on.
+   - The second part (the grid without faults, the grid, the disaggregation) starts only with `--from haz_nofaults_start`.
+   - `--dry` still prints both parts, with a line at the stop.
+
+Files changed (mine):
+- `src/psha9/hazard/jobs.py`: `mmin` for every job; `capped` (the copy of a source file with its lists ended); the `mmax` job in `specs` and `build`.
+- `src/psha9/hazard/tables.py`: `mmax`.
+- `src/psha9/hazard/figs.py`: two labels.
+- `src/psha9/pipeline.py`: `STOP`, `span`.
+- `config/hazard.yaml`: `mmin`, `jobs.mmax`, comments. `config/hazard_grid.yaml`, `hazard_nofaults.yaml`, `hazard_disagg.yaml`: `mmax: {}`, so the measurement job is in the run of the 25 sites only.
+- `tests/test_hazard.py` (six new tests), `tests/test_pipeline.py` (two new).
+- The five overlays of FINAL_02 (`hazard_sites2.yaml`, `hazard_sites2_all.yaml`, `hazard_grid2.yaml`, `hazard_grid2_all.yaml`, `hazard_disagg2.yaml`): `mmax: {}`, so they read `haz-18`, `haz-19` and `haz-20` as before.
+
+Tests run and passing (13 Dec, 15:40): `tests/test_hazard.py`, `tests/test_pipeline.py`, `tests/test_disagg.py`, 26 of 26. The whole suite at that minute, with the other sessions' files as they stood: 159 of 159.
+
+| test | what it holds | item |
+|---|---|---|
+| `test_every_job_of_a_family_starts_at_its_magnitude` | trees, rows, single-row jobs and the measurement job carry 5.5 / 5.5 / 5.0; OpenQuake reads that value from the `job.ini` of `tree_if`, `tree_is` and the no-faults job | 9 |
+| `test_disaggregation_jobs_start_at_the_family_magnitude` | the same for the disaggregation jobs, trees and rows | 9 |
+| `test_a_row_of_three_depths_is_three_branches_of_a_third` | `depth3` against the reference, three branches at 1/3 read back by label, figure labels | 13 |
+| `test_lists_end_at_the_bin_of_mmax` | bins above 9.5 gone, every rate below and the rest of the file unchanged; a file with another kind of magnitude distribution, or a list not found, is refused | 11 Dec |
+| `test_the_measurement_job_is_the_tree_on_capped_lists` | the tree's branches and weights, the model's set, every file a copy ending at 9.5; the magnitude is in the job's hash | 11 Dec |
+| `test_capped_job_against_the_tree` | the table's arithmetic on curves with a known answer, family and total | 11 Dec |
+| `test_a_start_ends_after_the_25_sites` | a start ends at `haz_sites`; the rest only by `--from`; `--dry` shows all | brief, steps 3–4 |
+| `test_the_measurement_job_is_in_the_run_of_the_25_sites_only` | no overlay of the chain carries the measurement job | 11 Dec |
+
+### Outputs (run ids, paths)
+None: no run.
+
+### Figures to look at
+None.
+
+### Decisions with Pablo (in his words)
+None new. Implemented: "That makes complete sense to me" (Mw 5.5 for interface and in-slab, crustal 5.0); "get 1 and 3 representative depths per class, and put them to tornado"; "I would like to see tornado results before sending final model in the night".
+
+### Defaults taken
+- The crustal 5.0 is written into the crustal jobs too. It equals the start of the crustal files (lists from the bin centred on 5.0), so it changes no result; it makes the rule readable in every job.
+- The disaggregation jobs start at the same magnitude as the trees (5.5 / 5.5 / 5.0), so the families still add to the total they are disaggregated at.
+- "Cut at 9.5" read as: the bin centred on 9.5 (Mw 9.45–9.55) is kept, the bins above are dropped.
+- The Mw 9.5 job runs with the 25 sites, not after the grid (DECISIONS: "when the grid is in"): `tree_if` took 11 min with seven models, this job has three, and the number is then on the table at the stop. To move it: `mmax: {}` in `hazard.yaml`.
+- The Mw 9.5 job runs the model's set only and is compared with the tree read at that set.
+- A start never passes the stop, also with `--to` beyond it.
+- Figure labels: "three depths" for the row, "one depth" at 0, on the level name "hypocentre depth".
+- `jobs.build` lists a job's files by relative path (`os.path.relpath`), the same text as before for files inside the repo; needed for the test of a job built outside it.
+- The run ids of the configs are not changed in this step (see "Left to do").
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- REV_CR, for `tornado.json`: row id `depth3`, `against` the reference, level "hypocentre depth" (the figure's base label hangs on that name; another name runs, with no label at 0). Either form is read: one branch whose point sources hold the three depths, or three branches at 1/3. With three branches each must name its own files: OpenQuake refuses a source tree whose branches name the same files (met in the test).
+- Orchestrator, the run ids. The configs still name the runs of FINAL_01 and FINAL_02, so `--dry` shows "EXISTS, the id is not free" at every step and `cr-24` as "NOT MADE BY THE CHAIN" for the hazard. I left them: the tests of several stages read the run their config names, so new ids before the readiness check would break `pytest` there. Proposal: I set all ids in one pass after the check and before the commit, as in FINAL_01, and show `--dry` with every id free and every run made by the chain. Next free ids today: `data-12`; `cat-40` / `cat-41`, `cat-42` / `cat-43` (NonLinLoc), `cat-44` (± 20 km), `cat-45` (± 12.5 km); `stats-23` to `stats-27`; `if-11`; `is-09`; `cr-26`; `gmm-07`; `haz-21` (25 sites), `haz-22` (grid), `haz-23` (grid without faults), `haz-24` (disaggregation). A session that builds a run before then moves them.
+- Readiness session: the "EXISTS" lines of `--dry` are this state, not a missing item.
+
+### Learnings (proposed lines)
+- A new key inside `jobs:` of `hazard.yaml` reaches every overlay (dictionaries are merged one level deep): each overlay must name it. A test holds it for the chain's overlays.
+- OpenQuake refuses a source tree whose branches name the same files.
+- In `haz-20` rs80 finished its 195 disaggregation jobs in under 5 h; rs1 and rs28, loaded by other work, still held 135 and 127 of their 195 at 15:44. Equal shares were the wrong deal on a day like this.
+
+### Left to do
+- The run ids in one pass (above), and the machines of the night's runs (the grid on one machine as on 6 Dec or on two as `haz-19`; the shares of the disaggregation once `haz-20`'s times are in). Both before the commit: a start refuses changed files.
+- `docs/methods/HAZARD.md` still states the old rule (trees from Mw 5.0, rows from 5.5: settings, flags 3 and 8, rule row 4). It is brought to the final run with the numbers, after the run.
+- `haz-20` is running (rs80 done, rs1 135 and rs28 127 jobs left at 15:44); the watch fetches it and makes its table; its three lines go under Report FINAL_02.
+- Steps 3 and 4 of the brief.
+
+### Before the commit (REV_HAZ, 13 Dec, 18:45; after `orchestration/READY.md`)
+The five points of the orchestrator, nothing else. The chain is not started.
+1. Run ids, one pass, 83 lines in 18 config files (only the settings, no comment): `data-12`; `cat-40` / `cat-41`, `cat-42` / `cat-43` (NonLinLoc), `cat-44` (± 20 km), `cat-45` (± 12.5 km); `stats-23` to `stats-27`; `if-11`; `is-09`; `cr-26`; `gmm-07`; `haz-21` (25 sites), `haz-23` (grid without faults), `haz-22` (grid), `haz-24` (disaggregation). `config/hazard.yaml`: `sources.crustal` `runs/crustal/cr-26` (was `cr-24`), `cities` `runs/data/data-12/sites_cities.csv`. The labels of the catalogue rows carry the new ids too. `--dry`: no id taken, no run "NOT MADE BY THE CHAIN", no input missing.
+2. The nearest-neighbour margin row: nothing changed.
+3. `crustal/build.py`: the level of `depth3` is "hypocentre depth", as `hazard/figs.py`.
+4. `crustal/build.py` line 222: the comment says the inversion fits the whole regional fit (item 22). Code unchanged.
+5. `pyproject.toml`: `testpaths = ["tests"]`.
+
+`pytest tests` after the pass (18:41, `logs/final2/pytest_ids.log`): 134 passed, 32 failed, 3 skipped (169 in all, as READY counted). Every failure is a file of a run that the chain has not built yet: `stats-23` 21, `if-11` 6, `cr-26` 2, `cat-41`, `data-12`, `is-09` one each (`test_crustal.py` 20, `test_hazard.py` 9, `test_inslab.py` 2, `test_classify.py` 1). These tests read the run their config names; they pass again once the chain has built it (the crustal step runs its own). Not run again on the old ids after points 3 to 5: the three edits are one string, one comment and one setting; no test or other code holds the old level name (searched), and `build.py` compiles.
+
+Left before a start: Pablo's commit and tag. The machines of the night's runs are as in FINAL_01 (grid rs28, without faults rs80, disaggregation rs80 twice, rs1, rs28); changing them later needs a commit.
+
+`haz-20`: the VPN was down from about 15:50 to about 18:40; the fetch saw nothing in between (rs1 134, rs28 127 jobs not fetched at 18:32; rs80 all in). The jobs ran on; the fetch goes on by itself. The five overlays of FINAL_02 (`config/hazard_*2*.yaml`) now name the frozen source runs and sites themselves (`if-10`, `is-08`, `cr-25`, `data-11`), since `hazard.yaml` names the new ones; without that the table of `haz-20` would look for `data-12`. For the same reason `hz-status` cannot list a run until the chain has built `if-11`.

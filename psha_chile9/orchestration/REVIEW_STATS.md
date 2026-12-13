@@ -418,3 +418,556 @@ None.
 ### Left to do
 - Item 7 of REVIEW_03 (PDFs), as above.
 - `uncertainty.main` with the pairs of every unit first runs end to end in the final run.
+
+## Report METHODS_03
+
+12 Dec. Brief: `orchestration/METHODS.md`, METHODS_03. Notes only: no code, config, data, test or run changed. One trial script was added (`trials/review2/stats/convergence.py`, read-only, for item 7 of REVIEW_03, whose paper arrived in `refs/`).
+
+### Main result
+- **Notes changed:** `docs/methods/STATS.md`, `docs/methods/SEGMENTATION.md`; three entries added to `docs/methods/TRIED_AND_DROPPED.md` (#117 to #119).
+- **Rules per origin tag.**
+
+  | note | rules | published | ours, approved by Pablo | ours, not approved |
+  |---|---|---|---|---|
+  | `STATS.md` | 49 | 7 | 31 | 11 |
+  | `SEGMENTATION.md` | 6 | 0 | 5 | 1 |
+
+  - Of the 7 published rules, 4 have every cited page read (the magnitude-error weight, the moment constant, the 30-event rule of b, the area regression of Strasser); each is equal to its paper or differs in a way the note states. 3 rest in part on a paper nobody read: the two line shapes (the likelihood of Weichert 1980), the declustering algorithms (Zaliapin and Ben-Zion 2013), the mechanism types (Kostrov 1974, for the summed tensor).
+  - Of the 31 approved, 5 rest only on an attribution to Pablo without a quote (rows 6, 8, 15, 32, 42: Mmax, the weight-1 figure, the controlling magnitude of the (a, b) pairs, the 1949 doublet, the slice smoothing). Where an answer was a button whose wording the session wrote, the row says so.
+  - The 11 not approved are session defaults. Three reach the tree: where Mc(t) is read (row 1, the measured steps), the details of the nearest neighbour (row 43, the clusters behind the bootstrap and the spatial patterns) and the normal behind the (a, b) pairs (row 44). The others reach tornado rows, record units or nothing measurable.
+- **The convergence against its reference (new).** Angermann et al. (1999) is in `refs/` now and read. Its Euler vector gives, on our western edge (15.5–45.55° S), a plate speed of 6.4 cm/yr and a trench-normal rate of 5.9 cm/yr. The model's 6.6 cm/yr is the speed of the southern half (6.55 at 35–45° S): 3 % above the mean speed and 12 % above the mean trench-normal rate. Question 1.
+
+### Done
+1. **`STATS.md` brought in line with the reviewed code and DECISIONS.**
+   - Header: the runs of the model with `[final]` marks, the four overlay configs, the five-stage chain, no psha_chile8 comparison.
+   - Method text, new or rewritten: how Mc of a window is estimated, that the two estimates are not treated alike, and the count (14 of 1 629 windows on b-stability alone, 171 with no Mc); the three differences of our Hakimhashemi–Grünthal reading; the Patagonia check with the 1905 step; how the magnitude-error weight, the 30-event rule, the nearest neighbour and the mechanism types differ from their papers; the Grünthal window as OpenQuake has it; the half event of tolerance; the slice smoothing of the depth model; the budget's three values with their origin; the moment-constrained model as GEM's hybrid with the budget conserved, with its two differences and the cap; no constructions A, B, C (the table 324 → 66 rows); the Antarctic rate 1.97 cm/yr, two rows, the coupling written with its rate; the (a, b) pairs for every unit; the row of Hakimhashemi–Grünthal at 8.0 from 1570 and the ± 12.5 km row; the 18 % in-slab shortfall among the things stated in the paper.
+   - Section 2: the list of rules that are ours and not approved, at the top; the papers never opened; 14 flags; a new list "Chosen after a result" (29 lines); the rules table with an origin column and nine new rows (41–49) for rules the code held and the note did not.
+   - Section 5: a record of what the review changed.
+2. **`SEGMENTATION.md`:** origin tags (a sixth row for the seven limits themselves), "Chosen after a result" (six lines: the limits reopened after 32–26° S failed its check; 26° S kept; seg3 and seg4; own b; no merges; the record test), two new flags, the run ids.
+3. **`TRIED_AND_DROPPED.md`:** #117 the Kagan–Jackson budget as the budget; #118 the limit at 23° S and the northern end at the Arica elbow; #119 merging neighbouring segments. The last two were lines of the "not entered" list; they are entries now, from the archived reports. The year blocks of REVIEW_AUDIT D were already #54.
+4. **Item 7 of REVIEW_03, the part that could be done** (`convergence.py`, `convergence.csv`): the vector is the final solution of the paper's Table 2 (48.8° N, 91.7° W, 0.59° per million years; p. 332).
+
+   | band | speed, cm/yr | trench-normal, cm/yr |
+   |---|---|---|
+   | margin, 15.5–45.55° S | 6.41 | 5.88 |
+   | 40–45° S | 6.55 | 6.26 |
+   | 35–40° S | 6.55 | 5.94 |
+   | 30–35° S | 6.51 | 5.92 |
+   | 25–30° S | 6.42 | 5.86 |
+   | 20–25° S | 6.29 | 6.05 |
+   | 15–20° S | 6.10 | 5.16 |
+
+   - Check of my reading of the vector: it gives 6.4, 5.0, 6.5 and 6.4 cm/yr at the four island sites, against the 6.6, 5.1, 6.6 and 6.0 the paper observes (it reports residuals of about 2 mm/yr; my site coordinates are approximate).
+   - NUVEL-1A, from the same table: 7.9 cm/yr speed, 7.3 trench-normal on our edge.
+   - Not done: Quiero et al. (2022), Cembrano et al. (2026) and Kostrov (1974) are not in `refs/`.
+
+### Flags found
+In `STATS.md` (numbers as in the note):
+- 7, new: 6.6 cm/yr against Angermann's vector (above).
+- 8, new: D-IF-10 still says 1.80 cm/yr on the new trench; it is 1.97 with the poles as printed.
+- 9, new: D-STA-02 names the larger of two estimates and nothing of the 50-event limit, the 16th-percentile rule or the case where one estimate fails.
+- 10, new: D-IF-01 still names `stats-11/fits_geodetic.csv`, "construction H".
+- 11, new: the numbers of the `hg` row (`stats-16`, `haz-12`) are those of 8.0 from 1730; the row is now 1570 and has no run; the trial before gave the other sign.
+- 1–6 and 12–14 kept from METHODS_02 (D-STA-06, D-STA-16, D-STA-07's missing file, the Antarctic folds, Albarello read two ways, D-STA-14 gone; the numbers of D-STA-12, D-STA-17 and D-IF-07 are those of `stats-11`). The earlier flag on D-IF-10's old plane is closed: DECISIONS has the new plane.
+- Reference states corrected in the note: three keys are in REFERENCES now, two papers have PDFs and were read. Not in REFERENCES: Angermann et al. 1999, Quiero et al. 2022, Cembrano et al. 2026, and seven papers named in the code.
+
+In `SEGMENTATION.md`: the two b rows listed under a sentence of Pablo that names other rows (REVIEW_AUDIT A 12); CAT_03's working notes say first that 26° S has no published basis and later give one.
+
+### Outputs (run ids, paths)
+- `docs/methods/STATS.md`, `docs/methods/SEGMENTATION.md`, `docs/methods/TRIED_AND_DROPPED.md` (index rows and entries 117–119; two lines of its "not entered" list point to them).
+- Trial, not used: `trials/review2/stats/convergence.py`, `convergence.csv`, `convergence.log`.
+- No run.
+
+### Figures to look at (paths, and what to compare with)
+None.
+
+### Decisions with Pablo (in his words)
+- **The convergence of the budget (Question 1), 13 Dec:** "no, we keep the 6.6"; "we talked about it, and no hay que poner la velocidad normal a la fosa, hay que poner la total". The budget takes the total plate speed, 6.6 cm/yr. Written into `STATS.md` (the budget, flag 7, row 38).
+  - He asked where the 6.6 comes from. In the paper read: it is the observed velocity of Robinson Crusoe Island relative to stable South America (angermann_1999, abstract p. 329; Table 1 p. 331: 11.4 north and 65.0 east mm/yr). Whether psha_chile7 took it from there is not recorded.
+  - What follows and is not changed: the Antarctic rows use the trench-normal rate (1.97 cm/yr; the total there is 2.02). The source rate does not depend on it (the coupling rule); the coupling quoted would read 0.065 at 2.02 (my arithmetic). For after the final run, if he wants the two alike.
+
+Quoted in the notes from DECISIONS: "dejémoslo así ... es fácil de explicar" (the half event); "arregla el error de tipeo de los polos antárticos"; "cambiamos entonces el ser fiel a HG 2012"; "tiene que ir en el tornado"; "leave as is, write it in the report" (the moment-constrained model).
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- One tag per row. A row that mixes a published method with our changes is tagged by what decides it, and its cell names the other part.
+- "Approved" also where DECISIONS attributes the rule to Pablo without a quote, or where the block of 11 Dec keeps it without his words (the Mc estimator, the slice smoothing); the cell says "attributed" or "no quote".
+- The rows keep the numbers of METHODS_02 (1–40); new rules are rows 41–49, not sorted in.
+- "Chosen after a result" is one list in section 2, not a line under each rule.
+- The moment-constrained model is called so in the text; "rule H" appears once, to tie it to the code and the column `construction`.
+- `[final]` is put on what the final run changes or makes (the Antarctic rate and rows, the pairs of every unit, the table without A, B, C, the window count, the two new rows); the fit tables of `stats-13` are not marked one by one: the second pass replaces them all.
+- The trial of the convergence was made now, though this brief is notes only: it is item 7 of REVIEW_03, left "when the PDFs are in `refs/`", and it reads `data/raw/shapes/western_edge.geojson` only.
+- In `TRIED_AND_DROPPED.md` the two segment trials were entered under Statistics, where their reports are.
+- The pages cited for the segment limits were not opened again; the note says so.
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+1. **The convergence of the budget. Answered on 13 Dec: 6.6 kept, the total speed (Decisions).** As asked: one value, 6.6 cm/yr, for the whole margin; it equals the plate speed of Angermann's vector at 35–45° S. On the whole edge the same vector gives 6.4 cm/yr as speed and 5.9 as the trench-normal rate; the Antarctic plane uses the trench-normal rate. With 5.9 the budget at coupling 0.8 is the budget of 0.71 as built.
+
+   | convergence, cm/yr | what it is | budget against the model | equal to coupling |
+   |---|---|---|---|
+   | 6.6 | the model; the speed at 35–45° S | 1.00 | 0.80 |
+   | 6.4 | mean speed on our edge | 0.97 | 0.78 |
+   | 5.9 | mean trench-normal rate on our edge | 0.89 | 0.71 |
+
+   Recommendation: keep 6.6 in the final run (it is running) and say in the paper what it is: the plate speed, not the trench-normal rate, cited to Angermann et al. (1999). The effect of the alternative is inside the tornado row of coupling 0.7 (about −3 % on the interface hazard, −2.4 % on the total, `haz-02`, D-IF-02); no new row. If you prefer the trench-normal rate for consistency with the Antarctic plane, it is one setting and the interface rebuilt, after the final run. No figure made: the table is the comparison.
+
+### Requests for other sessions
+- **Orchestrator (REFERENCES):** keys for Angermann, Klotz and Reigber (1999, EPSL 171, 329–334; `angermann_etal_1999.pdf`, read), Quiero et al. (2022) and Cembrano et al. (2026), both without a PDF; the seven papers named in the STATS code (REVIEW_01 list).
+- **Orchestrator (DECISIONS):** D-IF-10 (1.97 cm/yr, flag 8); D-STA-02 (the estimator as coded, flag 9); D-IF-01 (no "construction H", `stats-13`); D-STA-06, D-STA-16, D-STA-12, D-STA-17, D-IF-07 (numbers and units of `stats-11`); D-IF-02 (the references of μ and v).
+- **Pablo (papers):** Quiero et al. (2022), Cembrano et al. (2026), Kostrov (1974); and, to close "published, never opened": Woessner and Wiemer (2005), Zaliapin and Ben-Zion (2013), Weichert (1980), Clauset et al. (2009).
+- **REV_SRC (`INTERFACE.md`):** the STATS note now says 0.066 at 1.97 cm/yr and 0.072 at 1.82, the cap and the two differences from GEM's hybrid in the words of DECISIONS; the two notes should read the same.
+- **Second pass, after FINAL_01:** replace every `[final]` in the two notes (the fit table, the Antarctic rows, the pairs of the in-slab and crustal units, the window count, the rows `hg` at 1570 and ± 12.5 km, the run ids).
+
+### Learnings (proposed lines)
+- A value cited to a paper is checked against the paper on our own geometry before the citation is written: 6.6 cm/yr is a plate speed at one latitude, not the margin's trench-normal rate.
+- A note keeps three things apart for every rule: where the method comes from, who approved it and in which words, and what was seen before it was chosen.
+
+### Left to do
+- The second pass for `[final]`, when the final run reports.
+- Item 7 of REVIEW_03: Quiero et al. (2022) for the convergence and Kostrov (1974) for `mech.py`, when the PDFs are in `refs/`.
+- Section 4 of both notes ("Review with Pablo") is empty: his review by hand is the next step.
+
+## Report METHODS_03, second pass
+
+13 Dec. Brief: Pablo's message of 13 Dec (the model is frozen: `final-2026-12` + `cr-25`). Notes only: no code, config, data, test or run changed. Three trial scripts read the frozen runs (`trials/review2/stats/frozen.py`, `frozen2.py`, `frozen3.py`; read-only on `runs/`).
+
+### Main result
+- **Notes changed:** `docs/methods/STATS.md`, `docs/methods/SEGMENTATION.md`. No mark for the final run is left in either.
+- **The fits of the frozen model are those the notes already described.** `stats-18` against `stats-13`: b, a, the rates, Mmax, corners and large-event checks of the 48 fits are equal; so are the completeness tables, the historical checks, the Mc series, the nodal planes and the depth model. What moved:
+
+  | what | `stats-13` | `stats-18` | cause |
+  |---|---|---|---|
+  | nearest-neighbour clusters | 12 128 | 12 134 | five magnitudes +0.1 in `cat-34` |
+  | standard deviations of 8 units (seg2's b) | 0.058 | 0.055 | the bootstrap resamples those clusters |
+  | margin, (a, b) branches apart (whole sequences) | 2.10 | 2.07 | the same |
+  | margin, band of the moment ratio at χ 0.8 | 0.48–1.00 | 0.50–0.99 | the same |
+  | Antarctic plate rate, cm/yr | 1.82 typed, 1.80 computed | 1.97 | poles corrected |
+  | Antarctic N(≥ 6) at coupling 0.5 | 0.525 | 0.569 | the rate; IF's coupling 0.072 → 0.066, same source rate |
+  | rows of `fits_geodetic.csv` | 324 | 66 | no constructions A, B, C; two Antarctic rows |
+  | rows with (a, b) pairs | 28 | 48 | every unit |
+
+- **Rules per origin tag after the approvals of 13 Dec.**
+
+  | note | rules | published | ours, approved by Pablo | ours, not approved |
+  |---|---|---|---|---|
+  | `STATS.md` | 49 | 7 | 41 (10 on 13 Dec) | 1 |
+  | `SEGMENTATION.md` | 6 | 0 | 5 | 1 |
+
+  The one rule left is the same in both notes: an interface event outside every footprint goes to the nearest segment (three events; no source reads the segments). It is in none of the lists of 13 Dec that DECISIONS names.
+
+### Done
+1. **Every mark replaced by the number of the frozen run** (`STATS.md`).
+   - The count of completeness windows: 1 629 windows, 14 on b-stability alone (12 on the margin with Mc 3.5–4.5; one in seg1, one in seg6), 171 with no Mc; the same as the trial.
+   - The Antarctic rate 1.97 cm/yr (total 2.02) and the two rows: N(≥ 5) 3.97, N(≥ 6) 0.569 per year at a coupling of 0.5.
+   - The table without A, B, C: 66 rows (18 seismic, 48 moment-constrained).
+   - The (a, b) pairs of every unit. In-slab, 95th / 5th: 2.5, 1.9, 4.7. Crustal units hold them too and no crustal code reads them; the backarc's are 150 times apart under whole sequences (b with sd 0.235 on 132 events).
+   - The row of Hakimhashemi–Grünthal at 8.0 from 1570 (`stats-22`): margin b +0.008, N(≥ 7) −3.8 %, N(≥ 8) −5.5 %; interface hazard −3.8 to 0 % (`haz-18`). The numbers of 1730 kept as the record. Flag 11 closed.
+   - The ± 12.5 km band (`stats-21`): interface b −0.010 to −0.020, N(≥ 5) −5.5 to −9.4 %; shallow in-slab +16.5 % and forearc +23 %, outside their spread; depth zone 0.435; hazard interface 0 to +1.7 %, in-slab −0.8 to +8.4 %.
+   - The other two rows on their new ids (`stats-19` NonLinLoc, `stats-20` ± 20 km): the numbers of `stats-14` and `stats-15` hold.
+2. **Header and run ids** of both notes on the frozen runs; the numbers of the notes are now those of `stats-18`, and section 5 of `STATS.md` has a record "The frozen runs" of what differs from `stats-13`.
+3. **The decisions of 13 Dec for this area** (DECISIONS, "The rules not yet approved, from METHODS_03"), tagged in the table and in the text:
+   - where Mc(t) is read (row 1), with Pablo's caveat added to the things stated in the paper;
+   - the details of nearest neighbour (43), the two covariance methods and the normal behind the pairs (44);
+   - no seismic branch clipped above the budget (13), with the numbers: the margin's 95th percentile is 0.99 of the budget at χ 0.8;
+   - the technical items: the Antarctic surface (17), the master-unit details (18), the completeness of the reference for the catalogue rows (19), the end of the catalogue and the bounds of b (49);
+   - 6.6 cm/yr as the total plate speed (already written on 13 Dec).
+4. **"After the freeze"**, a new section of `STATS.md`: the items of the post-freeze list that touch the fits or the budget, each with the size DECISIONS gives (Copiapó 1859 and the audit corrections, about +0.8 % of the interface rate at Mw ≥ 7; the NEIC mb of 1964–72, +0.13 % interface and +0.11 % in-slab; the effective convergence, 1–2 % of the total at Huasco, estimated; the corner-lowering branch, no value). Also: what was decided on 13 Dec and is already what the runs do, and that `data/raw` is ahead of the frozen runs. `SEGMENTATION.md` has one line: nothing on the list touches the limits.
+5. **Stated in the paper** (`STATS.md`): the items of the magnitude audit that touch the fits (the 47 Ms-based events, crustal +3.3 % at Mw ≥ 5 with ISC-GEM's values; the in-slab events of 1971), as DECISIONS records them.
+6. **Hazard sizes read again on `haz-18`**, with one definition written in the header: the smallest and largest change of a row over the 25 sites, three periods and two return periods, in % of the family's hazard. Ten cells of the rules table (rows 5, 6, 12, 15, 27, 28, 37, 38, 39, 47) and the `master_own` size in `SEGMENTATION.md`.
+
+### Flags found
+- **15, new (`STATS.md`): FINAL_01 names the wrong cause for one difference.** Its table puts the change of the standard deviations ("up to 9 % in 16 rows") on the (a, b) pairs. The 16 rows are the eight units whose nearest-neighbour rows changed, two shapes each; the pairs change no standard deviation. My reading from the tables (`frozen3.log`); the bootstrap was not run again.
+- **7, kept:** the margin on the total plate speed, the Antarctic rows on the trench-normal rate (1.97 against 2.02). No effect on the source. In "After the freeze" as an item of this note, not of DECISIONS.
+- **8, kept:** D-IF-10 still says 1.80 cm/yr.
+- **The hazard sizes of the earlier note do not match `haz-18`** read over all sites, periods and return periods:
+
+  | row | earlier note | `haz-18`, interface hazard |
+  |---|---|---|
+  | moment-constrained model against the seismic fits | +5 to +7 % | 0 to +15.6 % |
+  | coupling 0.7 / 0.9 against 0.8 | −3 to +3 % | −5.8 / +5.7 % |
+  | six master units | −27 to +17 % | −41.9 to +12.0 % |
+  | (a, b) branches, whole sequences | −13 / +15 % | −18.7 / +22.2 % |
+  | Mmax pad 0.0 / 0.4 | −2 / +2 % | −7.0 / +7.7 % |
+  | cut shape | 0 % | −3.4 to +0.8 % |
+  | declustered rates | −22 to +14 % | −20.6 to +40.1 % |
+
+  The earlier sizes came from older hazard runs and I do not know how they were read (which sites and periods). The sources barely changed, so the difference is mostly the reading, not the model. The note now gives one reading with its definition.
+
+### Outputs (run ids, paths)
+- `docs/methods/STATS.md`, `docs/methods/SEGMENTATION.md`.
+- Trial, not used: `trials/review2/stats/frozen_cols.py`, `frozen.py`, `frozen2.py`, `frozen3.py` and their logs.
+- No run.
+
+### Figures to look at (paths, and what to compare with)
+None.
+
+### Decisions with Pablo (in his words)
+None in this pass. Quoted in the notes from DECISIONS (13 Dec): "es un supuesto razonable" and "quizás los terremotos profundos son más difíciles de detectar que unos terremotos grandes de interfaz" (where Mc is read); "sí" (rows 43, 44); "sí, margen completo" (row 13); "sí, está bien" (the technical items); "ocupa la solución más rigurosa y que más se atenga a la referencia" (the moment-constrained list); "Yes, 7.5 ± 0.5" (Copiapó 1859).
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- Rows 7 and 46 of `STATS.md` (the fits give parameters and the sources make the bins; the automatic historical rule) are tagged approved on 13 Dec. The technical batch names "file organisation" and "checks", not these rows; the cells say it is my reading.
+- Row 45 (`SEGMENTATION.md` row 2) stays "not approved": I could match it to no item of the lists.
+- The hazard sizes of the rules table were read again on `haz-18`, beyond the marked cells, so that the notes use one hazard run and one definition.
+- The fit table of `STATS.md` changed in three cells only (the standard deviations of seg2, forearc, backarc); every other printed value is equal in `stats-18`.
+- The record of 1730 for the row of Hakimhashemi–Grünthal (`stats-16`, `haz-12`) is kept in the note, marked as the record.
+- `orchestration/AUDIT_MATCH.md` and `AUDIT_MW.md` were not read; their items and sizes are taken from DECISIONS and the note says so.
+- The crustal thickness by fault group is not written into these notes: no STATS rule or number depends on it. `haz-18`, which is on `cr-25`, is named as the hazard run.
+- The post-freeze items are one section at the end of the method part, not marks spread over the text.
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+None.
+
+### Requests for other sessions
+- **Orchestrator (DECISIONS, the batch of 13 Dec):** say whether "checks" and "file organisation" of the technical items meant STATS rows 46 and 7. And put the one rule left (an interface event outside every footprint goes to the nearest; STATS row 45, SEGMENTATION row 2) in the next batch.
+- **Orchestrator (FINAL.md):** the cause in the table of `stats-18` against `stats-13` (flag 15).
+- **REV_HAZ (`HAZARD.md`) and REV_SRC (`INTERFACE.md`, `INSLAB.md`):** the hazard size of a tornado row needs one reading in every note. `STATS.md` uses the range over 25 sites, three periods, two return periods, in % of the family's hazard, from `haz-18/tables/tornado.csv`. If `HAZARD.md` uses another, I change mine.
+- **REV_HAZ, seen in passing, not checked:** `haz-18/tables/tornado.csv` holds a row `z60_geo08`; FINAL_01 lists it as gone.
+- **Orchestrator (DECISIONS):** as on 12 Dec: D-IF-10 (1.97 cm/yr), D-STA-02, D-IF-01, D-STA-06, D-STA-16, D-STA-12, D-STA-17, D-IF-07 (2.07 on the margin now).
+
+### Learnings (proposed lines)
+- A hazard size is written with its reading: the run, the sites, the periods and return periods, and whether it is a share of the family or of the total. The same row read −27 to +17 % and −41.9 to +12.0 %.
+- Before naming the cause of a difference between two runs, list which units differ: 16 rows were exactly the eight units whose clusters changed.
+
+### Left to do
+- The secondary trial of the effective convergence (post-freeze list): not started. Cembrano et al. (2026) and Quiero et al. (2022) are not in `refs/`.
+- Item 7 of REVIEW_03 for Kostrov (1974), when the PDF is in `refs/`.
+- Section 4 of both notes ("Review with Pablo") is empty: his review by hand.
+
+## Full margin per segment
+
+13 Dec. Brief: Pablo's message of 13 Dec (supplementary figure, no model change). A trial on the frozen run `stats-18`, read-only on `runs/`; no code, config, note or run changed. Trial, not used.
+
+### Main result
+- **No model fails a segment.** At Mw ≥ 7, 7.5, 8 and 8.5 the observed count lies inside the 5–95 % band in 7 of 7 segments under each of the three models.
+- **On the whole the full margin is at least as consistent as the segmented models, with 2 fitted numbers instead of 14 or 12.** Poisson log-likelihood summed over the seven segments (higher is better):
+
+  | threshold | full margin, shared by area | seven segments, own fits | six master units |
+  |---|---|---|---|
+  | Mw ≥ 7 | **−14.9** | −17.7 | −17.1 |
+  | Mw ≥ 7.5 | −13.5 | **−12.8** | −12.9 |
+  | Mw ≥ 8 | **−9.9** | −10.4 | −10.2 |
+  | Mw ≥ 8.5 | **−8.1** | −8.1 | −8.3 |
+  | segments inside the band, each threshold | 7 of 7 | 7 of 7 | 7 of 7 |
+  | fitted numbers (b and rate per unit) | 2 | 14 | 12 |
+
+  - The margin is ahead at Mw ≥ 7 (by 2.8 and 2.2), a little behind at 7.5 (0.7), ahead at 8 (0.5, 0.3) and level at 8.5.
+  - The four thresholds hold the same large events, so they are not four independent tests; I give no sum over thresholds.
+  - At Mw ≥ 8.5 the own fit of 23.3–26° S has Mmax 8.2, expects nothing and sees nothing; that gives the own fits 0.5 at that threshold.
+- **Where each model is furthest from its record, Mw ≥ 7** (expected / observed):
+
+  | segment, ° S | observed | full margin | own fit | master units |
+  |---|---|---|---|---|
+  | 15.5–19.1 | 9.2 | 8.0 | 6.1 | 5.6 |
+  | 19.1–23.3 | 8.7 | 8.2 | 6.8 | 6.0 |
+  | 23.3–26 | 7.1 | 4.7 | 6.3 | 6.7 |
+  | 26–29.9 | 6.4 | 6.6 | 10.5 | 9.7 |
+  | 29.9–32 | 3.8 | 3.5 | 8.7 | 5.4 |
+  | 32–37 | 10.8 | 9.6 | 12.4 | 14.8 |
+  | 37–45.55 | 11.4 | 15.2 | 9.6 | 9.0 |
+  | sum | 57.3 | 55.8 | 60.4 | 57.2 |
+  | expected over observed, range | | 0.66–1.34 | 0.66–2.30 | 0.61–1.47 |
+
+  The observed column is the count under the margin's b; under the other two models it differs by up to 0.4 events (see "How it is counted").
+  - The margin is low at 23.3–26° S (4.7 against 7.1) and high at 37–45.55° S (15.2 against 11.4). At 32–37° S it is low for the larger events: 4.6 expected against 7.7 observed at Mw ≥ 7.5 and 1.9 against 3.8 at Mw ≥ 8, both inside the band near its upper edge.
+  - The own fits are high at 29.9–32° S (8.7 against 3.8) and 26–29.9° S (10.5 against 6.6), as the notes already say.
+
+### How it is counted
+- **Expected count.** The events a fit expects inside the completeness table at and above the threshold, as the large-event check does (`gr.check`): bins of Mw 7.0–7.4 since 1905, 7.5–8.4 since 1830, 8.5 and above since 1550, up to the unit's Mmax.
+  - Full margin: the margin fit times the segment's share of the fault surface (the edge–50 km footprints of the budget; the seven add up to the margin, 538 742 km²).
+  - Own fits: the fit of the segment.
+  - Master units: each unit's fit shared among its segments by fault surface. 32–37 and 29.9–32° S share one unit; 23.3–26° S takes the unit north of 25.5° S and 9 209 km² of the unit south of it, as the run shares it.
+- **Observed count.** The weighted count of the check: class weight times the magnitude-error weight, inside the same table. The magnitude-error weight uses the b of the fit, so each model has its own count; they differ by 0.4 events at most.
+- **Band.** 5–95 % of a negative binomial around the expected count, with the dispersion of the nearest-neighbour clusters of that segment (1 to 4.4; 4.4 at 37–45.55° S, the 1960 sequence), and half an event of tolerance on both sides.
+- **Score.** Poisson log-likelihood of the observed count given the expected one, per segment, summed. The counts are weighted and not whole numbers, so the factorial is taken as a gamma function.
+- **Check of the trial.** The 14 fits rebuilt in the script equal `stats-18/fits.csv` (b, rate, expected and observed Mw ≥ 7; largest difference 5 × 10⁻⁶). The seven segments under the margin model add up to the margin's check of the run (55.8 / 57.3 at Mw ≥ 7, 11.2 / 14.6 at Mw ≥ 8).
+
+### Done
+1. The trial script, the per-segment table (84 rows: 4 thresholds, 7 segments, 3 models) and the table of scores.
+2. One figure, four panels (one per threshold), segments north to south, the three models side by side with their bands, the observed count on each, the score of each model in the panel.
+
+### Outputs (run ids, paths)
+- `trials/review2/stats/margin_per_segment.py`, `.log`.
+- `trials/review2/stats/margin_per_segment.csv` (per segment), `margin_per_segment_scores.csv` (per threshold and model).
+- `trials/review2/stats/margin_per_segment.png`, `.pdf`.
+- No run. Reads `stats-18`, `cat-35`, `data-11`.
+
+### Figures to look at (paths, and what to compare with)
+- `trials/review2/stats/margin_per_segment.png`. In each segment, compare where the black diamond (observed) sits against the three coloured markers (expected) and their bars. Thick bar: the 5–95 % band; thin line: the half event of tolerance.
+- Proposed caption: "Large earthquakes per interface segment, north to south, against three rate models: the full-margin fit shared by fault surface (dark blue), the own fit of each of the seven segments (light blue) and the six master units (orange). Markers: events expected inside the completeness table (Mw 7.0 from 1905, 7.5 from 1830, 8.5 from 1550). Thick bars: 5–95 % band of the count (negative binomial with the dispersion of the earthquake clusters); thin lines: half an event of tolerance. Diamonds: weighted count observed. In each panel, the number of segments inside the band and the Poisson log-likelihood summed over the segments."
+
+### Decisions with Pablo (in his words)
+None.
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- Each model is scored against the count under its own b, as the check does. With one count for all three (the margin's) the result is the same: 7 of 7 everywhere, the log-likelihoods within 0.13 (columns `*_common` of the tables).
+- The dispersion is that of the segment's clusters, for the three models alike.
+- A threshold counts every bin at and above it inside the table, as the check; not one window per threshold.
+- The band is that of the count given the fit (the check's). The uncertainty of the fits is not in it.
+- Colours: two blues for the margin and the segments (the house rule for interface figures); the master units orange, since FIGURE_STYLE has no colour for a third series.
+- Scores written inside each panel, as the brief asks, though FIGURE_STYLE keeps notes out of figures.
+- No sum of the scores over thresholds (they share events).
+- The figure is in the trial folder, PNG and PDF, 17.5 cm wide.
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+None.
+
+### Requests for other sessions
+- **FIG:** if the figure goes into the supplement, port it to `figures/` from the script and the two tables.
+- **REV_SRC (`INTERFACE_SEGMENTATION.md`):** the per-segment numbers of the frozen run are in `margin_per_segment.csv`, if the note is to cite them.
+
+### Learnings (proposed lines)
+- With counts this small the 5–95 % band passes every model; a summed likelihood separates them where pass or fail does not.
+- The weighted count of a check depends on the b of the fit it is checked against; say which b when one observed number is shown for several models.
+
+### Left to do
+- Nothing in this brief.
+
+### Addition (13 Dec): the moment-constrained full margin in the same check
+Pablo, 13 Dec: "Can you make the same check for the geodetic full margin branch? ... so we also know that that branch is sufficient." Added to the same script, figure and tables as a fourth model. The figure and the two tables above are replaced by the four-model versions (112 rows per segment; the observed count is now a black tick, the diamond being this model's marker).
+
+- **The branch passes everywhere and scores as well as the seismic margin or better.** 7 of 7 segments inside the band at each threshold. Summed Poisson log-likelihood:
+
+  | threshold | full margin, seismic fit | full margin, moment-constrained | seven segments, own fits | six master units |
+  |---|---|---|---|---|
+  | Mw ≥ 7 | −14.9 | −14.9 | −17.7 | −17.1 |
+  | Mw ≥ 7.5 | −13.5 | −13.4 | **−12.8** | −12.9 |
+  | Mw ≥ 8 | −9.9 | **−9.7** | −10.4 | −10.2 |
+  | Mw ≥ 8.5 | −8.1 | **−7.8** | −8.1 | −8.3 |
+  | events expected on the margin, Mw ≥ 7 / 7.5 / 8 / 8.5 | 55.8 / 26.8 / 11.2 / 6.0 | 56.6 / 27.6 / 12.0 / 6.8 | | |
+  | events observed on the margin | 57.3 / 32.3 / 14.6 / 8.3 | the same | | |
+
+  - It is the seismic line below the largest events plus the characteristic part, so the two margin models differ only at the top: 0.8 events more at every threshold over the whole margin, which brings it closer to the record from Mw 7.5 up (the seismic margin is 2.3 events short at Mw ≥ 8.5, this branch 1.5).
+  - Its weak places are those of the seismic margin: 23.3–26° S low at Mw ≥ 7 (4.8 expected, 7.1 observed), 37–45.55° S high (15.5 against 11.4), 32–37° S low for the larger events (4.7 against 7.7 at Mw ≥ 7.5).
+- **What the model is here.** The list of the tree, as the interface stage builds it (`interface/mfd.py:rule_h` on the row of `stats-18/fits_geodetic.csv`, coupling 0.8, bottom 50 km, the Gaussian cut at −2σ and +0.5σ, the list to Mmax 9.7), shared among the segments by fault surface. Same observed count, dispersion and band as the seismic margin (it has the margin's b).
+- **Check.** The list rebuilt in the script holds the budget (ratio 1.000000) and equals `if-10` (`tables/record.csv`): characteristic rate 0.001630 per year; 27.61 events expected at Mw ≥ 7.5 and 6.83 at Mw ≥ 8.5 inside the table, against 27.609 and 6.831.
+- **Limits of what this shows.** Sharing by fault surface says where the events are expected, not how far a rupture runs: an Mw 9 of this branch is counted in one segment, as an observed one is by its epicentre. And the band of the check does not include the uncertainty of the budget (coupling, convergence).
+- **Defaults taken:** purple for this branch, the colour the STATS figures already use for it; "2 fitted numbers" in the table of scores, the budget not being fitted to the catalogue; the tree's coupling 0.8 only, not the 0.7 and 0.9 rows.
+- **Outputs:** the same files (`margin_per_segment.py`, `.log`, `.csv`, `_scores.csv`, `.png`, `.pdf`). Caption to add after "the own fit of each of the seven segments (light blue)": "the moment-constrained full-margin model shared by fault surface (purple)"; and "Black ticks: weighted count observed" in place of the diamonds.
+
+## Report FINAL_03 (REV_STATS)
+
+13 Dec. Brief: `orchestration/FINAL.md`, "Brief FINAL_03", step 1, the REV_STATS part; DECISIONS, "One final run, after every note is validated", items 1–16. No model run; nothing written under `runs/` or `data/raw/`; no git command.
+
+### Main result
+- **The STATS part is implemented and tested.** One setting changes the model: the convergence of the budget, 6.6 → 6.7 cm/yr. The STATS tests pass (36), and the whole suite in `tests/` passes but for one test of the catalogue that is not mine (150 passed, 1 failed; Requests).
+- **What 6.7 does, from a dry check on the rows of `stats-18`** (no run):
+
+  | at coupling 0.8, the model's list | 6.6 cm/yr | 6.7 cm/yr |
+  |---|---|---|
+  | budget, N m per year | 8.534 × 10²⁰ | 8.663 × 10²⁰ (+ 1.5 %) |
+  | share of the budget the margin fit releases | 0.711 | 0.701 |
+  | characteristic earthquake, once per | 614 yr | 583 yr |
+  | N(≥ 8) / N(≥ 8.5) / N(≥ 9) of the list | | + 0.2 / + 0.6 / + 1.6 % |
+  | N(≥ 9), mean of the two rate models | | + 0.9 % |
+  | events expected inside the table, Mw ≥ 7.5 / ≥ 8.5 (observed 32.3 / 8.3) | 27.61 / 6.83 | 27.65 / 6.87 |
+
+  - In the hazard, by interpolation of the coupling rows of `haz-18` (0.9 against 0.8 is + 12.5 % of budget and 0 to + 5.7 % of interface hazard): up to about + 0.7 % on the moment-constrained branch and half of that on the tree. My estimate, not a run.
+- **Albarello (flag 5 of `STATS.md`): early on synthetic catalogues, late on the real one.** Both sentences came from psha_chile8; "late on synthetic catalogues" was a wrong shortening. Fixed in the note.
+- **The supplementary figure "Full margin per segment"** is done (the two sections above). It is drawn on `stats-18`; it is to be drawn again on the final run.
+
+### Done, item by item
+| item | line of DECISIONS | what was done | files | test or check |
+|---|---|---|---|---|
+| Convergence 6.7 cm/yr | "One final run", item 12: "The convergence rate is 6.7 cm/yr, cited to Métois et al. 2013 ... It replaces 6.6 in the budget." | `geodetic.v` 0.066 → 0.067, with the citation in a comment | `config/stats.yaml` | `tests/test_geodetic.py::test_budget_of_the_margin` (the value, χ μ A v on the margin's surface, 8.663 × 10²⁰); `::test_rows_keep_the_budget_of_the_reference` (no overlay config carries another budget); dry check `trials/review2/stats/convergence67.py` |
+| The citation, in the note | item 12 | the budget section, flag 7, row 38, "After the freeze" and a record in section 5 of `STATS.md` | `docs/methods/STATS.md` | page read: metois_2013 p. 1 |
+| The citation, in REFERENCES | item 12 | `metois_2013` marked as the source of the convergence; three new keys for its sources (`angermann_1999`, read; `kendrick_2003`, `vigny_2009`, not held, not read) | `docs/REFERENCES.md` | – |
+| No effective convergence, a limitation | item 12: "No effective convergence (Pablo, 13 Dec); stated as a limitation." | written in the budget section and in "After the freeze"; nothing in the code | `docs/methods/STATS.md` | – |
+| Albarello's sentence | "Validation of STATS.md": "Albarello's contradiction (flag 5) checked by REV_STATS" | section 1 and flag 5 rewritten; the two lines of `TRIED_AND_DROPPED.md` (#30 and the list at its top) closed | `docs/methods/STATS.md`, `docs/methods/TRIED_AND_DROPPED.md` | `trials/review2/stats/albarello_synth.py` (300 synthetic catalogues, two cases) |
+| The figure "Full margin per segment" | "Validation of INTERFACE.md": "Shown in a supplementary figure, segment by segment (REV_STATS, "Full margin per segment")" | done before this brief; the script now takes the run ids, to draw it on the final run | `trials/review2/stats/margin_per_segment.py` | run again on `stats-18` / `if-10`: the same numbers |
+
+### What the cited page says (metois_2013 p. 1, read)
+- Introduction: "At these latitudes, the Nazca and South American plates converge at a rate of 67 mm yr⁻¹ (Angermann & Klotz 1999; Kendrick et al. 2003; Vigny et al. 2009)". "These latitudes" are 18–24° S, North Chile. We take the value for the whole margin; the note says so.
+- Summary, same page: at these latitudes 10 to 12 mm/yr, 15 % of the convergence, are taken by the rotation of an Andean block, which "reduces the accumulation rate on the subduction interface to 56 mm yr⁻¹ in this area". This is the effective convergence item 12 leaves out. Question 1.
+- The first of the three sources is the paper in `refs/` (Angermann, Klotz and Reigber 1999; read on 12 Dec). Its Euler vector gives 6.4 cm/yr on our edge as a mean, so 6.7 is 4.5 % above it. Kendrick et al. 2003 and Vigny et al. 2009 are not held and not read.
+
+### Albarello: how it was settled
+- **The records.** psha_chile8 `fits/FITS.md`: on synthetic catalogues Albarello is "7–38 years early up to 7.0, 53–123 early at 7.5", and its answer on the real catalogue for Mw ≥ 7.5 (about 1907) is called "its late answer ... a hint that the 19th-century record above 7.5 is short". psha_chile8 DECISIONS shortened this to "places completeness late on synthetic catalogues". The note carried both.
+- **The run's own check** (`stats-18/historical_checks.csv`, real catalogue): Albarello gives 1927 for Mw ≥ 7.0 and ≥ 7.5, against the table's 1905 and 1830. Late.
+- **Our code on synthetic catalogues** (the run cannot say this, so a trial: events from the margin fit since 1500, the table's steps as the truth; year found minus true year, median and 5–95 %):
+
+  | class | three in ten earlier events kept | nothing before the steps |
+  |---|---|---|
+  | Mw ≥ 7.0 (true 1905) | −18 (−218 to +22) | +2 (−18 to +42) |
+  | Mw ≥ 7.5 (true 1830) | −23 (−183 to +37) | +17 (−23 to +77) |
+  | Mw ≥ 8.0 (true 1830) | −123 (−223 to −3) | −63 (−203 to +37) |
+  | Mw ≥ 8.5 (true 1550) | +117 (+57 to +197) | +117 (+57 to +198) |
+
+  Negative is early. With a partial earlier record, as a historical catalogue is, it runs early at 7.0 to 8.0, in the direction psha_chile8 found and by less. For Mw ≥ 8.5 it returns about 1667 whatever the case: the span of the record sets it, not the data.
+
+### Outputs (run ids, paths)
+- Changed: `config/stats.yaml`, `tests/test_geodetic.py`, `docs/methods/STATS.md`, `docs/methods/TRIED_AND_DROPPED.md`, `docs/REFERENCES.md`, `trials/review2/stats/margin_per_segment.py`.
+- New, trial, not used: `trials/review2/stats/convergence67.py`, `.csv`, `.log`; `albarello_synth.py`, `.csv`, `.log`.
+- No run. The run ids in `config/stats*.yaml` are still those of the frozen runs (`stats-18` to `stats-22`); the chain sets the new ones.
+
+### Tests
+- `tests/test_stats.py`, `test_extend.py`, `test_geodetic.py`, `test_planes.py`, `test_uncertainty.py`: 36 passed (34 before, two new).
+- The whole of `tests/`: 150 passed, 1 failed, `tests/test_catalog.py::test_moved_records` (the catalogue's matching, being changed by REV_CAT for item 4; not touched here).
+
+### Figures to look at (paths, and what to compare with)
+None new. `trials/review2/stats/margin_per_segment.png` is unchanged.
+
+### Decisions with Pablo (in his words)
+None in this brief. Implemented from DECISIONS: "ok use metois"; "I dont wanna calculate poles, just use a referenced value".
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- The numbers of `STATS.md` stay those of the frozen runs (6.6); the note gives what 6.7 changes from the dry check. They are replaced after the final run.
+- The brief asks to settle Albarello "from the run's own check". The run's check is on the real catalogue and gives "late"; the sentence in doubt was about synthetic catalogues, so I also ran our code on synthetic ones (a trial, no run).
+- The new reference keys are in a section at the end of `REFERENCES.md`; no DOI is given for them, none was read on a page. The first source is entered with its three authors, as its PDF has them (metois_2013 prints two).
+- The second new test reads the overlay configs and fails if one of them sets a budget of its own.
+- The per-segment script takes the STATS and interface run ids as arguments (default the frozen ones).
+- Not done, because not on the list of items 1–16 or of my part: the nearest-neighbour margin row leaving the tornado ("Validation of STATS.md", presentation only); the stop with an error in place of the corner-lowering branch (13 Dec, "at the clean-up"); the Antarctic rows on the total plate speed (flag 7).
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+1. **The paper cited for 6.7 cm/yr takes 15 % off on the same page.** Métois et al. (2013) give 67 mm/yr as the plate convergence at 18–24° S and 56 mm/yr as what loads the interface there, after the Andean block. Item 12 decides no effective convergence, stated as a limitation, and the post-freeze list put its size at about 2 % of the budget (partitioning) and 1–2 % of the total hazard at Huasco. In North Chile, by this paper, what is left out is 15 % of the budget: the same as a coupling of 0.67 instead of 0.8, just outside the coupling row of 0.7 (−5.8 to 0 % of interface hazard for that row in `haz-18`, on the moment-constrained branch).
+   - Recommendation: keep the decision and the 6.7. Say in the paper that the budget takes the whole plate convergence, that Métois et al. remove 15 % at 18–24° S, and that the coupling rows (0.7 to 0.9) cover it nearly. No new row, no run. If you prefer, the 0.7 row can be named as the one that stands for it.
+
+### Requests for other sessions
+- **Orchestrator and the readiness session (step 2): run `pytest tests`, not `pytest` from the repository.** From the repository, pytest also collects two scripts outside `tests/`: `figures/crustal/count_test.py` (fails on a database key that is gone) and `logs/final/prep/queue_test.py`. The second builds and **starts two OpenQuake jobs on this machine when it is imported** (`remote.start`, host "local"). In my run it stopped before building anything, on a setting its old config lacks (`mmin`); nothing was started and no server was contacted. It should not carry a name pytest collects, or `testpaths = tests` should be set.
+- **REV_CAT:** `tests/test_catalog.py::test_moved_records` fails: `r.dt` on a row is read by pandas as the datetime accessor (the column is named `dt`); `r["dt"]` would read the column.
+- **REV_SRC (`INTERFACE.md`, `INTERFACE_SEGMENTATION.md`):** 6.6 cm/yr is still written in `INTERFACE.md` (the budget of section 1 with 8.53 × 10²⁰, the line on Angermann and Quiero as "not read", the post-freeze row, flag 11, the list of unread papers, row 19) and in `INTERFACE_SEGMENTATION.md` section 9. It is 6.7 cm/yr, metois_2013 p. 1 (read), 8.66 × 10²⁰ N m per year at coupling 0.8; Quiero et al. and Cembrano et al. are no longer cited for it.
+- **REV_HAZ (the chain):** nothing of STATS is rebuilt by hand; `config/stats.yaml` holds 0.067 and the overlays inherit it. After the chain: `python trials/review2/stats/margin_per_segment.py <stats run> <interface run>` draws the supplementary figure on the final run.
+- **Orchestrator (DECISIONS):** item 12 names "Angermann & Klotz 1999" as metois_2013 prints it; the paper is Angermann, Klotz and Reigber (1999). D-IF-02 still gives no value or reference for the convergence.
+- **Pablo (papers), only if they are to be read:** Kendrick et al. 2003 (J. S. Am. Earth Sci. 16, 125–131), Vigny et al. 2009 (PEPI 175, 86–95).
+
+### Learnings (proposed lines)
+- From the repository root pytest collects every `*_test.py`; a script that acts when imported must not be named so, and the suite is run as `pytest tests`.
+- A value taken from a paper is written with the place the paper gives it for (67 mm/yr is for 18–24° S), and the same page is read for what the paper does with it next.
+
+### Left to do
+- After the final run: the numbers of `STATS.md` and `SEGMENTATION.md` on the new runs; the supplementary figure drawn again.
+- The four papers of "Validation of STATS.md" (Woessner and Wiemer 2005, Clauset et al. 2009, Weichert 1980, Zaliapin and Ben-Zion 2013) against the code, when they are in `refs/`.
+
+## Report FINAL_03 (REV_STATS), additions: items 17 and 19
+
+13 Dec. Brief: Pablo's message of 13 Dec (two additions to the STATS part: DECISIONS, "One final run", items 17 and 19). Code, config and tests changed; no model run; nothing written under `runs/` or `data/raw/`. The trial on `cat-35` is in `trials/review2/stats/` (trial, not used). **Stopped here: nothing is built on the new steps until Pablo says so.**
+
+### Main result
+- **Antarctic count (item 17): five events, coupling 0.138, as expected.** From 1964: two events, 0.088. STATS now writes the count; the rule itself is applied in the interface code, which is REV_SRC's and still reads the old count (Requests).
+- **Completeness (item 19): the whole change comes from Woessner and Wiemer; Clauset changes no fit.**
+  - With b_ave over five cutoffs instead of six, the margin's table is complete at Mw 5.0 from 1975 instead of 1990. Every unit on that table moves, inside its bootstrap spread.
+  - With Clauset's rule the steps from Mw 5.0 up are those of `stats-18`; only steps below Mw 5, which no fit reads, move.
+  - The trial's own copy of the old estimators reproduces `stats-18` exactly (Mc and its percentiles in 1 187 windows; the fits to 2 × 10⁻⁵), so the differences below are the methods'.
+- **One thing to know before deciding (Question 1):** the formula of Woessner and Wiemer, as printed, can be read both ways, five cutoffs or six, and that choice alone is what moves the model.
+
+### The table: new against `stats-18` (tapered fits, catalogue `cat-35`)
+"New" is both methods together; it equals Woessner and Wiemer alone in every number. Clauset alone equals `stats-18` in every number.
+
+| unit | completeness steps, `stats-18` → new | b | N(≥ 5) per yr | N(≥ 6) per yr | N(≥ 7) per yr | from |
+|---|---|---|---|---|---|---|
+| interface margin | 5.0 from 1990, 5.1 from 1964 → 5.0 from 1975, 5.1 from 1964 | 0.957 → 0.942 (−1.6 %) | 29.27 → 28.60 (−2.3 %) | 3.230 → 3.270 (+1.2 %) | 0.356 → 0.374 (+4.9 %) | Woessner–Wiemer |
+| in-slab shallow | the same change | 1.139 → 1.152 (+1.2 %) | 8.77 → 8.87 (+1.1 %) | 0.636 → 0.624 (−1.9 %) | 0.0433 → 0.0412 (−4.8 %) | Woessner–Wiemer |
+| in-slab intermediate | the same change | 1.177 → 1.187 (+0.9 %) | 25.50 → 25.71 (+0.8 %) | 1.696 → 1.670 (−1.5 %) | 0.1104 → 0.1062 (−3.8 %) | Woessner–Wiemer |
+| Jujuy nest | the same change | 1.208 → 1.191 (−1.4 %) | 3.46 → 3.42 (−1.3 %) | 0.212 → 0.218 (+2.7 %) | 0.0093 → 0.0099 (+6.2 %) | Woessner–Wiemer |
+| crustal, all classes | 5.0 from 1990, 5.1 from 1976 → 5.0 from 1976 | 1.022 → 1.020 (−0.2 %) | 7.08 → 7.07 (−0.2 %) | 0.672 → 0.673 (+0.2 %) | 0.0594 → 0.0598 (+0.7 %) | Woessner–Wiemer |
+| crustal forearc | the same change | 1.036 → 1.002 (−3.3 %) | 3.44 → 3.33 (−3.1 %) | 0.311 → 0.326 (+4.8 %) | 0.0163 → 0.0181 (+11.2 %) | Woessner–Wiemer |
+| crustal arc | the same change | 1.094 → 1.089 (−0.4 %) | 1.59 → 1.58 (−0.5 %) | 0.128 → 0.128 (+0.6 %) | 0.0090 → 0.0092 (+1.6 %) | Woessner–Wiemer |
+| crustal backarc | the same change | 0.949 → 0.992 (+4.5 %) | 1.88 → 1.96 (+4.1 %) | 0.210 → 0.198 (−5.7 %) | 0.0202 → 0.0174 (−14.0 %) | Woessner–Wiemer |
+| crustal Patagonia (family b) | the same change | 1.022 → 1.020 | 0.200 → 0.221 (+10.7 %) | 0.0190 → 0.0211 (+11.1 %) | 0.0017 → 0.0019 (+11.6 %) | Woessner–Wiemer (15 → 17 events) |
+| Antarctic source | none (budget only; b of 37–45.55° S, whose steps from 5.0 do not move) | 0.844 → 0.844 | 0.527 → 1.098 (+108 %) | 0.0755 → 0.1572 (+108 %) | 0.0107 → 0.0223 (+108 %) | the count of item 17 (coupling 0.066 → 0.138); neither completeness method |
+
+- Crustal steps also hold "7.5 from 1905", and the interface the historical steps (7.0 from 1905, 7.5 from 1830, 8.5 from 1550); unchanged.
+- Events inside the tables: margin 2 292 → 2 382; shallow in-slab 1 582 → 1 664; intermediate 1 653 → 1 778; forearc 899 → 942; backarc 132 → 151.
+- Every change of b is within one bootstrap standard deviation of `stats-18` (margin −0.015 against 0.026; forearc −0.034 against 0.080; backarc +0.043 against 0.235). The margin's N(≥ 7) stays inside its 5–95 % band (0.267 to 0.455).
+- The large-event check at Mw ≥ 7 passes in every unit, as before.
+- Not in the table: the six master units and the regional units (they take the margin's table and would move like it); the hazard (no run).
+
+### Why each method does what it does (the margin, 1 153 windows of 250 events)
+| | `stats-18` | Woessner–Wiemer alone | Clauset alone | both |
+|---|---|---|---|---|
+| windows with a lower Mc / a higher Mc | | 214 / 8 | 26 / 399 | 125 / 401 |
+| mean change of Mc | | −0.05 | +0.07 | +0.04 |
+| windows without an Mc | 125 | 45 | 125 | 45 |
+| windows where KS gives none (b-stability alone) | 12 | 16 | 183 | 221 |
+| steps from Mw 5.0 | 5.0 from 1990, 5.1 from 1964 | 5.0 from 1975, 5.1 from 1964 | 5.0 from 1990, 5.1 from 1964 | 5.0 from 1975, 5.1 from 1964 |
+| steps below Mw 5.0 | 4.3 from 2016, 4.4 from 2011, 4.8 from 1990 | 4.3 from 2016, 4.4 from 2011, 4.7 from 1994, 4.8 from 1985, 4.9 from 1980 | 4.1 from 2024, 4.2 from 2022, then as `stats-18` | 4.1 from 2023, 4.2 from 2016, 4.4 from 2010, 4.5 to 4.7 from 1996–1994, 4.8 from 1990, 4.9 from 1980 |
+
+- **Woessner–Wiemer.** With five cutoffs b_ave reaches less far up, so b counts as stable at a lower cutoff: Mc falls in 214 windows, mostly before 1990, and 80 windows that had no Mc now have one. The Mw 5.0 step of `stats-18` (1990) rested on one window; it is 1975 now.
+- **Clauset.** The cutoff of the smallest distance lies at the old cutoff or a little above it (399 windows up, by 0.1 on the median), and the plausibility test rules out the exponential in 16 % of the windows (183; a test at 0.1 rules out one good window in ten by construction). Those windows take b-stability alone, as the rule of 11 Dec has it. None of this reaches Mw 5.0.
+
+### Done
+1. **Item 17, the Antarctic count** (`stats/geodetic.py`, `config/stats.yaml`).
+   - `footprint(edges)`: the surface footprint of the plane from its edges (trench to 50 km), the strips merged so the folds count once. `footprint_events`: every event of Mw ≥ 6 with its epicentre inside, any class, each as one event, flagged from 1960 and from 1964; an event of the `exclude` list is listed and not counted.
+   - The Antarctic rows of `fits_geodetic.csv` get two columns, `footprint6_1960` and `footprint6_1964`; the events go to a new table of the run, `antarctic_events.csv`. The columns of the class count (`obs6_1964`, `events6_1964`) stay, for the record.
+   - The events, on `cat-35` and the plane of `stats-18` (`trials/review2/stats/antarctic_count.py`, `antarctic_events.csv`):
+
+     | date | Mw | lon, lat | class weight, interface | counted from 1960 | from 1964 |
+     |---|---|---|---|---|---|
+     | 1960-05-23 | 6.1 | −75.70, −48.09 | 0.84 | yes | |
+     | 1960-06-02 | 6.6 | −74.25, −46.34 | 0.44 | yes | |
+     | 1963-05-19 | 6.4 | −75.40, −46.53 | 0.93 | yes | |
+     | 1972-02-09 | 6.0 | −74.07, −51.84 | 0.07 | yes | yes |
+     | 2024-11-08 | 6.3 | −75.64, −46.78 | 0.97 | yes | yes |
+     | 1970-06-14 | 6.5 | −74.04, −52.03 | 0 | no: 20 km outside the footprint, and on the exclude list (strike-slip, as item 17 records it) | no |
+
+   - The coupling, by the rule as the interface stage applies it, on the row of `stats-18` (plane 116 012 km², 1.97 cm/yr, b 0.844):
+
+     | count | events | years | coupling | N(≥ 6) of the source, per yr |
+     |---|---|---|---|---|
+     | footprint, from 1960 | 5 | 66.9 | 0.138 | 0.157 |
+     | footprint, from 1964 | 2 | 62.9 | 0.088 | 0.100 |
+     | the class, from 1964 (`stats-18`, `if-10`) | 1 | 62.9 | 0.066 | 0.075 |
+
+   - Ten other events of Mw ≥ 6 since 1960 lie within a degree of the footprint's box and outside the footprint (56 to 255 km; the Aysén events of 1960, 1965, 1991 and 2007 among them); listed in `antarctic_count.log`.
+2. **Item 19, the estimators** (`stats/table.py`, `config/stats.yaml`).
+   - b-value stability: b_ave over five cutoffs, Mco to Mco + 0.4 (woessner_wiemer_2005 p. 689, read).
+   - KS: the cutoff that minimises the KS distance to the fitted exponential (clauset_2009 pp. 671–672, eq. 3.9, read), then the plausibility test of pp. 675–677 (read): synthetic samples that draw each event from the fitted exponential with probability n_tail / n and from the events below the cutoff otherwise; each synthetic sample fitted again with its own cutoff; p the share with a larger distance; ruled out at p ≤ 0.1. The old code took the lowest cutoff not rejected, simulated the tail only and kept the cutoff fixed.
+   - The combination is unchanged: the larger of the two; b-stability alone where KS gives none; no Mc where b-stability finds none.
+3. **The trial on `cat-35`** (`mc_methods.py`): the four combinations of old and new estimators on the windows, seeds and resamples of the run, for the margin and 37–45.55° S; the steps; the fits of ten units and the Antarctic list.
+
+### Outputs (run ids, paths)
+- Changed: `src/psha9/stats/table.py`, `src/psha9/stats/geodetic.py`, `config/stats.yaml`, `tests/test_stats.py`, `tests/test_geodetic.py`.
+- Trial, not used: `trials/review2/stats/mc_methods.py`, `.log`, `mc_methods_steps.csv`, `mc_methods_fits.csv`, eight `mc_methods_series_*.csv`; `antarctic_count.py`, `.log`, `antarctic_events.csv`.
+- No run.
+
+### Tests
+- New, `tests/test_stats.py`: `test_bstab_averages_five_cutoffs` (a sixth cutoff would change the answer); `test_ks_scan_against_a_plain_loop` (the fast scan against one written bin by bin); `test_ks_of_clauset_finds_the_cutoff_or_rules_the_fit_out` (a known Mc found, never below it; two spikes ruled out). Changed: `test_mc_of_a_thinned_sample` (b-stability at the true 5.0, KS at 5.0 to 5.3).
+- New, `tests/test_geodetic.py`: `test_antarctic_events_by_the_footprint` (inside and outside, any class, the magnitude, the two first years, an excluded event).
+- STATS tests: 40 passed. The whole of `tests/`: 168 passed.
+
+### Figures to look at (paths, and what to compare with)
+None made. The eight `mc_methods_series_*.csv` hold Mc(t) per variant if a figure is wanted.
+
+### Decisions with Pablo (in his words)
+None in this brief. Implemented from DECISIONS items 17 ("we should get all events within the footprint for safety"; "Ok. Approved") and 19 ("Yes").
+
+### Defaults taken (housekeeping you decided yourself, one line each, so Pablo can reverse any)
+- The fit is ruled out at p ≤ 0.1, as the paper words it (p. 677); item 19 writes "p ≥ 0.1". They differ only at p exactly 0.1.
+- 200 synthetic samples per test, as before (the paper asks 1 / (4 ε²) for an accuracy ε of p: 200 gives 0.035; it used 1 000 to 10 000).
+- A cutoff must keep 50 events and may not exceed Mw 7.0, as before (ours). The cap of 3 000 simulated events is gone: the synthetic samples have the size of the sample.
+- The exponential is the binned one with the maximum-likelihood b of the bins, in both estimators (ours; the papers work with their own estimators of the slope).
+- The step rule, the windows of 250 events and the bootstrap of each window are untouched. Woessner and Wiemer take the mean of the bootstrap as Mc (p. 689); ours takes the window's own Mc and its 16th percentile. Not in item 19, so left.
+- 1970-06-14 is on the exclude list with the reason as DECISIONS gives it; I did not read the abstract. It is outside the footprint in any case.
+- The notes (`STATS.md`) are not changed for items 17 and 19 yet: after Pablo's word on the steps.
+
+### Questions for Pablo (numbered, each with a recommendation; only science questions)
+1. **Five cutoffs or six in b_ave: the paper's formula can be read both ways, and this alone moves the model.** Woessner and Wiemer (p. 689) write that b_ave "is calculated from b-values of successive cutoff magnitudes in half a magnitude range dM = 0.5", and print the sum from Mco = 1.5 to 2, divided by 5, "for a bin size of 0.1". From 1.5 to 2.0 in steps of 0.1 there are six cutoffs; the divisor is five. Item 19 takes five (Mco to Mco + 0.4); `stats-18` took six.
+   - With five: Mw 5.0 complete from 1975 on the margin's table, and the table above (margin N(≥ 7) +4.9 %, forearc +11 %, backarc −14 %, Patagonia +11 %; all inside the spread).
+   - With six: `stats-18`.
+   - Recommendation: five, as decided: it is the divisor the paper prints, and five bins of 0.1 are half a magnitude. But since nothing else here changes a fit, I would look at the authors' own code first (ZMAP, the function behind this method), which I have not read and is not in `refs/`. If you want that, it is one file to fetch; if not, say "five" and the steps above are the model's.
+2. **The margin's Mw 5.0 step from 1975 instead of 1990.** It adds 90 events of 1975–1990 to the margin's fit and lowers b by 0.015. Recommendation: accept it with question 1; the rule is "as measured, no persistence" (D-STA-02), and the old 1990 rested on a single window.
+
+### Requests for other sessions
+- **REV_SRC (`interface/build.py:coupling`, `config/interface.yaml`, `tests/test_interface.py`): the coupling rule is applied there, not in STATS.** As it is, the final run would still give 0.066: `coupling` reads `obs6_1964` (the weighted count of the class, rounded) and `since: 1964`. For item 17 it must read the column `footprint6_1960` of the Antarctic row (whole events, not rounded weights) with the years counted from 1960, and write the count from 1964 (`footprint6_1964`) beside it. Expected on the final run: 5 events, tail mean 10.513, coupling 0.138, N(≥ 6) 0.157 per year; and 2 events, 0.088. The events are in `antarctic_events.csv` of the STATS run. `INTERFACE.md` (the rule, rule 16) follows.
+- **REV_HAZ (the chain):** the Mc series cost about the same as before; no new step. The Mc map of the run (`mc_nodes.csv`) is made with the new estimators too.
+- **Orchestrator (DECISIONS item 19):** "p ≥ 0.1" against the paper's "ruled out if p ≤ 0.1"; and question 1.
+
+### Learnings (proposed lines)
+- When a method is changed to follow its paper, each change is run alone before the two together: here one of the two did all of it.
+- A formula is copied with its limits and its divisor, and checked that the two agree, before "as the paper" is written.
+
+### Left to do
+- After Pablo's word on the steps: `STATS.md` (the two estimators as the papers give them with what stays ours; the Antarctic count and its events; rows 2 and 16; the "published, never opened" list, where these two papers are now read), `SEGMENTATION.md` if the master units move.
+- Weichert (1980) and Zaliapin and Ben-Zion (2013): DECISIONS item 19 records them as matching the code (the orchestrator's reading); I have not read them.
+
+### After Pablo's answer (13 Dec): five cutoffs, and the notes
+- **Decision, Question 1.** Pablo, 13 Dec: "no sé, 5. La que tú recomiendas, en realidad, porque no tengo opinión sobre esto. Si necesitas ver código de CMap, quizá en Seismostats pueda haber una reimplementación de ZMap." So: b_ave over five cutoffs, Mco to Mco + 0.4, as item 19 and as the code now has it. With it the steps of the trial are the steps the final run will measure (Question 2: the margin's Mw 5.0 from 1975).
+- **The check he pointed to.** SeismoStats (the package of the Swiss Seismological Service; `seismostats/analysis/estimate_mc.py`, function `estimate_mc_b_stability`, main branch, fetched on 13 Dec; the commit was not identified) averages five cutoffs: `mc_plus = np.arange(mc, mc + stability_range, delta_m)` with `stability_range = 0.5`, and its docstring says "in line with the 5x0.1 in the orginial paper". It compares |b_avg − b| with the standard deviation of b at Mco, as ours. It is a reimplementation, not ZMAP; ZMAP itself was not read. The package is not installed here and nothing of it is used.
+- **Notes changed** (`docs/methods/STATS.md`, `docs/methods/SEGMENTATION.md`):
+  - the two estimators as their papers, with what stays ours and the ambiguity of the formula (section 1, Completeness; row 2);
+  - the steps of the final run and the table of the fits on them (section 1; section 5, "FINAL_03");
+  - the Antarctic count by the footprint, its five events and the coupling 0.138 (section 1, the Antarctic plane rows; row 16);
+  - "After the freeze": two rows, for items 17 and 19;
+  - "published, never opened": Woessner and Wiemer (2005) and Clauset et al. (2009) are read now;
+  - row 45 of `STATS.md` and row 2 of `SEGMENTATION.md` (an interface event outside every footprint goes to the nearest): approved in "Validation of STATS.md" (Pablo, 13 Dec: "agree with everything"). No rule of either note is "not approved" now: `STATS.md` 7 published, 42 approved; `SEGMENTATION.md` 6 approved.
+  - The numbers of both notes stay those of the frozen runs; what the final run changes is written beside them as trial numbers.
+- **Still for other sessions:** REV_SRC, the coupling rule in `interface/build.py:coupling` (Requests above); without it the final run gives 0.066.
+- **Tests after the note edits:** none needed (no code changed since the 168 passed).

@@ -1,15 +1,17 @@
 # SEGMENTATION: the interface segment limits (the record)
 
-**Status (6 Dec 2026).** The model is the full margin alone (D-IF-03; Pablo, 5 Dec: "Yes, margin full alone. Leave segments in the tornado").
+**Status (13 Dec 2026).** The model is the full margin alone (D-IF-03; Pablo, 5 Dec: "Yes, margin full alone. Leave segments in the tornado"), frozen on 13 Dec (tag `final-2026-12`: `stats-18`, `if-10`; hazard at the 25 sites `haz-18`).
 - **The seven segments** below were the geometry branch of the interface tree from 20 Nov to 5 Dec (full margin / seven segments, 0.5 / 0.5). They are now the record:
-  - STATS still fits them (`stats-13`, units seg1–seg7) for the large-event checks of D-STA-16;
-  - DATA keeps their footprints and limit lines (`data/raw/shapes/`, `data-09`);
+  - STATS still fits them (`stats-18`, units seg1–seg7) for the large-event checks of D-STA-16;
+  - DATA keeps their footprints and limit lines (`data/raw/shapes/`, `data-11`);
   - no source reads them.
 - **The seven segments left the tornado** on 6 Dec for bad fits (D-IF-16), with their moment-constrained version and the b options inside them.
-- **The only segmented model left** is the tornado row `master_own`: six master units cut at five of these limits (19.1, 23.3, 29.9, 37° S) and at Taltal, 25.5° S, in place of 26° S. Each has its own fit on the margin's completeness table (`stats-13` units `master1`–`master6`, `if-07`; `docs/methods/INTERFACE.md`).
+- **The only segmented model left** is the tornado row `master_own`: six master units cut at four of these limits (19.1, 23.3, 29.9, 37° S) and at Taltal, 25.5° S, in place of 26° S. Each has its own fit on the margin's completeness table (`stats-18` units `master1`–`master6`, sources `if-10`; `docs/methods/INTERFACE.md`). In the hazard (`haz-18`: 25 sites, PGA, SA(0.2) and SA(1.0), 475 and 2475 years) the row changes the interface hazard by −41.9 to +12.0 % and the total by −31.9 to +5.7 %.
 - **Why the segments are not in the model** (eleven reasons, the 17 models tried, the frame for the manuscript): `docs/methods/INTERFACE_SEGMENTATION.md`.
 
 This note keeps what the limits are and why they were drawn where they are (CAT_03, 20 Nov; DATA_03, 21 Nov). Working notes and maps: `orchestration/archive/CAT_3.md` (Addenda 1–5) and `trials/segment_limits/`.
+- **METHODS_03 (12 Dec; second pass 13 Dec):** an origin tag per rule (section 2), the list "Chosen after a result", the flags. The numbers are those of the frozen run `stats-18`; the fits of the segments and the master units equal `stats-13` (b, rates, Mmax, checks; `docs/methods/STATS.md`, section 5). The pages cited for the limits are as CAT_03 read them (`orchestration/archive/CAT_3.md`); they were not opened again in the review of 11 Dec.
+- **After the freeze:** nothing on the post-freeze list of DECISIONS touches the limits. Its catalogue items (Copiapó 1859 at Mw 7.5 ± 0.5: about +0.8 % of the interface rate at Mw ≥ 7) would enter the fits of the record units and the master units only with the one rerun at the end, if it is made (`docs/methods/STATS.md`, "After the freeze").
 
 ## 1. Method
 
@@ -61,17 +63,36 @@ Each limit is a line through the limit latitude at the trench, running perpendic
 ## 2. Rules
 
 ### Flags
+**Ours, not approved:** none. Row 2 (an event outside every footprint goes to the nearest; a session default written into D-DAT-01) was approved with the validation of `STATS.md` (Pablo, 13 Dec: "agree with everything"; DECISIONS, "Validation of STATS.md", row 45): no source reads the segments.
+
+**Approved on 13 Dec:** the details of the master units (the split of seg5 at the parallel, the surfaces, Mmax at least the filling magnitude; `docs/methods/STATS.md`, row 18), with the technical items: "sí, está bien" (DECISIONS, "The rules not yet approved, from METHODS_03").
+
+**The note, the code and DECISIONS disagree**
 1. **D-IF-03 has two parts.** It holds the decided geometry (the full margin alone) and keeps the segment limits only as the record. The DATA rules (D-DAT-01, D-DAT-03) still describe the seven segments' footprints and the event assignment by footprint; they now serve STATS's record units and the master units.
 2. **D-STA-06** still lists seg1–seg7 as interface units (`docs/methods/STATS.md`, flag 1).
+3. **The rows "b shared" and "b of the margin"** left the tornado with the segments; D-IF-16 lists them under Pablo's "bad fits" sentence, which names three other rows (REVIEW_AUDIT A 12).
+4. **26° S.** The working notes of CAT_03 first say "26° S: no published basis found" (`archive/CAT_3.md`, Addendum); the table of section 1 gives one from a later addendum (the north end of 1922 and 1819). Not re-read here.
+
+### Chosen after a result
+What was seen, with the number, and what was chosen (REVIEW_AUDIT B 9 and E; `docs/review/AUDIT_after_result.csv`, rows `STATS_a-08`, `-10`, `-26`, `-27`, `STATS_b-09`).
+- **The limits were reopened after a check failed.** Seen (STATS_01): 32–26° S expects 17.1 events of Mw ≥ 7 against 9.8 observed, outside the band. A trial with the limit at 23° S passes everywhere but moves the mismatch north (13.4 observed against 8.0 fitted). Chosen: the seven segments of 21 Nov, with limits added at 23.3 and 19.1° S and 32–26° S split at 29.9° S; with them the failure is gone (TRIED_AND_DROPPED #118).
+- **26° S rather than the Taltal low at 25.4° S.** Seen: the Taltal low lies about 70 km north of 26° S. Chosen: 26° S kept "so that the segment is large enough to fit" (Pablo, as `archive/CAT_3.md` records it).
+- **seg3 and seg4 kept as fitted.** Seen: seg3 9.6 fitted against 4.4 observed, seg4 9.9 against 5.6 at Mw ≥ 7 (`stats-05`; 8.7 / 3.8 and 10.5 / 6.6 in `stats-18`), about twice the record, inside the band. Chosen: kept and stated (Pablo, 22 Nov: "It is what it is.").
+- **Own b in every segment.** Seen: own b 0.82–0.98 against the margin's 0.96; a b shared by neighbours was looked at "only for a test". Chosen: own b (Pablo, 22 Nov: "I agree with the b handling. ... Great the results looks good.").
+- **No merged segments.** Seen: under the moment-constrained model the seven segments expect 18.1 events of Mw ≥ 8.5 since 1550 against 7.9 observed; merged pairs 14.0–18.9. Chosen: Pablo, 23 Nov: "Ok, keep the previous segments." (TRIED_AND_DROPPED #119).
+- **The segments left the model on the record test** (5 Dec). How the rate models were judged, and how the criteria changed on the way, is in `docs/methods/INTERFACE.md` and `INTERFACE_SEGMENTATION.md` (REVIEW_AUDIT C 1).
 
 ### Table
-| # | id | rule | why | whose call | implemented in | effect |
-|---|---|---|---|---|---|---|
-| 1 | D-DAT-03 | Limits drawn perpendicular to the trench through the limit latitude at the trench, down the Slab2 dip direction | at Arica a cut along the parallel moves the down-dip end by about 120 km | Pablo, 20 Nov | `data/raw/shapes/interface_segment_limits.geojson`; `data-09` | the two ways differ by 9–28 km away from Arica and 15.5° S |
-| 2 | D-DAT-01 | An interface event belongs to the segment whose edge–60 km footprint holds its epicentre; outside every footprint, the nearest | the segments add up to the margin | session default (STATS_08) | `stats/run.py:segment` | 1600, 1784 and 1913 stay in seg7 |
-| 3 | D-IF-03 | The model is the full margin alone; the segments are the record; the segmented alternative is `master_own` | the record does not support the segments | Pablo, 5 Dec: "Yes, margin full alone. Leave segments in the tornado" | `config/model.yaml` `interface` | segment geometry −26 to +28 % (`haz-07`); `master_own` −27 to +17 % |
-| 4 | D-IF-16 | The seven segments, their moment-constrained version and the b options inside them are not tornado rows | bad fits | Pablo, 6 Dec (removing the rows "under the reason of bad fits") | `config/model.yaml` `interface.tornado` | sizes citable from `haz-07` |
-| 5 | D-IF-03 (amended) | Master units: limits 19.1, 23.3, 25.5, 29.9, 37° S, own fits on the margin's table | the best segmented model, for the co-authors | Pablo, 5 Dec: "fix the master own fits and will be discussed with coauthors (sergio ruiz in particular)" | `config/stats.yaml` `interface.master`; `stats/run.py:master` | every master-unit check inside (`stats-13`) |
+Origin: one of *published*, *ours, approved* (by Pablo), *ours, not approved*. Count: 0 published, 6 ours and approved, none ours and not approved.
+
+| # | id | rule | origin | why | whose call | implemented in | effect |
+|---|---|---|---|---|---|---|---|
+| 1 | D-DAT-03 | Limits drawn perpendicular to the trench through the limit latitude at the trench, down the Slab2 dip direction | ours, approved | at Arica a cut along the parallel moves the down-dip end by about 120 km | Pablo, 20 Nov: "ok, perpendicular to the trench" | `data/raw/shapes/interface_segment_limits.geojson`; `data-11` | the two ways differ by 9–28 km away from Arica and 15.5° S |
+| 2 | D-DAT-01 | An interface event belongs to the segment whose edge–60 km footprint holds its epicentre; outside every footprint, the nearest | ours, approved (13 Dec) | the segments add up to the margin | session default (STATS_08); approved with the validation of `STATS.md` (Pablo, 13 Dec: "agree with everything") | `stats/run.py:segment` | 1600, 1784 and 1913 stay in seg7 |
+| 3 | D-IF-03 | The model is the full margin alone; the segments are the record; the segmented alternative is `master_own` | ours, approved | the record does not support the segments | Pablo, 5 Dec: "Yes, margin full alone. Leave segments in the tornado"; 9 Dec: "We are all almost onboard of no segmentation." | `config/model.yaml` `interface` | segment geometry −26 to +28 % (`haz-07`, the record); `master_own` −41.9 to +12.0 % of the interface hazard (`haz-18`) |
+| 4 | D-IF-16 | The seven segments, their moment-constrained version and the b options inside them are not tornado rows | ours, approved | bad fits | Pablo, 6 Dec (removing the rows "under the reason of bad fits") | `config/model.yaml` `interface.tornado` | sizes citable from `haz-07` |
+| 5 | D-IF-03 (amended) | Master units: limits 19.1, 23.3, 25.5, 29.9, 37° S, own fits on the margin's table | ours, approved. 25.5° S after klein_2018 pp. 1930–1931 (as Report IF_07 read it) | the best segmented model, for the co-authors | Pablo, 5 Dec: "fix the master own fits and will be discussed with coauthors (sergio ruiz in particular)" | `config/stats.yaml` `interface.master`; `stats/run.py:master` | every master-unit check inside (`stats-18`) |
+| 6 | D-IF-03 (the record) | The seven limits, ° S: 15.5, 19.1, 23.3, 26, 29.9, 32, 37, 45.55 | ours, approved. Each limit rests on published boundaries (table of section 1; pages as CAT_03 read them) | published barriers and rupture ends | DECISIONS of 23 Nov: "each with a published basis … 26° S kept rather than the Taltal low at 25.4° S so the segment is large enough to fit (Pablo)"; attributed, not quoted | `data/raw/shapes/` (footprints and limit lines); `stats/run.py:units` | the record units seg1–seg7; no source reads them |
 
 ## 3. Tried and not used
 Entries of `docs/methods/TRIED_AND_DROPPED.md`:
@@ -79,8 +100,12 @@ Entries of `docs/methods/TRIED_AND_DROPPED.md`:
 - #59 One rule for the rate of a segment.
 - #60 A moment budget inside segments.
 - #3 Ending the model at 17.1° S.
+- #114 Nine segments with limits at Iquique and Baranquilla (scheme PB).
+- #115 Three more rules for the rate of a segment.
+- #118 A segment limit at 23° S, and the northern end at the Arica elbow (added 12 Dec).
+- #119 Merging neighbouring segments under the moment-constrained model (added 12 Dec).
 
-The segment-limit schemes compared in CAT_03 (P1–P3, PA–PC, GEM; 23 against 26° S) are listed among the items the readers were unsure about, at the end of that file.
+The other segment-limit schemes compared in CAT_03 (P1–P3, PA, PC, GEM) are listed among the items the readers were unsure about, at the end of that file.
 
 ## 4. Review with Pablo
 (empty: filled in the second step)

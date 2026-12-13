@@ -1,15 +1,15 @@
 # HAZ stage: OpenQuake jobs per family, runs, combination (briefs HAZ_01, HAZ_02; D-HAZ-01 to 09, D-LT-03, D-LT-06)
-run: haz-14
+run: haz-21
 # published source runs, each with nrml/tree.json and nrml/tornado.json (haz-01, haz-02: if-04, is-03, cr-20;
 # haz-03 to haz-05: if-05; haz-06, haz-07: if-06, the interface tree pruned, D-IF-05, D-IF-14; haz-08: the decided
 # model on the updated base, if-07, is-06, cr-22; haz-09: the same on the grid; haz-10: the crustal no-faults row of
 # cr-22 on the grid; haz-11: the disaggregation of haz-08's trees; haz-12: the interface row hg on if-08, which is if-07
 # plus the hg files, the tree byte-identical, D-IF-12; haz-14: the final run (FINAL_01), the sources of the same chain)
 sources:
-  interface: runs/interface/if-10
-  inslab: runs/inslab/is-08
-  crustal: runs/crustal/cr-24
-cities: runs/data/data-11/sites_cities.csv
+  interface: runs/interface/if-11
+  inslab: runs/inslab/is-09
+  crustal: runs/crustal/cr-26
+cities: runs/data/data-12/sites_cities.csv
 # extra sites, not in the DATA run (Pablo, 30 Nov): Talca (Maule 2010) and Valdivia (1960), and the towns at the
 # interface segment limits 23.3, 26.0 and 32.0° S (La Serena and Concepción sit at 29.9 and 37.0° S); town centres
 extra_sites:
@@ -35,7 +35,7 @@ sites: null
 # draws, block, workers: grid.py, the Monte Carlo quantiles (draws of the joint realizations) in blocks of sites,
 # the chunks in a pool of processes; cities: the run of the sites the grid is checked against; noise: the Monte
 # Carlo noise measured with two seeds on the first `sites` sites of chunk `chunk` (0-based)
-grid: {file: data/raw/grids/chile_005.csv, chunks: 12, draws: 10000, block: 250, workers: 6, cities: haz-14,
+grid: {file: data/raw/grids/chile_005.csv, chunks: 12, draws: 10000, block: 250, workers: 6, cities: haz-21,
        noise: {chunk: 4, sites: 500}}
 # machine of this run (config/hosts.yaml); local: this machine
 # (haz-06: local, rs1 and rs28 not reachable on 3 Dec; haz-07: rs1, Pablo 4 Dec; haz-08: rs1, rs28, rs80 by
@@ -68,8 +68,10 @@ mesh: 10.0
 pointsource_distance: 100.0
 # the full-margin complex fault exceeds OpenQuake's rupture limit (D-HAZ-06)
 strict: false
-# tornado jobs: interface and in-slab from Mw 5.5 (D-HAZ-03); the tree jobs read the files from Mw 5.0
-tornado_mmin: {interface: 5.5, inslab: 5.5}
+# smallest rupture of every job of a family, trees, tornado rows and disaggregation alike (Pablo, 13 Dec, DECISIONS
+# "One final run" item 9: interface and in-slab from Mw 5.5, crustal from 5.0; the source files start at 5.0)
+# (to haz-20: the trees from the files' Mw 5.0, the interface and in-slab rows from 5.5, D-HAZ-03)
+mmin: {interface: 5.5, inslab: 5.5, crustal: 5.0}
 quantiles: [0.05, 0.16, 0.5, 0.84, 0.95]
 # a tornado level is a branch when its options spread by this much (% of PGA 475 yr) at some site (D-LT-01)
 branch_line: 10.0
@@ -114,11 +116,15 @@ jobs:
   # measured with, the other levels reused from haz-08 ({interface: [hg], inslab: [reference], crustal: [reference]})
   # haz-14: every row of the three families and the GMM rows, on the sources of the same chain
   rows: {interface: all, inslab: all, crustal: all}
-  # checks: a tornado row from the trees' Mmin (haz-03: {inslab: [reference]}, the in-slab reference path alone,
+  # checks: a tornado row alone (haz-03: {inslab: [reference]}, the in-slab reference path from the trees' Mmin,
   # against its path in tree_is); haz-10 ({crustal: [no_faults]}): the crustal background without faults and
   # without the cut at Mw 6, alone, to combine with haz-09's interface and in-slab trees (Pablo, 7 Dec: "1 is what I
   # meant")
   checks: {}
+  # a measurement, no part of the model (DECISIONS, 11 Dec: "one job with the lists cut at 9.5"): the family's tree
+  # as one job, the model's set, with every magnitude list ended at the bin centred on this Mw; tables/mmax.csv
+  # holds it against the tree. Only in the run of the 25 sites: the other runs' overlays empty it
+  mmax: {interface: 9.5}
 # tornado levels taken from earlier runs, per family, in this order, for the levels this run does not hold (tables
 # column run; haz-08: the crustal rows of haz-02 on cr-20 and the single-fault rows of haz-03 on cr-21, 21 sites,
 # D-LT-09; CR_04: the fits moved inside their spread)
@@ -133,8 +139,8 @@ reuse: {}
 # family's integration distance, epsilon 12 bins over the truncation (-3 to 3), one longitude-latitude bin; steps in
 # the brief's order of priority (key: the sites of step 1, other: the rest)
 disagg:
-  run: haz-15
-  targets: {run: haz-14, gmm: proposed, grid: haz-16}
+  run: haz-24
+  targets: {run: haz-21, gmm: proposed, grid: haz-22}
   bins: {mag: 0.25, dist: 10.0, eps: 12, coord: 100.0}
   key: [Huasco coast, Fray Jorge coast, Fray Jorge 24 km E, Ovalle, La Serena, Mejillones, Antofagasta, Valparaíso,
         Calama, Santiago centro, Concepción]
@@ -146,7 +152,7 @@ disagg:
     - {step: 3, sites: key, imts: [SA(0.2), SA(1.0)], poe: 0.002105}
     - {step: 3, sites: key, imts: [SA(0.2), SA(1.0)], poe: 0.000404}
   # step 4: tornado rows at the key sites, each disaggregated at its own total (PGA 475 yr): the families a row
-  # changes (rows: the family's tornado row, run from the trees' Mmin; gmm: the trees with another set; alone: the
+  # changes (rows: the family's tornado row; gmm: the trees with another set; alone: the
   # family's tree with one model) and the other families' trees, all at the row's total ground motion (row_targets
   # in disagg.py: the trees of targets run, a source row read as the tornado reads it, tree x row / reference)
   row_step: {step: 4, sites: key, imts: [PGA], poe: 0.002105}
