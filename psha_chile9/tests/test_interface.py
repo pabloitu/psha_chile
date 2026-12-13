@@ -89,3 +89,9 @@ def test_antarctic_coupling_needs_the_footprint_count(tmp_path):
     (tmp_path / "run.yaml").write_text("found: {end: 2026.8592}\n")
     with pytest.raises(AssertionError, match="footprint6_1960"):
         B.coupling(tmp_path)
+
+
+def test_tree_scaling_is_allen_hayes_alone():
+    """DECISIONS, One final run, item 26; Strasser and Thingbaijam stay in the relations the files are written for."""
+    assert B.TM == ["allenhayes"] and B.MSR["allenhayes"] == "AllenHayesInterfaceBilinear"
+    assert set(B.MSR) == {"strasser", "thingbaijam", "allenhayes"}

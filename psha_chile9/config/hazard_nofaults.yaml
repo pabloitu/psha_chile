@@ -2,7 +2,7 @@
 # 7 Dec: "1 is what I meant"): the tornado row no_faults alone, one job, to combine with the interface
 # and in-slab trees of the grid run (hazard_grid.yaml); everything else as hazard.yaml. Run with
 # PSHA9_HAZARD_ALT=hazard_nofaults.yaml
-run: haz-23
+run: haz-24
 sites: grid
 jobs: {trees: [], rows: {}, checks: {crustal: [no_faults]}, mmax: {}}
 hosts: [rs80]

@@ -336,7 +336,8 @@ def write(out, br, mf, geo, tr, rows, head, chi):
     (nr / "tree.json").write_text(json.dumps(trj, indent=1))
     msr = {f"msr_{k}": 1 / len(TM) for k in TM}
     rr = [dict(id=k, level=lv, value=va, branches={bid(dict(REF, **ch)): 1.0}, msr=msr, against=a) for k, lv, va, ch, a in rows]
-    rr += [dict(id=f"msr_{k}", level="rupture scaling", value=k, branches={bid(REF): 1.0}, msr={f"msr_{k}": 1.0}, against="ref") for k in MSR]
+    rr += [dict(id=f"msr_{k}", level="rupture scaling", value=k, branches={bid(REF): 1.0}, msr={f"msr_{k}": 1.0}, against="ref") for k in MSR
+           if [k] != TM]
     for r in rr:
         r["files"] = {b: {k.removeprefix("msr_"): f"if_{b}_{k.removeprefix('msr_')}.xml" for k in r["msr"]} for b in r["branches"]}
         assert all((nr / f).exists() for v in r["files"].values() for f in v.values()), r["id"]

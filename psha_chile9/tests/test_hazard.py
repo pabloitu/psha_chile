@@ -58,7 +58,7 @@ def test_labels_read_back(tmp_path):
     src, gm, w = P.labels(rl, info)
     assert len(rl) == len(info["paths"]) * len(info["gmm_ids"][info["trt"]]) and abs(w.sum() - 1) < 1e-9
     assert sorted(set(src)) == sorted(k for k, _ in info["paths"])
-    assert all(re.match(r"master_full_own_taper_ml_seis__(strasser|allenhayes)$", s) for s in src)
+    assert all(re.match(r"master_full_own_taper_ml_seis__allenhayes$", s) for s in src)
     assert sorted(set(gm)) == sorted(info["gmm_ids"][info["trt"]])
     bad = dict(info, paths=[(k + "x", w) for k, w in info["paths"]])
     with pytest.raises(RuntimeError):
@@ -285,3 +285,22 @@ def test_a_row_of_three_depths_is_three_branches_of_a_third(tmp_path, monkeypatc
     for k in ("depth_0", "depth_1", "depth_2"):
         assert abs(w[[s == k for s in src]].sum() - 1 / 3) < 1e-9
     assert F.SHORT["depth3"] == "three depths" and F.REF[("crustal", row["level"])] == "one depth"
+
+
+def test_interface_scaling_is_allen_hayes_alone_and_the_others_are_rows():
+    """DECISIONS, One final run, item 26: the tree and every row run Allen-Hayes; Strasser and Thingbaijam are rows of
+    their own against the reference, each relation alone on the reference branch."""
+    d, t, r = J.manifests("interface")
+    assert [(m["id"], m["weight"]) for m in t["msr"]] == [("msr_allenhayes", 1.0)]
+    assert "rupture scaling" not in [s["level"] for s in t["sets"]] and t["fixed"]["rupture scaling"] == "allenhayes"
+    ps = J.paths("interface")
+    assert all(k.endswith("__allenhayes") and len(fs) == 1 and fs[0].name.endswith("_allenhayes.xml") for k, fs, _ in ps)
+    assert abs(sum(w for *_, w in ps) - sum(b["weight"] for b in t["branches"])) < 1e-12
+    rows = {x["id"]: x for x in r["rows"]}
+    ref = J.reference("interface")
+    assert [k for k in rows if k.startswith("msr_")] == ["msr_strasser", "msr_thingbaijam"]
+    for k in ("strasser", "thingbaijam"):
+        x = rows[f"msr_{k}"]
+        assert x["against"] == ref and x["msr"] == {f"msr_{k}": 1.0} and x["branches"] == rows[ref]["branches"]
+        assert [(p, w) for p, _, w in J.paths("interface", f"msr_{k}")] == [(f"{next(iter(x['branches']))}__{k}", 1.0)]
+    assert all(x["msr"] == {"msr_allenhayes": 1.0} for k, x in rows.items() if not k.startswith("msr_"))

@@ -38,12 +38,13 @@ PRE = {"interface": "IF", "inslab": "IS", "crustal": "CR"}
 NAME = {"interface": "interface", "inslab": "in-slab", "crustal": "crustal"}
 COL = {"interface": CLASS_COLOR["interface"], "inslab": CLASS_COLOR["intraslab_intermediate"],
        "crustal": CLASS_COLOR["forearc"]}
-# the base of each source level, written at 0 (interface rupture scaling: the three relations at 1/3, no label)
+# the base of each source level, written at 0
 REF = {("interface", "geometry"): "full margin", ("interface", "rate model"): "seismic",
        ("interface", "coupling χ"): "0.8", ("interface", "(a, b)"): "ML", ("interface", "rate convention"): "full",
        ("interface", "b per segment"): "own b", ("interface", "(a, b) uncertainty"): "whole sequences",
        ("interface", "MFD shape"): "tapered", ("interface", "Mmax pad"): "+0.2", ("interface", "source bottom"): "50 km",
        ("interface", "aspect ratio"): "1", ("interface", "catalogue"): "reference",
+       ("interface", "rupture scaling"): "Allen–Hayes",
        ("interface", "completeness"): "reference",
        ("interface", "rule H upper end"): "cap + 0.5 σ", ("interface", "budget area"): "whole surface",
        ("inslab", "(a, b) percentile"): "ML", ("inslab", "rate convention"): "full",

@@ -717,3 +717,23 @@ None.
 ### Left to do
 - `docs/methods/INTERFACE.md` still describes the rule of `if-10` (the class count from 1964, rule 16, the table of the Antarctic plane, "After the freeze") and `INTERFACE_SEGMENTATION.md` section 12 the coupling 0.066. Not in this brief; to bring in line with the numbers of the final run.
 - The numbers above are on `stats-18`'s row; the final run recomputes them on its own STATS run (the plane is rebuilt by DATA, item 6, so the surface and the count may move a little).
+
+## Check: the depth of the interface as OpenQuake reads it (13 Dec)
+
+Asked by Pablo in chat: is the interface at the right depth once the OpenQuake files are written. A read-only check; nothing changed.
+
+- **Yes: the surface OpenQuake builds from the files lies on the Slab2 top.** OpenQuake's own converter reads the NRML files of `if-10` and `if-11`; the complex-fault surface is meshed at the 10 km of the hazard jobs; each mesh point is compared with Slab2 at that point (bilinear on the 0.05° grid).
+
+  | source (file) | mesh points | top edge, km | bottom edge, km | mesh − Slab2, km: median (5–95 %) | largest |
+  |---|---|---|---|---|---|
+  | full margin (tree, seismic and moment-constrained) | 6 069 | 6.4–11.2 | 50 (22.8 at the southern end) | +0.08 (−0.03 to +0.37) | 1.17 |
+  | full margin, row `z60` | 7 160 | 6.4–11.2 | 60 | +0.09 (−0.03 to +0.52) | 1.17 |
+  | six master units (row `master_own`) | 400–1 564 each | 6.4–11.2 | 50 | +0.02 to +0.09 | 1.01 |
+  | Antarctic plane | 1 273 | 5.0 | 50.0 | not on Slab2: a plane, dip 15.1° | |
+
+  - Every mesh point is within 2 km of the slab top. The nodes written in the files are within 0.28 km of it.
+  - Depths are in km, positive down, as OpenQuake expects (the Slab2 file has them negative; the sign is turned in the build).
+  - The bottom edge is 50 km, or the deepest slab of the row where Slab2 does not reach 50 km (22.8 km near 45° S), as `INTERFACE.md` says.
+  - `if-10` and `if-11` have the same geometry.
+- **What this does not check:** whether Slab2 itself is right; the check is of the files against the model's reference surface.
+- Trial, not used: `trials/review2/src/depth_check.py`, `run4.sh`, `depth_check.log`, `depth_check.csv`.

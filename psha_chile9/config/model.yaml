@@ -79,20 +79,21 @@ interface:
               aspect: 1.0, pad: 0.2, catalogue: ref}
   # the tree (D-IF-03, Pablo 5 Dec: "Yes, margin full alone. Leave segments in the tornado"): the full margin alone;
   # rate model seismic / moment-constrained (rule H, D-IF-01) at χ 0.8 (D-IF-02); the (a, b) percentiles under the
-  # seismic model (D-IF-07); Strasser / Allen–Hayes (D-IF-05); equal weights except the (a, b) percentiles (D-LT-04)
+  # seismic model (D-IF-07); equal weights except the (a, b) percentiles (D-LT-04); rupture scaling Allen–Hayes alone
+  # (Pablo, 13 Dec, DECISIONS "One final run" item 26, reversing D-IF-05's Strasser / Allen–Hayes at 0.5 / 0.5)
   tree:
     rate: {level: rate model, options: [seis, geo]}
     chi: {level: coupling χ, applies: geo, options: [0.8]}
     ab: {level: "(a, b)", applies: seis, options: {p05: 0.185, ml: 0.63, p95: 0.185}}
-    msr: {level: rupture scaling, options: [strasser, allenhayes]}
+    msr: {level: rupture scaling, options: [allenhayes]}
   # the tornado (D-IF-16, D-LT-09): one-at-a-time rows against the reference (or the row named in `against`). Geometry:
   # the six master units with their own fits of STATS (`master_own`). χ 0.7 / 0.9, the upper end at cap + 2 σ and the
   # budget from 10 km against rule H χ 0.8 (D-IF-02, D-IF-13); the (a, b) of the two other uncertainty methods
   # (D-STA-08); the declustered fits (D-STA-07); the catalogue rows, each the reference branch on the STATS run that
   # `catalogues` of config/interface.yaml names: NonLinLoc, the interface band at ± 20 km (a bound) and at ± 12.5 km
   # (Pablo, 11 Dec: "tiene que ir en el tornado"), and the historical completeness of Hakimhashemi–Grünthal (7.0 from
-  # 1904, 7.5 from 1834, 8.0 from 1570; Pablo, 6 and 11 Dec); every scaling relation of config/interface.yaml is a row
-  # (D-IF-05). Left on 5-6 Dec: the seven segments, b per segment, the segments moment-constrained (D-IF-03, D-IF-16).
+  # 1904, 7.5 from 1834, 8.0 from 1570; Pablo, 6 and 11 Dec); every scaling relation of config/interface.yaml that is
+  # not the tree's only one is a row, alone, against the reference (`msr_strasser`, `msr_thingbaijam`; item 26). Left on 5-6 Dec: the seven segments, b per segment, the segments moment-constrained (D-IF-03, D-IF-16).
   # Left on 11 Dec (Pablo: "Yes, drop it"): the row `mags`, 1575 and 1751 at their magnitudes before D-CAT-26; it read
   # the base of before 6 Dec, not a twin (−0.5 to 0.0 % of the total in haz-08)
   tornado:
