@@ -89,6 +89,15 @@ GSIM = {"AbrahamsonGulerce2020": "AG20", "ParkerEtAl2020": "Parker", "KuehnEtAl2
         "ArtetaEtAl2023_Vs30": "Arteta23", "ContrerasBoroschek2015": "CB15"}
 
 
+# display names of the levels whose name in the tables carries a code name
+AX = {"rule H upper end": "characteristic Mw upper end"}
+
+
+def name(a):
+    k, _, u = a.partition(", under ")
+    return AX.get(k, k) + (f", {u.split(' (')[0]}" if u else "")
+
+
 def short(g):
     c = g.split("]")[0].strip("[")
     return next((GSIM[k] for k in sorted(GSIM, key=len, reverse=True) if c.startswith(k)), c)
@@ -195,7 +204,7 @@ def reduced(g, city, out, br=(), fx=()):
     ax.set_ylim(-lim, lim)
     ax.set_xlim(-0.6, m2 - 0.2)
     ax.set_xticks(range(m2))
-    ax.set_xticklabels([f"{PRE[f]} · {a}" for f, a in zip(b2.family, b2.axis)], rotation=50, ha="right",
+    ax.set_xticklabels([f"{PRE[f]} · {name(a)}" for f, a in zip(b2.family, b2.axis)], rotation=50, ha="right",
                        fontsize=16)
     [bold(t) for t, k in zip(ax.get_xticklabels(), zip(b2.family, b2.axis)) if k in br]
     ax.set_ylabel("change of PGA 475 yr (%)", fontsize=18)
@@ -275,7 +284,7 @@ def full(g, city, out, br=(), fx=()):
     ax.set_xlim(lo, hi)
     ax.set_ylim(y - 0.2, -1.4)
     ax.set_yticks(ys)
-    ax.set_yticklabels(b.axis, fontsize=FS["axis"])
+    ax.set_yticklabels(b.axis.map(name), fontsize=FS["axis"])
     [bold(t) for t, k in zip(ax.get_yticklabels(), zip(b.family, b.axis)) if k in br]
     ax.tick_params(axis="x", labelsize=FS["tick"])
     ax.set_xlabel("change of PGA 475 yr (%)", fontsize=FS["axis"] + 2)
@@ -322,7 +331,7 @@ def matrix(d, sites, out, br=()):
                 fontweight="bold")
         b += n
     ax.set_xticks(range(nc))
-    ax.set_xticklabels([a for _, a in cols], rotation=60, ha="right", fontsize=11)
+    ax.set_xticklabels([name(a) for _, a in cols], rotation=60, ha="right", fontsize=11)
     [bold(t, 0.7) for t, k in zip(ax.get_xticklabels(), cols) if k in br]
     ax.set_yticks(range(nr))
     ax.set_yticklabels(sites, fontsize=12)

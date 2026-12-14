@@ -723,3 +723,257 @@ Left before a start: Pablo's commit and tag. The machines of the night's runs ar
   - 279: the table row on the bins above Mw 9.5 ("about 2 300 km by Strasser"): the measurement job now runs on Allen–Hayes lists.
   - 345: the rules table, row 24 (D-IF-05).
   - 365: the dropped path #64, "One interface scaling relation only, Allen–Hayes alone", is now the model (`TRIED_AND_DROPPED.md` too).
+
+### State on 13 Dec, 21:33: commit and tag; `haz-20` stopped; the chain runs again
+- Pablo, 13 Dec: "¿Puedes hacer tú los commits y el tag?" Done: commit `249b4c6` (13 files, with `DECISIONS.md` and `REVIEW_SRC.md` of other sessions), tag `final-2026-12e`; nothing pushed.
+- Started 21:28:09 (`logs/final3/start3.sh`): `if-12` built 21:29:30 with its OpenQuake check; the interface, hazard and chain tests on it pass (21:29:36, `logs/final3/pytest_if12.log`); then `python -m psha9.pipeline --from haz_sites`: `haz-22` is being sent to rs1, rs28 and rs80.
+- Pablo, 13 Dec, to "¿La detengo o la dejo terminar?" (`haz-20`, the disaggregation of the frozen model, which shared rs1 and rs28 with the new run): "Detén haz-20, prefiero el tornado antes". Stopped, `haz-20` only: the local fetch (process 2983950 and its script), on rs1 and rs28 the queues with a job list starting with `dis`, the executing jobs 697 (rs1) and 713 (rs28) and their processes, by process id, a second time with SIGKILL because the calculations restarted their workers (`logs/final3/stop_haz20.py`, `stop_haz20b.py`). Checked after: nothing under `runs/hazard/haz-20` runs on any machine; the `haz-22` queue on rs1 was not touched (its job 698, `tree_if`, executing).
+- `haz-20` is incomplete and stays as it is: 492 of its 585 jobs ended on the servers (rs80 195, rs28 165, rs1 132), 488 are fetched here; no table was made. The frozen model's disaggregation is `haz-15` (on `cr-24`); the new one will be `haz-25`.
+- Sent, 13 Dec, 21:38:17: the 93 jobs of `haz-22` (one less than `haz-21`: no row for Allen–Hayes itself), 31 each on rs1, rs28 and rs80; the queues started on all three, no error; the fetch runs. Tests on `if-12` before the sending: 32 passed, 1 skipped (`logs/final3/pytest_if12.log`).
+- Machines at 21:35 (read only, `logs/final3/who.py`): rs1 64 cores busy under Pablo's account (his other runs and our `tree_if`), another user at 2; rs28 107 cores under Pablo's account, nobody else; rs80 idle. His other runs on rs1 and rs28 are still there after the stops.
+- Pablo, 13 Dec: "Ten mucho cuidado en RS28 de matar procesos que no sean míos. También sería bueno antes de mandar procesos revisar si alguien más está ocupando la máquina." From now: list first, stop by explicit id; look at the machines and report before any sending.
+
+### Check asked by Pablo, 13 Dec, 22:08: is the hazard right when the families run apart and are put together afterwards?
+Pablo: "¿No es eso lo que está inflando nuestro hazard? ... Busca la información, busca la matemática." Trial, not used by the pipeline: `trials/joint_check/` (`build.py`, `build_separate.py`, `compare2.py`, `compare2.csv`); run on pansito, nothing on the servers.
+- **The mathematics** (`hazard/combine.py`): in one realization the families are independent sources, so PoE_total = 1 − Π (1 − PoE_family), which is adding rates; OpenQuake does the same inside one job. The families share no branch (source branches per family, ground-motion branches per tectonic region), so the mean of the product is the product of the means and the total mean is 1 − Π (1 − mean PoE_family): exact, no approximation. Quantiles are taken over every combination of one realization per family.
+- **The direct test:** ONE OpenQuake job with the three families together (interface with Allen–Hayes, in-slab and crustal reference paths of the frozen model, the model's ground-motion set per region: 3 × 2 × 4 = 24 realizations) at Huasco coast, Santiago centro and Pucón, against the same three families as three jobs at the same sites, put together by `combine.py`.
+
+  | | three jobs combined against one job |
+  |---|---|
+  | mean curves, 384 points with PoE > 1e-7 | −6 × 10⁻⁶ to +8 × 10⁻⁶ (relative) |
+  | mean ground motion, PGA, SA(0.2), SA(1.0) at 475 and 2475 yr, three sites | −0.0001 to +0.00015 % |
+  | the five quantiles | within 0.0005 % |
+  | each family alone at 3 sites against its 25-site job of `haz-18` | interface 0.0001 %, in-slab 0.01 %, crustal 0.0000 % |
+
+- **A first try was wrong, by the test job, not by the method:** it gave the one job up to 0.9 % lower at Pucón. Cause: its `minimum_magnitude` named the interface and the in-slab (5.5) and not the crust; OpenQuake then gives the region left out the largest of the others (it read `default: 5.5`), so the crustal sources lost Mw 5.0–5.5. With the crust named (5.0) the numbers are those of the table. Our family jobs name their own region, so they are not touched by this.
+- **What the test does not cover:** it is on one source path per family, at three sites. Inside a family the branches are weighted by OpenQuake itself in that family's job; the crustal tree in two jobs is a mixture by its shares (a test rebuilds the weights; `HAZARD.md` gives the ratio 1.00000 against the path run alone). The grid's quantiles are by 10 000 draws (noise ≤ 3.7 %, quantiles only; the mean is exact).
+- Proposed learning: in a job with several tectonic regions, name every region in `minimum_magnitude`; a region left out gets the largest value of the others.
+
+### `haz-22` is in: the report of step 3 (14 Dec, 00:30). The chain stands at the stop; nothing of step 4 has started
+
+#### Done
+- `haz-22`, the 25 sites of the final model (`if-12`, `is-09`, `cr-26`, the model's ground-motion sets): 93 jobs, 31 each on rs1, rs28 and rs80, 13 Dec 21:38 to 23:58, no error. Fetched, tables, figures, curves and verdicts written; the chain ended by itself after the 25 sites at 00:05:42 (`logs/final3/chain.log`: "third start: chain at the stop after the 25 sites"). Tag `final-2026-12e`.
+- Numbers below are from `logs/final3/report3.py`, `report3b.py`, `report3c.py`, `report3d.py` (logs beside them) and one trial (`trials/final_trace/`, trial, not used).
+
+#### The tornado at PGA 475 yr and its verdicts (`tables/verdicts.csv`, `figs/tornado/`, `figs/tornado_matrix.png`)
+Largest change of the total over the 25 sites, per level (the two comparison sets of ground-motion models left out):
+
+| family | level | PGA 475 | PGA 2475 | SA(0.2) 475 | SA(1.0) 475 | verdict at PGA 475 (10 % rule) | in the tree |
+|---|---|---|---|---|---|---|---|
+| crustal | with or without faults | 93.9 | 85.4 | 94.2 | 94.1 | branch | fixed (the question of the paper) |
+| crustal | single faults at a coupling | 73.0 | 52.2 | 74.8 | 75.4 | branch | fixed |
+| crustal | fault database, single-fault | 40.8 | 26.8 | 47.0 | 57.3 | branch | fixed |
+| crustal | fault linkage | 39.9 | 34.7 | 44.2 | 60.0 | branch | fixed |
+| in-slab | ground-motion models of the set | 22.2 | 25.1 | 21.2 | 6.5 | branch | branch |
+| in-slab | rate convention (declustering) | 21.7 | 19.6 | 23.1 | 19.7 | branch | fixed |
+| interface | geometry (six master units) | 21.0 | 21.9 | 22.6 | 25.3 | branch | fixed |
+| interface | rate convention (declustering) | 20.5 | 20.5 | 21.2 | 27.5 | branch | fixed |
+| in-slab | spatial pattern | 20.2 | 17.1 | 20.7 | 14.7 | branch | fixed |
+| **interface** | **rupture scaling** | **19.9** | **18.1** | **22.5** | **22.5** | **branch** | **fixed (item 26)** |
+| crustal | single-fault Mmax pad | 18.4 | 12.9 | 19.1 | 21.2 | branch | fixed |
+| interface | (a, b) uncertainty | 16.6 | 12.9 | 17.9 | 19.2 | branch | fixed |
+| crustal | scaling law of the linked ruptures | 16.2 | 10.9 | 16.6 | 18.9 | branch | branch |
+| crustal | ground-motion models of the set | 16.0 | 17.1 | 8.2 | 12.2 | branch | branch |
+| interface | (a, b) | 15.4 | 12.3 | 16.6 | 18.0 | branch | branch |
+| crustal | inversion without the implied coupling | 14.6 | 18.8 | 15.7 | 23.5 | branch | fixed |
+| crustal | moment partition of the linked ruptures | 13.5 | 8.6 | 14.6 | 15.1 | branch | branch |
+| interface | ground-motion models of the set | 12.0 | 20.6 | 16.4 | 21.1 | branch | branch |
+| crustal | aseismic coefficient | 11.7 | 8.1 | 12.2 | 13.8 | branch | branch |
+| in-slab | (a, b) percentile | 10.5 | 9.7 | 10.3 | 8.2 | branch | branch |
+| crustal | spatial pattern | 9.7 | 13.8 | 8.8 | 3.0 | fixed | fixed |
+| in-slab | depth of the in-slab sources (from 50 km) | 9.6 | 5.6 | 8.1 | 4.6 | fixed | fixed |
+| crustal | max. jump distance | 9.1 | 6.0 | 9.6 | 10.4 | fixed | fixed |
+| crustal | multi-fault thickness | 7.0 | 6.3 | 7.3 | 10.4 | fixed | fixed |
+| interface | rate model | 6.1 | 7.2 | 6.5 | 8.6 | fixed | branch (Pablo's choice) |
+| all others (23 levels) | | ≤ 4.8 | ≤ 5.8 | ≤ 5.6 | ≤ 6.2 | fixed | fixed |
+
+- Against `haz-18` two verdicts change, both from "branch" to "fixed", both just across the 10 % line: the crustal spatial pattern (10.4 → 9.7 %) and the max. jump distance (10.6 → 9.1 %). The rest read the same.
+- **Rupture scaling of the interface, the new rows against Allen–Hayes (the tree):**
+
+  | row | interface, PGA 475 | total, PGA 475 | total, PGA 2475 | total, SA(0.2) 475 | total, SA(1.0) 475 |
+  |---|---|---|---|---|---|
+  | Strasser 2010 | +4.2 to +11.0 % (median +8.4) | +0.4 to +7.2 % (median +4.7; Concepción +7.2, Huasco coast +6.3) | up to +7.6 % | up to +8.5 % | up to +9.3 % |
+  | Thingbaijam 2017 | +18.5 to +29.6 % (median +23.3) | +1.0 to +19.9 % (median +12.2; Concepción +19.9, Valdivia +17.8) | up to +18.1 % | up to +22.5 % | up to +22.5 % |
+
+  (Punta Arenas and Puerto Williams left out of the interface ranges: their interface is 0.014 and 0.002 g.) By the 10 % rule the level asks for a branch, through Thingbaijam (14 sites at 10 % or more); Strasser alone stays under 10 % at every site at PGA. The tree has Allen–Hayes alone by item 26, so `verdicts.csv` reads "no" in "agrees" for this level: that is the decision, not an error.
+- **Three hypocentre depths in the crust (row `depth3`) against one depth per class:** crustal −7.7 to +2.2 % (median −6.1 %) at PGA 475 yr; total −0.4 to +2.1 % (median +0.02 %; Puerto Aysén +2.1, Hornopirén +0.7, Punta Arenas +0.6, every other site within ±0.4). PGA 2475: total 0.0 to +2.2 %; SA(0.2): −0.1 to +1.0 %; SA(1.0): 0.0 to +1.7 %. Verdict "fixed". By Pablo's rule of item 13 ("If change is little, just use 1 depth") one depth stays.
+- **The interface lists ended at Mw 9.5 (job `mmax_if`, `tables/mmax.csv`):** interface −0.9 to −3.9 % (median −2.7 %) and total −0.1 to −2.2 % (median −1.6 %; Concepción −2.2, Copiapó −2.1, Chañaral −2.1, Antofagasta −2.0, Talca −2.0) at PGA 475 yr; total down to −2.9 % at PGA 2475, −2.3 % at SA(0.2), −3.3 % at SA(1.0). The ruptures of Mw 9.5 to 9.7 carry about 2 % of the total on the coast.
+
+#### `haz-22` against `haz-18`, mean, PGA 475 yr (the model's sets)
+
+| site | total % | interface % | in-slab % | crustal % | total g |
+|---|---|---|---|---|---|
+| Arica | −1.3 | −4.1 | 0.0 | +33.9 | 0.677 |
+| Iquique | −1.7 | −3.1 | 0.0 | +6.6 | 0.943 |
+| Calama | −0.3 | −3.0 | 0.0 | +59.5 | 0.939 |
+| Mejillones | −2.7 | −3.8 | −0.3 | +4.5 | 1.178 |
+| Antofagasta | −3.1 | −4.2 | +0.2 | +14.3 | 1.041 |
+| Chañaral | −3.7 | −5.3 | −0.2 | +44.3 | 1.028 |
+| Copiapó | −3.5 | −5.9 | −0.1 | +62.2 | 0.731 |
+| Huasco coast | −3.9 | −6.5 | −0.2 | +24.7 | 1.480 |
+| La Serena | −2.4 | −6.6 | −0.1 | +38.6 | 1.235 |
+| Ovalle | −3.0 | −6.6 | −0.1 | +70.1 | 0.962 |
+| Fray Jorge coast | −3.7 | −6.2 | −0.3 | +36.0 | 1.399 |
+| Fray Jorge 24 km E | −3.4 | −6.3 | −0.1 | +54.7 | 1.193 |
+| Los Vilos | −3.5 | −6.4 | −0.1 | +42.1 | 1.158 |
+| Valparaíso | −3.8 | −6.3 | −0.1 | +1.4 | 1.117 |
+| Santiago centro | −2.0 | −6.5 | 0.0 | +19.4 | 0.659 |
+| Santiago Peñalolén | −1.8 | −6.4 | 0.0 | +13.7 | 0.650 |
+| Talca | −2.9 | −5.8 | 0.0 | +45.8 | 0.637 |
+| Concepción | −4.2 | −5.0 | −2.9 | +33.3 | 0.884 |
+| Pucón | −0.9 | −3.8 | −4.4 | +2.8 | 0.369 |
+| Valdivia | −2.9 | −3.9 | −5.6 | +55.9 | 0.619 |
+| Puerto Montt | −2.9 | −4.6 | −5.8 | +18.2 | 0.433 |
+| Hornopirén | +2.5 | −4.7 | −6.5 | +9.7 | 0.481 |
+| Puerto Aysén | +0.4 | +0.6 | −11.8 | +1.0 | 0.371 |
+| Punta Arenas | +20.4 | +48.7 | – | +19.7 | 0.059 |
+| Puerto Williams | +2.2 | +51.6 | – | +2.2 | 0.098 |
+
+Total over the 25 sites (min / median / max): PGA 475 −4.2 / −2.9 / +20.4 %; PGA 2475 −4.7 / −3.2 / +20.0 %; SA(0.2) 475 −4.8 / −3.2 / +18.0 %; SA(1.0) 475 −5.8 / −3.9 / +19.4 %. Without Punta Arenas the largest rise of the total is +2.5 % (Hornopirén, PGA 475) and +4.1 % (Puerto Williams, PGA 2475).
+
+#### Every change above 1 % at a site, traced to an item of the list
+**Interface, −3.0 to −6.6 % at the 22 sites from Arica to Hornopirén: item 26 (Allen–Hayes alone).**
+- `haz-18` held its own row for it: Allen–Hayes against the 0.5 / 0.5 reference, −2.1 to −5.4 % on the interface at these sites (Huasco coast −5.3, Santiago centro −5.1, Concepción −4.2, Arica −3.0).
+- The reference rows of the two runs (both from Mw 5.5) differ by −1.7 to −5.1 % (Huasco coast −5.0, Santiago centro −4.8, Concepción −3.9, Arica −2.7): the Allen–Hayes row plus about +0.3 % at every site. The +0.3 % is the rest of the list on the interface (convergence 6.7 cm/yr, item 12; catalogue, item 4); the interface fit moved by +0.1 % in N(≥ 5) and +0.4 % in N(≥ 7) (`stats-23` against `stats-18`).
+- The tree falls 1.0 to 1.9 points more than its reference row (it stood 5.7 % above the reference at Huasco coast in `haz-18`, 4.0 % now). The rows that move the large magnitudes all shrank with Allen–Hayes: moment-constrained against seismic +7.1 % now, +10.0 % in `haz-18` (Huasco coast, interface); coupling ±2.8 against ±3.8 %; Mmax pad ±2 against ±3.5 %. My reading, not a separate run: with the smaller ruptures of Allen–Hayes a change in the rate of the great earthquakes moves the hazard less, so the tree's second branch adds less. It is the same item.
+- **Outside the range of the 3 Dec trial.** The trial (`trials/interface_bridge/tree_scaling.csv`, interface, PGA 475 yr, coast) gave −0.7 to −3.8 % for Allen–Hayes alone against 0.5 / 0.5. Here the interface falls by −3.0 to −6.6 % (Huasco coast −6.5 against −3.8 in the trial, Arica −4.1 against −0.7, Concepción −5.0 against −2.4): about 1.7 times the trial at Huasco and more in the north. The trial was on the model of 3 Dec; the Allen–Hayes row of `haz-18` (the frozen model) already read −5.3 % at Huasco coast. On the total the change is −1.3 to −4.2 %.
+- Puerto Aysén +0.6 %, Punta Arenas +48.7 % (0.014 g), Puerto Williams +51.6 % (0.002 g): items 6 and 17, the Antarctic plane rebuilt and its coupling from five events since 1960 (two since 1964 before; `if-12/run.yaml` against `if-10`). No effect on the total there but through Punta Arenas' 0.014 g.
+
+**In-slab, −2.9 to −11.8 % at six southern sites, 0.0 ± 0.3 % at the other 17: item 9 (the tree from Mw 5.5).**
+- In `haz-18` the in-slab tree had no magnitude floor in its job (its sources start at Mw 5.0) and its rows started at 5.5; now both start at 5.5.
+- The reference rows of the two runs, both from 5.5, agree within 0.1 % at the six sites. In `haz-18` the tree stood above its reference by 3.6 % (Concepción), 5.0 (Pucón), 6.3 (Valdivia), 6.5 (Puerto Montt), 7.3 (Hornopirén) and 13.9 % (Puerto Aysén); now by 0.4 to 0.6 %. The difference is the change in the table.
+- It shows only where the in-slab hazard is low (0.02 to 0.3 g) and at 475 yr: at 2475 yr the six sites change by −0.0 to −0.4 % (Puerto Aysén −2.1 %). Total effect: part of Concepción's −4.2 % and Puerto Montt's −2.9 %.
+- The in-slab fits did not move (N(≥ 5) +0.1 %, intermediate and Jujuy 0.0 %).
+
+**Crustal, +1 to +70 % (median +25 %); in the total it shows at Hornopirén (+2.5 %), where the crust leads (Punta Arenas is item 8, below): items 20 (kernel n = 3) and 21 (one hypocentre depth per class in place of 10 km).**
+- Not the rates: the class fits of `cr-26` and `cr-25` are the same to four digits (forearc, arc, backarc, Patagonia), the fault rates near the cities are the same, and the smoothed background rate near the cities is 0.79 to 1.12 of `cr-25`'s (`cr-2x/tables/cities.csv`).
+- The rise is largest where the crust is background only (Ovalle +70, Copiapó +62, Calama +60, Valdivia +56, Fray Jorge 24 km E +55 %) and smallest where faults carry the crust (Puerto Aysén +1.0, Valparaíso +1.4, Pucón +2.8, Mejillones +4.5 %).
+- **Trial that splits the two items** (`trials/final_trace/depth.py`, `depth.log`; trial, not used; hazardlib on this machine, the background file of the reference path alone, the four crustal models at 1/4, PGA 475 yr): the file of `cr-25`, the file of `cr-26` with every hypocentre put back to 10 km, and the file of `cr-26` as built.
+
+  | site | `cr-25` (g) | `cr-26` at 10 km (g) | `cr-26` (g) | kernel n = 3, buffers and catalogue | depth 10 km → class depth | both | crustal in `haz-22` against `haz-18` |
+  |---|---|---|---|---|---|---|---|
+  | Calama | 0.060 | 0.070 | 0.099 | +17 % | +41 % | +66 % | +59.5 % |
+  | Copiapó | 0.080 | 0.095 | 0.129 | +20 % | +35 % | +62 % | +62.2 % |
+  | Ovalle | 0.139 | 0.201 | 0.236 | +45 % | +17 % | +70 % | +70.1 % |
+  | Santiago centro | 0.104 | 0.113 | 0.135 | +8 % | +20 % | +29 % | +19.4 % (with its faults) |
+
+  The trial rebuilds the change of the run at the three sites with no fault near them (Calama differs by 6 points: the trial has no point-source approximation at distance, the jobs have).
+- **Item 21 raises the background, it does not lower it.** The reference depth went from 10 km to 19.7 km (forearc), 12.3 (arc), 20.6 (backarc) and 16.2 (Patagonia). At a site tens of km from the sources the distance hardly changes; the ground-motion models themselves give more motion for a deeper rupture. That is my reading of the result (the four NGA-West2 models carry a depth term; I have not read in the papers how large each is): the trial measures the sum, +17 to +41 % at these four sites. The row `depth3` agrees with it: mixing 10, 19.7 and 26 km lowers the forearc by 6 to 7 % against 19.7 km alone, because the shallow third loses more than the deep third gains.
+- **Item 20** (n = 3) concentrates the rate nearer the past events (median bandwidth forearc 44 → 32 km, arc 89 → 47 km): +8 to +45 % at the four sites, Ovalle the most.
+- **The Liquiñe–Ofqui sites, not split further:** Hornopirén +9.7 % (reference row +4.1 %), Puerto Montt +18.2 % (background), Pucón +2.8 %, Puerto Aysén +1.0 %. Besides items 20 and 21 the list changes the region itself (item 22: the region cut whole, limit 37.8° S; item 11: the SHERIFS seed). At Hornopirén the tree stands 13.2 % under its reference row, 17.6 % in `haz-18`: the inversion half came 4 points closer to the SHERIFS half. I did not run a trial that separates items 11, 20, 21 and 22 there.
+- **Punta Arenas, crustal +18 % on the reference path (0.0507 → 0.0599 g), total +20.4 %: the faults, item 8 (Magallanes–Fagnano rake 0° on the two Chilean sections, −45° before).** The row without faults is the same in the two runs (0.0371 and 0.0369 g, `tornado.csv`, row `no_faults`), so the background did not move there; the fault rates near the southern sites are the same within 2 % (`cities.csv`); the planes and the slip rate were kept. What is left is the rake, which the ground-motion models read as style of faulting (by elimination, no separate run; item 11, the SHERIFS seed, is in it too). The spread between the four crustal ground-motion models at Punta Arenas grew with it (Campbell–Bozorgnia alone +3 → +16 % of the total, Chiou–Youngs +1 → −9 %).
+- Puerto Williams +2.2 % (0.1018 → 0.1039 g): the site moved (item 6) and the same rake; not split. Without faults 0.005 g in both runs.
+- The second trial (`trials/final_trace/depth2.py`) did not give the fault part: plain hazardlib cannot run the multi-fault source outside the engine. The tables above answer it; the trial is left unfinished.
+
+**The tornado row by row against `haz-18`** (`logs/final3/tornado_diff.py`, `.log`; PGA 475 yr, effect on the total). Rows gone: Allen–Hayes (now the tree). New: three depths. North of Punta Arenas no row moved by more than 4 points: Strasser +3.5 → +7.2 % and Thingbaijam +15.9 → +19.9 % at Concepción (now against Allen–Hayes alone); six master units −6.8 → −2.8 % at Chañaral (interface +5 → +12 % at Santiago centro; the units' rates are the same within 0.5 %, so it is the scaling change, by elimination); moment-constrained +8.0 → +5.3 % at Valdivia; the inversion rows at Hornopirén 2 to 4 points smaller. At Punta Arenas: CSN fault database +62.5 → +40.8 %, without faults −24.8 → −34.2 %, the ground-motion rows as above.
+
+#### Found on the way, outside my part (reported, not touched)
+- **The completeness change of items 19 and 19b did not move the fits as its trial said.** The trial on `cat-35` (REVIEW_STATS, 13 Dec) gave the margin's Mw 5.0 step in 1975 in place of 1990, and with it margin N(≥ 7) +4.9 %, forearc +11 %, backarc −14 %, Patagonia +11 %. In the final run (`stats-23`, catalogue `cat-41`) the step is still 1990 and the fits are those of `stats-18`: interface N(≥ 7) +0.4 %, in-slab −0.2 to 0.0 %, the four crustal classes 0.0 %; only the 37–32° S segment changed its steps (5.0 from 1964; N(≥ 7) +16 %, a tornado unit, not in the tree). The code does average five cutoffs (`stats/table.py`, `mc_bstab`; committed in `c49454f`) and the table below Mw 5 changed (the margin gained steps at 4.1, 4.6 and 4.7). On the final catalogue five windows that end between 1989.2 and 1990.5 give Mc 5.1 (`stats-23/mc_series.csv`), so the 1990 step is what the rule measures there. Why the trial's catalogue gave 1975 and the final one does not, I have not found: the catalogues differ by item 4. For REV_STATS to confirm.
+
+#### How long step 4 takes (as the chain has it: one after the other)
+| part | run | machine | earlier runs | expected |
+|---|---|---|---|---|
+| grid, 48 jobs, and its tables and maps | `haz-23` | rs28 | 8.4 h (`haz-09`), 13.7 h (`haz-16`, machine shared) | 9 to 14 h, plus about 1 h of tables |
+| grid without faults, 1 job, beside the grid | `haz-24` | rs80 | 1.3 h (`haz-10`) | 1.5 h |
+| disaggregation, 585 jobs, after the grid | `haz-25` | rs80 (two shares), rs1, rs28 | 13.9 h (`haz-15`); rs80 did a third in under 5 h | 9 to 14 h |
+
+Together about 20 to 29 hours from the start: sent at 01:00 on 14 Dec, the grid is in between 11:00 and 16:00 and the disaggregation between 21:00 on 14 Dec and 06:00 on 15 Dec. rs1 and rs28 carry Pablo's other runs (load 60 to 70 of 128 and 115 to 130 of 192 at 23:54); rs80 was idle. The VPN has to be up when each part is sent and fetched; the jobs go on without it.
+
+Before the start: this file and `src/psha9/hazard/figs.py` are changed since the tag `final-2026-12e`, so the start check refuses until a commit and a new tag; and I look at who uses the three machines and say it before anything is sent.
+
+#### Outputs (run ids, paths)
+- `runs/hazard/haz-22/` (tables `hazard.csv`, `tornado.csv`, `verdicts.csv`, `mmax.csv`, `shares.csv`, `single.csv`, `spread.csv`, `csn.csv`; figures `figs/`).
+- `logs/final3/report3.py`, `report3b.py`, `report3c.py`, `report3d.py` and their logs, `report3e.log`: the numbers of this report.
+- `trials/final_trace/depth.py`, `depth.log`, `depth2.py`, `depth2.log`, `cr26_at10.xml`: trial, not used.
+- Not used: `if-11`, `haz-21` (stopped, nothing fetched), `haz-20` (stopped, 488 of 585 fetched, no table).
+
+#### Figures to look at
+- `runs/hazard/haz-22/figs/tornado/<site>.png` (25) and `figs/tornado_matrix.png`; compare with `runs/hazard/haz-18/figs/tornado/`: the interface scaling level now has Allen–Hayes at 0, Strasser and Thingbaijam above it.
+- `runs/hazard/haz-22/figs/tornado_full/<site>.png`: every level, with "hypocentre depth" in the crust.
+
+#### Decisions with Pablo (in his words)
+- 14 Dec, on the in-slab ground-motion set chosen on Mw ≥ 6.5 (10 events) with Mw ≥ 6.0 (36 events) as the check: "Ok, déjalo como está." Nothing changes; in `gmm-07` the two subsets give the same two models (Parker 2020 and Zhao 2016).
+- 14 Dec, on the axis label "source bottom, under moment-constrained (rule H), χ 0.8": "Cámbiala la etiqueta, no sé, pero hazla corta. ... regla H yo me la he preguntado 10 veces. ... No tengo idea qué significa." Done, below.
+
+#### Defaults taken
+- Two axis labels of the tornado figures renamed, in the drawing only (`hazard/figs.py`: `AX`, `name()`, three lines that write tick labels): "rule H upper end" → "characteristic Mw upper end"; "source bottom, under moment-constrained (rule H), χ 0.8" → "source bottom, moment-constrained". The tables keep their level names (`tornado.csv`, `verdicts.csv`, `figs/tornado_matrix.csv`), so nothing that reads by label changes. The figures of `haz-22` were drawn again with it at 00:22 (`logs/final3/figs_relabel.log`): this rewrote the figure files of a finished run, no table. `tests/test_hazard.py`: 18 passed, 1 skipped.
+- The step-3 numbers at SA and 2475 yr are given as ranges; the per-site tables are in the logs named above.
+
+#### Questions for Pablo
+1. **The hypocentre depth of the crustal background (item 21) raises the crustal background by 17 to 41 % against the 10 km of the frozen model** (trial above), where the question put to the tornado was only one depth against three (−0.4 to +2.1 % of the total, "little"). The total moves little because the crust is a small part at those sites (Calama −0.3 %, Ovalle −3.0 % with the interface's fall in it). Recommendation: keep the class depths (they come from the events with the best depths, as decided) and state in the paper that the crustal ground-motion models give more motion for deeper ruptures, with the numbers of the trial.
+2. **Does the night run wait for REV_STATS to confirm the completeness result** (above)? Recommendation: no. The fits of the final run are the frozen model's within 0.4 %, the code holds the rule as decided, and the 1990 step rests on five windows; the trial's 1975 is what needs explaining, not the run.
+
+#### Requests for other sessions
+- REV_STATS: confirm that the margin's Mw 5.0 step at 1990 on `cat-41` is right with five cutoffs (the trial on `cat-35` gave 1975), and correct the numbers of items 19 and 19b in the notes: the final fits did not move.
+- Orchestrator: DECISIONS item 26 gives the trial's −0.7 to −3.8 %; the final run gives −3.0 to −6.6 % on the interface (−1.3 to −4.2 % on the total). `docs/methods/INTERFACE.md` and `HAZARD.md` still carry the frozen model's numbers and "rule H" in their text.
+- REV_CR: the crustal background rose by 17 to 41 % through the hypocentre depth alone (trial); `CRUSTAL.md` should say so where it gives the depths.
+
+#### Learnings (proposed lines)
+- A tree and its rows must start at the same magnitude: in `haz-18` the in-slab tree ran from Mw 5.0 and its rows from 5.5, and the tree stood up to 14 % above its own reference row at the low-hazard sites.
+- A deeper hypocentre does not lower the crustal hazard at a distance: the ground-motion models' depth terms outweigh the longer path (10 → 20 km: +17 to +41 % at four inland sites).
+- A trial on an earlier catalogue is not the final number: both the scaling change (−3.8 % expected, −6.5 % found at Huasco coast) and the completeness step (1975 expected, 1990 found) came out different.
+- Figure labels are text for Pablo too: no code name on an axis.
+
+#### Left to do
+- Step 4 after Pablo's word: commit and tag first (this file, `hazard/figs.py`), look at the machines, then `python -m psha9.pipeline --from haz_nofaults_start`.
+- After the run: `INTERFACE.md` (the ten places listed above in this report), `HAZARD.md`, `GROUND_MOTION.md` to the final runs; `gmm-07` has no tag line and its rule keeps Kuehn 2020 too (decided: the three models stay).
+
+### 14 Dec, 01:40: single faults back in the crustal tree (Pablo); prepared, nothing built or sent
+
+#### Decisions with Pablo (in his words)
+- On Pucón's crustal hazard (0.26 g; 0.54 g total in psha_chile7, 0.47 to 0.50 g in psha_chile8, 0.37 g now) and on the single-fault system being a tornado row only since 29 Nov: "Yeah, bring it back. Bring the single faults back. We're not... I mean, we're not sure on either model as well." It reverses decision 8 of 29 Nov (D-CR-11, the multi-fault system alone). For DECISIONS, by the orchestrator: a new item of "One final run".
+
+#### Done (code and config, with tests; no model run)
+- `config/model.yaml`, crustal tree: `system: options: [mf, seg]` (was `[mf]`), equal weights by the builder, 0.5 / 0.5.
+- `src/psha9/crustal/build.py`, the tree block (REV_CR's file; 3 edits): with `seg` among the options the tree gets the paths of the row `segmented` as they stand (database A, psi 0.8, fault pad 0, the six single-fault MFD shapes, the background cut by the single-fault buffers), each a sixth of a half, and a branch set "single-fault MFD shape" that applies to `seg`. The multi-fault paths are unchanged at half their weight. The row `segmented` stays in the tornado, measured against the reference as before.
+- Hazard side: no code change. The single-fault paths have no sections file, so they form a third job of the crustal tree (`tree_cr`, share 0.5, beside `tree_cr_A_t15` 0.25 and `tree_cr_A_t15_u3` 0.25); the family is the mixture by the shares, as for the two halves until now.
+- Tests: `tests/test_crustal.py::test_run_tree_holds_the_two_fault_systems_at_a_half_each` (new); `tests/test_hazard.py::test_parts_rebuild_the_tree` now expects three parts. `tests/test_crustal.py`: 35 passed, 3 skipped (the ones that read the new run). `tests/test_hazard.py`, `test_pipeline.py`: 17 passed, 5 failed, all on files of `cr-27`, not built yet.
+- The new tree block emulated on the manifests of `cr-26` (scratch script, nothing written): 18 paths, 0.5 and 0.5, every check of `build.check` holds, three jobs with shares 0.25 / 0.25 / 0.5.
+- Run ids: `cr-27`; `haz-23` (25 sites), `haz-24` (grid), `haz-25` (grid without faults), `haz-26` (disaggregation). `--dry --from crustal`: every id free but `gmm-07`, which stays (the start goes crustal, tests, then `--from haz_sites`: `logs/final3/start4.sh`).
+
+#### Preview from the jobs of `haz-22` (`logs/final3/seg_preview.py`, `.csv`; not a run)
+The crustal tree as 0.5 of today's tree and 0.5 of the row `segmented`, mixed in probability, and the total with it (mean, the model's sets):
+
+| site | crust now | single faults alone | crust with both | total now | total with both | change of the total, 475 yr | at 2475 yr |
+|---|---|---|---|---|---|---|---|
+| Pucón | 0.256 g | 0.443 g | 0.374 g | 0.369 g | 0.444 g | +20.5 % | +11.4 % |
+| Hornopirén | 0.404 | 0.669 | 0.563 | 0.481 | 0.610 | +26.8 % | +18.3 % |
+| Puerto Aysén | 0.363 | 0.556 | 0.470 | 0.371 | 0.475 | +27.9 % | +26.1 % |
+| Punta Arenas | 0.058 | 0.061 | 0.060 | 0.059 | 0.061 | +2.9 % | +1.8 % |
+| Puerto Williams | 0.098 | 0.095 | 0.096 | 0.098 | 0.096 | −1.6 % | −0.9 % |
+| Puerto Montt | 0.150 | 0.161 | 0.156 | 0.433 | 0.433 | 0.0 % | 0.0 % |
+| the other 19 sites | | | | | | 0.0 % | 0.0 % |
+
+Only the sites of the two linked systems move: elsewhere the faults are single faults in both halves.
+
+#### Defaults taken
+- Weights 0.5 / 0.5, as the config says the tree had before `cr-18`.
+- The single-fault half is the row `segmented` as it stands: the aseismic coefficient at 0.8 only, not 0.6 / 0.8 / 1.0 as under SHERIFS. A single-fault MFD is linear in the coefficient and 0.8 is the mean of the three, so the mean hazard is the same; the fractiles of the single-fault half are narrower than with three values.
+- The six MFD shapes are six paths (the row's branches), not one averaged MFD.
+- All 25-site jobs run again in `haz-23` (the interface and in-slab jobs are the same as in `haz-22`), as after item 26: one run under one tag.
+
+#### Questions for Pablo
+3. Stated, not a question: the single-fault system still fails the count test in the Liquiñe–Ofqui region (p 1e-5, more Mw ≥ 6 events than the catalogue); with it at 0.5 the tree carries that as one of two hypotheses. The paper has to say so.
+
+#### Requests for other sessions
+- Orchestrator: the new item in DECISIONS; `docs/methods/CRUSTAL.md`, `HAZARD.md` and MODEL (the tree, 12 → 18 crustal paths; three crustal jobs per site run, 36 on the grid).
+- REV_CR: read the three edits in `crustal/build.py`.
+
+#### Left to do
+- Commit and tag (changed since `final-2026-12e`: `config/model.yaml`, `crustal.yaml`, `hazard.yaml`, `hazard_grid.yaml`, `hazard_nofaults.yaml`, `hazard_disagg.yaml`, `src/psha9/crustal/build.py`, `src/psha9/hazard/figs.py`, `tests/test_crustal.py`, `tests/test_hazard.py`, this file), then `bash logs/final3/start4.sh`: the crust about 36 min, the 25 sites about 2.5 h.
+
+### 14 Dec, 01:20: the crustal tree stays as in `haz-22` (Pablo); the single-fault preparation undone and kept on file; step 4 next
+
+#### Decisions with Pablo (in his words)
+- "Keep the crustal tree as in haz-22 (multi-fault only); undo the 14 Dec 01:40 preparation for the single faults, but keep it on file so it can be applied later. Give me the commit and tag commands, then start step 4 (--from haz_nofaults_start)." So decision 8 of 29 Nov stands for the final run; the section above ("single faults back in the crustal tree") is a preparation that was not applied: its "Done" and "Left to do" are void, its preview stands as a preview.
+- My reading, not his words: with the crust "as in haz-22" the hypocentre depths per class stay as built (`cr-26`); he did not answer the depth question separately. The heading of the section above says 01:40; by the clock it was written about 01:05.
+
+#### Done
+- Undone, by reversing each edit (no git): `config/model.yaml` (`system: options: [mf]` and its comment), `src/psha9/crustal/build.py` (the three edits of the tree block), `tests/test_crustal.py` (the new test out), `tests/test_hazard.py` (two parts), the run ids (`cr-26`; `haz-22`, `haz-23` grid, `haz-24` grid without faults, `haz-25` disaggregation). Against the tag `final-2026-12e` only this file and `src/psha9/hazard/figs.py` (the two axis labels) differ (`git status`, `git diff --stat`).
+- Kept on file, `trials/single_faults_tree/` (trial, not used): `seg_tree.patch` (model.yaml, build.py and the two tests; `git apply --check` passes on the present tree), `run_ids.patch` (the ids as they were set then; to be set again to the next free ones when applied), `start4.sh`, `seg_preview.py` and `.csv`. To apply later: `git apply psha_chile9/trials/single_faults_tree/seg_tree.patch` from the repository root, new run ids, tests, commit and tag, the crust again.
+- Tests after the undo: `tests/test_hazard.py`, `test_pipeline.py`, `test_crustal.py`: 59 passed, 1 skipped (`logs/final3/pytest_undo.log`). `--dry --from haz_nofaults_start`: `haz-23`, `haz-24`, `haz-25` free, nothing missing.
+
+#### Can a later change of the crust alone rerun only the crustal jobs? (Pablo's question)
+- **25 sites and grid: yes, done before.** FINAL_02 did it: `haz-18` and `haz-19` ran their crustal jobs only and took the interface and in-slab jobs of `haz-14` and `haz-16` (`logs/final2/combine.py`, overlays `config/hazard_sites2*.yaml`, `hazard_grid2*.yaml`). A job is taken only if, built again, it has the hash of the old one (job.ini, the two trees, the sites): 24 of 24 on the grid then. On the grid that is the 24 crustal chunks (36 with the single-fault half), about 2 machine-hours in `haz-19`, against 48 jobs and 9 to 14 h for the whole grid.
+- **Disaggregation: the crustal jobs, yes; the interface and in-slab jobs only at the sites whose total does not change.** Each disaggregation job runs at the total ground motion of its site, and that number is in the job and in its hash. Where the crust moves the total (with the single faults: Pucón, Hornopirén, Puerto Aysén, Punta Arenas, Puerto Williams in the preview) every family's job of the site is a new job. Elsewhere the hash rule would take the old ones only if the totals come out the same to the digit; the preview shows 0.000 % at 19 sites, not the last digit. FINAL_02 ran the disaggregation again whole (`haz-20`), so the partial way is not tried.
+- Both ways are outside the chain's one command: an overlay per run and the combine script, with the provenance in the hashes.
