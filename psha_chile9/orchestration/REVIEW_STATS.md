@@ -971,3 +971,12 @@ None in this brief. Implemented from DECISIONS items 17 ("we should get all even
   - The numbers of both notes stay those of the frozen runs; what the final run changes is written beside them as trial numbers.
 - **Still for other sessions:** REV_SRC, the coupling rule in `interface/build.py:coupling` (Requests above); without it the final run gives 0.066.
 - **Tests after the note edits:** none needed (no code changed since the 168 passed).
+
+## Report FIXES_01 (REV_STATS)
+
+14 Dec. The report is in `orchestration/FIXES.md`, under "Report FIXES_01 (REV_STATS)", as the brief asks. In short:
+- **Item 30 (measured, nothing changed):** with 200 bootstrap samples and 20 seed sets the margin's Mw 5.0 step is 1964 under the model's own rule (19 of 20), 1990 with the window's Mc as the bootstrap mean of Woessner and Wiemer (20 of 20), and 1964 under any rule that needs two windows with no event in common. From 1990 to 1964 the interface moves by +9 % at N(≥ 7) and +17 % at N(≥ 8). The rule is Pablo's to choose (Question 1 there).
+- **The corner branch of `stats/geodetic.py:96-97`:** read by bootstrap replicates (4 % of the margin's at coupling 0.8), so not removed; one test added.
+- **`docs/methods/STATS.md`** on the final runs (`stats-23`, `if-12`, `is-09`, `haz-22`).
+- Nothing in `config/`, the source runs or the chain's code changed. STATS tests: 41 passed.
+- Trials: `trials/fixes/stats/`.

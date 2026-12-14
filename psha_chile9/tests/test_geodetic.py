@@ -27,6 +27,16 @@ def test_rows_keep_the_budget_of_the_reference():
         assert set(o) <= {"base", "run"}, p.name
 
 
+def test_a_line_above_the_budget_lowers_its_corner():
+    # the branch without a Gaussian: reached by the bootstrap replicates whose line alone holds the budget (4 % of the
+    # margin's at coupling 0.8 in stats-23), so the bands of the moment-constrained rows read it (FIXES_01)
+    f = line("taper", mmax=9.05)
+    g = 0.9 * Q.mdot(f)
+    c = Q.construct(f, g, 8.6)
+    assert c["char"] == 0 and c["corner"] < f["corner"] and np.isclose(Q.mdot(c), g, rtol=1e-6)
+    assert Q.construct(f, 0.01 * Q.mdot(f), 8.6) is None
+
+
 def test_antarctic_events_by_the_footprint():
     # item 17 of the final run: every Mw >= 6 with its epicentre in the footprint, any class, each one event
     ed = pd.DataFrame([dict(edge=e, lon=-76.0 + e, lat=y, depth=5 + 20 * e) for e in range(3) for y in (-47.0, -48.0, -49.0)])
