@@ -47,7 +47,8 @@ Completeness depends on the network, so on place and time, not on the tectonic c
   - With the window's Mc taken as the mean of 200 resamples, as Woessner and Wiemer define it (woessner_wiemer_2005 pp. 689–690, read), the step is 1990 in 20 of 20: four overlapping windows ending 1989.2 to 1990.5 have an Mc of 5.1 and a bootstrap mean of 4.97 to 5.07.
   - A rule that needs two windows with no event in common gives 1964 with either statistic. No published step rule that one window cannot set was found in the papers held; those measured are ours.
   - Between 1964 and 1990: interface b 0.928 against 0.957, N(≥ 7) +9.2 %, N(≥ 8) +16.6 %; in-slab N(≥ 7) +4.1 % (shallow) and +4.8 % (intermediate). All inside the 5–95 % bands of the fits. No hazard was run. Tables in `orchestration/FIXES.md`, "Report FIXES_01 (REV_STATS)".
-  - Not decided yet: the model keeps the table of `stats-23` until Pablo chooses the rule.
+  - **Decided (Pablo, 14 Dec: "Keep 1990 (mean)"):** the window's Mc is the mean of 200 resamples, and a magnitude is complete from the end of the last two windows in a row above it. The margin stays at Mw 5.0 from 1990; the table and the fits of `stats-23` stay. The rule was chosen after seeing that it keeps 1990, and the 1964 alternative is +9 % at N(≥ 7) of the interface.
+  - Still open in the code: `stats-23` was built with the old rule (30 resamples, Mc and its 16th percentile); the new rule goes into the code at the next rebuild. Under it only the margin's Mw 5.0 step is measured; the other steps and units are not.
 - **The trial of 13 Dec did not occur.** On `cat-35` the estimators as their papers gave Mw 5.0 from 1975 (`trials/review2/stats/mc_methods.py`; section 5, "FINAL_03"). The final run, on `cat-41`, measured 1990 again and its fits are those of `stats-18` within 0.4 % (audit). The two are draws of the same lottery: the window that sets 1990 passes by 0.02.
 - **Which table each unit takes:** the margin, the six master units, the in-slab and the crustal units take the margin's table; a segment its own.
 
@@ -596,7 +597,7 @@ The list is DECISIONS, "One final run, after every note is validated", items 1�
 The audit of 14 Dec (`orchestration/AUDIT_FINAL.md`; `runs/audit/audit-01/numbers.csv` and `part1/STATS.md`) checked 655 numbers of this note against the final runs: 99 had moved and 3 reversed.
 - **Numbers and run ids:** the note is on `stats-23` and its row runs, `if-12`, `is-09` and `haz-22`. The fits table was written again from `stats-23/fits.csv`; every replacement is logged in `trials/fixes/stats/notes_changes.csv` and `edits.txt`.
 - **The disagreements of the audit's section 4:** seg2's steps; the nearest-neighbour margin row, which now fails its Mw ≥ 8 check only in the cut shape; Weichert (1980) and Zaliapin and Ben-Zion (2013), held in `refs/` and read by the audit's reader; the mainshock of a cluster and the foreshock window, which are the papers' and not ours; the kernel's equation number; the regional arc unit south of 37.8° S; the event behind the forearc Mmax; the angle of the forearc plane.
-- **Completeness** (item 30): the margin's Mw 5.0 step measured with 200 resamples and 20 seed sets under several rules (section 1); the trial of 13 Dec marked as not having occurred.
+- **Completeness** (item 30): the margin's Mw 5.0 step measured with 200 resamples and 20 seed sets under several rules (section 1); the trial of 13 Dec marked as not having occurred. Pablo, 14 Dec: "Keep 1990 (mean)", the window's Mc as the mean of 200 resamples and two windows in a row; no rebuild.
 - **The corner branch** of the moment-constrained list: kept; it is reached by bootstrap replicates ("After the freeze").
 
 ### Final run of 27 Nov (`stats-11`): flags resolved and what changed

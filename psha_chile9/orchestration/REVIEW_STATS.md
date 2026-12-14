@@ -980,3 +980,4 @@ None in this brief. Implemented from DECISIONS items 17 ("we should get all even
 - **`docs/methods/STATS.md`** on the final runs (`stats-23`, `if-12`, `is-09`, `haz-22`).
 - Nothing in `config/`, the source runs or the chain's code changed. STATS tests: 41 passed.
 - Trials: `trials/fixes/stats/`.
+- **Question 1 answered (Pablo, 14 Dec): "Keep 1990 (mean)".** The window's Mc is the mean of 200 resamples, two windows in a row; the table and the fits of `stats-23` stay. The rule goes into the code at the next rebuild, after step 4; only the margin's Mw 5.0 step is measured under it.

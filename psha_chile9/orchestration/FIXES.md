@@ -220,7 +220,8 @@ Script `trials/fixes/stats/mc_step.py` (log `fx_mc_step.log`), on the inputs of 
 None made. `mc_step_windows.csv` holds what a figure of Mc(t) with its bootstrap around 1985–1992 would need.
 
 ### Decisions with Pablo (in his words)
-None yet. Item 30: "Measure first".
+- Item 30: "Measure first".
+- Question 1 (14 Dec, in chat, after the two choices "Keep 1990 (mean)" and "Move to 1964"): "Keep 1990 (mean)". Before it he asked "that doesnt change the fits does it?": it does not; the fits of `stats-23` stay.
 
 ### Defaults taken
 - A seed set changes both seeds (the bootstrap of each window and the KS synthetic samples); set 0 is the run's.
@@ -235,6 +236,9 @@ None yet. Item 30: "Measure first".
    - **1964.** Rule: the model's own (Mc and its 16th percentile above the magnitude) with 200 samples, 19 seed sets of 20; or any statistic with two windows that share no event. Interface N(≥ 7) +9 %, N(≥ 8) +17 %, b 0.928; a rebuild of statistics and sources.
    - Recommendation: the first. It follows the paper for the window's Mc (item 19 asked for the papers; the audit flagged the 30 samples and the point estimate), it does not hang on a seed, and one window cannot set it. It is chosen after seeing that it keeps 1990, and the note would say so. I would add the 1964 table as one tornado row of the interface at the next rebuild, so the paper can give its size in hazard; today I can only give it in rates.
    - What speaks for 1964: Mc is above 5.0 only by 0.01 to 0.07 in the mean, in windows that overlap, and the model's first rule was written to ask for more than that.
+   - **Answered (Pablo, 14 Dec): "Keep 1990 (mean)".** The rule of the paper: the window's Mc is the mean of 200 bootstrap samples (woessner_wiemer_2005 pp. 689–690), and a magnitude is complete from the end of the last two windows in a row above it. The table and the fits of `stats-23` stay; no rebuild. The note says the rule was chosen after its result was seen.
+   - Not measured: the steps of the other magnitudes and of the other units under this rule. The measurement covered the margin's Mw 5.0 step only, so "the table of `stats-23` is what the rule gives" is shown for that step and not for the rest. It is checked when the rule goes into the code (Left to do).
+   - The 1964 table as one interface tornado row at the next rebuild is my proposal; Pablo's answer did not speak of it.
 2. **The replicates whose line already holds the budget** (4 % of the margin's at coupling 0.8). Today their corner is lowered until the list holds the budget. The 13 Dec decision was a stop with an error for a branch thought never reached. Recommendation: keep the branch as it is and say in the note what it does; it touches only the bands, not the model's lists.
 
 ### Requests for other sessions
@@ -246,7 +250,8 @@ None yet. Item 30: "Measure first".
 - "Never reached" is checked on the bootstrap replicates too, not only on the central fit.
 
 ### Left to do
-- After Pablo's answer to Question 1: the rule in `stats/table.py` and `config/stats.yaml` (samples, the window statistic, the run length), with tests, at the next rebuild and not before REV_HAZ says the step-4 tables are written.
+- Question 1 is answered (keep 1990, the mean of 200 samples, two windows in a row). The rule goes into `stats/table.py` and `config/stats.yaml` (samples, the window statistic, the run length), with tests, at the next rebuild and not before REV_HAZ says the step-4 tables are written. Until then the code holds the old rule (30 samples, Mc and its 16th percentile).
+- With that change, as a trial first: every step of every unit under the new rule against the table of `stats-23`. Only the margin's Mw 5.0 step is measured today.
 - With that change, the two small ones held back today: the docstring of `stats/table.py:6` and the comment of `config/stats.yaml:203`.
 - Item 32 (Allen–Hayes in the Gaussian's σ and area magnitude, and in the master units' filling magnitude): at the next rebuild, as the item says; not started.
 
@@ -262,6 +267,14 @@ git add psha_chile9/docs/methods/STATS.md psha_chile9/orchestration/FIXES.md psh
 git commit -m "psha9 FIXES_01 (REV_STATS): Mw 5.0 completeness step measured (item 30), STATS.md on the final runs, test for the corner branch"
 ```
 If `trials/` is not tracked, git says so for that path; the other four are enough. `orchestration/FIXES.md` holds the other sessions' reports too.
+
+Done by Pablo on 14 Dec: commit `3fda7ac` (the note, `REVIEW_STATS.md`, the test); this report was already in `dba1357`. `trials/fixes/` is ignored by `psha_chile9/.gitignore` (only the trial folders that `docs/methods/TRIED_AND_DROPPED.md` cites are kept in git), so the measurement's scripts and tables stay on this disk. For the answer to Question 1, written after that commit:
+```bash
+git add psha_chile9/docs/methods/STATS.md psha_chile9/orchestration/FIXES.md psha_chile9/orchestration/REVIEW_STATS.md
+```
+```bash
+git commit -m "psha9 FIXES_01 (REV_STATS): Mw 5.0 step kept at 1990, window Mc as the mean of 200 samples (Pablo, 14 Dec)"
+```
 
 ## Report FIXES_01 (REV_HAZ)
 
