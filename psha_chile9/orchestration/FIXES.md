@@ -222,6 +222,11 @@ None made. `mc_step_windows.csv` holds what a figure of Mc(t) with its bootstrap
 ### Decisions with Pablo (in his words)
 - Item 30: "Measure first".
 - Question 1 (14 Dec, in chat, after the two choices "Keep 1990 (mean)" and "Move to 1964"): "Keep 1990 (mean)". Before it he asked "that doesnt change the fits does it?": it does not; the fits of `stats-23` stay.
+- **Said in the REV_STATS chat on other sessions' questions (14 Dec; for the orchestrator, each belongs to the session named):**
+  - REV_HAZ, question 2 (Allen–Hayes below Mw 7.1): "AH used bwlow, it absolutely doesn't matter. What is the range of others? Not stated? because it is likely the same, since not many sub eq below 7.1 gets finite faults." The ranges, read by me on 14 Dec: Strasser's interface data are 95 events of Mw 6.3 to 9.4 and its intraslab data 20 events of Mw 5.9 to 7.8 (strasser_etal_2010 p. 943); Thingbaijam's interface relations give Mw 6.68 to 9.19 as their data range (thingbaijam_etal_2017 p. 2231, Table 1). So all three are extrapolated from about Mw 6.5 down to our 5.5.
+  - REV_SRC, question 1 (the in-slab shortfall): "Can be stated, even though hazard is already high."
+  - REV_SRC, question 2 (the four session defaults): "Aspect ratio can be easily a tornado row." On the other three he asked what they are; no answer yet.
+  - REV_CAT, questions 1 and 2: he asked which choices and why the published relation; no answer yet.
 
 ### Defaults taken
 - A seed set changes both seeds (the bootstrap of each window and the KS synthetic samples); set 0 is the run's.

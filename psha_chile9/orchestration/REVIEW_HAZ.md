@@ -404,3 +404,6 @@ Brief: `orchestration/METHODS.md`, Brief METHODS_03, for the notes of REV_HAZ, d
 ### Left to do
 - Done 13 Dec, 07:55: the disaggregation numbers of `haz-15` are in `HAZARD.md` ("Effect", flag 8, rows 4 and 22): the same as `haz-11` to 0.5 points of share. They are on `cr-24`; after FINAL_02 (`cr-25`, `haz-20`) the note's hazard numbers need one more pass.
 - Pablo's review of the two notes by hand (the second step of the brief).
+
+## Report FIXES_01 (14 Dec), pointer
+The brief and the report are in `orchestration/FIXES.md`, heading "Report FIXES_01 (REV_HAZ)". Done on 14 Dec, 02:40 to 03:00, with step 4 running: the quantile rule of OpenQuake measured at the 25 sites and prepared as a patch (`trials/fixes_haz/quantile_rule.patch`); Kuehn 2020 alone measured in a trial (`trials/fixes_haz/kuehn/`); the notes `HAZARD.md`, `CSN_COMPARISON.md`, `GROUND_MOTION.md`, `INTERFACE.md` brought to the final run. Left: the code change, the fractile tables, the row `gmm_kuehn` and the disaggregation scenarios, after the step-4 tables.
