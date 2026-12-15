@@ -3,8 +3,10 @@ mc_maps.py.
 
 Instrumental steps (from hist_from) are measured: Mc(t) in moving windows of nwin events, each the larger of two
 estimates, b-value stability (Woessner and Wiemer 2005, p. 689) and the lower bound of Clauset et al. (2009, sections
-3.3 and 4.1), both as their papers give them (DECISIONS 13 Dec, item 19), with a bootstrap of the window; a magnitude is complete from the end of the last window whose Mc and its 16th percentile are
-above it. Historical steps: the automatic rule (the earliest year from which the counts of a 0.5 band in 5-year
+3.3 and 4.1; DECISIONS 13 Dec, item 19), with a bootstrap of the window. The Mc of a window is the mean of its
+bootstrap samples (Woessner and Wiemer 2005, p. 690), and a magnitude is complete from the end of the last window whose
+Mc is above it (DECISIONS item 33); the step rule is ours. Until stats-23: the window's own estimate and the 16th
+percentile of 30 samples both above. Historical steps: the automatic rule (the earliest year from which the counts of a 0.5 band in 5-year
 blocks stay consistent with the instrumental Gutenberg-Richter line, BIC) and two published checks, Hakimhashemi and
 Grünthal (2012) and Albarello et al. (2001), run on the same events.
 """
@@ -113,13 +115,13 @@ def mc_one(a):
     alone = lambda q: bool(np.isnan(q[1]) and not np.isnan(q[0]))
     v = [max(q) for q in bs]
     q = mc_both(mm)
-    return max(q), np.nanpercentile(v, 16), np.nanpercentile(v, 84), int(alone(q)), sum(alone(k) for k in bs)
+    return max(q), np.nanpercentile(v, 16), np.nanpercentile(v, 84), int(alone(q)), sum(alone(k) for k in bs), np.nanmean(v)
 
 
 def mc_series(m, t, n=S["series"]["nwin"], step=S["series"]["step"], nb=S["series"]["nboot"]):
-    """Mc(t) of moving windows of n events in time order from hist_from, with the 16th and 84th percentiles of a
-    bootstrap of each window; window start, end and median time; `ks_none` 1 where KS found no cut and the window took
-    b-stability alone, `ks_none_boot` the number of its bootstrap samples that did."""
+    """Mc(t) of moving windows of n events in time order from hist_from, with the mean and the 16th and 84th percentiles
+    of a bootstrap of each window; window start, end and median time; `ks_none` 1 where KS found no cut and the window
+    took b-stability alone, `ks_none_boot` the number of its bootstrap samples that did."""
     s = t >= HIST_FROM
     m, t = m[s], t[s]
     o = np.argsort(t, kind="stable")
@@ -127,17 +129,23 @@ def mc_series(m, t, n=S["series"]["nwin"], step=S["series"]["step"], nb=S["serie
     js = list(range(0, m.size - n + 1, step))
     with Pool(G.CFG["procs"]) as p:
         r = p.map(mc_one, [(m[j:j + n], 1000 + j, nb) for j in js], chunksize=2)
-    return pd.DataFrame([dict(start=t[j], end=t[j + n - 1], t=float(np.median(t[j:j + n])), n=n, mc=v, lo=lo, hi=hi, ks_none=a, ks_none_boot=b)
-                         for j, (v, lo, hi, a, b) in zip(js, r)])
+    return pd.DataFrame([dict(start=t[j], end=t[j + n - 1], t=float(np.median(t[j:j + n])), n=n, mc=v, lo=lo, hi=hi, ks_none=a, ks_none_boot=b, mean=mn)
+                         for j, (v, lo, hi, a, b, mn) in zip(js, r)])
 
 
-def steps(x, te):
+def steps(x, te, rule=S["step_rule"]):
     """Steps of one series from its Mc(t): a magnitude on the 0.1 grid is complete from the end of the last window whose
-    Mc is above it beyond one bootstrap sd (its point estimate and its 16th percentile above it; a window whose
-    estimator fails does not count), from the first window if none is. A step only where the year gets earlier."""
+    Mc is above it, from the first window if none is; a window without an Mc does not count. A step only where the
+    year gets earlier.
+
+    rule `mean`: the Mc of a window is the mean of its bootstrap samples, compared as it is (a mean of 5.03 leaves the
+    5.0 bin incomplete). `percentile`, the rule until stats-23: the window's own estimate and the 16th percentile of
+    its bootstrap both above the magnitude.
+    """
+    v = x["mean"] if rule == "mean" else np.minimum(x.lo, x.mc)
     tb = []
-    for mf in np.round(np.arange(G.M0, x.lo.max() + 1.1 * G.DM, G.DM), 1):
-        bad = x[(x.lo > mf + 1e-6) & (x.mc > mf + 1e-6)]
+    for mf in np.round(np.arange(G.M0, v.max() + 1.1 * G.DM, G.DM), 1):
+        bad = x[v > mf + 1e-6]
         y = int(np.ceil(np.floor(x.start.min()) if bad.empty else bad.end.max()))
         if y < te and (not tb or y < tb[-1][1]):
             tb.append((float(mf), y))

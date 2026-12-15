@@ -1,0 +1,351 @@
+# FINAL4: the final run, from scratch
+
+Session file. Brief FINAL_04, one part per session; each session reports below under its own heading.
+
+## Brief FINAL_04 (orchestrator, 15 Dec)
+
+The papers are built on this run (DECISIONS item 37, the freeze rule). Read DECISIONS items 26–37 first: they are what changes against `haz-22`. Everything else stays as in `haz-22` and the runs it reads.
+
+**What changes:**
+- **Crust (items 34, 35, 36):** single faults back in the tree, 0.5 against 0.5 for the multi-fault branch (SHERIFS and the inversion as now); on the single-fault branch psi 0.6 / 0.8 / 1.0 at equal weights, the six single-fault MFD shapes, the background cut by the single-fault buffers (start from `trials/single_faults_tree/`, which has psi 0.8 only). SHERIFS with 25 seeds (805 + i, i = 0–24); the inversion with fixed seeds, keeping the annealing's best solution, and its catalogue rows starting at the first magnitude bin enough sources reach (`runs/faults/faults-01/calc/b4_u3.csv`). New rows: the inversion at the slip rates with the catalogue holding rates only to Mw 7.2 (no implied coupling; as run in `runs/faults/faults-01/`); the Magallanes–Fagnano with a Youngs–Coppersmith target; the Liquiñe–Ofqui seismogenic thickness at 12 km.
+- **Interface statistics (item 32):** Allen–Hayes 2017 in place of Strasser 2010 in the moment-constrained Gaussian (σ and area magnitude, `config/stats.yaml:199`, `stats/geodetic.py:244`) and in the master units' filling magnitude (`stats.yaml:93`). Strasser stays only as the row `msr_strasser`.
+- **In-slab (item 36):** a row with the in-slab rupture aspect ratio from the in-slab scaling's own length and width instead of 1.
+- **Ground motion (item 28):** the row `gmm_kuehn` (Kuehn 2020 alone on the interface), if not already in.
+- **Hazard (item 29):** fractiles by OpenQuake 3.26's quantile rule, at the sites and on the grid (the grid's fractiles from the model's own realizations, not from random draws).
+- **Completeness (item 33):** unchanged; no 1964 row.
+
+**Rules:** sessions never run git; Pablo commits and tags. New run ids for everything. Tests for every code change. Nothing on the servers before step 3. No change to `data/raw/`. psha_chile8 read-only.
+
+### Step 1. Implement (each session its part), with tests
+- **REV_CR:** the crustal changes above; `pytest` on the crust; a dry build with the new tree, giving the branch list and weights.
+- **REV_STATS:** item 32 in the statistics; tests; the change of the moment-constrained rows' Gaussian (σ, centre, cap) and of the master units' Mmax against `stats-23`, as a short table.
+- **REV_SRC:** the in-slab aspect-ratio row; tests.
+- **REV_HAZ:** the tree with the single-fault branch, every new row wired into the tornado (crust three, in-slab one, `gmm_kuehn`), the quantile rule in `hazard/combine.py` and the grid's fractiles, the run ids, and the deployment: the 25 sites over rs1, rs28 and rs80; then (step 4) the grid split over rs1 and rs28 and the disaggregation on rs80 at the same time, the grid without faults after it. Give each step's estimated time in `logs/final4/chain.log` before it starts.
+- When all four have reported, Pablo commits and tags (`final-2026-12g`).
+
+### Step 2. Readiness check (a fresh session, blind)
+As READY.md for FINAL_03: every item above done and tested, `pytest tests` passes, `python -m psha9.pipeline --dry` shows nothing missing, the working tree clean at the tag. Report in `orchestration/READY4.md`: READY or the list of what is not.
+
+### Step 3. The chain from scratch to the 25 sites, then stop
+From the catalogue, at the tag, no `--no-tag`, no restart in the middle unless an error stops it. Pansito plugged in, sleep off. At the stop, REV_HAZ reports:
+- the tornado at PGA 475 yr with verdicts (the new rows included);
+- the 25 sites at PGA 475 and 2475 yr, SA(0.2) and SA(1.0) at 475 yr;
+- against `haz-22`: only changes worth a sentence. The higher crustal hazard in the south is expected and needs no discussion (Pablo, 15 Dec); tiny changes need no explanation.
+
+Target: the tornado ready on 16 Dec.
+
+### Step 4. Grid and disaggregation, on Pablo's word (16 Dec)
+Grid on rs1 and rs28, disaggregation on rs80 at the same time, the grid without faults after the disaggregation. Then:
+- `orchestration/FINAL_MODEL.md`: the tag, every run id (data, catalogue, statistics, sources, ground motion, hazard sites, grid, disaggregation), the DECISIONS items the run implements, and checksums of the final tables. Nothing it names is edited again.
+- In each final run folder, `numbers.csv`: the key numbers of that run (as the audit's `runs/audit/audit-01/scripts/merge_numbers.py` collects them), so every number the papers quote can be traced to its run. The method notes are not refreshed now.
+
+## Report FINAL_04, step 1 (REV_STATS)
+
+15 Dec. Code, settings and tests; no run, nothing on the servers, no git.
+
+### Done
+**1. Item 32: Allen–Hayes in place of Strasser in the statistics.**
+- One function, `stats/run.py:m_fill(area, msr)`: the magnitude whose median rupture has an area, from the area relation of the OpenQuake class that sizes the ruptures of the sources. It serves the master units' Mmax and the cap of the moment-constrained rows. Until now the two used two different equations of Strasser (the master units the area relation inverted, the cap the regression of Mw on area).
+- Settings: `interface.master.fill` and `geodetic.mw_area.msr` are `AllenHayesInterfaceBilinear`; the Gaussian's σ is 0.267, the scatter of Mw in the bilinear area relation (allen_hayes_2017 p. 1245, Table 2, read today: log S = −5.62 + 1.22 Mw to Mw 8.63 and 2.23 + 0.31 Mw above; σ of the area 0.256, of Mw 0.267). OpenQuake's class returns 0.266 for it, the value of the paper's linear relation; the setting holds the paper's number.
+- **One judgement, stated:** Allen–Hayes gives the whole margin's surface (538 743 km²) at no magnitude; its line extrapolated says Mw 11.3, and its stated range ends at 137 000 km². `m_fill` returns none where the relation fills a unit at no magnitude up to Mw 11 (the convention of the interface stage's area check), and the cap is then the fitted corner. For the margin this is what `stats-23` had (the corner, 9.484, was above Strasser's 9.29).
+- Strasser is left in STATS nowhere. It stays in the interface stage as the row `msr_strasser`.
+
+**2. The completeness rule of item 33 in the code** (not in the brief's list, which says "unchanged"; Pablo, 15 Dec, to "Which estimator sets the table: the mean of 200 samples or the old rule with 200 samples?": "Yes, mean of two samples", read as 200).
+- `stats/table.py`: each window's bootstrap has 200 samples and its mean is written to `mc_series.csv`; `steps` takes the window's Mc as that mean (woessner_wiemer_2005 p. 690, read again today: the mean of the bootstrap is the estimate, results stable above 200 samples). A magnitude is complete from the end of the last window whose mean is above it; that step rule is ours.
+- `config/stats.yaml`: `completeness.series.nboot: 200` and `completeness.step_rule: mean`. The rule until `stats-23` is one line away: `step_rule: percentile`, `nboot: 30`.
+- Why now: item 33 states the table as set by this estimator, and the chain is rebuilt from scratch. With the old rule the margin's Mw 5.0 step depends on the seed (1990 in 3 of 5 seed sets, FIXES_01); with the same catalogue and seed it would give 1990 again, but any change of the catalogue would draw again.
+- Checked on the catalogue of `stats-23` with the code as it now runs (`trials/final4/stats/mc_rule.py`): the margin's table from Mw 5.0 is the run's (5.0 from 1990, 5.1 from 1964); every unit of the tree keeps its fit (interface, in-slab, crust: differences below 0.001 %). Segment 2 goes to 5.0 from 1995 and segment 4 to 5.0 from 2000 (own fits N(≥ 7) −14.1 % and −5.6 %); these are in the supplementary comparison of the segments, not in the tree or a tornado row. The steps equal the trial of 14 Dec for all 8 series.
+- If the orchestrator wants the brief to the letter, the two settings above restore the old rule; say so before the tag.
+
+### What item 32 changes against `stats-23`
+Trial `trials/final4/stats/item32.py` (trial, not used), on the catalogue and tables of `stats-23`. The Strasser rows rebuilt through the same code equal `fits_geodetic.csv` within 0.1 % (48 rows; the file's rounding).
+
+**The margin's moment-constrained row, coupling 0.8** (the tree's branch; 0.7 and 0.9 move alike):
+
+| | `stats-23` (Strasser) | Allen–Hayes |
+|---|---|---|
+| σ of the Gaussian | 0.286 | 0.267 |
+| magnitude that fills the margin | 9.29 | none |
+| centre of the Gaussian (the cap) | 9.484, the fitted corner | 9.484, the fitted corner |
+| the Gaussian as the sources read it (centre − 2 σ to + 0.5 σ) | 8.912 to 9.627 | 8.950 to 9.618 |
+| its bins, and the list's last bin | 9.0 to 9.6; 9.7 | 9.0 to 9.6; 9.7 |
+| characteristic event, sources' list | 0.001690 per yr, once per 592 yr | 0.001659, once per 603 yr (−1.9 %) |
+| the same in the STATS row (± 2 σ) | 0.000882, once per 1 134 yr | 0.000905, once per 1 106 yr (+2.6 %) |
+| N(≥ 8), N(≥ 8.5), N(≥ 9), N(≥ 9.5), sources' list | 0.04101, 0.01446, 0.005417, 0.001252 | −0.08 %, −0.22 %, −0.58 %, +0.66 % |
+| moment of the list | the budget | the budget |
+| record: expected at Mw ≥ 8.5 (8.3 observed), at Mw ≥ 9 (3.3 observed) | 6.51, 2.20 | 6.52, 2.21 |
+
+No hazard was run; a change of half a percent of the rates above Mw 9 in one branch is far below anything a site would show (my judgement, not measured).
+
+**The segments' moment-constrained rows** (not in the tree or the tornado): the cap moves where the filling magnitude is above the fitted corner.
+
+| segment | fills at: Strasser → Allen–Hayes | cap: `stats-23` → now | characteristic rate, sources' list |
+|---|---|---|---|
+| 1 | 8.81 → 9.48 | 9.450 → 9.478 | −30 % |
+| 3 | 8.27 → 8.32 | 8.274 → 8.318 | −10 % |
+| 4 | 8.51 → 8.55 | 8.507 → 8.546 | −11 % |
+| 5 | 8.38 → 8.42 | 8.380 → 8.423 | −8 % |
+| 2, 6, 7 | 8.64 → 8.82, 8.59 → 8.62, 8.57 → 8.61 | the corner, unchanged | −1.9 % (σ alone) |
+
+Segment 1 (147 250 km²) is above the 137 000 km² where Allen–Hayes's stated range ends; its 9.48 is on the relation's own line beyond its data, as item 31 accepts for the magnitudes above 9.5.
+
+**The master units** (the row `master_own`):
+
+| unit | surface, km² | fills at: Strasser → Allen–Hayes | Mmax | corner | b | N(≥ 7) | N(≥ 8) | checks at Mw ≥ 7 and ≥ 8 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 147 250 | 9.1 → 9.5 | 9.7 (the event) | same | same | same | same | pass |
+| 2 | 126 051 | 9.0 → 9.3 | 9.2 → 9.3 | 8.998 → 9.098 | 1.0054 → 1.0061 | −0.3 % | +0.4 % | pass |
+| 3 | 73 154 | 8.8 → 8.6 | 8.8 → 8.7 (now the event) | 8.558 → 8.457 | 0.8729 → 0.8698 | +1.3 % | −2.9 % | pass |
+| 4 | 36 088 | 8.4 → 8.3 | 8.4 → 8.3 | 8.140 → 8.039 | 0.8202 → 0.8174 | +0.6 % | −18 % | pass |
+| 5 | 79 334 | 8.8 → 8.6 | 9.1 (the event) | same | same | same | same | pass |
+| 6 | 76 862 | 8.8 → 8.6 | 9.2 (the event) | same | same | same | same | pass |
+
+Allen–Hayes makes the large units fill at a higher magnitude and the small ones at a lower one than Strasser, because its area grows more slowly above Mw 8.6.
+
+### Outputs (run ids, paths)
+- No run. Code: `src/psha9/stats/run.py` (`m_fill`, `masters`), `src/psha9/stats/geodetic.py` (`construct`, `geodetic`, the module text), `src/psha9/stats/table.py` (`mc_one`, `mc_series`, `steps`, the module text). Settings: `config/stats.yaml`.
+- Tests: `tests/test_geodetic.py` (two new, one changed), `tests/test_stats.py` (one extended, two adapted).
+- Trials, not used: `trials/final4/stats/item32.py` (`item32.log`, `item32_rows.csv`, `item32_lists.csv`, `item32_masters.csv`), `trials/final4/stats/mc_rule.py` (`mc_rule.log`, `mc_rule_series.csv`, `mc_rule_fits.csv`).
+
+### Tests
+- New: the filling magnitude by Allen–Hayes on both branches of the relation, none for the margin's surface, and both settings on the relation; the cap on the corner where no magnitude fills the unit; the steps under the bootstrap mean and under the old rule.
+- `pytest tests`: 183 passed, 1 skipped, 1 failed. The failure is `tests/test_crustal.py::test_inversion_branch_with_and_without_the_implied_coupling` (`KeyError: 'min_reach'` in `crustal/u3.py`), REV_CR's item 35 with its setting not yet in the config; not touched by this change.
+- The interface tests pass with the new σ (they bound the Gaussian by 0.286, which still holds it).
+
+### Figures to look at
+None made.
+
+### Decisions with Pablo (in his words)
+- 15 Dec, to the estimator of the completeness table: "Yes, mean of two samples." (read as the mean of 200 samples, the first of the two choices asked).
+- Item 32, 14 Dec: "Just use Allen Hayes".
+
+### Defaults taken
+- Where Allen–Hayes fills a unit at no magnitude, the cap is the fitted corner (above).
+- σ 0.267 from the paper's table, not OpenQuake's 0.266.
+- The filling magnitude inverts the area relation OpenQuake uses for the ruptures (its `get_median_area`), not the class's own inverse, which switches branch at 74 000 km² while the two lines meet near 80 000 km²; the two differ by up to 0.04 for segments 6 and 7 and master units 5 and 6, and no cap or Mmax depends on it.
+- The run's first 30 bootstrap samples of each window are the ones `stats-23` drew (same seeds), so its 16th percentiles change only by the 170 added samples.
+- `docs/methods/STATS.md` not refreshed (the brief); it holds one paragraph of 14 Dec on the reopened completeness question, not committed until now.
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- **REV_SRC:** `config/interface.yaml:31` says "sigma 0.286 of STATS" in a comment; it is 0.267 now. `interface/mfd.py` reads the σ from STATS, so no code changes. The tests of `rule_h` in `tests/test_interface.py` write 0.286 as the bound; they pass, and could read the setting.
+- **REV_HAZ:** the catalogue rows (`config/stats_nll.yaml`, `_band20`, `_band125`, `_hg`) read `completeness_from: stats-23`; they need the new run id. The statistics stage now takes about five minutes longer (200 samples per window).
+- **FIG:** `figures/stats/geodetic_deficit.py:40` and `figures/stats/geodetic_gem.py:27` hold Strasser's 4.441, 0.846 and 0.286 as numbers; `geodetic_gem.py` is the GEM comparison and may be meant so. `fits_geodetic.csv` will have no `m_fill` for the margin.
+- **Orchestrator:** item 2 above goes beyond the brief's "Completeness: unchanged"; DECISIONS item 33 could name the settings (`step_rule: mean`, 200 samples) and that segments 2 and 4 take Mw 5.0 from 1995 and 2000.
+
+### Learnings (proposed lines)
+- A scaling relation with a saturating area has no filling magnitude for a large unit; a rule that takes "the larger of" must say what happens then.
+- When a note says a rule sets a table, the code that builds the table must run that rule before the next rebuild.
+
+### Left to do
+- Nothing from step 1. After the final run: `STATS.md` to the new run ids, with the rest of the notes.
+
+### Git commands (Pablo runs them; from `/data/PyCharmProjects/psha_chile`)
+```bash
+git add psha_chile9/config/stats.yaml psha_chile9/src/psha9/stats/run.py psha_chile9/src/psha9/stats/geodetic.py psha_chile9/src/psha9/stats/table.py psha_chile9/tests/test_geodetic.py psha_chile9/tests/test_stats.py psha_chile9/docs/methods/STATS.md psha_chile9/orchestration/FIXES.md psha_chile9/orchestration/FINAL4.md psha_chile9/orchestration/REVIEW_STATS.md
+```
+```bash
+git commit -m "psha9 FINAL_04 step 1 (REV_STATS): Allen-Hayes in the moment-constrained Gaussian and the master units' filling magnitude (item 32); completeness by the mean of 200 bootstrap samples (item 33); tests"
+```
+`trials/final4/` is ignored by `psha_chile9/.gitignore` and stays on this disk. `FIXES.md` and `STATS.md` carry yesterday's completeness tables, not committed yet.
+
+## Report FINAL_04, step 1 (REV_SRC)
+
+15 Dec. The in-slab aspect-ratio row of DECISIONS item 36, with tests. No run built, no git, nothing on the servers, nothing under `data/raw/`.
+
+### Done
+- **The row `aspect_own`** (level "rupture aspect ratio") is in the in-slab tornado. In it each rupture takes the aspect ratio (length over width) that the in-slab scaling relation's own length and width give at its magnitude, instead of 1. The tree is unchanged; the reference stays at 1.
+- **The relation** (strasser_etal_2010 p. 945, Table 2, intraslab events; read by me today): log10 L = −2.350 + 0.562 Mw and log10 W = −1.058 + 0.356 Mw, so L / W = 10^(−1.292 + 0.206 Mw): 0.69 at Mw 5.5, 1.0 at Mw 6.3, 1.41 at Mw 7, 2.27 at Mw 8, 2.50 at Mw 8.2.
+  - The same paper (p. 948, read) says its fitted aspect-ratio relations are less well constrained than those for L, W and A, and finds it "preferable to use the well-constrained relations for L and W". So the row follows the paper's own advice.
+  - The rupture area stays that of the relation's area line (OpenQuake's `StrasserIntraslab`); only the shape changes. L × W of the two lines is not exactly the area line: −6 % at Mw 5.5, +3 % at Mw 7, +10 % at Mw 8 (my arithmetic).
+- **How it is written.** A point source carries one ratio. In the row, the list of a cell is cut into sources of five 0.1 bins (5.0–5.4, 5.5–5.9, …, 8.0–8.2), each with the ratio at the mean magnitude of its bins; every bin is then within 10 % of the relation's ratio (the length and width within 5 %). Every bin rate, hypocentre, plane and zone limit is the cell's own.
+- **The reference is untouched:** written with the new code on the present runs, the reference files equal those of `is-09` byte for byte (slab and nest).
+- **Tests** (`tests/test_inslab.py`, four new, nine in all): the ratio equals L / W of the paper's two lines; the row is in the tornado against the reference with its own files; cutting the list keeps every bin rate and gives no source to a part without rate; OpenQuake reads the row's sources back with the same magnitudes, rates and ratios. `pytest tests/test_inslab.py`: 9 passed. `pytest tests`: 182 passed, 1 skipped (the skip is not mine).
+- **Dry write of the real row** (trial, not used; `trials/aspect_own/`, files outside `runs/`), on `stats-23` / `cat-41`:
+
+  | file | sources | size | N(≥ 5.5) and N(≥ 7) against the reference, as OpenQuake reads them |
+  |---|---|---|---|
+  | slab, reference | 17 890 | 21 MB | — |
+  | slab, row | 125 230 (7 per cell) | 106 MB | equal within 2 × 10⁻¹⁴ |
+  | nest, reference | 215 | 0.2 MB | — |
+  | nest, row | 1 075 (5 per cell) | 0.8 MB | equal within 2 × 10⁻¹⁵ |
+
+  No hypocentre outside its zone, every weight sums to 1.
+- **What the row changes in the ruptures OpenQuake builds** (`trials/aspect_own/sizes.py`, with OpenQuake's own rule: where the width, inclined by the dip, does not fit the zone of the cell, the width is cut to the zone and the length grows to keep the area). For the median zone of 34.4 km:
+
+  | Mw | area, km² | reference: L × W, km (65° planes) | row: L × W, km (65°) | length, row against reference: 65° / 35° planes |
+  |---|---|---|---|---|
+  | 5.5 | 47 | 6.8 × 6.8 | 6.0 × 7.8 | −13 % / −13 % |
+  | 6.5 | 363 | 19 × 19 | 21 × 17 | +11 % / +11 % |
+  | 7.0 | 1 012 | 32 × 32 | 40 × 26 | +25 % / +25 % |
+  | 7.5 | 2 818 | 74 × 38 | 74 × 38 | 0 / +40 % |
+  | 8.0 | 7 852 | 207 × 38 | 207 × 38 | 0 / +5 % |
+  | 8.2 | 11 830 | 311 × 38 | 311 × 38 | 0 / 0 |
+
+  - The row acts between Mw 6.5 and 7.5. Over all zones and both dips the length changes by −13 to +40 %.
+  - **To know, not changed:** on the steep planes the zone, not the aspect ratio, sets the shape from about Mw 7.2 in the reference and Mw 7.4 in the row. At Mw 8 the reference already builds 207 × 38 km ruptures (L / W 5.4) where the relation's own lines give 140 × 62 km (L / W 2.3). The zone is the depth model's (0.44 of the slab thickness), so a wider rupture cannot fit at a dip of 65°. It follows from D-IS-04 and OpenQuake's rule; it was not stated in `INSLAB.md`.
+- **Pablo's answer to the FIXES_01 question** ("State it so", 15 Dec) is written into the FIXES_01 report (`FIXES.md`, `REVIEW_SRC.md`) and as one clause in `INSLAB.md`: the shortfall is stated as 18 % below the record and inside its 90 % interval, the fits kept.
+
+### Outputs (run ids, paths)
+- No run. Code: `src/psha9/inslab/build.py` (`aspect`, `bands`; `point` takes the ratio; `write` cuts the list in the row). Settings: `config/model.yaml` (`inslab.reference.aspect: 1.0`, `inslab.tornado.aspect: [own]`), `config/inslab.yaml` (`sources.aspect_own`, `sources.aspect_bins`; `sources.aspect` moved to the reference of `model.yaml`). Tests: `tests/test_inslab.py`.
+- In the next in-slab run the row's files are `nrml/is_slab_aspect-own.xml` and `nrml/is_nest_aspect-own.xml`; `tornado.json` has 24 rows with the base (23 in `is-09`); `tree.json` lists `aspect: 1.0` among the fixed levels.
+- Trial, not used: `trials/aspect_own/` (`dry.py`, `sizes.py`, `run.sh`, `tests.sh`, `dry.log`, `dry.csv`, `sizes.log`, `rupture_sizes.csv`, `tests_inslab.log`, `tests_all.log`). The NRML files of the dry write are in the session's scratch folder and are not kept.
+
+### Figures to look at
+None.
+
+### Decisions with Pablo (in his words)
+- On the FIXES_01 question (the wording of the in-slab shortfall), 15 Dec: "State it so".
+- The row itself is DECISIONS item 36 (Pablo, 15 Dec: "Do all").
+
+### Defaults taken
+- The row is named `aspect_own`, its level "rupture aspect ratio", its value "length over width of the scaling relation".
+- The list is cut every five bins (0.5 in Mw), the ratio taken at the mean magnitude of the bins. A finer cut makes the row's file larger (one source per bin would be 590 000 sources) for a change of at most 5 % in a length.
+- OpenQuake 3.26.2 also has a magnitude-dependent ratio for point sources (`aspectRatioFunction`), but only as a straight line between two magnitudes. The relation's ratio is exponential in Mw; a line through its ends is 25 % above it at Mw 7. Not used; the cut list also reads in any OpenQuake version.
+- The area stays the relation's area line; only the ratio comes from L and W.
+- The nest takes the same row (its relation is the same).
+- The row is defined for the reference relation only (`sources.aspect_own` holds Strasser's lines). The Allen–Hayes row keeps the ratio 1; a build that asks for "own" with a relation that has no lines stops with a message.
+- The reference keeps its source ids and its text, so its files do not change; the row's sources are named `<cell id>m<k>`.
+- `sources.aspect` left `config/inslab.yaml`: the ratio is now an option of `config/model.yaml`, like the scaling relation.
+- "State it so" written into `INSLAB.md` as one clause, though FINAL_04 does not refresh the notes: it is Pablo's wording decision, not a number.
+
+### Questions for Pablo
+None for the run. One point to state in the paper, with my recommendation: the in-slab ruptures of Mw ≥ 7.5 on the steep planes are long and narrow because the depth zone cuts their width (207 × 38 km at Mw 8). Recommendation: leave it (it follows from the depth model you approved) and state it with the row's result; if the row moves the coast by more than a few percent, look at the zone cut before anything else.
+
+### Requests for other sessions
+- **REV_HAZ:** the new in-slab row is `aspect_own`, level "rupture aspect ratio", against `reference`, one branch, files `is_slab_aspect-own.xml` and `is_nest_aspect-own.xml`. `hazard/figs.py` (its table of reference labels, lines 52–53) needs `("inslab", "rupture aspect ratio"): "1"`. The slab file is 106 MB with 125 230 point sources (7 per cell): allow for it in the row job's time and in the push to the servers.
+- **Readiness check (step 2):** the in-slab `tornado.json` must hold 24 rows with the base, `aspect_own` among them.
+- **Orchestrator:** D-IS-10 does not name the aspect ratio; item 36 is now where it is decided as a row.
+
+### Learnings (proposed lines)
+- Before writing "OpenQuake cannot", read the installed version's code: 3.26.2 has `aspectRatioFunction` for point sources (two-point straight line only).
+- OpenQuake's `get_rupdims` returns the length, the horizontal projection of the width and the height, not the width.
+- A point-source rupture wider than its zone is cut to the zone and lengthened: with a thin zone the aspect ratio of the large ruptures is set by the zone, not by `ruptAspectRatio`.
+
+### Left to do
+- Nothing in step 1. The row's size in the hazard comes with step 3 (REV_HAZ's tornado).
+- At the next refresh of the notes: the row, and the zone cut of the large ruptures, in `INSLAB.md`.
+
+### Git commands for Pablo (from `/data/PyCharmProjects/psha_chile`)
+```
+git add psha_chile9/src/psha9/inslab/build.py psha_chile9/tests/test_inslab.py psha_chile9/config/inslab.yaml psha_chile9/config/model.yaml psha_chile9/docs/methods/INSLAB.md psha_chile9/orchestration/FINAL4.md psha_chile9/orchestration/FIXES.md psha_chile9/orchestration/REVIEW_SRC.md
+git commit -m "psha9 FINAL_04 step 1 (REV_SRC): in-slab tornado row aspect_own, the rupture aspect ratio from Strasser's own length and width (DECISIONS item 36); tests"
+```
+`config/model.yaml` and the three orchestration files also hold other sessions' changes of today, so this commit carries them; the brief plans one commit and the tag `final-2026-12g` when all four have reported. `trials/aspect_own/` is ignored by `psha_chile9/.gitignore`; to keep its scripts and tables: `git add -f psha_chile9/trials/aspect_own/dry.py psha_chile9/trials/aspect_own/sizes.py psha_chile9/trials/aspect_own/run.sh psha_chile9/trials/aspect_own/tests.sh psha_chile9/trials/aspect_own/dry.csv psha_chile9/trials/aspect_own/rupture_sizes.csv`.
+
+## Report FINAL_04, step 1 (REV_HAZ, 15 Dec, 22:15)
+
+Nothing was started: no job, nothing on the servers, no run written. REV_SRC had reported when this was written; REV_CR and REV_STATS were still working (their lines are in `config/model.yaml`, `crustal.yaml`, `stats.yaml`).
+
+### Done
+
+1. **The tree with the single-fault branch.** The hazard reads the crustal tree from the crustal run's `tree.json`, so the branch enters with REV_CR's build. On the hazard side (`hazard/jobs.py`, `parts`): the single-fault paths have no sections file and become a job of their own, `tree_cr_single` (on the grid one per chunk; in the disaggregation one more part). A job now also holds one background file only: paths of one sections file with different backgrounds are split (REV_CR's `min_reach` can give the inversion a background from Mw 6.2 under Wells–Coppersmith and from 6.1 under the two other laws). That is the failure of `haz-03` (two backgrounds in one job, the inversion lost most of its background), which the split by sections file avoided only because the two methods had different sections files.
+2. **Every new row in the tornado.** The sites run takes every row of the three `tornado.json` (`rows: all`), so the three crustal rows and the in-slab row enter with their builds, each with the row it is measured against. Added here: their labels in the tornado figure (`hazard/figs.py`), by level name as `crustal/build.py` and `inslab/build.py` write them today: thickness 12 km (against 15 km), the inversion at the slip rates with the catalogue rows up to Mw 7.2 (against the inversion tied to the catalogue), the Magallanes–Fagnano with a Youngs–Coppersmith target (against the truncated GR), the in-slab aspect ratio from the scaling's own length and width (against 1). The labels of the multi-fault rows go by level now: their ids carry the rupture set's key, which changed (`_x22` to `_x23`) and left those rows without a label in `haz-22`.
+3. **`gmm_kuehn`.** In: the set `kuehn` in `config/model.yaml` (Kuehn et al. 2020, South America, alone on the interface) and `gmm_rows: [csn_nga, fit, kuehn]` in `config/hazard.yaml`. One job more at the 25 sites (`row_if_gmm_kuehn`, the interface reference path), no branch, no change of the tree or the mean.
+4. **The quantile rule.** At the sites it is in since FIXES_01 (`combine.exact`, `post.wquant`; `haz-26`). On the grid (`hazard/grid.py`): the fractiles are now those of the model's own realizations, every combination of one realization per family, by the same function as at the sites; no draw is left in the grid code, and the noise table (`grid_noise.csv`) and its settings (`draws`, `noise`) are gone. Combinations per site in the final run: 8 640 (the model's set), 5 400 and 21 600 (the two CSN readings).
+5. **The run ids**: one script, `logs/final4/set_ids.py` (below). Not applied yet, on purpose (see "Requests").
+6. **The deployment**: `config/hazard_grid.yaml` rs28 and rs1 (three shares to two), `config/hazard_disagg.yaml` rs80 alone, `config/hazard_nofaults.yaml` rs80; the 25 sites over rs1, rs28, rs80 as before. The chain (`pipeline.py`) sends the grid, then the disaggregation, waits for the grid and writes its tables, waits for the disaggregation and writes its tables and figures, then sends the grid without faults to rs80 and waits for it. Step 4 starts with `--from haz_grid_start`.
+7. **Estimated time per step**: `config/pipeline.yaml` (new) holds the log folder (`logs/final4`) and the minutes per step; the chain prints "starts, about N min" before each step and "done in N min" after it. `logs/final4/start.sh` (step 3) and `start4.sh` (step 4) send those lines to `logs/final4/chain.log`.
+
+### Outputs (run ids, paths)
+
+**Run ids**, the next free id of every stage on disk today (`python logs/final4/set_ids.py`, without `--write`, prints this table and the 83 lines of 18 config files it would change; comments are left):
+
+| step | config | old | new |
+|---|---|---|---|
+| data | `data.yaml` | data-12 | data-13 |
+| catalogue, classified | `catalog.yaml` | cat-40, cat-41 | cat-46, cat-47 |
+| NonLinLoc twin | `catalog_nll.yaml` | cat-42, cat-43 | cat-48, cat-49 |
+| band ± 20 km, ± 12.5 km | `catalog_band20.yaml`, `catalog_band125.yaml` | cat-44, cat-45 | cat-50, cat-51 |
+| statistics and its four twins | `stats*.yaml` | stats-23 to stats-27 | stats-28 to stats-32 |
+| interface | `interface.yaml` | if-12 | if-13 |
+| in-slab | `inslab.yaml` | is-09 | is-10 |
+| crustal | `crustal.yaml` | cr-26 | cr-28 (`cr-27` is the tables-only run of 14 Dec) |
+| ground motion | `gmm.yaml` | gmm-07 | gmm-08 |
+| 25 sites | `hazard.yaml` | haz-22 | haz-27 |
+| grid | `hazard_grid.yaml` | haz-23 | haz-28 |
+| disaggregation | `hazard_disagg.yaml` | haz-25 (never run) | haz-29 |
+| grid without faults | `hazard_nofaults.yaml` | haz-24 | haz-30 |
+
+The script counts from the highest id on disk when it runs, so a run another session builds before then (a dry build in `cr-28`) moves the table by itself. Tried on a copy of `src` and `config` (`trials/final4_haz/ids_on_a_copy.sh`; trial, not used): 83 lines written, then `--dry`: no id taken, no run "NOT MADE BY THE CHAIN", no input missing.
+
+**Deployment and times** (estimates from the job times of `haz-11`, `haz-22`, `haz-23`, `haz-24`; not measured on the new model):
+
+| step | machines | jobs | estimate |
+|---|---|---|---|
+| chain to the ground-motion step | pansito | | about 2.5 h, of which the crust 90 min (my placeholder: REV_CR's number goes into `config/pipeline.yaml`) |
+| 25 sites, tornado | rs1, rs28, rs80 | 99 or 100 (94 on today's sources, + the single-fault part, 3 crustal rows, 1 in-slab row) | about 3.5 h (`haz-22`: 93 jobs, 2.6 h, 4.8 machine-hours; a fourth period adds a third per job) |
+| grid | rs28 (3 shares), rs1 (2) | 60 (12 chunks × interface, in-slab, three crustal parts) | about 20 machine-hours, 10 to 12 h; tables by enumeration about 50 min |
+| disaggregation | rs80 | about 720 (585 before; one more crustal part) | about 14 h (0.9 to 1.7 min a job on rs80 in `haz-11`) |
+| grid without faults | rs80, after the disaggregation | 1 | about 1.5 h |
+
+Step 4 as a whole: about 16 h if the machines are free (the queue waits while other users hold more than 8 cores). The disaggregation on rs80 alone is the long leg. If the inversion splits into two jobs (item 1), add 12 grid jobs and about 150 disaggregation jobs.
+
+Files changed: `src/psha9/hazard/jobs.py`, `grid.py`, `combine.py` (docstring), `figs.py`; `src/psha9/pipeline.py`; `config/hazard.yaml`, `hazard_grid.yaml`, `hazard_disagg.yaml`, `hazard_nofaults.yaml`, `model.yaml` (the set `kuehn`; the file also holds REV_CR's and REV_SRC's lines), `config/pipeline.yaml` (new); `tests/test_hazard.py`, `tests/test_pipeline.py`; `docs/methods/GROUND_MOTION.md` (three sentences on the Kuehn row). Outside git: `logs/final4/set_ids.py`, `start.sh`, `start4.sh`; `trials/final4_haz/` (trial, not used: the timing of the enumeration, the id pass on a copy).
+
+**Tests**: `tests/test_hazard.py`, `test_pipeline.py`, `test_gsims.py`, `test_disagg.py`: 48 passed, 1 skipped (the disaggregation run that does not exist). New or changed: the single faults and a second background as jobs of their own (on made-up paths; no run holds such a tree yet); the grid's quantiles equal the enumeration and OpenQuake's `quantile_curve`, with the drawing function disabled; the Kuehn row (one model at weight 1, against the reference, the model's set unchanged); every model of the union and of the ground-motion rows has the four periods; the labels of the new rows; the order of step 4 and its machines; each step prints its estimate before it starts. The whole suite was not run: three sessions were editing.
+
+### Figures to look at
+
+None: nothing ran.
+
+### Decisions with Pablo (in his words)
+
+- The row `gmm_kuehn` (15 Dec, about 22:05), asked because the brief wants it and Pablo had said "No, kuhn no ira" the night before: **"Sí, como fila"**. It reverses the note in FIXES.md (15 Dec, 00:35); DECISIONS item 28 stands as written ("Row only").
+
+### Defaults taken
+
+- The single-fault tree job is named `tree_cr_single`; a job is split by background file too.
+- Logs of the chain in `logs/final4/` (set in `config/pipeline.yaml`, no longer in the code).
+- Step 4 starts with `--from haz_grid_start` (was `--from haz_nofaults_start`).
+- The grid shares stay rs28 three, rs1 two (their speed on the grid's crustal jobs in `haz-19`).
+- The chain waits for the grid before the disaggregation, since the grid is expected first; if the disaggregation ends first, rs80 idles until the grid's tables are written.
+- `compare` stays off in `config/hazard.yaml`: the comparison with `haz-22` at step 3 is a report script, with the fractiles against `haz-26` (the same jobs under the new quantile rule).
+- Kuehn 2020 with the South America adjustment (`region: SAM`), as in the ranking (`config/gmm.yaml`, K20_SAM) and the trial of 14 Dec.
+- `docs/methods/GROUND_MOTION.md`: only the three sentences that said the Kuehn row was taken back. HAZARD.md still describes the drawn grid fractiles and the old order of step 4 (the notes are not refreshed now).
+
+### Questions for Pablo
+
+None.
+
+### Requests for other sessions
+
+- **Orchestrator, the order of commit, check and ids.** With the new ids in the configs, the tests that read the run their config names fail until the chain has built those runs: on the copy, 12 of the tests of `tests/test_hazard.py` (no `tree.json` in `if-13`, `is-10`, `cr-28`), and the other stages' likewise. As in FINAL_03, the readiness check's `pytest tests` has to run on the present ids. Proposed: the four reports; commit; READY4 on that commit (pytest, `--dry` with "EXISTS" lines, as READY.md); then the id pass, a second commit, the tag `final-2026-12g`, `--dry` clean; start.
+- **REV_CR.** (1) Your time for the crustal step with 25 SHERIFS runs goes into `config/pipeline.yaml` (`minutes.crustal`, 90 now). (2) The single-fault paths of the tree must all read one background file, and the row `segmented` the files of the tree's paths at psi 0.8 (it is how the figure marks it as a branch, and how I check the single-fault job at step 3). (3) If the inversion's paths read two backgrounds, the hazard runs it as two jobs; nothing to do on your side.
+- **REV_SRC.** Done as asked: `("inslab", "rupture aspect ratio"): "1"` and the label of `aspect_own` are in `hazard/figs.py`. The row's 125 230 sources (seven times the reference's) are inside the estimate of the 25 sites: an in-slab row took 1 to 2 min in `haz-22`, so about 10 min for this one (not measured); the 106 MB file is copied once.
+- **Orchestrator.** `logs/final/` held the step logs of the earlier chains; the new chain writes to `logs/final4/`.
+
+### Learnings (proposed lines)
+
+- Hazard: one OpenQuake job holds one background file; `jobs.parts` splits by sections file and by background.
+- Hazard: figure labels of rows whose id changes with the run go by level, not by id.
+- Orchestration: the id pass comes after the readiness check's tests and before the tag.
+
+### Left to do
+
+- The id pass (`python logs/final4/set_ids.py --write`, then `python -m psha9.pipeline --dry`), after the readiness check's tests, before the tag.
+- When REV_CR has reported: read its `tornado.json` form against items 1 and 2 above (level names, the files of `segmented`), and take its crustal time.
+- Step 3, at the stop: the tornado with verdicts, the 25 sites, the changes against `haz-22` worth a sentence; and one check of my own, the single-fault job at psi 0.8 against the row `segmented`.
+- Not tested and not testable before the run: the queue lock on the servers, a job with four periods, a single-fault tree job in OpenQuake.
+
+Git commands (Pablo). Now, mine alone; `config/model.yaml` and this file are shared and go with the last commit:
+
+```
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/src/psha9/hazard/jobs.py psha_chile9/src/psha9/hazard/grid.py psha_chile9/src/psha9/hazard/combine.py psha_chile9/src/psha9/hazard/figs.py psha_chile9/src/psha9/pipeline.py psha_chile9/config/hazard.yaml psha_chile9/config/hazard_grid.yaml psha_chile9/config/hazard_disagg.yaml psha_chile9/config/hazard_nofaults.yaml psha_chile9/config/pipeline.yaml psha_chile9/tests/test_hazard.py psha_chile9/tests/test_pipeline.py psha_chile9/docs/methods/GROUND_MOTION.md
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 (REV_HAZ): single-fault tree part as its own job, one background per job; grid fractiles by enumeration (item 29); row gmm_kuehn (item 28); step 4 on rs1+rs28 / rs80, estimates per step; labels of the new rows"
+```
+
+When the four have reported and the readiness check's tests have passed, the ids, everything left, and the tag:
+
+```
+cd /data/PyCharmProjects/psha_chile/psha_chile9 && PYTHONPATH=src /data/miniforge3/envs/psha9/bin/python logs/final4/set_ids.py --write
+git -C /data/PyCharmProjects/psha_chile add -u psha_chile9
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/orchestration/FINAL4.md
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04: the final run from scratch (DECISIONS items 26-37), configs on the final run ids"
+git -C /data/PyCharmProjects/psha_chile tag final-2026-12g
+cd /data/PyCharmProjects/psha_chile/psha_chile9 && PYTHONPATH=src /data/miniforge3/envs/psha9/bin/python -m psha9.pipeline --dry | head -3
+```
+
+`git add -u` takes every tracked file that changed under `psha_chile9`, the other sessions' notes included: a start is refused while any tracked file is changed. `orchestration/READY4.md` is added the same way as `FINAL4.md` once it exists. The untracked `orchestration/AUDIT_FINAL.md`, `FAULTS_RESEARCH.md` and `WATER.md` are not mine and do not stop a start. The last line must print `git describe --tags: final-2026-12g` with no "a real start is refused".

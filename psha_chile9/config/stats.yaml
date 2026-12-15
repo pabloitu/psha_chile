@@ -28,8 +28,13 @@ decluster:
 # T2 completeness (D-STA-01 to 03)
 completeness:
   hist_from: 1964
-  # Mc(t): events per window, step, bootstrap of each window
-  series: {nwin: 250, step: 50, nboot: 30}
+  # Mc(t): events per window, step, bootstrap samples of each window (woessner_wiemer_2005 p. 690: results stable above
+  # 200 samples; 30 until stats-23)
+  series: {nwin: 250, step: 50, nboot: 200}
+  # the Mc of a window for the steps. mean: the mean of its bootstrap samples (woessner_wiemer_2005 p. 690), a magnitude
+  # complete from the end of the last window whose mean is above it (DECISIONS item 33; the step rule is ours).
+  # percentile: the rule until stats-23, the window's own estimate and the 16th percentile of its bootstrap both above
+  step_rule: mean
   # the two estimates of a window as their papers give them (DECISIONS 13 Dec, item 19). bstab: b_ave over the cutoffs
   # in `span` of magnitude from Mco, five at 0.1 bins (woessner_wiemer_2005 p. 689). ks: the cutoff of the smallest KS
   # distance, ruled out at p or below over nsim synthetic samples (clauset_2009 pp. 671-672, 675-677). Ours: nmin, the
@@ -89,8 +94,9 @@ interface:
   # six master units (D-IF-03; IF_07, IF_12; the tornado row master_own), each with its own fit on the margin's
   # completeness table: the margin cut at these limits; a segment cut by a limit (seg5 at 25.5 S) is split by the
   # epicentre. Mmax the larger of the largest event + pad and the magnitude whose median rupture fills the unit (`fill`,
-  # an OpenQuake scaling relation, as the area check of IF; the surface of the budget, D-IF-02)
-  master: {limits: [-37.0, -29.9, -25.5, -23.3, -19.1], fill: StrasserInterface}
+  # an OpenQuake scaling relation, as the area check of IF; the surface of the budget, D-IF-02). Allen-Hayes, the
+  # relation of the tree (DECISIONS items 26 and 32); StrasserInterface until stats-23
+  master: {limits: [-37.0, -29.9, -25.5, -23.3, -19.1], fill: AllenHayesInterfaceBilinear}
 inslab:
   since: 1964
   units: [intraslab_shallow, intraslab_intermediate, jujuy_nest]
@@ -194,9 +200,13 @@ geodetic:
   # area of the budget: map (the footprint km2 of DATA) or surface (map / cos(dip) of Slab2 inside the footprint)
   area: surface
   slab2_dip: data/raw/slab2/sam_slab2_dip_02.23.18_2026-11-15.xyz
-  # median magnitude of the unit's area and its scatter, interface: Mw = a + b log10 A, sigma in Mw (strasser_etal_2010
-  # p. 944, Table 1); the characteristic Gaussian of rule H is cut at +-cut sigma (oq-mbtk get_dt_gaussian)
-  mw_area: {a: 4.441, b: 0.846, sigma: 0.286, cut: 2}
+  # the magnitude whose median rupture fills the unit (`msr`, an OpenQuake scaling relation, its area relation inverted;
+  # none where it fills the unit at no magnitude up to Mw 11, as the whole margin) and the scatter of the magnitude,
+  # `sigma` in Mw. Allen and Hayes, bilinear area relation (allen_hayes_2017 p. 1245, Table 2: log S = -5.62 + 1.22 Mw
+  # to Mw 8.63 and 2.23 + 0.31 Mw above; sigma of Mw 0.267; OpenQuake's class returns 0.266), DECISIONS item 32; until
+  # stats-23 Strasser's Mw = 4.441 + 0.846 log10 A, sigma 0.286 (strasser_etal_2010 p. 944, Table 1). The
+  # characteristic Gaussian of rule H is cut at +-cut sigma (oq-mbtk get_dt_gaussian)
+  mw_area: {msr: AllenHayesInterfaceBilinear, sigma: 0.267, cut: 2}
   # Antarctic interface (D-IF-10): v the trench-normal rate from the PB2002 Euler poles of AN and SA (bird_2002 p. 6,
   # Table 1, Pacific frame; lat, lon, deg/Myr) on the trench of the plane, 1.97 cm/yr (the run writes it as
   # pb2002_normal_cm_yr); the surface is the plane of the catalogue's Antarctic class (D-CLS-14), else the plane of DATA;

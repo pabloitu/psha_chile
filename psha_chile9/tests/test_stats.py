@@ -101,8 +101,14 @@ def test_table_of_a_unit():
 
 
 def test_steps_from_mc_series():
-    x = pd.DataFrame(dict(start=[1964.2, 1970, 1980, 1990], end=[1972, 1981.5, 1992, 2003], mc=[5.2, 5.0, 4.6, 4.4], lo=[5.1, 4.9, 4.5, 4.4]))
-    assert T.steps(x, 2026.0) == [(3.5, 2003), (4.4, 1992), (4.5, 1982), (4.9, 1972), (5.1, 1964)]
+    x = pd.DataFrame(dict(start=[1964.2, 1970, 1980, 1990], end=[1972, 1981.5, 1992, 2003], mc=[5.2, 5.0, 4.6, 4.4], lo=[5.1, 4.9, 4.5, 4.4],
+                          mean=[5.13, 5.03, 4.58, np.nan]))
+    # the rule until stats-23: the window's estimate and its 16th percentile both above the magnitude
+    assert T.steps(x, 2026.0, "percentile") == [(3.5, 2003), (4.4, 1992), (4.5, 1982), (4.9, 1972), (5.1, 1964)]
+    # the bootstrap mean as the window's Mc (DECISIONS item 33): 5.03 leaves the 5.0 bin incomplete to the end of its
+    # window, 4.58 the 4.5 bin; a window without a mean does not count
+    assert T.G.CFG["completeness"]["step_rule"] == "mean" and T.G.CFG["completeness"]["series"]["nboot"] == 200
+    assert T.steps(x, 2026.0) == [(3.5, 1992), (4.6, 1982), (5.1, 1972), (5.2, 1964)]
 
 
 def test_mc_of_a_thinned_sample():
@@ -121,7 +127,8 @@ def test_mc_where_one_estimate_fails(monkeypatch):
         monkeypatch.setattr(T, "mc_ks", lambda *q, **kw: k)
         assert np.isclose(T.mc(m), v, equal_nan=True)
         if not np.isnan(v):
-            assert T.mc_one((m, 1, 3))[3:] == (int(np.isnan(k)), 3 * int(np.isnan(k)))
+            r = T.mc_one((m, 1, 3))
+            assert r[3:5] == (int(np.isnan(k)), 3 * int(np.isnan(k))) and np.isclose(r[5], v)
 
 
 def test_bstab_averages_five_cutoffs(monkeypatch):
@@ -235,7 +242,7 @@ def test_segment_by_footprint_and_nearest():
 
 
 def test_master_unit_of_segment_and_split(monkeypatch):
-    monkeypatch.setitem(R.S["interface"], "master", dict(limits=[-37.0, -29.9, -25.5, -23.3, -19.1], fill="StrasserInterface"))
+    monkeypatch.setitem(R.S["interface"], "master", dict(limits=[-37.0, -29.9, -25.5, -23.3, -19.1], fill="AllenHayesInterfaceBilinear"))
     lim = [-45.55, -37.0, -32.0, -29.9, -26.0, -23.3, -19.1, -15.5]
     seg = np.array([1, 2, 3, 4, 5, 5, 5, 5, 6, 7, 0])
     lat = np.array([-40.0, -36.9, -30.0, -26.2, -25.5, -25.4, -26.3, -23.0, -20.0, -16.0, -10.0])

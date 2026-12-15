@@ -981,3 +981,11 @@ None in this brief. Implemented from DECISIONS items 17 ("we should get all even
 - Nothing in `config/`, the source runs or the chain's code changed. STATS tests: 41 passed.
 - Trials: `trials/fixes/stats/`.
 - **Question 1 answered (Pablo, 14 Dec): "Keep 1990 (mean)".** The window's Mc is the mean of 200 resamples, two windows in a row; the table and the fits of `stats-23` stay. The rule goes into the code at the next rebuild, after step 4; only the margin's Mw 5.0 step is measured under it.
+- **14 Dec, later:** every series measured (`trials/fixes/stats/mc_table.py`; tables in `FIXES.md`, "Addition (14 Dec)"). One window, no run length: "two windows in a row" dropped.
+
+## Report FINAL_04, step 1 (REV_STATS)
+
+15 Dec. The report is in `orchestration/FINAL4.md`, under "Report FINAL_04, step 1 (REV_STATS)". In short:
+- **Item 32:** Allen–Hayes in the moment-constrained Gaussian (σ 0.267; the margin's centre stays on the fitted corner, 9.484, since the relation fills the margin at no magnitude) and in the master units' filling magnitude (Mmax of units 2, 3, 4: 9.2 → 9.3, 8.8 → 8.7, 8.4 → 8.3). Tree's branch: characteristic event once per 592 → 603 yr, N(≥ 9) −0.6 %.
+- **Item 33 in the code:** the window's Mc is the mean of 200 bootstrap samples (`completeness.step_rule: mean`). Margin table and every fit of the tree as in `stats-23`; segments 2 and 4 take Mw 5.0 from 1995 and 2000.
+- Tests: 183 passed, 1 failed (REV_CR's, `min_reach`). Trials: `trials/final4/stats/`.

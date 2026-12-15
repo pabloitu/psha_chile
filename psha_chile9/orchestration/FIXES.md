@@ -623,7 +623,7 @@ git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FIXES_01 (REV_HAZ): qua
 None new. The table above is the result.
 
 ### Decisions with Pablo (in his words)
-None in this brief.
+- Question 1 below, the wording of the in-slab shortfall (15 Dec): "State it so". The paper states the fits as 18 % below the record at Mw ≥ 6.5 and inside its 90 % interval, kept as decided on 11 Dec. No model change.
 
 ### Defaults taken
 - `INTERFACE.md` left whole to REV_HAZ, on its note in this file; the brief gave me only what REV_HAZ does not cover.
@@ -636,7 +636,7 @@ None in this brief.
 - The audit says DECISIONS (lines 11 and 85) carries "below the 90 % interval". It does not: both lines give only the 18 %. The note says so.
 
 ### Questions for Pablo
-1. **The in-slab shortfall, how to word it.** With the interval done properly the fits are 18 % below the record at Mw ≥ 6.5 and inside its 90 % interval (10th percentile), not below it. Recommendation: keep the fits (as decided on 11 Dec) and state it in the paper as a shortfall inside the spread of the record, with the one place near the edge (Mw ≥ 7 below 50 km, 7th percentile). No model change.
+1. **The in-slab shortfall, how to word it.** *Answered on 15 Dec: "State it so".* With the interval done properly the fits are 18 % below the record at Mw ≥ 6.5 and inside its 90 % interval (10th percentile), not below it. Recommendation: keep the fits (as decided on 11 Dec) and state it in the paper as a shortfall inside the spread of the record, with the one place near the edge (Mw ≥ 7 below 50 km, 7th percentile). No model change.
 2. **Four session defaults the audit found, never put to you** (none measured): the pattern's kernel settings used on the depth events and on the Jujuy nest; the nest's hypocentres from the slab's depth model (median 170 km against 185 km for its events); the corner kept fixed in the three (a, b) branches; aspect ratio 1 of the in-slab ruptures (Strasser's own length and width give about 1.4 at Mw 7 and 2.3 at Mw 8). Recommendation: approve them as they are and state them; if one is to be measured, the aspect ratio (a tornado row at the next rebuild), since it is the only one that acts on the large ruptures under the coast.
 
 ### Requests for other sessions

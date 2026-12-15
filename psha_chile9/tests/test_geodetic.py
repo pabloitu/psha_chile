@@ -37,6 +37,24 @@ def test_a_line_above_the_budget_lowers_its_corner():
     assert Q.construct(f, 0.01 * Q.mdot(f), 8.6) is None
 
 
+def test_filling_magnitude_by_allen_hayes():
+    # DECISIONS item 32: Allen-Hayes in the Gaussian and in the master units' Mmax (allen_hayes_2017 p. 1245, Table 2)
+    k = "AllenHayesInterfaceBilinear"
+    assert Q.X["mw_area"]["msr"] == k and Q.R.S["interface"]["master"]["fill"] == k and Q.X["mw_area"]["sigma"] == 0.267
+    assert np.isclose(Q.R.m_fill(10 ** (-5.62 + 1.22 * 8.0), k), 8.0) and np.isclose(Q.R.m_fill(10 ** (2.23 + 0.31 * 9.2), k), 9.2)
+    assert np.isclose(Q.R.m_fill(10 ** (-3.476 + 0.952 * 8.5), "StrasserInterface"), 8.5)
+    # the whole margin (538 743 km2) is larger than the rupture of any magnitude of the relation: no filling magnitude
+    assert np.isnan(Q.R.m_fill(538743.0, k)) and np.isclose(Q.R.m_fill(538743.0, "StrasserInterface"), 9.672, atol=1e-3)
+
+
+def test_no_filling_magnitude_leaves_the_cap_on_the_corner():
+    f = line("taper", mmax=9.05)
+    g = 2.0 * Q.mdot(f)
+    c = Q.construct(f, g, np.nan)
+    assert c["cap_m"] == f["corner"] == c["corner"] and c["char"] > 0 and np.isclose(Q.mdot(c), g, rtol=1e-6)
+    assert Q.construct(f, g, f["corner"] + 0.2)["cap_m"] == f["corner"] + 0.2 and Q.construct(f, g, f["corner"] - 0.2)["cap_m"] == f["corner"]
+
+
 def test_antarctic_events_by_the_footprint():
     # item 17 of the final run: every Mw >= 6 with its epicentre in the footprint, any class, each one event
     ed = pd.DataFrame([dict(edge=e, lon=-76.0 + e, lat=y, depth=5 + 20 * e) for e in range(3) for y in (-47.0, -48.0, -49.0)])
@@ -79,7 +97,8 @@ def test_capped_rule_meets_the_budget_with_a_gaussian():
     assert np.isclose(Q.mdot(c), g, rtol=1e-6)
     cc, n = Q.mlist(c)
     w = Q.gauss(cc, c["cap_m"])
-    assert np.isclose(w.sum(), 1) and cc[w > 0].min() >= c["cap_m"] - 0.572 - 1e-9 and cc[w > 0].max() <= c["cap_m"] + 0.572 + 1e-9
+    k = Q.X["mw_area"]["cut"] * Q.X["mw_area"]["sigma"]
+    assert np.isclose(w.sum(), 1) and cc[w > 0].min() >= c["cap_m"] - k - 1e-9 and cc[w > 0].max() <= c["cap_m"] + k + 1e-9
     assert cc[-1] >= cc[w > 0].max() and np.isclose(Q.cum(c, 4.95), n.sum())
     k = Q.construct(f, 1.05 * Q.mdot(f), 9.6)
     assert k["char"] == 0 and np.isclose(Q.mdot(k), 1.05 * Q.mdot(f), rtol=1e-6)

@@ -73,14 +73,23 @@ def master(seg, lat, lim):
     return np.where(seg > 0, np.clip(np.searchsorted(c, lat), lo[s], hi[s]) + 1, 0)
 
 
+def m_fill(area_km2, msr):
+    """Magnitude whose median rupture has the area (km2), from the area relation of the OpenQuake scaling relation
+    `msr`, the one that sizes the ruptures of the sources; nan where the relation reaches the area at no magnitude up
+    to Mw 11 (as the area check of IF)."""
+    from openquake.hazardlib.valid import mag_scale_rel
+    from scipy.optimize import brentq
+    r = mag_scale_rel(msr)
+    g = lambda x: np.log10(r.get_median_area(x, 90.0)) - np.log10(area_km2)
+    return float(brentq(g, 5.0, 11.0)) if g(11.0) > 0 else np.nan
+
+
 @lru_cache(None)
 def masters(dat):
     """Fault surface (km2) of every master unit, its footprint and the magnitude whose median rupture fills it. The
     surface is that of the segments' footprints to the slab depth of the budget (D-IF-02); a segment cut by a master
-    limit counts on each side by the map area of its footprint there. The magnitude inverts the scaling relation
-    `master.fill` of OpenQuake, to 0.1 (as the area check of IF)."""
-    from openquake.hazardlib.valid import mag_scale_rel
-    from scipy.optimize import brentq
+    limit counts on each side by the map area of its footprint there. The magnitude is `m_fill` of the scaling
+    relation `master.fill`, to 0.1 (as the area check of IF)."""
     from .geodetic import X, area
     M = S["interface"]["master"]
     lim = geometry(dat)[0]
@@ -98,9 +107,8 @@ def masters(dat):
             q = g.intersection(shapely.box(-180, e[i] if i > lo[j] else -90, 180, e[i + 1] if i < hi[j] else 0)) if lo[j] < hi[j] else g
             out[f"master{i + 1}"]["area_km2"] += A[(f"seg{j + 1}", X["bottom"])] * ar(q) / ar(g)
             out[f"master{i + 1}"]["parts"].append(q)
-    msr = mag_scale_rel(M["fill"])
     for o in out.values():
-        o["m_fill"] = round(brentq(lambda x: np.log10(msr.get_median_area(x, 90.0)) - np.log10(o["area_km2"]), 5.0, 11.0), 1)
+        o["m_fill"] = round(m_fill(o["area_km2"], M["fill"]), 1)
         o["footprint"] = shapely.union_all(o.pop("parts"))
     return out
 

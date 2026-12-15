@@ -3,10 +3,11 @@ built as parameters per unit and chi, ported from psha_chile8 model/interface/ge
 
 The moment-constrained model, rule H (Pablo, 23 Nov), on the tapered fit and its cluster-bootstrap replicates: a and b
 kept, the corner raised until the line releases the budget (rong_2014 eq. 7, from kagan_2002_b), capped at the larger of
-the fitted corner and the median magnitude of the unit's area, Mw = a + b log10 A (strasser_etal_2010 p. 944, Table 1);
-where the cap binds, the rest of the budget goes into a characteristic Gaussian on the cap, sigma of that relation, cut
-at +-2 sigma (the shape of the GEM hybrid, pagani_etal_2021 p. 230; oq-mbtk get_dt_gaussian). The list ends at the larger
-of Mmax and the Gaussian.
+the fitted corner and the magnitude whose median rupture fills the unit, by the bilinear area relation of Allen and
+Hayes (allen_hayes_2017 p. 1245, Table 2; DECISIONS item 32), the corner alone where no magnitude fills it; where the
+cap binds, the rest of the budget goes into a characteristic Gaussian on the cap, sigma the scatter of the magnitude in
+that relation, cut at +-2 sigma (the shape of the GEM hybrid, pagani_etal_2021 p. 230; oq-mbtk get_dt_gaussian). The
+list ends at the larger of Mmax and the Gaussian.
 Every list runs from Mw 5.0 (bin centre) in 0.1 bins to Mmax, the tapered tail lumped into the last bin (D-STA-11),
 moment 10^(1.5 m + 9.05) at the bin centre.
 
@@ -87,8 +88,8 @@ def budget(area_km2, chi, v=X["v"]):
 
 def construct(f, g, fill):
     """Rule H of a single tapered fit (scalar parameters) for the budget g, `fill` the magnitude whose rupture fills
-    the unit; None where the budget cannot be met."""
-    cap = max(fill, f["corner"])
+    the unit (nan where none does: the cap is the corner); None where the budget cannot be met."""
+    cap = f["corner"] if np.isnan(fill) else max(fill, f["corner"])
     k = X["mw_area"]["cut"] * X["mw_area"]["sigma"]
     top = max(round(f["mmax"] - DM / 2, 1), round(np.floor((cap + k) / DM + 1e-9) * DM, 1))
     h = lambda c: mdot(dict(f, corner=c), top) - g
@@ -241,7 +242,7 @@ def geodetic(fx, A, name, bottoms=None):
         reps = replicates(f)
         md, mb = mdot(s), np.array([mdot(r) for r in reps])
         y0 = min(y for _, y in R.table_of(U[u], TT))
-        fill = X["mw_area"]["a"] + X["mw_area"]["b"] * np.log10(A[(u, X["bottom"])])
+        fill = R.m_fill(A[(u, X["bottom"])], X["mw_area"]["msr"])
         keep[u] = {"seismic": (s, reps)}
         rows.append(dict(catalogue=name, unit=u, construction="seismic", bottom=np.nan, chi=np.nan, budget=np.nan, shape=s["shape"], b=s["b"],
                          rate_mlo=s["rate"], m_lo=s["m_lo"], mmax=round(s["mmax"] - DM / 2, 1), list_end=round(s["mmax"] - DM / 2, 1),
