@@ -430,3 +430,42 @@ git add psha_chile9/config/crustal.yaml psha_chile9/src/psha9/crustal/build.py p
 git commit -m "psha9 FINAL_04 step 1 (REV_CR): single faults in the crustal tree at 0.5 (item 34); SHERIFS 25 seeds, inversion best state and first bin (item 35); rows 12 km, inversion to Mw 7.2, Fagnano YC (item 36); FIXES_01 double count and notes"
 ```
 The commit also takes what FIXES_01 left uncommitted on my side: the double-count fix in `build.py` with its test, and the two notes.
+
+## Report FINAL_04, step 1 (REV_HAZ), addition after REV_CR's and REV_STATS's reports (15 Dec, 23:35)
+
+Nothing started. This closes the two points my report left open and replaces its job counts and times.
+
+### Done
+- **The hazard side on REV_CR's dry build** (`trials/final4_haz/on_cr_dry.py`, trial, not used; it reads `trials/final4/cr/build`, no config changed):
+  - The crustal tree is **four jobs**, each with one background file: `tree_cr_A_t15` (SHERIFS, 9 paths, share 0.25), `tree_cr_A_t15_u3_m61` (the inversion under Leonard and Hanks–Bakun, 2 paths, 0.1667), `tree_cr_A_t15_u3_m62` (the inversion under Wells–Coppersmith, 1 path, 0.0833), `tree_cr_single` (the single faults, 18 paths, 0.50). The two inversion jobs are the split by background of my report, item 1: without it the three paths would have run in one job with two backgrounds.
+  - The row `segmented` reads the files of six tree paths, so the figure marks it as a branch. The three new rows carry the level names the labels expect (12 km against 15 km; Mw 7.2 against "tied to the catalogue"; Youngs–Coppersmith against "truncated GR"). No row of `cr-26` is missing.
+- **Changed after that:** the split jobs are named by the last word of their background (`_m61`, `_m62`; they were `_1`, `_2`); the test of the number of crustal jobs counts the backgrounds of the tree (it expected three); the times in `config/pipeline.yaml`.
+- **REV_STATS's request** (`completeness_from: stats-23` in the four overlays): the id script changes those lines (they are among its 83).
+
+### Outputs
+Jobs and times, replacing the table of my report (estimates, not measured on the new model):
+
+| step | machines | jobs | estimate |
+|---|---|---|---|
+| chain to the ground-motion step | pansito | | about 2.5 h (statistics 12 min a run, five runs, REV_STATS; crust 60 min, REV_CR) |
+| 25 sites, tornado | rs1, rs28, rs80 | 100 (6 tree jobs, 93 rows, the Mw 9.5 job) | about 3.5 h |
+| grid | rs28 (3 shares), rs1 (2) | 72 (12 chunks × interface, in-slab, four crustal parts) | about 22 machine-hours, 11 to 13 h; tables about 50 min |
+| disaggregation | rs80 | about 860 | about 16 h |
+| grid without faults | rs80, after the disaggregation | 1 | about 1.5 h |
+
+Step 4 as a whole: about 18 h with free machines. Splitting the disaggregation over the three machines again would not shorten it: rs1 and rs28 are busy with the grid for 11 to 13 h, and their disaggregation jobs take three to four times rs80's.
+
+Run ids: unchanged (`cr-28`; REV_CR's dry build is in `trials/`).
+
+Tests: `tests/test_hazard.py`, `test_pipeline.py`, `test_gsims.py`, `test_disagg.py`: 48 passed, 1 skipped.
+
+### Left to do
+- The readiness check on the present ids; then the id pass, the commit and the tag `final-2026-12g` (commands in my report above).
+- Step 3 at the stop, as in my report.
+
+Git commands (Pablo):
+
+```
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/src/psha9/hazard/jobs.py psha_chile9/tests/test_hazard.py psha_chile9/config/pipeline.yaml psha_chile9/orchestration/FINAL4.md
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 (REV_HAZ): the inversion's two backgrounds as two jobs named by background, times per step after REV_CR and REV_STATS; report"
+```

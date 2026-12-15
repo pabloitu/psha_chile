@@ -150,7 +150,8 @@ def parts(ps):
     rates, and in one job the inversion paths lose most of their background north of 39° S (haz-03, tree_cr against
     row_cr_method_u3). So a job holds one background file: the paths without a sections file, the single-fault system
     (DECISIONS item 34; its background is cut by the single-fault buffers), are the group "single", and paths of one
-    sections file with different backgrounds are groups named by the end of the background's name.
+    sections file with different backgrounds are groups named by the last words of the background's name (cr-28: the
+    inversion from Mw 6.1 under two scaling laws and from 6.2 under Wells–Coppersmith, A_t15_u3_m61 and _m62).
 
     Returns
     -------
@@ -165,7 +166,7 @@ def parts(ps):
         return {"": (ps, 1.0)}
     out = {}
     for k, v in g.items():
-        n = len(os.path.commonprefix(list(v)))
+        n = os.path.commonprefix(list(v)).rfind("_") + 1
         for b, q in v.items():
             w = sum(x[2] for x in q)
             out[k if len(v) == 1 else f"{k}_{b[n:] or 'base'}"] = ([(x, fs, c / w) for x, fs, c in q], w)

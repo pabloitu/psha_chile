@@ -50,7 +50,8 @@ def test_parts_rebuild_the_tree():
     t = J.manifests("crustal")[1]
     seg = [p for p in t["paths"] if p["branches"]["system"] == "seg"]
     g = J.parts(J.paths("crustal"))
-    assert len(g) == (3 if seg else 2) and ("single" in g) == bool(seg)
+    assert len(g) == len({tuple(f for f in p["files"] if "_bg_" in f or "_sections_" in f) for p in t["paths"]}) >= 2
+    assert ("single" in g) == bool(seg)
     if seg:
         assert abs(g["single"][1] - 0.5) < 1e-12 and {k for k, _, _ in g["single"][0]} == {p["id"] for p in seg}
 
@@ -70,7 +71,7 @@ def test_the_single_faults_and_a_second_background_are_jobs_of_their_own():
     assert all(abs(w - 1 / 6) < 1e-12 for *_, w in g["single"][0])
     two = u3 + [("v", f("cr_bg_full_mfA_u3_m62.xml", "cr_mf_u3_wc.xml", "cr_sections_A_t15_u3.xml"), 0.25)]
     g = J.parts([(k, fs, 2 * w) for k, fs, w in mf] + two)
-    assert sorted(g) == ["A_t15", "A_t15_u3_1", "A_t15_u3_2"]
+    assert sorted(g) == ["A_t15", "A_t15_u3_m61", "A_t15_u3_m62"]
     assert abs(sum(w for _, w in g.values()) - 1) < 1e-12 and all(len(q) == 1 for q, _ in list(g.values())[1:])
     assert list(J.parts(mf)) == [""]
 
