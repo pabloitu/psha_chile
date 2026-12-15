@@ -28,12 +28,13 @@ SHORT = C.CLASSES
 UNC = FT["uncertainty"]
 LEVEL = {"rates": "rate convention", "ab": "(a, b) percentile", "unc": "uncertainty of the fits", "pattern": "spatial pattern",
          "shape": "MFD shape", "pad": "Mmax pad", "layers": "hypocentres", "lsd": "lower zone limit", "msr": "rupture scaling",
-         "cat": "catalogue", "crop": "depth of the in-slab sources"}
+         "cat": "catalogue", "crop": "depth of the in-slab sources", "aspect": "rupture aspect ratio"}
 VALUE = {"declustered": "declustered fits (nearest neighbour)", "p05": "5th percentile", "p95": "95th percentile",
          "nb": "negative binomial", "poisson": "Poisson", "gk": "Gardner–Knopoff", "gk_gruenthal": "Grünthal",
          "gk_uhrhammer": "Uhrhammer", ("rates", "gk"): "declustered fits (Gardner–Knopoff)",
          ("rates", "gk_gruenthal"): "declustered fits (Grünthal)", ("rates", "gk_uhrhammer"): "declustered fits (Uhrhammer)", "trunc": "cut at Mmax", "one": "one layer", "nll": "NonLinLoc depths for Potin",
-         "band20": "interface band ± 20 km (a bound)", "band125": "interface band ± 12.5 km (a bound)", "from50": "in-slab from 50 km down (the CSN's crop)"}
+         "band20": "interface band ± 20 km (a bound)", "band125": "interface band ± 12.5 km (a bound)", "from50": "in-slab from 50 km down (the CSN's crop)",
+         "own": "length over width of the scaling relation"}
 
 
 # pattern
@@ -161,11 +162,39 @@ def nps(pl):
     return "".join(f'<nodalPlane probability="{p:.3f}" strike="{s:g}" dip="{d:g}" rake="{r:g}"/>' for p, s, d, r in pl)
 
 
-def point(sid, lon, lat, usd, lsd, h, w, m0, rates, npl, msr):
+def aspect(o, m):
+    """
+    Rupture aspect ratio (length over width) at the magnitudes m.
+
+    The option's number, or for "own" the median length over the median width of the scaling relation's own
+    regressions on Mw (`sources.aspect_own`; DECISIONS "One final run", item 36).
+    """
+    if o["aspect"] != "own":
+        return np.full(len(m), float(o["aspect"]))
+    assert o["msr"] in SRC["aspect_own"], f"no length and width relations for {o['msr']} in sources.aspect_own"
+    q = SRC["aspect_own"][o["msr"]]
+    return 10 ** (q["L"][0] - q["W"][0] + (q["L"][1] - q["W"][1]) * np.asarray(m, float))
+
+
+def bands(o, cc, r):
+    """
+    The sources of one cell: (first bin centre, bin rates, aspect ratio) each.
+
+    One source with the whole list, unless the aspect ratio changes with magnitude: then the list is cut every
+    `sources.aspect_bins` bins, each part a source with the ratio at its mean magnitude; a part without rate is
+    left out.
+    """
+    if o["aspect"] != "own":
+        return [(cc[0], r, float(o["aspect"]))]
+    n = SRC["aspect_bins"]
+    return [(cc[k], r[k:k + n], float(aspect(o, [cc[k:k + n].mean()])[0])) for k in range(0, len(cc), n) if r[k:k + n].sum() > 0]
+
+
+def point(sid, lon, lat, usd, lsd, h, w, m0, rates, npl, msr, asp):
     hd = "".join(f'<hypoDepth probability="{p:.3f}" depth="{z:.2f}"/>' for p, z in zip(w, h) if p > 0)
     return (f'<pointSource id="{sid}" name="{sid}" tectonicRegion="{SRC["trt"]}">\n<pointGeometry><gml:Point><gml:pos>{lon:.3f} {lat:.3f}'
             f'</gml:pos></gml:Point><upperSeismoDepth>{usd:.2f}</upperSeismoDepth><lowerSeismoDepth>{lsd:.2f}</lowerSeismoDepth>'
-            f'</pointGeometry>\n<magScaleRel>{msr}</magScaleRel><ruptAspectRatio>{SRC["aspect"]}</ruptAspectRatio>\n'
+            f'</pointGeometry>\n<magScaleRel>{msr}</magScaleRel><ruptAspectRatio>{round(asp, 3)}</ruptAspectRatio>\n'
             f'<incrementalMFD minMag="{m0:.2f}" binWidth="{C.DM:.2f}"><occurRates>{rates}</occurRates></incrementalMFD>\n'
             f'<nodalPlaneDist>{npl}</nodalPlaneDist>\n<hypoDepthDist>{hd}</hypoDepthDist>\n</pointSource>\n')
 
@@ -213,8 +242,10 @@ def write(nr, bid, base, o):
             np.full(len(g), nps(pl["jujuy_nest"]), dtype=object)
         src = []
         for j, i in enumerate(np.flatnonzero(on)):
-            txt = " ".join(f"{v:.5e}" for v in Rq[i])
-            src.append(point(f"is{q[:2]}{j:05d}", g.lon[i], g.lat[i], D.usd[i], lsd[i], h[i], w[i], cc[0], txt, npl[i], o["msr"]))
+            bs = bands(o, cc, Rq[i])
+            for k, (m0, r, a) in enumerate(bs):
+                sid = f"is{q[:2]}{j:05d}" + (f"m{k}" if len(bs) > 1 else "")
+                src.append(point(sid, g.lon[i], g.lat[i], D.usd[i], lsd[i], h[i], w[i], m0, " ".join(f"{v:.5e}" for v in r), npl[i], o["msr"], a))
         (nr / f"is_{q}_{bid}.xml").write_text(HEAD + f'<sourceModel name="in-slab {q} {bid}">\n' + "".join(src)
                                               + "</sourceModel>\n</nrml>\n")
     return drop, rates

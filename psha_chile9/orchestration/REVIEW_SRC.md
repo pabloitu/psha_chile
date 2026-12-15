@@ -737,3 +737,171 @@ Asked by Pablo in chat: is the interface at the right depth once the OpenQuake f
   - `if-10` and `if-11` have the same geometry.
 - **What this does not check:** whether Slab2 itself is right; the check is of the files against the model's reference surface.
 - Trial, not used: `trials/review2/src/depth_check.py`, `run4.sh`, `depth_check.log`, `depth_check.csv`.
+
+## Report FIXES_01 (REV_SRC)
+
+14 Dec. Notes only: no code, no config, no run touched; nothing the grid or the disaggregation reads. No git.
+
+### Done
+- Read first: the audit's top ten (`AUDIT_FINAL.md`), DECISIONS items 27–32, then the audit's lists for my notes (`runs/audit/audit-01/part1/INSLAB.md`, `part1/INTERFACE.md` parts B and C, and my rows of `numbers.csv`).
+- **`INSLAB.md` brought to the final runs** (`is-09` on `stats-23` / `cat-41` / `data-12`, rows `stats-24` to `-26`, hazard `haz-22`). All 7 rows of `numbers.csv` marked moved or reversed and all 18 disagreements of section 4 of the audit's list are fixed or, where they are DECISIONS's own lines, listed below for the orchestrator. Every number I wrote was read from the runs by me, except the audit's own measurements, which the note names as the audit's.
+- **The in-slab shortfall against the properly resampled interval** (the audit's reversed row). Rerun as a trial on the final runs (`trials/shortfall_interval/`, trial, not used); it reproduces the audit:
+
+  | Mw ≥ 6.5, per year | events | model | observed | model against observed | 90 % interval of the observed | resamples below the model |
+  |---|---|---|---|---|---|---|
+  | whole slab | 72 | 0.605 | 0.735 | −18 % | 0.572–0.913 | 10 % |
+  | slab top ≥ 50 km | 39 | 0.439 | 0.538 | −18 % | 0.397–0.696 | 14 % |
+  | slab top < 50 km, south of 30° S | 19 | 0.072 | 0.105 | −32 % | 0.048–0.174 | 20 % |
+  | slab top < 50 km, north of 30° S | 14 | 0.095 | 0.092 | +4 % | 0.040–0.153 | 55 % |
+
+  - The 18 % holds; it is inside the spread of the record, at about its 10th percentile. The note said "below the 90 % interval (0.736–0.908)": that interval was Report IS_05's, made by resampling only the 68 sequences of the 72 large events among themselves (the count cannot vary), and of the plain rate, not of the rate with the magnitude-error count that the model is compared with. Rebuilt that way on the final runs it is again 0.736–0.908.
+  - The closest to the edge: Mw ≥ 7 under the slab top ≥ 50 km, 0.111 against 0.184 per year (13 events; interval 0.103–0.273; 7 % of the resamples below the model).
+  - The note now says: the fits sit below the observed rate of the large events, inside its spread, and are kept.
+- **Other changes in `INSLAB.md`:**
+  - the fits, the pairs, the lists, the tornado table, the verdicts, the crop and the catalogue rows on `stats-23` / `is-09` / `haz-22` (the shallow fit +0.11 %, the rest equal; the in-slab column of the tornado within 0.1 point of `haz-18`, the total column within 1 point);
+  - the pattern shift on the final runs, from the audit's rerun of my script (`work/is/shift09.py`, the trial's script with the run names changed; tables read by me): +9.2 % north, −9.8 % south; 15 of 15 bands inside (14 on the frozen runs, a difference of 0.004 per year); the bound at Huasco coast −2.5 % of the total (−7.3 to +2.1 %). "The size is under the 5 % line" is taken out as a reason for keeping the shift (DECISIONS: "the value at Huasco is not the criterion");
+  - the nodal planes are chosen by hand in the config ("chosen with Pablo (20 Nov)"), not computed from the summed tensor; the tensor is only a check (Kagan angle 0–5.8°);
+  - the pattern's kernel settings on the depth events give another smoothing (the floor binds for half of the 61 540 events); the slice hypocentre rule counts effective events and keeps 0.5 km inside the slice; the nest's hypocentres come from the slab's depth model, built without the nest events (median 170 km against 185 km for its Mw ≥ 5 events);
+  - every hazard job reads the lists from Mw 5.5 (item 9), not only the tornado jobs; the S-test calibration is still in `is-09`; "After the freeze" rewritten as what the final run took in;
+  - Strasser's and Allen–Hayes's intraslab relations used outside their data ranges (5.9–7.8 and 7.3–8.3), aspect ratio 1 without a reference: stated;
+  - citations: Zaliapin and Ben-Zion is held in `refs/`; werner_2011 p. 1634, allen_hayes_2017 p. 1249 and strasser_etal_2010 p. 943 marked as read by the audit's reader, not by me;
+  - a first flag with four session defaults the audit found and nobody decided (Questions below).
+- **`SEGMENTATION.md`** on `stats-23`, `if-12`, `haz-22`: the 4 moved rows and both disagreements. `master_own` over the 25 sites, three measures and two return periods: −39.2 to +18.2 % of the interface, −28.7 to +9.6 % of the total (it was −41.9 to +12.0 and −31.9 to +5.7 % in `haz-18`). seg4 10.8 expected against 7.3 observed at Mw ≥ 7 (Copiapó 1859 at Mw 7.5); every segment and master-unit check stays inside.
+- **`INTERFACE_SEGMENTATION.md`**: it is the record of the trials, so the trial numbers stay, each with its run. The 40 moved rows and the 7 disagreements are fixed by: the status line (applied since `if-07`, final run `if-12`); the final-run number beside each trial number that has a counterpart; a column "final run (`haz-22`, 23 sites)" in the tornado table of section 13; a note in section 12 that item 17 changed the Antarctic count and with it the rate (0.138 at 1.97 cm/yr, N(≥ 6) 0.157 per year, 2.1 times before; chosen after a result); 6.7 cm/yr and Allen–Hayes alone marked; the 2° band check dropped (DECISIONS, "Validation of INTERFACE.md"); a new section 14 with every moved number, trial against final run.
+- **`INTERFACE.md`: not touched.** REV_HAZ wrote in this file at 02:40 that it takes every row of `numbers.csv` for `INTERFACE.md` and section 4 of the audit's list, and was already writing in the note. Two sessions in one file would overwrite each other, so I left all of it (Defaults taken).
+
+### Outputs (run ids, paths)
+- No run. Notes: `docs/methods/INSLAB.md`, `docs/methods/SEGMENTATION.md`, `docs/methods/INTERFACE_SEGMENTATION.md`.
+- Trial, not used: `trials/shortfall_interval/` (`interval.py`, `run.sh`, `interval.log`, `interval.csv`); read-only on `is-09`, `stats-23`, `cat-41`.
+
+### Figures to look at
+None new. The table above is the result.
+
+### Decisions with Pablo (in his words)
+- Question 1 below, the wording of the in-slab shortfall (15 Dec): "State it so". The paper states the fits as 18 % below the record at Mw ≥ 6.5 and inside its 90 % interval, kept as decided on 11 Dec. No model change.
+
+### Defaults taken
+- `INTERFACE.md` left whole to REV_HAZ, on its note in this file; the brief gave me only what REV_HAZ does not cover.
+- "Final runs" = `haz-22` and what its `run.yaml` reads: `if-12`, `is-09`, `stats-23` (rows `stats-24` to `-27`), `cat-41`, `data-12`.
+- `INTERFACE_SEGMENTATION.md` keeps its trial numbers as history with the run named, and gains the final-run numbers beside them and in section 14, instead of being rewritten on the final run.
+- The pattern-shift numbers of the final runs are taken from the audit's rerun of my own script (I compared the two scripts: only the run names differ) and its tables, not rerun by me.
+- The audit's measurements that I did not recompute (the floor binding for 49.7 % of the depth events, the nest's depths, the pooled pattern at −12 %, the kernel at the cell centre, the 2 721 cells of the crop) are in the note as the audit's.
+- The shortfall rerun is a trial in `trials/`, needed because the audit's script printed its interval to the screen and saved no log.
+- One number of `numbers.csv` not followed: the in-slab at Fray Jorge coast "0.942 g" is the reference path of the tornado; the tree's in-slab mean in `hazard.csv` is 0.950 g, and the note gives that (0.95 of 1.40 g).
+- The audit says DECISIONS (lines 11 and 85) carries "below the 90 % interval". It does not: both lines give only the 18 %. The note says so.
+
+### Questions for Pablo
+1. **The in-slab shortfall, how to word it.** *Answered on 15 Dec: "State it so".* With the interval done properly the fits are 18 % below the record at Mw ≥ 6.5 and inside its 90 % interval (10th percentile), not below it. Recommendation: keep the fits (as decided on 11 Dec) and state it in the paper as a shortfall inside the spread of the record, with the one place near the edge (Mw ≥ 7 below 50 km, 7th percentile). No model change.
+2. **Four session defaults the audit found, never put to you** (none measured): the pattern's kernel settings used on the depth events and on the Jujuy nest; the nest's hypocentres from the slab's depth model (median 170 km against 185 km for its events); the corner kept fixed in the three (a, b) branches; aspect ratio 1 of the in-slab ruptures (Strasser's own length and width give about 1.4 at Mw 7 and 2.3 at Mw 8). Recommendation: approve them as they are and state them; if one is to be measured, the aspect ratio (a tornado row at the next rebuild), since it is the only one that acts on the large ruptures under the coast.
+
+### Requests for other sessions
+- **Orchestrator, DECISIONS lines behind the final run** (the notes flag them; I do not write DECISIONS):
+  - D-IS-07: the planes are "the east-dipping plane of the best double couple of the summed tensor" → chosen by hand in `config/stats.yaml`, within 0–5.8° of it.
+  - D-IS-13, D-HAZ-12, D-HAZ-13: the crop's sizes of the `is-04` trial (18–57 %, −4 to −18 %, −17 %) → 21–30 % of the coastal in-slab PGA, at most −9.6 % of the total (`haz-22`).
+  - D-LT-08: in-slab levels "≤ 3.4 %" → crop 9.6 %, catalogue rows 6.5 %, pad 4.7 %, scaling 4.0 %, all under the 10 % line.
+  - The first block (6 Dec) names `is-06` on `stats-13`; D-IS-06 says the lists run "from Mw 5.5" (they start at 5.0 and are read from 5.5).
+  - Lines 11 and 85 (the 18 % shortfall): add that it is inside the spread of the record.
+  - "Validation of INTERFACE.md" says the Antarctic b is "from seg7 (0.844)"; in `stats-23` the unit is seg1, the southernmost (`config/stats.yaml`: `b_from: seg1`).
+- **REV_HAZ (`INTERFACE.md`)**, numbers I read from `if-12` / `stats-23` while doing the segmentation note, in case they help the check: the margin's fit 2 295 events, b 0.957, N(≥ 5) 29.30 (22.3–38.9), N(≥ 7) 0.358, N(≥ 8) 0.0393; the seismic fit 0.564 of μ A v and 0.705 of the budget (0.50–0.98); characteristic event once per 592 yr; the pairs' ratio 2.06 (negative binomial 2.10, Poisson 1.68); weighted N(≥ 8) of the tree 0.0405; checks: moment within 2.7 × 10⁻⁵ (44), list N within 0.12 % (20 lists), OpenQuake 5 × 10⁻⁹ and 1.8 × 10⁻⁶; 81 source files, 4 in the tree, 28 tornado rows; Antarctic from 1964: 2 events, tail mean 6.296, 0.088.
+- **REV_STATS / the clean-up:** the corner-lowering case is also in `interface/mfd.py:50-51` (my code). No list of `if-12` reaches it, but STATS reaches it in 3.95 % of its resamples, so "a stop with an error" there needs the resamples exempted. Not changed here (notes only; code waits for the step-4 tables).
+
+### Learnings (proposed lines)
+- An interval of an observed rate of large events must let their number vary: resample the sequences of all events, not only those of the large ones.
+- A script that prints its result saves it too (log beside the script); a number that exists only on a screen cannot be checked later.
+- When two sessions share a note, the first to start claims it in the brief's file; the other leaves it.
+
+### Left to do
+- `INTERFACE.md`: with REV_HAZ. When its report is in, I can read the source parts of the note against `if-12` if wanted.
+- Section 4 ("Review with Pablo") of `INSLAB.md` and `SEGMENTATION.md` is still empty.
+- The code items waiting for the next rebuild, outside this brief: the corner-lowering case in `interface/mfd.py`; the S-test calibration out of the in-slab build.
+
+### Git commands for Pablo (notes only; from `/data/PyCharmProjects/psha_chile`)
+```
+git add psha_chile9/docs/methods/INSLAB.md psha_chile9/docs/methods/SEGMENTATION.md psha_chile9/docs/methods/INTERFACE_SEGMENTATION.md psha_chile9/orchestration/FIXES.md psha_chile9/orchestration/REVIEW_SRC.md
+git commit -m "psha9 FIXES_01 (REV_SRC): in-slab and segmentation notes brought to the final runs after the audit; the in-slab shortfall inside its interval"
+```
+`trials/shortfall_interval/` is ignored by `psha_chile9/.gitignore` (as `trials/pattern_shift/`); to keep it in git: `git add -f psha_chile9/trials/shortfall_interval/interval.py psha_chile9/trials/shortfall_interval/run.sh psha_chile9/trials/shortfall_interval/interval.csv psha_chile9/trials/shortfall_interval/interval.log` before the commit.
+
+## Report FINAL_04, step 1 (REV_SRC)
+
+15 Dec. The in-slab aspect-ratio row of DECISIONS item 36, with tests. No run built, no git, nothing on the servers, nothing under `data/raw/`.
+
+### Done
+- **The row `aspect_own`** (level "rupture aspect ratio") is in the in-slab tornado. In it each rupture takes the aspect ratio (length over width) that the in-slab scaling relation's own length and width give at its magnitude, instead of 1. The tree is unchanged; the reference stays at 1.
+- **The relation** (strasser_etal_2010 p. 945, Table 2, intraslab events; read by me today): log10 L = −2.350 + 0.562 Mw and log10 W = −1.058 + 0.356 Mw, so L / W = 10^(−1.292 + 0.206 Mw): 0.69 at Mw 5.5, 1.0 at Mw 6.3, 1.41 at Mw 7, 2.27 at Mw 8, 2.50 at Mw 8.2.
+  - The same paper (p. 948, read) says its fitted aspect-ratio relations are less well constrained than those for L, W and A, and finds it "preferable to use the well-constrained relations for L and W". So the row follows the paper's own advice.
+  - The rupture area stays that of the relation's area line (OpenQuake's `StrasserIntraslab`); only the shape changes. L × W of the two lines is not exactly the area line: −6 % at Mw 5.5, +3 % at Mw 7, +10 % at Mw 8 (my arithmetic).
+- **How it is written.** A point source carries one ratio. In the row, the list of a cell is cut into sources of five 0.1 bins (5.0–5.4, 5.5–5.9, …, 8.0–8.2), each with the ratio at the mean magnitude of its bins; every bin is then within 10 % of the relation's ratio (the length and width within 5 %). Every bin rate, hypocentre, plane and zone limit is the cell's own.
+- **The reference is untouched:** written with the new code on the present runs, the reference files equal those of `is-09` byte for byte (slab and nest).
+- **Tests** (`tests/test_inslab.py`, four new, nine in all): the ratio equals L / W of the paper's two lines; the row is in the tornado against the reference with its own files; cutting the list keeps every bin rate and gives no source to a part without rate; OpenQuake reads the row's sources back with the same magnitudes, rates and ratios. `pytest tests/test_inslab.py`: 9 passed. `pytest tests`: 182 passed, 1 skipped (the skip is not mine).
+- **Dry write of the real row** (trial, not used; `trials/aspect_own/`, files outside `runs/`), on `stats-23` / `cat-41`:
+
+  | file | sources | size | N(≥ 5.5) and N(≥ 7) against the reference, as OpenQuake reads them |
+  |---|---|---|---|
+  | slab, reference | 17 890 | 21 MB | — |
+  | slab, row | 125 230 (7 per cell) | 106 MB | equal within 2 × 10⁻¹⁴ |
+  | nest, reference | 215 | 0.2 MB | — |
+  | nest, row | 1 075 (5 per cell) | 0.8 MB | equal within 2 × 10⁻¹⁵ |
+
+  No hypocentre outside its zone, every weight sums to 1.
+- **What the row changes in the ruptures OpenQuake builds** (`trials/aspect_own/sizes.py`, with OpenQuake's own rule: where the width, inclined by the dip, does not fit the zone of the cell, the width is cut to the zone and the length grows to keep the area). For the median zone of 34.4 km:
+
+  | Mw | area, km² | reference: L × W, km (65° planes) | row: L × W, km (65°) | length, row against reference: 65° / 35° planes |
+  |---|---|---|---|---|
+  | 5.5 | 47 | 6.8 × 6.8 | 6.0 × 7.8 | −13 % / −13 % |
+  | 6.5 | 363 | 19 × 19 | 21 × 17 | +11 % / +11 % |
+  | 7.0 | 1 012 | 32 × 32 | 40 × 26 | +25 % / +25 % |
+  | 7.5 | 2 818 | 74 × 38 | 74 × 38 | 0 / +40 % |
+  | 8.0 | 7 852 | 207 × 38 | 207 × 38 | 0 / +5 % |
+  | 8.2 | 11 830 | 311 × 38 | 311 × 38 | 0 / 0 |
+
+  - The row acts between Mw 6.5 and 7.5. Over all zones and both dips the length changes by −13 to +40 %.
+  - **To know, not changed:** on the steep planes the zone, not the aspect ratio, sets the shape from about Mw 7.2 in the reference and Mw 7.4 in the row. At Mw 8 the reference already builds 207 × 38 km ruptures (L / W 5.4) where the relation's own lines give 140 × 62 km (L / W 2.3). The zone is the depth model's (0.44 of the slab thickness), so a wider rupture cannot fit at a dip of 65°. It follows from D-IS-04 and OpenQuake's rule; it was not stated in `INSLAB.md`.
+- **Pablo's answer to the FIXES_01 question** ("State it so", 15 Dec) is written into the FIXES_01 report (`FIXES.md`, `REVIEW_SRC.md`) and as one clause in `INSLAB.md`: the shortfall is stated as 18 % below the record and inside its 90 % interval, the fits kept.
+
+### Outputs (run ids, paths)
+- No run. Code: `src/psha9/inslab/build.py` (`aspect`, `bands`; `point` takes the ratio; `write` cuts the list in the row). Settings: `config/model.yaml` (`inslab.reference.aspect: 1.0`, `inslab.tornado.aspect: [own]`), `config/inslab.yaml` (`sources.aspect_own`, `sources.aspect_bins`; `sources.aspect` moved to the reference of `model.yaml`). Tests: `tests/test_inslab.py`.
+- In the next in-slab run the row's files are `nrml/is_slab_aspect-own.xml` and `nrml/is_nest_aspect-own.xml`; `tornado.json` has 24 rows with the base (23 in `is-09`); `tree.json` lists `aspect: 1.0` among the fixed levels.
+- Trial, not used: `trials/aspect_own/` (`dry.py`, `sizes.py`, `run.sh`, `tests.sh`, `dry.log`, `dry.csv`, `sizes.log`, `rupture_sizes.csv`, `tests_inslab.log`, `tests_all.log`). The NRML files of the dry write are in the session's scratch folder and are not kept.
+
+### Figures to look at
+None.
+
+### Decisions with Pablo (in his words)
+- On the FIXES_01 question (the wording of the in-slab shortfall), 15 Dec: "State it so".
+- The row itself is DECISIONS item 36 (Pablo, 15 Dec: "Do all").
+
+### Defaults taken
+- The row is named `aspect_own`, its level "rupture aspect ratio", its value "length over width of the scaling relation".
+- The list is cut every five bins (0.5 in Mw), the ratio taken at the mean magnitude of the bins. A finer cut makes the row's file larger (one source per bin would be 590 000 sources) for a change of at most 5 % in a length.
+- OpenQuake 3.26.2 also has a magnitude-dependent ratio for point sources (`aspectRatioFunction`), but only as a straight line between two magnitudes. The relation's ratio is exponential in Mw; a line through its ends is 25 % above it at Mw 7. Not used; the cut list also reads in any OpenQuake version.
+- The area stays the relation's area line; only the ratio comes from L and W.
+- The nest takes the same row (its relation is the same).
+- The row is defined for the reference relation only (`sources.aspect_own` holds Strasser's lines). The Allen–Hayes row keeps the ratio 1; a build that asks for "own" with a relation that has no lines stops with a message.
+- The reference keeps its source ids and its text, so its files do not change; the row's sources are named `<cell id>m<k>`.
+- `sources.aspect` left `config/inslab.yaml`: the ratio is now an option of `config/model.yaml`, like the scaling relation.
+- "State it so" written into `INSLAB.md` as one clause, though FINAL_04 does not refresh the notes: it is Pablo's wording decision, not a number.
+
+### Questions for Pablo
+None for the run. One point to state in the paper, with my recommendation: the in-slab ruptures of Mw ≥ 7.5 on the steep planes are long and narrow because the depth zone cuts their width (207 × 38 km at Mw 8). Recommendation: leave it (it follows from the depth model you approved) and state it with the row's result; if the row moves the coast by more than a few percent, look at the zone cut before anything else.
+
+### Requests for other sessions
+- **REV_HAZ:** the new in-slab row is `aspect_own`, level "rupture aspect ratio", against `reference`, one branch, files `is_slab_aspect-own.xml` and `is_nest_aspect-own.xml`. `hazard/figs.py` (its table of reference labels, lines 52–53) needs `("inslab", "rupture aspect ratio"): "1"`. The slab file is 106 MB with 125 230 point sources (7 per cell): allow for it in the row job's time and in the push to the servers.
+- **Readiness check (step 2):** the in-slab `tornado.json` must hold 24 rows with the base, `aspect_own` among them.
+- **Orchestrator:** D-IS-10 does not name the aspect ratio; item 36 is now where it is decided as a row.
+
+### Learnings (proposed lines)
+- Before writing "OpenQuake cannot", read the installed version's code: 3.26.2 has `aspectRatioFunction` for point sources (two-point straight line only).
+- OpenQuake's `get_rupdims` returns the length, the horizontal projection of the width and the height, not the width.
+- A point-source rupture wider than its zone is cut to the zone and lengthened: with a thin zone the aspect ratio of the large ruptures is set by the zone, not by `ruptAspectRatio`.
+
+### Left to do
+- Nothing in step 1. The row's size in the hazard comes with step 3 (REV_HAZ's tornado).
+- At the next refresh of the notes: the row, and the zone cut of the large ruptures, in `INSLAB.md`.
+
+### Git commands for Pablo (from `/data/PyCharmProjects/psha_chile`)
+```
+git add psha_chile9/src/psha9/inslab/build.py psha_chile9/tests/test_inslab.py psha_chile9/config/inslab.yaml psha_chile9/config/model.yaml psha_chile9/docs/methods/INSLAB.md psha_chile9/orchestration/FINAL4.md psha_chile9/orchestration/FIXES.md psha_chile9/orchestration/REVIEW_SRC.md
+git commit -m "psha9 FINAL_04 step 1 (REV_SRC): in-slab tornado row aspect_own, the rupture aspect ratio from Strasser's own length and width (DECISIONS item 36); tests"
+```
+`config/model.yaml` and the three orchestration files also hold other sessions' changes of today, so this commit carries them; the brief plans one commit and the tag `final-2026-12g` when all four have reported. `trials/aspect_own/` is ignored by `psha_chile9/.gitignore`; to keep its scripts and tables: `git add -f psha_chile9/trials/aspect_own/dry.py psha_chile9/trials/aspect_own/sizes.py psha_chile9/trials/aspect_own/run.sh psha_chile9/trials/aspect_own/tests.sh psha_chile9/trials/aspect_own/dry.csv psha_chile9/trials/aspect_own/rupture_sizes.csv`.

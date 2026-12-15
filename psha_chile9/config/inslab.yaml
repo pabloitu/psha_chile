@@ -56,8 +56,16 @@ depth:
 
 sources:
   trt: Subduction IntraSlab
-  # the rupture scaling relation is an option of model.yaml (D-IS-10)
-  aspect: 1.0
+  # the rupture scaling relation and the aspect ratio (1 in the reference) are options of model.yaml (D-IS-10)
+  # the row `aspect_own` (DECISIONS "One final run", item 36): the aspect ratio of a rupture is the median length over
+  # the median width of the scaling relation's own regressions, log10 L = a + b Mw and log10 W = a + b Mw, [a, b]
+  # below (strasser_etal_2010 p. 945, Table 2, intraslab events); the area stays that of the relation's area line.
+  # A point source carries one ratio, so in that row the list of a cell is cut into sources of aspect_bins bins, each
+  # with the ratio at the mean magnitude of its bins (within 10 % of the relation's ratio at every bin). OpenQuake
+  # 3.26's own magnitude-dependent form (aspectRatioFunction) is a straight line between two magnitudes only; the
+  # relation's ratio is exponential in Mw, so it is not used
+  aspect_own: {StrasserIntraslab: {L: [-2.350, 0.562], W: [-1.058, 0.356]}}
+  aspect_bins: 5
   # nodal planes by the cell's sub-class (D-IS-07): shallow where the slab top is at most shallow_top km
   shallow_top: 50.0
   # a cell is dropped below drop of the branch total unless within guard_km of an Mw >= guard_m event of in-slab

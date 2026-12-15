@@ -3,23 +3,27 @@
 
 crustal:
   # the reference path of the tornado (D-LT-06): the multi-fault system of database A by SHERIFS, full rates,
-  # nearest-neighbour pattern; `fault_pad` is the Mmax pad of the single-fault rows. Fixed in config/crustal.yaml and
+  # nearest-neighbour pattern; `fault_pad` is the Mmax pad of the single faults. Fixed in config/crustal.yaml and
   # not options here: the tapered fit (fits.shape), the class Mmax pad 0.2 (fits.pad), database A (faults.model) and
-  # the single-fault thickness 20 km (faults.thickness)
+  # the seismogenic thickness by class (faults.thickness)
   reference: {rates: full, pattern: nn, fault_pad: 0.0, psi: 0.8, scaling: Le2010, mf_thickness: 15.0, jump: 15.0,
               coulomb: true, method: sherifs}
   # branch sets of the tree; `applies` names what a set belongs to: every path, the multi-fault system, or one method
   # (D-CR-02, D-CR-11, D-CR-12, D-CR-14)
   tree:
     # rates from the full catalogue only (D-STA-07, D-CR-02); the declustered fits are the tornado row `rates_declustered`
-    # decision 8 (Pablo, 29 Nov): the multi-fault system alone; the segmented system is the tornado row `segmented`
-    # (its count test in the LOFS region fails, p 1e-5); [seg, mf] at 0.5 / 0.5 before cr-18 (Q-18, for the co-authors)
-    system: {level: fault linkage, applies: all, options: [mf]}
+    # Pablo, 15 Dec (DECISIONS item 34: "I've decided I'm placing the single-fault models in"): the single-fault system
+    # beside the multi-fault system, 0.5 / 0.5. It reverses decision 8 of 29 Nov (the multi-fault system alone; the
+    # count test of the single faults in the LOFS region fails, p 1e-5; stated in the paper). The single-fault branch:
+    # database A at the reference pad, psi (psi_seg) and the six single-fault MFD shapes (faults.shapes of
+    # crustal.yaml; the build adds the set `fshape`) at equal weights, its background cut by the buffers of those faults
+    system: {level: fault linkage, applies: all, options: [mf, seg]}
     # the method comes first (D-LT-08, D-CR-12, Pablo 1 Dec); psi sits under SHERIFS only: under the inversion the implied
     # coupling sets the seismic slip and psi changes nothing (D-CR-18), its files at the reference psi
     method: {level: moment partition of the linked ruptures, applies: mf, options: [sherifs, u3]}
     psi: {level: aseismic coefficient psi, applies: sherifs, options: [0.6, 0.8, 1.0]}
     scaling: {level: scaling law of the linked ruptures, applies: mf, options: [Le2010, WC1994, HB08]}
+    psi_seg: {level: aseismic coefficient psi of the single faults, applies: seg, options: [0.6, 0.8, 1.0]}
   # one-at-a-time rows against the reference (the single-fault rows `fault_pad` and `db` against the row `segmented`,
   # `u3_free` against the row `method_u3`). The build adds, from the tree and crustal.yaml: `rates_declustered`,
   # `segmented` (the six single-fault MFD shapes at equal weights, faults.shapes), the single-fault rows at a coupling
@@ -36,19 +40,27 @@ crustal:
     # database B, named "CSN", with the slip rates as reported; the magnitude-corrected row is out (Pablo, 9 Dec, D-CR-07)
     db: [B]
     no_faults: true
-    # multi-fault rows
-    mf_thickness: [20.0]
+    # multi-fault rows; the thickness at 12 km is new on 15 Dec (item 36)
+    mf_thickness: [20.0, 12.0]
     jump: [10.0, 20.0]
     coulomb: [false]
     # the inversion without the implied coupling, its budget psi times the slip rate as SHERIFS, at these psi (Pablo,
     # 11 Dec: a tornado row only; the tree keeps the inversion tied to the catalogue, D-CR-18)
     u3_free: [0.6, 0.8, 1.0]
+    # the inversion at the slip rates (the reference psi, no implied coupling) with the catalogue holding the rates
+    # only up to this magnitude; above it the rates are free up to the top, held by the slip rates (Pablo, 15 Dec,
+    # item 36; FAULTS_RESEARCH.md, its best-fitting position). Against `method_u3`
+    u3_free_mrow: [7.2]
+    # the Magallanes–Fagnano by SHERIFS with this target shape in place of the truncated GR line: SHERIFS's
+    # Youngs–Coppersmith form (Pablo, 15 Dec, item 36). The Liquiñe–Ofqui stays as in the reference
+    fagnano_shape: [YC]
 
 inslab:
   # the reference path of the tornado (D-LT-06): full-catalogue rates, (a, b) at the fit with the covariance of whole
-  # sequences, nearest-neighbour pattern, tapered, pad 0.2, three slices, zone to the STATS fraction, Strasser, the reference catalogue
+  # sequences, nearest-neighbour pattern, tapered, pad 0.2, three slices, zone to the STATS fraction, Strasser, the
+  # reference catalogue, rupture aspect ratio 1
   reference: {rates: full, ab: ml, unc: sequences, pattern: nn, shape: taper, pad: 0.2, layers: three, lsd: zone,
-              msr: StrasserIntraslab, cat: ref, crop: none}
+              msr: StrasserIntraslab, cat: ref, crop: none, aspect: 1.0}
   # branch sets of the tree after the tornado (D-LT-08): rates from the full catalogue only (D-STA-07), the
   # nearest-neighbour pattern (D-STA-13), the three (a, b) percentiles 0.185 / 0.63 / 0.185; the rest fixed at the reference
   tree:
@@ -70,6 +82,9 @@ inslab:
     cat: [nll, band20, band125]
     # in-slab hypocentres from 50 km down, each source's rates times the weight left there (D-IS-13, D-LT-09)
     crop: [from50]
+    # the aspect ratio of each rupture from the scaling relation's own length and width instead of 1 (Pablo, 15 Dec,
+    # DECISIONS "One final run" item 36: "Do all"); the relations in inslab.yaml sources.aspect_own
+    aspect: [own]
 
 interface:
   # the reference path of the tornado (D-LT-06): full margin, seismic, full catalogue, own b, tapered, (a, b) ML of
@@ -163,3 +178,9 @@ gmm:
       weights:
         interface: [0.2, 0.2, 0.2, 0.2, 0.2]
         inslab: [0.34, 0.34, 0.32]
+    # Kuehn et al. 2020, South America, alone on the interface (DECISIONS item 28; Pablo, 14 Dec: "Row only", and
+    # 15 Dec for the final run: "Sí, como fila"): the model the approved rule also picks on the final catalogue
+    # (gmm-07) and the tree leaves out. A ground-motion row of the tornado (gmm_rows of config/hazard.yaml), no
+    # branch; in-slab and crustal the model's
+    kuehn:
+      interface: [{KuehnEtAl2020SInter: {region: SAM}}]
