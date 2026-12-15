@@ -864,3 +864,20 @@ State written down so that the session can go on after its context is cut.
 
 ### Left to do
 - The decision above, with Pablo. Then the notes after the final run.
+
+## FIXES_01 (14 Dec): the REV_CR part
+
+Brief and full report: `orchestration/FIXES.md`, "Report FIXES_01 (REV_CR)". In short:
+- **The double count** (audit finding 5) is fixed in `build.mf_cls` (a unit that is class and region is counted once) with a test; 38 tests pass.
+- **Tables:** `runs/crustal/cr-27`, tables only; the rebuilt source files are byte-identical to `cr-26`'s (137 of 137). Four tables differ, only in Patagonia and "all" of the multi-fault model.
+- **Patagonia, corrected:** faults + background 3.41 times the fit at Mw ≥ 6 (5.82 as written); faults alone 2.42 (4.83); count test since 1976: 3.37 expected against 1.40 observed, p 0.150 (5.77, p 0.021). All classes 1.20 (1.27). For item 24 also: inland forearc 1.30, backarc 1.14, arc north 1.11 (`cr-26`).
+- **Notes:** `CRUSTAL.md` and `SHERIFS_setup.md` set to the final run.
+- **Left:** the stale comment in `config/model.yaml` lines 6–8, after REV_HAZ says the step-4 tables are written (corrected on 15 Dec with FINAL_04).
+
+## FINAL_04, step 1 (15 Dec): the REV_CR part
+
+Brief and full report: `orchestration/FINAL4.md`, "Report FINAL_04, step 1 (REV_CR)". In short:
+- **Item 34:** single faults in the tree at 0.5 (ψ 0.6 / 0.8 / 1.0 × six shapes, 18 paths of 1/36); the multi-fault half as before (9 SHERIFS paths of 1/36, 3 inversion paths of 1/12). 30 paths.
+- **Item 35:** SHERIFS with 25 seeds (805–829), eight at a time; the inversion keeps the best state of each run (seeds were already fixed); its catalogue rows start at the first bin 30 sources reach (Wells–Coppersmith 6.2, the others 6.1).
+- **Item 36:** rows `LOFS_z12_…` (12 km; top Mw 7.6, no Mw 7.7), `u3_free_m72`, `fagnano_yc`. 35 tornado rows.
+- Tests 42 pass, 1 skipped; dry build in `trials/final4/cr/build` (trial, not used), parse check clean.

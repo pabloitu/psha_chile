@@ -13,6 +13,7 @@ import os
 import pickle
 import shutil
 import subprocess
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pandas as pd
@@ -148,8 +149,9 @@ def workdir(out):
     return w
 
 
-def write_run(w, name, tag, s, bud, z, scl, chains, b):
-    """The input of one SHERIFS run (one system, one scaling law): sections, ruptures, background workaround, LT and parameters."""
+def write_run(w, name, tag, s, bud, z, scl, chains, b, shape="GR"):
+    """The input of one SHERIFS run (one system, one scaling law): sections, ruptures, background workaround, LT and
+    parameters. `shape` is the target of SHERIFS's MFD_shape: "GR" the truncated line, "YC" its Youngs–Coppersmith form."""
     for d in (f"data/{name}", f"input/{name}"):
         os.makedirs(w / d, exist_ok=True)
     fs = [dict(type="Feature", geometry=dict(type="LineString", coordinates=[list(map(float, p)) for p in t]),
@@ -166,7 +168,7 @@ def write_run(w, name, tag, s, bud, z, scl, chains, b):
     (w / f"data/{name}/Background_properties.txt").write_text((w / "data/Example/Background_properties.txt").read_text().replace("Example", tag))
     (w / f"input/{name}/ruptures.txt").write_text("set set_1\n" + "".join(" ".join(map(str, c)) + "\n" for c in chains))
     (w / f"input/{name}/bg_seismicity.txt").write_text(f"bg {SH['bg']}\n" + " ".join(f"{v:g}" for v in SH["bg_shares"]) + "\n")
-    toml.dump(dict(Models=[tag], MFD_shape=[["GR", f"{b:.3f}"]], Background=[SH["bg"]], scenario_set=["set_1"],
+    toml.dump(dict(Models=[tag], MFD_shape=[[shape, f"{b:.3f}"]], Background=[SH["bg"]], scenario_set=["set_1"],
                    Scaling_Laws=[[scl, "Area", "m"]]), open(w / f"input/{name}/LT.toml", "w"))
     p = toml.load(w / "input/Example/sherifs_in.toml")
     p["Run_Name"] = name
@@ -224,11 +226,12 @@ def on_fault_grid(mags, r):
     return out
 
 
-def branch(out, key, s, chains, z, psi, scl, b, log, jump=None, coulomb=True, extra=None):
+def branch(out, key, s, chains, z, psi, scl, b, log, jump=None, coulomb=True, extra=None, shape="GR"):
     """
-    One multi-fault branch of a system: SHERIFS run (or reused) `runs` times on the same input, the rates and the
-    slip left their mean, with the total rate of every run (the sampling spread; the original code never applies its
-    seed). Arrays on the fault grid. A contiguous system has one set whatever the jump and filter, so its runs are
+    One multi-fault branch of a system: SHERIFS run (or reused) `runs` times on the same input, run i seeded with
+    seed + i, the rates and the slip left their mean, with the total rate of every run (the sampling spread). The
+    runs still to make go `workers` at a time, each in its own folders. `shape`: the target shape (write_run).
+    Arrays on the fault grid. A contiguous system has one set whatever the jump and filter, so its runs are
     shared by the rows. `extra`: single faults of the region outside the system run as members of the same SHERIFS
     model, linked by no scenario, their budget spent against the same target (D-CR-17); their rates and slip left
     come back apart (extra_rates, extra_left, extra_budget, extra_fid).
@@ -237,17 +240,17 @@ def branch(out, key, s, chains, z, psi, scl, b, log, jump=None, coulomb=True, ex
     q = SY[key]
     n, nx = len(s), 0 if extra is None else len(extra)
     name = (f"{q['tag']}_z{z:g}_psi{psi:g}_{scl}" + ("" if q["scenarios"] == "contiguous" else f"_j{jump:g}{'c' if coulomb else 'n'}")
-            + (f"_x{nx}" if nx else ""))
+            + (f"_x{nx}" if nx else "") + ("" if shape == "GR" else f"_{shape.lower()}"))
     w = workdir(out)
     s2, bud = members(s, extra, psi)
     k = SH["runs"]
-    res = []
-    for i in range(k):
-        nm = name if k == 1 else f"{name}_r{i + 1}"
-        if not (w / nm / "ssm" / "lt_branches_id.txt").exists():
-            write_run(w, nm, q["tag"], s2, bud, z, scl, chains, b)
-            run(w, nm, log, SH["seed"] + i)
-        res.append(read_run(w, nm, len(s2), bud))
+    nms = [name if k == 1 else f"{name}_r{i + 1}" for i in range(k)]
+    todo = [i for i in range(k) if not (w / nms[i] / "ssm" / "lt_branches_id.txt").exists()]
+    for i in todo:
+        write_run(w, nms[i], q["tag"], s2, bud, z, scl, chains, b, shape)
+    with ThreadPoolExecutor(SH["workers"]) as ex:
+        list(ex.map(lambda i: run(w, nms[i], log, SH["seed"] + i), todo))
+    res = [read_run(w, nm, len(s2), bud) for nm in nms]
     mags, mem = res[0][0], res[0][2]
     assert all(r[2] == mem for r in res), name
     flt = np.mean([r[1] for r in res], axis=0)

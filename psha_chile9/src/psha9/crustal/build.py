@@ -27,8 +27,18 @@ REF = M["reference"]
 MFC = C.CFG["multifault"]
 MMIN_SRC = float(C.CENTRES[0])
 NM = {"gk": "Gardner–Knopoff", "gk_gruenthal": "Grünthal", "gk_uhrhammer": "Uhrhammer", "nn": "nearest-neighbour"}
-# the inversion as in the tree, and with the budget psi times the slip rate (a tornado row)
-INV = {"u3": "UCERF3-form inversion", "u3_free": "UCERF3-form inversion without the implied coupling"}
+
+
+def fk(m):
+    return f"m{int(round(m * 10)):02d}"
+
+
+# the inversion as in the tree, with the budget psi times the slip rate (tornado rows), and the same with the catalogue
+# rows only up to a magnitude (MROW, tornado rows); FSH: the SHERIFS reference with another target shape on the Fagnano
+MROW = {f"u3_{fk(m)}": m for m in M["tornado"].get("u3_free_mrow", [])}
+FSH = {f"sherifs_fag{s.lower()}": s for s in M["tornado"].get("fagnano_shape", [])}
+INV = {"u3": "UCERF3-form inversion", "u3_free": "UCERF3-form inversion without the implied coupling",
+       **{k: f"UCERF3-form inversion without the implied coupling, catalogue rows to Mw {m:g}" for k, m in MROW.items()}}
 
 
 def tag(p):
@@ -37,10 +47,6 @@ def tag(p):
 
 def tt(z):
     return "tcls" if z is None else f"t{int(z):02d}"
-
-
-def fk(m):
-    return f"m{int(round(m * 10)):02d}"
 
 
 def fp(pad):
@@ -143,17 +149,18 @@ def mf_cls(r, S, s, rr, psi):
     um = J.unit_masks(s)
     out = {u: J.on_centres(rr[other & um[u]][:, j].mean(axis=1).sum(axis=0)) for u in C.UNITS}
     reg = C.region_of(s.cls.to_numpy()[xi], s.lon.to_numpy()[xi], s.lat.to_numpy()[xi])
+    # a unit that is both class and region (backarc, Patagonia) is counted once
     for c, u2, x in zip(s.cls.to_numpy()[xi], reg, r["extra_rates"]):
-        for u in (c, u2):
+        for u in {c, u2}:
             out[u] = out[u] + J.on_centres(x)
     for sl, q in mf_parts(r, S):
         reg = C.region_of(sl.cls, sl.lon, sl.lat)
         for i in range(len(sl)):
-            for u in (sl.cls[i], reg[i]):
+            for u in {sl.cls[i], reg[i]}:
                 out[u] = out[u] + J.on_centres(q["fault_rates"][i])
         for mem, x in zip(q["members"], q["scenario_rates"]):
             k = max(mem, key=lambda i: sl.L[i])
-            for u in (sl.cls[k], reg[k]):
+            for u in {sl.cls[k], reg[k]}:
                 out[u] = out[u] + J.on_centres(x)
     return out
 
@@ -220,11 +227,12 @@ def mf_branch(out, S, chains, sA, rA, xi, fit, b, log, z, p, sc, jk, cf, me):
     sl, extra = S["lofs"], sA.iloc[xi]
     if me in INV:
         # the inversion fits the whole regional fit: the region is cut whole, its share outside is 0 (item 22)
-        r = U.branch(out, "lofs", sl, z, p, sc, fit * (1.0 - J.OUT.get("lofs", 0.0)), extra, log, jump=jk, coulomb=cf, implied=me == "u3")
+        r = U.branch(out, "lofs", sl, z, p, sc, fit * (1.0 - J.OUT.get("lofs", 0.0)), extra, log, jump=jk, coulomb=cf, implied=me == "u3", mrow=MROW.get(me))
     else:
         r = MF.branch(out, "lofs", sl, chains["lofs"], z, p, sc, b["lofs"], log, jump=jk, coulomb=cf, extra=extra)
     r["extra_idx"], r["method"] = xi, me
-    r["other"] = {k: MF.branch(out, k, S[k], chains[k], z, p, sc, b[S[k].cls[0]], log, jump=jk, coulomb=cf) for k in S if k != "lofs"}
+    r["other"] = {k: MF.branch(out, k, S[k], chains[k], z, p, sc, b[S[k].cls[0]], log, jump=jk, coulomb=cf, shape=FSH.get(me, "GR") if k == "fagnano" else "GR")
+                  for k in S if k != "lofs"}
     r["cls"] = mf_cls(r, S, sA, rA, p)
     return r
 
@@ -374,6 +382,51 @@ def mf_test(d, r, cls, fit, b):
                 slip_left=float(np.average(r["slip_left"], weights=r["budget"])), **ext, **J.hist_checks(d, "lofs", tot, fit, b, bg=J.model_bg(fit, tot, "lofs", r.get("mmin_fill"))))
 
 
+def tree(cases, mff, segf, bgu, bgseg, r0, psi0):
+    """
+    The branch sets and the paths of the tree (D-LT-06, D-LT-08; single faults back on 15 Dec, DECISIONS item 34): one
+    path per combination of the sets that apply. The multi-fault system by method, scaling and, under SHERIFS, psi
+    (the inversion's files at the reference psi); the single-fault system by psi and MFD shape. Weights equal inside
+    a set; a path's weight is the product of its branches.
+
+    Parameters
+    ----------
+    cases : the multi-fault keys of the tree (thickness, psi, scaling, jump, filter, method)
+    mff : per key the record of its fault file (method, psi, scaling, file, sections)
+    segf : the single-fault files of the model database at the reference pad (psi, fshape, file)
+    bgu : key -> the background file of a multi-fault path; bgseg : the background file of the single-fault paths
+
+    Returns
+    -------
+    sets, paths : as written to tree.json
+    """
+    T = M["tree"]
+    systems, methods = T["system"]["options"], T["method"]["options"]
+    sets = []
+    for sid, q in T.items():
+        if q["applies"] != "all" and q["applies"] not in systems and q["applies"] not in methods:
+            continue
+        sets.append(dict(id=sid, level=q["level"], applies=q["applies"], **({"under": q["applies"]} if q["applies"] in methods else {}),
+                         branches=[dict(value=v, weight=1.0 / len(q["options"])) for v in q["options"]]))
+    if "seg" in systems:
+        sets.append(dict(id="fshape", level="single-fault MFD shape", applies="seg", branches=[dict(value=k, weight=1.0 / len(F.SHAPES)) for k in F.SHAPES]))
+    wt = {s["id"]: {x["value"]: x["weight"] for x in s["branches"]} for s in sets}
+    paths = []
+    for key in cases if "mf" in systems else []:
+        f = mff[key]
+        if f["method"] != "sherifs" and f["psi"] != psi0 and T["psi"]["applies"] != "all":
+            continue
+        br = dict(system="mf", method=f["method"], scaling=f["scaling"])
+        if T["psi"]["applies"] in ("all", f["method"]):
+            br["psi"] = f["psi"]
+        paths.append(dict(id=f"mf_{r0}_{f['file'][6:-4]}", branches=br, files=[bgu(key), f["file"], f["sections"]], weight=float(np.prod([wt[s][v] for s, v in br.items()]))))
+    for f in segf if "seg" in systems else []:
+        br = dict(system="seg", psi_seg=f["psi"], fshape=f["fshape"])
+        paths.append(dict(id=f"seg_{r0}_{f['file'][7:-4]}", branches=br, files=[bgseg, f["file"]], weight=float(np.prod([wt[s][v] for s, v in br.items()]))))
+    assert abs(sum(p["weight"] for p in paths) - 1) < 1e-9, sum(p["weight"] for p in paths)
+    return sets, paths
+
+
 def check(nr):
     """tree.json: every branch set adds up to 1 with no weight-0 branch, every path weight is the product of its
     branches, paths add up to 1, every path holds one branch of each set that applies, every file exists;
@@ -412,6 +465,7 @@ def main():
     zm, psi0, sc0, j0, cf0, me0 = REF["mf_thickness"], REF["psi"], REF["scaling"], REF["jump"], REF["coulomb"], REF["method"]
     # the options named in model.yaml and in crustal.yaml are the same
     assert M["tree"]["psi"]["options"] == C.FM["psi"] and M["tree"]["scaling"]["options"] == MFC["scaling"]
+    assert "seg" not in M["tree"]["system"]["options"] or M["tree"]["psi_seg"]["options"] == C.FM["psi"]
     assert M["tornado"]["jump"] == MFC["jump_rows"] and M["tornado"]["mf_thickness"] == MFC["thickness_rows"]
     assert M["tornado"]["db"] == C.FM["rows"] and [p0] + M["tornado"]["fault_pad"] == C.FM["pads"]
     # the linked systems run at the thickness of their class
@@ -479,8 +533,11 @@ def main():
     rows_mf += [(zm, psi0, sc0, jk, cf0, me0) for jk in M["tornado"].get("jump", [])]
     rows_mf += [(zm, psi0, sc0, j0, cf, me0) for cf in M["tornado"].get("coulomb", [])]
     rows_u3 = [(zm, p, sc0, j0, cf0, "u3_free") for p in M["tornado"].get("u3_free", [])]
+    # item 36: the inversion at the slip rates with the catalogue rows to a magnitude; the Fagnano with another target
+    rows_um = [(zm, psi0, sc0, j0, cf0, me) for me in MROW]
+    rows_fs = [(zm, psi0, sc0, j0, cf0, me) for me in FSH]
     mfr = {}
-    for key in cases + rows_mf + rows_u3:
+    for key in cases + rows_mf + rows_u3 + rows_um + rows_fs:
         if key in mfr:
             continue
         print(key[5], key, flush=True)
@@ -493,7 +550,7 @@ def main():
     np.savez_compressed(tab / "mf_rates.npz", **{q["name"]: np.r_[q["fault_rates"], q["scenario_rates"]] for r in mfr.values() for _, q in mf_parts(r, S_mf)},
                         **{f"{q['name']}_x": q["extra_rates"] for r in mfr.values() for _, q in mf_parts(r, S_mf) if "extra_rates" in q},
                         fc=C.FC, **{f"{k}_fid": S_mf[k].fid.to_numpy() for k in S_mf}, lofs_xfid=sA.fid.to_numpy()[xi])
-    cpl_t, cpl_f = coupling(d, sA, rA, mfr, cases + rows_u3, lfit, b["lofs"], tab)
+    cpl_t, cpl_f = coupling(d, sA, rA, mfr, cases + rows_u3 + rows_um, lfit, b["lofs"], tab)
     with pd.option_context("display.width", 250):
         print(cpl_t.round(4).to_string(index=False))
         print(cpl_f[cpl_f.target.isin(["fit", "observed_crustal_table", "observed_margin_table"])].round(3).to_string(index=False))
@@ -600,32 +657,15 @@ def main():
         rows_r += pd.read_csv(out / f"cat_{cat}" / "tables" / "rates.csv").to_dict("records")
         files += [dict(file=cat_rows[cat]["file"], sections=cat_rows[cat]["sections"], kind="faults", system="mf", db="A", cat=cat), dict(file=cat_rows[cat]["bg"], kind="background", cat=cat)]
 
-    # tree: one path per combination of the branch sets that apply to the multi-fault system (D-LT-06, D-LT-08)
-    systems, methods = M["tree"]["system"]["options"], M["tree"]["method"]["options"]
-    sets = []
-    for sid, q in M["tree"].items():
-        if q["applies"] != "all" and q["applies"] not in systems and q["applies"] not in methods:
-            continue
-        sets.append(dict(id=sid, level=q["level"], applies=q["applies"], **({"under": q["applies"]} if q["applies"] in methods else {}),
-                         branches=[dict(value=v, weight=1.0 / len(q["options"])) for v in q["options"]]))
-    wt = {s["id"]: {x["value"]: x["weight"] for x in s["branches"]} for s in sets}
+    # tree: the multi-fault and the single-fault systems (D-LT-06, D-LT-08; item 34)
     bgu = lambda key: bgs[f"{r0}_{pat0}_taper_mfA_u3_{fk(mfr[key]['mmin_fill'])}"] if key[5] in INV else bgs[f"{r0}_{pat0}_taper_mfA"]
-    paths = []
-    for key in cases:
-        f = mff[key]
-        if f["method"] != "sherifs" and f["psi"] != psi0 and M["tree"]["psi"]["applies"] != "all":
-            continue
-        br = dict(system="mf", method=f["method"], scaling=f["scaling"])
-        if M["tree"]["psi"]["applies"] in ("all", f["method"]):
-            br["psi"] = f["psi"]
-        w = np.prod([wt[s][v] for s, v in br.items()])
-        paths.append(dict(id=f"mf_{r0}_{f['file'][6:-4]}", branches=br, files=[bgu(key), f["file"], f["sections"]], weight=float(w)))
+    sets, paths = tree(cases, mff, seg[("A", p0)], bgu, bgs[f"{r0}_{pat0}_taper_segA_{fp(p0)}"], r0, psi0)
     tj = dict(family="crustal", run=C.CFG["run"], trt=TRT, investigation_time=OQ["itime"], min_mag=MMIN_SRC, branch_sets=sets,
               fixed=dict(fault_database="A", background_rates=r0, thickness_km=C.FM["thickness"], slab_cap=C.FM["slab"]["classes"], class_mmax_pad=C.FT["pad"], arc_mmax=C.FT["mmax_fixed"],
                          background_mfd="tapered", pattern=pat0, source_mmin=MMIN_SRC, fault_mmin=F.MMIN, regions=dict(C.REGIONS), lofs_lat=C.RG["lofs_lat"],
-                         multifault=dict(thickness_km=MFC["thickness"], jump_km=MFC["jump"], coulomb_filter=cf0, systems=list(MFC["systems"]), fagnano_method="sherifs")),
+                         multifault=dict(thickness_km=MFC["thickness"], jump_km=MFC["jump"], coulomb_filter=cf0, systems=list(MFC["systems"]), fagnano_method="sherifs"),
+                         single_fault=dict(fault_pad=p0, shapes=list(F.SHAPES))),
               note="A path is one sourceModel: its files, its branch of every set that applies, its weight (the product).", paths=paths)
-    assert abs(sum(p["weight"] for p in paths) - 1) < 1e-9, sum(p["weight"] for p in paths)
     (nr / "tree.json").write_text(json.dumps(tj, indent=1, ensure_ascii=False, default=float))
 
     # tornado rows: the reference and one choice changed (D-LT-06)
@@ -674,6 +714,10 @@ def main():
         add_row(mfr[key]["name"], lv, v, mfrow(bgs[f"{r0}_{pat0}_taper_{mfr[key]['name']}"], key))
     for key in rows_u3:
         add_row(f"u3_free_psi{tag(key[1])}", "inversion without the implied coupling, psi", key[1], mfrow(bgu(key), key), "method_u3")
+    for key in rows_um:
+        add_row(f"u3_free_{fk(MROW[key[5]])}", "inversion at the slip rates, catalogue rows up to Mw", MROW[key[5]], mfrow(bgu(key), key), "method_u3")
+    for key in rows_fs:
+        add_row(f"fagnano_{FSH[key[5]].lower()}", "target shape of the Magallanes–Fagnano (SHERIFS)", {"YC": "Youngs–Coppersmith"}.get(FSH[key[5]], FSH[key[5]]), mfrow(bg0, key))
     for pad in M["tornado"]["fault_pad"]:
         add_row(f"fault_pad{int(round(pad * 10)):02d}", "single-fault Mmax pad", pad, segrow(bgseg(pad=pad), [f for f in seg[("A", pad)] if f["psi"] == psi0]), "segmented")
     for db in M["tornado"]["db"]:

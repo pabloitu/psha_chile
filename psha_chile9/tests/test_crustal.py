@@ -113,6 +113,37 @@ def test_run_manifests_add_up_and_rates_read_back():
         assert (np.abs(q.N - q.N_oq) / q.N).max() < 1e-4 and np.allclose(q.m_top, q.m_top_oq)
 
 
+@pytest.mark.skipif(not (RUN / "run.yaml").exists(), reason="no run")
+def test_run_tree_holds_the_two_fault_systems_at_a_half_each():
+    """Item 34, on the run: the single-fault paths take a half, a 36th each, with the background of the single faults;
+    the multi-fault paths the other half. A run built before 15 Dec has the multi-fault system alone."""
+    import yaml
+    if "seg" not in yaml.safe_load((RUN / "run.yaml").read_text())["model"]["tree"]["system"]["options"]:
+        pytest.skip("a run of before 15 Dec: the multi-fault system alone")
+    tj = json.loads((RUN / "nrml" / "tree.json").read_text())
+    w = {k: sum(p["weight"] for p in tj["paths"] if p["branches"]["system"] == k) for k in ("mf", "seg")}
+    assert abs(w["mf"] - 0.5) < 1e-12 and abs(w["seg"] - 0.5) < 1e-12
+    sp = [p for p in tj["paths"] if p["branches"]["system"] == "seg"]
+    assert len(sp) == 18 and all(abs(p["weight"] - 1 / 36) < 1e-12 for p in sp) and len({p["files"][0] for p in sp}) == 1
+    row = next(r for r in json.loads((RUN / "nrml" / "tornado.json").read_text())["rows"] if r["id"] == "segmented")
+    assert {tuple(b["files"]) for b in row["branches"]} == {tuple(p["files"]) for p in sp if p["branches"]["psi_seg"] == B.REF["psi"]}
+    ids = {r["id"] for r in json.loads((RUN / "nrml" / "tornado.json").read_text())["rows"]}
+    assert {"u3_free_m72", "fagnano_yc"} <= ids and any(i.startswith("LOFS_z12_") for i in ids)
+
+
+def test_multifault_unit_rates_count_each_unit_once():
+    one = np.zeros(F.NB)
+    one[0] = 1.0
+    sl = pd.DataFrame(dict(fid=["a", "b", "c"], cls=["patagonia", "patagonia", "arc"], lon=[-70.0, -69.0, -72.0], lat=[-54.0, -54.2, -40.0], L=[50.0, 80.0, 30.0]))
+    s = sl.assign(members=[("a",), ("b",), ("c",)])
+    r = dict(key="k", other={}, extra_idx=np.array([], int), extra_rates=[], fault_rates=[one, 2 * one, 4 * one], members=[(0, 1)], scenario_rates=[8 * one])
+    out = B.mf_cls(r, {"k": sl}, s, np.zeros((3, len(F.BR), F.NB)), F.BR[0][0])
+    n = {u: float(out[u].sum()) for u in C.UNITS}
+    # Patagonia is class and region at once: its sections (1 + 2) and the linked rupture (8) once; the arc section in
+    # its class and in its region
+    assert n["patagonia"] == 11 and n["arc"] == n["lofs"] == 4 and n["backarc"] == n["forearc"] == n["arc_north"] == 0
+
+
 def test_lofs_region_limit_is_the_same_in_the_crustal_and_the_stats_settings():
     import re
     m = re.search(r"arc_lofs: \{cls: arc, lat_max: (-?[\d.]+)", (C.ROOT / "config/stats.yaml").read_text())
@@ -281,6 +312,58 @@ def test_annealed_solve_gives_the_exact_bin_sums_and_spreads_the_ruptures():
     assert sa["above_mean"] > (xb - xmin > 1e-12).mean()
 
 
+def test_annealing_returns_the_best_state_of_every_run_and_repeats():
+    """Item 35: a run returns the state of lowest energy it passed through (at a high temperature the last state is
+    worse), the energy it reports is that state's, and the seeds are fixed, so two solves are the same."""
+    from scipy import sparse
+    from psha9.crustal import u3 as U
+    rng = np.random.default_rng(0)
+    G = sparse.random(60, 40, density=0.3, random_state=1, format="csc")
+    d = G @ rng.random(40)
+    xmin, kb = np.full(40, 1e-3), np.zeros(40, int)
+    e0 = float((d ** 2).sum())
+    for t0, iters in ((1e6, 400000), (1.0, 200000)):
+        a = U.anneal(G, d, xmin, kb, runs=3, iters=iters, t0=t0, seed=5)[2]
+        b = U.anneal(G, d, xmin, kb, runs=3, iters=iters, t0=t0, seed=5)[2]
+        assert np.array_equal(a["X"], b["X"]) and (a["X"] >= 0).all()
+        e = np.array([float(((G @ x - d) ** 2).sum()) for x in a["X"]])
+        assert np.allclose(e, a["energies"], rtol=1e-6, atol=1e-9) and (e <= e0).all()
+    c = U.anneal(G, d, xmin, kb, runs=3, iters=200000, t0=1.0, seed=6)[2]
+    assert not np.array_equal(a["X"], c["X"])
+
+
+def test_inversion_rows_start_at_the_first_bin_enough_sources_reach():
+    from psha9.crustal import u3 as U
+    kb = np.r_[np.full(6, 1), np.full(528, 2), np.full(20, 3), np.full(40, 5)]
+    r = U.first_bin(kb)
+    assert list(np.flatnonzero(r)) == [2, 3, 5] and r.size == F.NB
+
+
+def test_tree_holds_the_two_fault_systems_at_a_half_each():
+    """Item 34: the single-fault system beside the multi-fault one at 0.5 / 0.5; 9 SHERIFS and 18 single-fault paths
+    at 1/36, 3 inversion paths at 1/12."""
+    from itertools import product
+    T = B.M["tree"]
+    cases = [(15.0, p, sc, 15.0, True, me) for p, sc, me in product(T["psi"]["options"], T["scaling"]["options"], T["method"]["options"])]
+    mff = {k: dict(method=k[5], psi=k[1], scaling=k[2], file=f"cr_mf_A_{k[5]}_psi{B.tag(k[1])}_{k[2]}.xml", sections="cr_sections_A.xml") for k in cases}
+    segf = [dict(psi=p, fshape=k, file=f"cr_seg_A_psi{B.tag(p)}_{k}.xml") for p in C.FM["psi"] for k in F.SHAPES]
+    sets, paths = B.tree(cases, mff, segf, lambda key: f"bg_{key[5]}.xml", "bg_seg.xml", "full", 0.8)
+    assert T["system"]["options"] == ["mf", "seg"] and {s["id"] for s in sets} == {"system", "method", "psi", "scaling", "psi_seg", "fshape"}
+    w = lambda **kw: [p["weight"] for p in paths if all(p["branches"].get(k) == v for k, v in kw.items())]
+    assert np.isclose(sum(w(system="mf")), 0.5) and np.isclose(sum(w(system="seg")), 0.5) and np.isclose(sum(p["weight"] for p in paths), 1.0)
+    assert len(w(method="sherifs")) == 9 and np.allclose(w(method="sherifs"), 1 / 36) and len(w(method="u3")) == 3 and np.allclose(w(method="u3"), 1 / 12)
+    assert len(w(system="seg")) == 18 and np.allclose(w(system="seg"), 1 / 36) and len({p["id"] for p in paths}) == 30
+    seg = [p for p in paths if p["branches"]["system"] == "seg"]
+    assert {(p["branches"]["psi_seg"], p["branches"]["fshape"]) for p in seg} == set(product(C.FM["psi"], F.SHAPES))
+    assert all(p["files"][0] == "bg_seg.xml" and len(p["files"]) == 2 for p in seg) and all(p["branches"]["psi"] == 0.8 or p["branches"]["method"] == "sherifs" for p in paths if "psi" in p["branches"])
+    assert all("psi" not in p["branches"] for p in paths if p["branches"].get("method") == "u3")
+
+
+def test_tornado_has_the_three_rows_of_15_dec():
+    assert B.MROW == {"u3_m72": 7.2} and B.FSH == {"sherifs_fagyc": "YC"} and set(B.MROW) <= set(B.INV)
+    assert B.M["tornado"]["mf_thickness"] == B.MFC["thickness_rows"] == [20.0, 12.0]
+
+
 def test_inversion_rows_end_at_the_top_and_slow_subsections_divide_by_sr_min():
     """page_2014 eq. 1: a slip row is divided by its rate, by sr_min where the rate is below it; the MFD rows run to
     the top and a source above it sits in none."""
@@ -311,9 +394,16 @@ def test_inversion_branch_with_and_without_the_implied_coupling(tmp_path, monkey
     xi = np.flatnonzero(B.mf_other(S, s) & J.unit_masks(s)["lofs"])
     sl, extra = S["lofs"], s.iloc[xi]
     fit = J.fits()[("lofs", "taper")]
-    monkeypatch.setattr(U, "anneal", lambda G, d, xmin, kb: (None, xmin, dict(energy=0.0, status=0, solver="none", energies=[], above=[], X=[])))
+    rows = []
+    monkeypatch.setattr(U, "anneal", lambda G, d, xmin, kb: (rows.append(G.shape[0]), xmin, dict(energy=0.0, status=0, solver="none", energies=[], above=[], X=[])))
     a = U.branch(tmp_path, "lofs", sl, 15.0, 0.8, "Le2010", fit, extra)
     f = U.branch(tmp_path, "lofs", sl, 15.0, 0.8, "Le2010", fit, extra, implied=False)
+    # item 36: the catalogue rows only up to Mw 7.2, the sources still up to the top: five rows fewer (7.3 to 7.7)
+    m = U.branch(tmp_path, "lofs", sl, 15.0, 0.8, "Le2010", fit, extra, implied=False, mrow=7.2)
+    assert m["name"] == f["name"] + "_m7.2" and m["mtop"] == f["mtop"] and m["n_sources"] == f["n_sources"] and rows[1] - rows[2] == 5 and rows[0] == rows[1]
+    # item 35: the rows start at the first bin enough sources reach: 6.1 here, 6.2 under Wells–Coppersmith (6 sources at 6.1)
+    w = U.branch(tmp_path, "lofs", sl, 15.0, 0.8, "WC1994", fit, extra)
+    assert a["mmin_fill"] == f["mmin_fill"] == 6.1 and w["mmin_fill"] == 6.2 and U.U["min_reach"] == 30
     assert a["mtop"] == f["mtop"] == C.unit_fit("lofs")["mmax_bin"] == C.FT["mmax_fixed"]["arc"]
     assert a["paths"]["mw"].max() <= a["mtop"] + 1e-6 and a["name"] + "_free" == f["name"] and a["implied"] and not f["implied"]
     assert np.isclose(a["coupling"], f["coupling"]) and 0 < a["coupling"] < 1
@@ -378,18 +468,30 @@ def test_hypocentre_depths_per_class_lie_in_the_layer_and_the_three_add_up():
     assert x.count("<hypoDepth ") == len(B.hypo("forearc", True)) and 'probability="0.3334"' in x
 
 
-def test_sherifs_runs_repeat_with_the_seed_of_the_wrapper(tmp_path):
-    """Two builds of one branch (five seeded runs each) give the same rates, and the five runs differ among them."""
+def test_sherifs_runs_repeat_with_the_seed_of_the_wrapper(tmp_path, monkeypatch):
+    """Two builds of one branch (25 seeded runs each, seeds 805 to 829; item 35) give the same rates and the runs
+    differ among them; runs made one at a time are those made several at a time; a Youngs–Coppersmith target is
+    another input and another result (item 36)."""
     import os
+    import toml
     from psha9.crustal import multifault as MF
     if not os.path.exists(MF.SH["python"]) or not os.path.exists(MF.SH["repo"]):
         pytest.skip("no SHERIFS environment on this machine")
+    assert MF.SH["runs"] == 25 and MF.SH["seed"] == 805 and MF.SH["workers"] > 1
     s = MF.system("fagnano")
     ch = MF.scenarios(s, "fagnano", 15.0, True)[0]
     b = C.unit_fit("patagonia")["b"]
     r = [MF.branch(tmp_path / k, "fagnano", s, ch, 15.0, 0.8, "Le2010", b, tmp_path / f"{k}.log") for k in ("a", "b")]
     assert np.array_equal(r[0]["fault_rates"], r[1]["fault_rates"]) and np.array_equal(r[0]["scenario_rates"], r[1]["scenario_rates"])
-    assert np.array_equal(r[0]["n6_runs"], r[1]["n6_runs"]) and len(set(np.round(r[0]["n6_runs"], 12))) > 1
+    assert np.array_equal(r[0]["n6_runs"], r[1]["n6_runs"]) and len(set(np.round(r[0]["n6_runs"], 12))) > 5 and len(r[0]["n6_runs"]) == 25
+    monkeypatch.setitem(MF.SH, "runs", 4)
+    monkeypatch.setitem(MF.SH, "workers", 1)
+    c = MF.branch(tmp_path / "c", "fagnano", s, ch, 15.0, 0.8, "Le2010", b, tmp_path / "c.log")
+    assert np.array_equal(c["n6_runs"], r[0]["n6_runs"][:4])
+    y = MF.branch(tmp_path / "c", "fagnano", s, ch, 15.0, 0.8, "Le2010", b, tmp_path / "c.log", shape="YC")
+    assert y["name"] == c["name"] + "_yc" and not np.allclose(y["scenario_rates"], c["scenario_rates"])
+    lt = [toml.load(tmp_path / "c" / "sherifs" / "input" / f"{q['name']}_r1" / "LT.toml")["MFD_shape"] for q in (c, y)]
+    assert lt[0] == [["GR", f"{b:.3f}"]] and lt[1] == [["YC", f"{b:.3f}"]]
 
 
 def test_database_A_of_the_final_run_has_fagnano_at_rake_0_and_the_mesamavida_fault():

@@ -156,16 +156,22 @@ multifault:
   rupset_cache: runs/crustal/rupsets
   jump: 15.0
   jump_rows: [10.0, 20.0]
-  # seismogenic thickness of the system (D-CR-12): 15 km in the tree, 20 km a row
+  # seismogenic thickness of the system (D-CR-12): 15 km in the tree; rows at 20 km and at 12 km (Pablo, 15 Dec, item 36:
+  # the depth of the Liquiñe–Ofqui's seismicity). A row moves every linked system, as the 20 km row always did
   thickness: [15.0]
-  thickness_rows: [20.0]
+  thickness_rows: [20.0, 12.0]
   scaling: [Le2010, WC1994, HB08]
   # the UCERF3-form inversion of the Liquiñe–Ofqui (D-CR-18; page_2014 Table 1, p. 1183): floating runs of min_subs
   # subsections, slip rows normalized (wn; by sr_min mm/yr where the rate is below it, page_2014 eq. 1) and in m/yr
   # (wu), the regional MFD rows up to the class Mmax of the region (wmfd; the arc row of STATS, 7.7), the water level
-  # wl; simulated annealing, the mean of `runs` runs of `iters` steps (seeds seed, seed + 1, ...)
+  # wl; simulated annealing, the mean of `runs` runs of `iters` steps (seeds seed, seed + 1, ..., fixed, so a solve
+  # repeats; each run returns its best state; Pablo, 15 Dec, item 35). min_reach (item 35): the MFD rows start at the
+  # first bin this many sources reach, the bins below go to the seismicity model. Under Wells–Coppersmith 6 sources
+  # reach Mw 6.1 and 528 reach 6.2 (84 and 192 reach 6.1 under the two other laws), so any number from 7 to 84 gives the
+  # same first bins: 6.2 under Wells–Coppersmith, 6.1 under the others ("some tens", FAULTS_RESEARCH.md)
   u3:
     min_subs: 2
+    min_reach: 30
     wn: 1.0
     sr_min: 0.1
     wu: 100.0
@@ -182,8 +188,10 @@ multifault:
     nb_sample: 1
     seed: 805
     # the original code never applies its seed (an assignment, not a call): our wrapper seeds the generators before
-    # it starts, run i with seed + i (Pablo, 13 Dec); a branch is still the mean of this many runs
-    runs: 5
+    # it starts, run i with seed + i (Pablo, 13 Dec); a branch is the mean of this many runs: 25, seeds 805 to 829
+    # (Pablo, 15 Dec, item 35; 5 to cr-26). The runs still to make go `workers` at a time (each in its own folders)
+    runs: 25
+    workers: 8
     fit_quality: 10
     # the on-fault share R(M) at Mw 4, 4.5, ..., 8: 1, so the faults carry their whole moment as one truncated GR of the
     # system and SHERIFS builds no background (D-CR-17)

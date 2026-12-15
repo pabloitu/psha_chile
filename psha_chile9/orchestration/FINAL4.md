@@ -350,3 +350,83 @@ cd /data/PyCharmProjects/psha_chile/psha_chile9 && PYTHONPATH=src /data/miniforg
 ```
 
 `git add -u` takes every tracked file that changed under `psha_chile9`, the other sessions' notes included: a start is refused while any tracked file is changed. `orchestration/READY4.md` is added the same way as `FINAL4.md` once it exists. The untracked `orchestration/AUDIT_FINAL.md`, `FAULTS_RESEARCH.md` and `WATER.md` are not mine and do not stop a start. The last line must print `git describe --tags: final-2026-12g` with no "a real start is refused".
+
+## Report FINAL_04, step 1 (REV_CR, 15 Dec, 23:10)
+
+State: **done**. Items 34, 35 and 36 are in the code and the settings of the crust, each with a test; `pytest tests/test_crustal.py`: 42 pass, 1 skipped (the test of the tree on a built run, which runs once the new run exists). A dry build ran end to end: 30 tree paths, 35 tornado rows, every OpenQuake file parsed. No git, nothing on the servers, no run written.
+
+### Done
+
+**1. Single faults in the tree (item 34).** `config/model.yaml` (`tree.system: [mf, seg]`, new set `psi_seg`), `crustal/build.py` (new function `tree`).
+
+| part | weight | paths | weight of a path | background file |
+|---|---|---|---|---|
+| multi-fault, SHERIFS: ψ 0.6 / 0.8 / 1.0 × three scaling laws | 0.25 | 9 | 1/36 | `cr_bg_full_nn_taper_mfA.xml` |
+| multi-fault, inversion: three scaling laws (files at ψ 0.8) | 0.25 | 3 | 1/12 | `…_mfA_u3_m61.xml` (Leonard, Hanks–Bakun), `…_mfA_u3_m62.xml` (Wells–Coppersmith) |
+| single faults: ψ 0.6 / 0.8 / 1.0 × six MFD shapes | 0.50 | 18 | 1/36 | `cr_bg_full_nn_taper_segA_fpad00.xml` |
+
+- **Branch sets** (equal weights inside each): `system` mf / seg; `method` sherifs / u3 (under mf); `psi` (under sherifs); `scaling` (under mf); `psi_seg` 0.6 / 0.8 / 1.0 (under seg); `fshape` al1, al2, al3, yc, tap, u2 (under seg).
+- **Path ids:** `mf_full_A_sherifs_j15c_psi{060,080,100}_t15_{Le2010,WC1994,HB08}`; `mf_full_A_u3_j15c_psi080_t15_{Le2010,WC1994,HB08}`; `seg_full_A_psi{060,080,100}_tcls_{al1,al2,al3,yc,tap,u2}_fpad00`. The 30 rows with weights and files: `trials/final4/cr/tree_paths.csv`.
+- The 18 single-fault files are byte-identical to those of `cr-26`. The row `segmented` is the six paths of the tree at ψ 0.8, same files (checked on the dry build, and by a test on the run).
+- The tornado's reference path is unchanged: the SHERIFS reference.
+
+**2. Fixes (item 35).**
+- **SHERIFS with 25 seeds** (805 to 829): `config/crustal.yaml` `sherifs.runs: 25`. The runs still to make go eight at a time (`sherifs.workers`), each in its own folders; a test shows runs made one at a time are the same as those made together. Against `cr-26` (5 seeds): N(≥ 6) of the Liquiñe–Ofqui traces −0.4 to +1.0 % on the nine tree branches, +2.6 % on the 10 km jump row, −1.0 % on the 20 km jump row; Fagnano −0.6 to +1.2 %. Spread among the runs 1.3–2.0 % (6.3 % on the 10 km jump row).
+- **The inversion returns the best state of each annealing run** (`u3._sa`). Under Leonard and Hanks–Bakun the result is the same as `cr-26`'s to four digits, as the research found.
+- **The inversion's seeds were already fixed** (seed 0 + run number); a test now shows two solves are identical.
+- **The catalogue rows start at the first bin at least 30 sources reach** (`u3.min_reach`; `u3.first_bin`). Sources per bin: Wells–Coppersmith 6 at Mw 6.1 and 528 at 6.2; Leonard 84 and Hanks–Bakun 192 at 6.1. So Wells–Coppersmith starts at 6.2 and the two others stay at 6.1; any number from 7 to 84 gives the same. Effect on the three Wells–Coppersmith branches: the region's faults give 0.60 of the fit at Mw ≥ 6 (0.76 in `cr-26`) and 1.00 at Mw ≥ 7; the 6.0 and 6.1 bins go to the seismicity model (a new background file, `…_u3_m62`).
+
+**3. Three rows (item 36).**
+
+| row id | against | what it is | result in the dry build |
+|---|---|---|---|
+| `LOFS_z12_psi0.8_Le2010_j15c_x23` | reference | the linked systems at 12 km (15 km in the tree) | traces N(≥ 6) 0.081 per year (0.093), region's faults 1.60 times the fit (1.85); **top Mw 7.6: it cannot make the Mw 7.7 of 1960** (P = 0); Fagnano 0.050 (0.056) |
+| `u3_free_m72` | `method_u3` | the inversion at ψ 0.8 times the slip rates, no implied coupling, the catalogue rows only up to Mw 7.2, free above it to 7.7 | region's faults 0.94 of the fit at Mw ≥ 6, 3.1 times it at Mw ≥ 7; 0.62 of the database slip rate spent (0.26 in the tree's inversion); P(Mw ≥ 7.7 since 1830) 0.015 |
+| `fagnano_yc` | reference | the Magallanes–Fagnano by SHERIFS with its Youngs–Coppersmith target | Fagnano N(≥ 6) 0.007 per year (0.056 with the line), N(≥ 7.5) 0.0017 (0.0010), 0.22 of its slip unspent (0.06) |
+
+Level names as written to `tornado.json`: "multi-fault thickness (km)", "inversion at the slip rates, catalogue rows up to Mw", "target shape of the Magallanes–Fagnano (SHERIFS)".
+
+**4. Dry build** (`trials/final4/cr/build`, trial, not used; inputs of `cr-26`: `stats-23`, `cat-41`; SHERIFS runs 1–5 of `cr-26` reused, 6–25 and every inversion made). 144 source files (137 in `cr-26`): 96 byte-identical to `cr-26` (66 single-fault, 26 backgrounds, 3 sections), 28 multi-fault files changed (the seeds; the Wells–Coppersmith inversion), 12 single-fault files of the two rows "at a coupling" (the coupling they copy moved in its third digit), 7 new. Parse check: 138 files, 615 895 sources, none missing, rates within 6.2 × 10⁻⁵.
+
+### Outputs (run ids, paths)
+- Code: `src/psha9/crustal/build.py`, `multifault.py`, `u3.py`; `tests/test_crustal.py` (six new tests, two extended).
+- Settings: `config/crustal.yaml` (`sherifs.runs`, `sherifs.workers`, `u3.min_reach`, `thickness_rows`); `config/model.yaml` (crustal tree and tornado; already in commit `705bad2` with REV_HAZ's lines).
+- Trial, not used (`trials/final4/cr/`, not in git): `dry.py`, `dry.log`, `build/` (2.2 GB, can be deleted), `summary.py`, `summary.txt`, `tree_paths.csv`, `reach.txt`, `check.log`, `tests.log`.
+- No run id taken: the next crustal run is `cr-28`, set by REV_HAZ's script.
+
+### Figures to look at
+None made.
+
+### Decisions with Pablo (in his words)
+None in this step; items 34–36 are his of 15 Dec.
+
+### Defaults taken
+- **`min_reach` 30** ("some tens" in FAULTS_RESEARCH.md); the result does not depend on it between 7 and 84.
+- **The 12 km row moves both linked systems**, the Fagnano too, as the 20 km row always did (one level, "multi-fault thickness"). Only the Liquiñe–Ofqui at 12 km is a small change if wanted.
+- **On the single-fault branch the Liquiñe–Ofqui region is cut whole at Mw 6**, as in the row `segmented` of `haz-22` and the preparation of 14 Dec; elsewhere the 10 km buffers. The background does not depend on ψ or shape, so the 18 paths share one file.
+- The Youngs–Coppersmith target is SHERIFS's own `YC` with the b of the class, as the research ran it; nothing else in the run changes.
+- The best state is kept by a short record of the moves made since it, so the 10⁸ steps cost the same.
+- The crustal row at a coupling "as the inversion" follows the Leonard branch, as before.
+- The stale comment of `model.yaml` (single-fault thickness 20 km) is corrected.
+- **A slip of mine in the trial script:** `dry.py` had no main guard, so the parse check's worker processes ran the script again (16 copies of the catalogue rows). I stopped my own processes; the build itself had finished before. The pipeline is not affected (its steps are modules with a guard). The parse check was then run by the guarded script.
+
+### Questions for Pablo
+None. Two facts to read before the tornado: the 12 km row has no Mw 7.7 (its top is 7.6), and the Wells–Coppersmith inversion now leaves Mw 6.0–6.1 to the seismicity model.
+
+### Requests for other sessions
+- **REV_HAZ.** (1) Time of the crustal step: the dry build took 32 min with a fifth of the SHERIFS runs reused (about 35 from scratch), the tests 8, the parse check 3; the figures and the one-site job were not timed. About 60 min; your 90 is safe. (2) Done: the 18 single-fault paths read one background file and `segmented` is the tree's six paths at ψ 0.8. (3) The inversion's three paths read two backgrounds: Leonard and Hanks–Bakun `…_u3_m61`, Wells–Coppersmith `…_u3_m62`. (4) The 12 km row has its own sections file (`cr_sections_A_t12.xml`) and background file, as the 20 km row.
+- **Orchestrator.** Item 36 says "the Liquiñe–Ofqui seismogenic thickness at 12 km"; as built the row moves the Fagnano too (default above).
+
+### Learnings (proposed lines)
+- A trial script that calls pipeline code needs `if __name__ == "__main__":`: OpenQuake's parse starts worker processes that import the script again.
+- A target row that a handful of sources must fill alone is missed; count the sources per bin before trusting the first bin.
+
+### Left to do
+- Nothing in step 1. The method notes are not refreshed now (the brief); `CRUSTAL.md` and `SHERIFS_setup.md` are on `cr-26` and will need items 34–36 after the run.
+
+### Git commands
+```
+git add psha_chile9/config/crustal.yaml psha_chile9/src/psha9/crustal/build.py psha_chile9/src/psha9/crustal/multifault.py psha_chile9/src/psha9/crustal/u3.py psha_chile9/tests/test_crustal.py psha_chile9/docs/methods/CRUSTAL.md psha_chile9/docs/methods/SHERIFS_setup.md psha_chile9/orchestration/FINAL4.md psha_chile9/orchestration/REVIEW_CR.md
+git commit -m "psha9 FINAL_04 step 1 (REV_CR): single faults in the crustal tree at 0.5 (item 34); SHERIFS 25 seeds, inversion best state and first bin (item 35); rows 12 km, inversion to Mw 7.2, Fagnano YC (item 36); FIXES_01 double count and notes"
+```
+The commit also takes what FIXES_01 left uncommitted on my side: the double-count fix in `build.py` with its test, and the two notes.

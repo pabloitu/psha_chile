@@ -5,13 +5,13 @@ run of min_subs or more subsections of a trace (one magnitude), and every subsec
 path rules at the jump distance, no negative Coulomb change at a jump), one magnitude each from its area by the
 scaling law of the branch. Rows (page_2014 Table 1, p. 1183): the slip rate of every subsection, normalized by its
 rate (weight wn; by sr_min where the rate is below it, page_2014 eq. 1) and in m/yr (weight wu), each source slipping
-M0 / (mu A) on its subsections; the regional MFD per 0.1 bin up to the class Mmax of the region, the fit of the region
-(weight wmfd); a water level (share wl of the on-fault moment on a b = 1 GR, p. 1184). Every budget is scaled by the
+M0 / (mu A) on its subsections; the regional MFD per 0.1 bin, from the first bin min_reach sources reach up to the
+class Mmax of the region, the fit of the region (weight wmfd); a water level (share wl of the on-fault moment on a b = 1 GR, p. 1184). Every budget is scaled by the
 implied coupling coefficient (field_2014 p. 1149); without it (a tornado row) the budget is psi times the slip rate,
 as in SHERIFS. Solver: simulated annealing
 as UCERF3's (page_2014 pp. 1187-1188: zero start, one rupture perturbed per step, Metropolis acceptance at the
 temperature 1 / step, rates kept non-negative), the mean of the runs the branch's solution (p. 1189); the size of a
-perturbation is ours, and a run returns its last state, not its best. For the files the floating runs go to their
+perturbation is ours; a run returns the best state it passed through and its seed is fixed. For the files the floating runs go to their
 trace and each path is written on its own subsections.
 """
 import json
@@ -165,6 +165,7 @@ def _sa(val, idx, ptr, d, amp, runs, iters, t0, seed):
     n, k = len(ptr) - 1, len(d)
     X = np.zeros((runs, n))
     E = np.zeros(runs)
+    L = 100000
     for r in prange(runs):
         np.random.seed(seed + r)
         x = np.zeros(n)
@@ -172,6 +173,11 @@ def _sa(val, idx, ptr, d, amp, runs, iters, t0, seed):
         e = 0.0
         for i in range(k):
             e += res[i] * res[i]
+        # the best state: x less the nj moves made since it (jj, jd), or the copy xb once they are more than L
+        xb = np.zeros(n)
+        jj = np.zeros(L, np.int64)
+        jd = np.zeros(L)
+        eb, nj, snap = e, 0, False
         for it in range(iters):
             j = np.random.randint(n)
             dl = amp[j] * 10.0 ** (-3.0 + 4.0 * np.random.random())
@@ -191,15 +197,32 @@ def _sa(val, idx, ptr, d, amp, runs, iters, t0, seed):
                 for q in range(ptr[j], ptr[j + 1]):
                     res[idx[q]] += dl * val[q]
                 e += de
-        X[r] = x
-        E[r] = e
+                if e < eb:
+                    eb, nj, snap = e, 0, False
+                elif not snap:
+                    if nj < L:
+                        jj[nj], jd[nj] = j, dl
+                        nj += 1
+                    else:
+                        xb[:] = x
+                        xb[j] -= dl
+                        for q in range(nj):
+                            xb[jj[q]] -= jd[q]
+                        snap = True
+        if not snap:
+            xb[:] = x
+            for q in range(nj):
+                xb[jj[q]] -= jd[q]
+        X[r] = np.maximum(xb, 0.0)
+        E[r] = eb
     return X, E
 
 
 def anneal(G, d, xmin, kb, runs=None, iters=None, t0=None, seed=None):
     """Simulated annealing on the system of `system`: from a zero start, one rupture moved per step by a multiple
     (1e-3 to 10, log-uniform, either sign) of its scale (100 times its water level), accepted when the energy falls
-    or with probability exp(-dE / T), T = t0 / step; `runs` independent runs (seeds seed, seed + 1, ...) averaged.
+    or with probability exp(-dE / T), T = t0 / step; `runs` independent runs (seeds seed, seed + 1, ..., so a solve
+    repeats), each returning the state of lowest energy it passed through (Pablo, 15 Dec), averaged.
     Returns the rates per bin of the mean, the mean solution and a record (energy of the mean, energies per run, share
     of sources above the water level per run and in the mean)."""
     A = U["anneal"]
@@ -230,6 +253,13 @@ def solve(G, d, xmin, kb):
     rate = np.zeros((len(x), NB))
     rate[np.arange(len(x)), kb.clip(0, NB - 1)] = x
     return rate, x, dict(energy=float(2 * r.cost), status=int(r.status), solver=solver)
+
+
+def first_bin(kb):
+    """The bins that carry a target row, from the bins of the sources: every bin with a source, from the first one
+    that at least `min_reach` sources reach (a row that a handful of sources must fill alone is missed)."""
+    n = np.bincount(kb, minlength=NB)[:NB]
+    return (n > 0) & (np.arange(NB) >= np.flatnonzero(n >= U["min_reach"])[0])
 
 
 def target(fit, oth=None):
@@ -269,14 +299,16 @@ def collect(s, src, rate, S, x, bud, ua):
     return fr, mem, np.array([sr[k] for k in mem]) if mem else np.zeros((0, NB)), left
 
 
-def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=True, implied=True):
+def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=True, implied=True, mrow=None):
     """
     One branch of the inversion (reused from out/u3 when solved before), in the form of multifault.branch.
 
     The members are the traces of the system and, behind them, the single faults of the region outside it (`extra`),
     each with its whole-trace and floating-run sources and no path, all counted against the regional fit. The MFD
-    rows run from the first bin the sources reach (below it the background keeps the fit) to the class Mmax of the
-    region (the top of the inversion, D-CR-18), and no source lies above it. With `implied` every budget is scaled by the implied coupling coefficient, the moment of the target rows
+    rows run from the first bin at least `min_reach` sources reach (below it the background keeps the fit and the few
+    sources there are held at zero; Pablo, 15 Dec) to the class Mmax of the region (the top of the inversion, D-CR-18),
+    or to `mrow` when given (above it the rates are free up to the top, held by the slip rows only); no source lies
+    above the top. With `implied` every budget is scaled by the implied coupling coefficient, the moment of the target rows
     over the moment of the budget; without, the budget is psi times the slip rate and the coefficient is only reported.
 
     Returns
@@ -291,7 +323,7 @@ def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=Tr
     jump = M["jump"] if jump is None else jump
     n, nx = len(s), len(extra)
     mtop = C.unit_fit(key)["mmax_bin"]
-    name = f"U3_z{z:g}_psi{psi:g}_{scl}_rules_j{jump:g}{'c' if coulomb else 'n'}_x{nx}{'' if implied else '_free'}"
+    name = f"U3_z{z:g}_psi{psi:g}_{scl}_rules_j{jump:g}{'c' if coulomb else 'n'}_x{nx}{'' if implied else '_free'}{'' if mrow is None else f'_m{mrow:g}'}"
     w = out / "u3"
     w.mkdir(parents=True, exist_ok=True)
     pk = (tuple(s.fid), jump, coulomb)
@@ -306,20 +338,20 @@ def branch(out, key, s, z, psi, scl, fit, extra, log=None, jump=None, coulomb=Tr
     fa = sub.fault.to_numpy()
     kb = np.rint((np.array([q["mw"] for q in src]) - F.MMIN) / F.DM).astype(int)
     assert MB[kb].max() <= mtop + 1e-6, (name, MB[kb].max(), mtop)
-    reach = np.bincount(kb, minlength=NB) > 0
+    reach = first_bin(kb)
     tg = np.where(reach, tg, 0.0)
     c = float((tg * F.m0(MB)).sum() / (F.MU * (A * 1e6 * bud2[fa] * 1e-3).sum()))
     bud = bud2[fa] * (c if implied else 1.0)
     S = slipmat(src, len(sub))
     f = w / f"{name}.npz"
-    stg = json.dumps({**U, "mtop": mtop, "implied": implied}, sort_keys=True)
+    stg = json.dumps({**U, "mtop": mtop, "implied": implied, "mrow": mrow}, sort_keys=True)
     if f.exists():
         zf = np.load(f)
         if str(zf["settings"]) != stg:
             raise ValueError(f"{f.name}: the saved solution was made with other settings than the run's")
         x = zf["x"]
     else:
-        G, d, xmin, _ = system(src, S, A, bud, tg, mtop, norm=nm)
+        G, d, xmin, _ = system(src, S, A, bud, tg, mtop if mrow is None else mrow, norm=nm)
         _, x, st = anneal(G, d, xmin, kb)
         np.savez_compressed(f, x=x, energy=st["energy"], status=st["status"], solver=st["solver"], settings=stg,
                             energies=st["energies"], above=st["above"], X=st["X"])
