@@ -1,0 +1,1050 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow,booktabs}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{appendixnumberbeamer}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+% plain itemize: a short grey dash, no coloured balls
+\setbeamertemplate{itemize item}{\raisebox{0.35ex}{\color{black!55}\rule{0.55em}{0.5pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.35ex}{\color{black!45}\rule{0.4em}{0.5pt}}}
+\setbeamertemplate{enumerate item}{\color{black!60}\insertenumlabel.}
+\setbeamertemplate{itemize/enumerate body begin}{\normalsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\small}
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.0em}
+
+% Absolute placement. Slide is 16 x 9 cm; title bar ~0.8 cm; footer line ~8.9 cm.
+\newcommand{\figat}[4]{\begin{textblock*}{16cm}(#1,#2)\includegraphics[height=#3]{#4}\end{textblock*}}
+\newcommand{\figcap}[6]{\begin{textblock*}{#3}(#1,#2)\centering\includegraphics[height=#4]{#5}\\[2pt]{\footnotesize #6}\end{textblock*}}
+\newcommand{\gfz}[2]{\begin{center}\includegraphics[height=#2,trim=0 0 0 30,clip]{gfz_p#1}\end{center}}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+% question to the seismologist: a coloured box at the bottom of the slide
+\setbeamercolor{qbox}{bg=orange!15,fg=black}
+\newenvironment{question}{\begin{textblock*}{15.2cm}(0.4cm,7.5cm)\begin{beamercolorbox}[rounded=true,sep=4pt,wd=15.2cm]{qbox}\small\textbf{Question}\quad}{\end{beamercolorbox}\end{textblock*}}
+\newcommand{\foot}[1]{\begin{textblock*}{15.2cm}(0.4cm,8.35cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\targetsys}{Liqui\~ne--Ofqui Fault System}
+\newcommand{\targetsyss}{LOFS}
+
+\AtBeginSection[]{\begin{frame}[t]\frametitle{Outline}\vspace{0.6cm}\tableofcontents[currentsection]\end{frame}}
+
+\title{A seismic hazard model for Chile: the model, what moves it, and the catalog behind it}
+\author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Fabrice Cotton\inst{1}}
+\institute{\inst{1} GFZ German Research Centre for Geosciences \and \inst{2} Pontificia Universidad Católica de Chile}
+\date{\tiny November 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Outline}
+\vspace{0.6cm}
+\tableofcontents
+\end{frame}
+
+% =====================================================================
+\section{The hazard model}
+
+% NOTE: tect_faults_slab from the ESC deck (Sep 2026); slab and fault traces unchanged in the final model.
+\begin{frame}[t]
+\frametitle{Inputs and source families}
+\begin{columns}[T,onlytextwidth]
+\column{0.66\textwidth}
+  \vspace{0.1cm}
+  \textbf{Inputs}
+  \begin{itemize}
+    \item Catalog: Cabello et al.\ (2025), 1513--2022; 64\,439 agency rows $\to$ 50\,214 events after our dedup
+    \item Slab2 (Hayes et al.\ 2018); convergence 6.6\,cm/yr; coupling $\chi$ 0.8
+    \item Faults: Maldonado et al.\ (2021); slip rates Santibáñez et al.\ (2019)
+  \end{itemize}
+  \vspace{0.15cm}
+  \textbf{Six source models, three families}
+  \begin{itemize}
+    \item Interface: Nazca megathrust on Slab2, 10--50\,km; full margin or 4 segments; Antarctic interface south of 46.15°S
+    \item Intraslab: intraslab, intermediate-depth, Jujuy nest; smoothed seismicity
+    \item Crustal: smoothed background (forearc, intra-arc, backarc, Patagonia) + faults, incl.\ Magallanes--Fagnano
+  \end{itemize}
+  \vspace{0.15cm}
+  {\small Families combined as independent Poisson sources: exact mean, fractiles by enumeration.}
+\column{0.32\textwidth}
+  \includegraphics[height=6.9cm]{tect_faults_slab}
+\end{columns}
+\note{Numbers: numbers.json (cab\_rows 64439, events 50214); README\_final\_tornado (6.6 cm/yr, 10-50 km, Antarctic source on); TORNADO\_final section 3 (families, exact mean). Coupling 0.8 in the interface build (closure.csv chi\_assumed 0.8), not 0.83 as in the ESC deck.}
+\end{frame}
+
+% NOTE: GFZ deck p.37 (Feb 2026). Shows a full/declustered catalog node that the final model fixes to full-catalog rates.
+\begin{frame}[t]
+\frametitle{Logic tree}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+  \centering
+  \includegraphics[height=5.9cm]{gfz_p37_crop}
+\column{0.54\textwidth}
+  \vspace{0.6cm}
+  \begin{itemize}
+    \item Interface: 2 geometries $\times$ 2 rates (seismic / geodetic) $\times$ 3 $(a,b)$ $\times$ 4 GMMs
+    \item Intraslab: one source model $\times$ 4 GMMs
+    \item Crustal: 3 $\phi$ $\times$ 5 fault MFDs $\times$ 3 fault $M_{\max}$ $\times$ 4 GMMs
+    \item GMMs, equal weights, $V_{S30}$ 800\,m/s: subduction AG20, Parker 2020, Kuehn 2020, Montalva 2017; crustal ASK14, BSSA14, CB14, CY14
+  \end{itemize}
+\end{columns}
+\foot{Final model: full-catalog rates (the full / declustered node of the figure is not a branch).}
+\note{Figure from Feb 2026: the catalog-convention node (full / declustered) is drawn as a branch; the final model fixes full-catalog rates (TORNADO\_final section 3, FORECAST\_v2 item 7). Realizations: interface 192, intraslab 4, crustal 180 (README\_final\_tornado).}
+\end{frame}
+
+% NOTE: geometry from the final interface build (psha_chile6, mmin_haz-5.5, s00_geometry cropped to the map);
+% bars from rock800_tornado bars.csv, axis "geometry: segmented" (figs/seg_effect.py); rates from
+% figs/seg_rates.py on rates/branches.csv (seismic branch, tapered MFD).
+\begin{frame}[t]
+\frametitle{Interface: segment the margin or not?}
+\begin{columns}[T,onlytextwidth]
+\column{0.23\textwidth}
+  \includegraphics[height=5.7cm]{if_geometry_map}
+\column{0.36\textwidth}
+  \includegraphics[height=5.7cm]{seg_effect}
+\column{0.39\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}\small
+    \item Cuts at 37°, 32°, 26°S; segment $M_{\max}$ = largest historical: 9.5 (1960), 9.1 (1730), 8.5 (1819, 1922), 8.8 (1877)
+    \item Full margin: tapered GR, corner 9.6, cut at 9.5
+    \item $N(\geq 8)$: segments 0.063 vs full 0.053\,/yr; $N(\geq 9)$: 0.0035 vs 0.0057\,/yr
+    \item Catalog / geodetic moment: 0.84, 0.93, 0.39, 0.39 per segment (S to N); 0.98 full margin
+  \end{itemize}
+\end{columns}
+\begin{question}Segment or not, and with which boundaries? Is the segment $M_{\max}$ from history defensible?\end{question}
+\note{SEG\_BOUNDS -45.6/-37/-32/-26/-17.6 and MMAX per segment: psha\_chile6/interface/config.py. Rates: figs/seg\_rates.csv (tapered, seismic): N(>=8) sum 0.0635 vs 0.0530, N(>=9) 0.0035 vs 0.0057; with the truncated GR: 0.052 vs 0.051 and 0.0015 vs 0.0042 (these are the October values of the brief). Moment ratios: rates/closure.csv ratio\_cat\_geo. Bars: Copiapo -14.6, Antofagasta -12.4, La Serena -9.0, Concepcion -8.7, Puerto Montt -5.9, Santiago -5.1, Iquique -3.3, Puerto Aysen +1.6.}
+\end{frame}
+
+% NOTE: fc03_fmd_interface.png (psha_chile6/outputs/forecast_slides, Oct 2026): b in the panel titles differ from the
+% build record by <= 0.02 (seg1 0.87 vs 0.854 in rates/branches.csv).
+\begin{frame}[t]
+\frametitle{Interface fits}
+\begin{columns}[T,onlytextwidth]
+\column{0.74\textwidth}
+  \includegraphics[width=\textwidth]{if_fmd}
+\column{0.25\textwidth}
+  \vspace{0.6cm}
+  \begin{itemize}\small
+    \item Floors at the $b$ plateau: 5.8 (6.0 for 37--32°S)
+    \item $b$: full margin 0.92; segments 0.85, 0.86, 0.93, 0.83 (S to N)
+    \item Full-catalog rates: declustered $b$ 0.69--0.73 vs 0.92; Bird \& Kagan 0.96
+    \item $(a,b)$ branch: 5th / ML / 95th of $N(\geq 8.8)$, weights 0.185 / 0.63 / 0.185
+  \end{itemize}
+\end{columns}
+\foot{Fits on the catalog of Oct 2026, before the magnitude correction.}
+\note{b and floors: psha\_chile6/outputs/interface/mmin\_haz-5.5/rates/branches.csv and interface/config.py (MMIN\_FIT 5.8, seg2 6.0). Declustered b: ab/decluster\_sensitivity.csv (gk74 0.72, Uhrhammer 0.68) and FORECAST\_v2 item 7 (0.73 / 0.71 / 0.69). Weights: TORNADO\_final section 3.}
+\end{frame}
+
+% NOTE: fc08_maps_intraslab.png and fc03_fmd_intraslab.png (psha_chile6/outputs/forecast_slides, Oct 2026).
+\begin{frame}[t]
+\frametitle{Intraslab sources}
+\begin{columns}[T,onlytextwidth]
+\column{0.34\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Three classes, $M \geq 5.5$: intraslab 189, intermediate-depth 814, Jujuy nest 70
+    \item Adaptive smoothed seismicity, declustered map
+    \item Truncated GR, $b$ pooled over the classes; $M_{\max}$ = observed + 0.2
+    \item Point sources at the Slab2 depth
+  \end{itemize}
+\column{0.64\textwidth}
+  \includegraphics[width=\textwidth]{is_maps}
+\end{columns}
+\note{Counts: classify.json class\_M>=5.5 (intra\_slab 189, slab\_deep 814, deep\_nest 70). Pooled b, Mmax observed + 0.2, declustered map: TORNADO\_final "fixed and stated".}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Intraslab fits}
+\begin{center}\includegraphics[height=6.9cm]{is_fmd}\end{center}
+\foot{Fits of Oct 2026 (forecast\_slides), before the magnitude correction: $b$ 0.90 / 0.99 / 0.91 at floors 5.7 / 6.0 / 5.6.}
+\end{frame}
+
+% NOTE: fc08_maps_crustal.png and fc03_fmd_crustal.png (Oct 2026).
+\begin{frame}[t]
+\frametitle{Crustal background}
+\begin{columns}[T,onlytextwidth]
+\column{0.34\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Classes, $M \geq 5.5$: forearc 53, intra-arc 29, backarc 61, Patagonia crustal 3
+    \item Crustal depth cap 30\,km; Pampean backarc 50\,km at 27--33.5°S
+    \item Own $b$ per class; hypocentre 10\,km
+    \item Capped at $M$\,6.0 within 5\,km of mapped faults
+  \end{itemize}
+\column{0.64\textwidth}
+  \includegraphics[width=\textwidth]{cr_maps}
+\end{columns}
+\note{Counts: classify.json. Caps: params.py CRUSTAL\_MAX\_Z 30, PAMPEAN\_MAX\_Z 50, PAMPEAN\_LAT (-33.5, -27). Buffer 5 km, hypocentre 10 km: README\_final\_tornado.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Crustal background fits}
+\begin{center}\includegraphics[height=6.9cm]{cr_fmd}\end{center}
+\foot{Fits of Oct 2026 (forecast\_slides), before the 4 Nov reclassification (backarc +135, intra-arc +28 events) and the magnitude correction.}
+\end{frame}
+
+% NOTE: faults_labeled from the ESC deck (Sep 2026, a-values of the older fault model); cr_cap_north is a crop of the
+% final crustal build (crustal/ref/figures/s04_cap.png).
+\begin{frame}[t]
+\frametitle{Crustal faults}
+\begin{columns}[T,onlytextwidth]
+\column{0.36\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Geometry Maldonado et al.\ (2021); slip rates Santibáñez et al.\ (2019); 147 faults
+    \item $\phi$ = 0.6 / 0.8 / 1.0; seismogenic depth 20\,km
+    \item MFD: AL-I, AL-II, AL-III, YC, tapered (0.2 each)
+    \item $M_{\max}$: observed + 0.2, WC94, Leonard 2014 (1/3 each)
+  \end{itemize}
+  \vspace{0.3cm}
+  {\footnotesize $\dot M = \phi\,\mu\,L\,W\,\dot s_r$, balanced at the bin centres}
+\column{0.62\textwidth}
+  \includegraphics[height=4.9cm]{faults_labeled}\hfill
+  \includegraphics[height=4.9cm]{cr_cap_north}
+\end{columns}
+\note{README\_final\_tornado: aseismic coefficient 0.6/0.8/1.0 (0.25/0.5/0.25), MFD five shapes 0.2 each, Mmax three branches 1/3 each, depth 20 km, moment at bin centres. 147 faults: psha\_chile5 report figure f03\_sources caption. The left figure labels the systems with a-values of the Sep 2026 model.}
+\end{frame}
+
+% =====================================================================
+\section{Results}
+
+% NOTE: the only hazard map available is the ESC one (Sep 2026, older model, V_S30 250 m/s): the final model ran at
+% 14 cities only. Checked: psha_chile6/outputs/s1/05_hazard.png is a bar chart, psha_chile5 report has no map.
+\begin{frame}[t]
+\frametitle{Hazard map}
+\figcap{0cm}{1.0cm}{15.5cm}{7.0cm}{haz_faults}{PGA, 10\,\% in 50\,yr, $V_{S30}$ = 250\,m/s. Model of Sep 2026 (psha\_chile5 campaign); the final model has been run at 14 cities only.}
+\end{frame}
+
+% NOTE: figs/curves3.py, read from the final-run datastores (calc 454-456) with h5py; same curves as
+% rock800_final/_report/fr_curves_<city>_PGA.png, redrawn at slide size.
+\begin{frame}[t]
+\frametitle{Hazard curves: three cities}
+\begin{center}
+  \includegraphics[width=0.78\textwidth]{curves3}
+\end{center}
+\vspace{-0.2cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.33\textwidth}\small Iquique 1.18\,g: interface 58\,\%, intraslab 40\,\%
+\column{0.33\textwidth}\small Santiago Centro 0.81\,g: intraslab 50\,\%, interface 47\,\%
+\column{0.33\textwidth}\small Pucón 0.51\,g: crustal 43\,\% (LOFS faults)
+\end{columns}
+\note{Mean PGA 475 yr and shares: fr\_summary.csv. Bands: 2.5-97.5 \% over the realizations.}
+\end{frame}
+
+% NOTE: figs/shares.py on rock800_final/_report/fr_summary.csv. Puerto Williams left out: 0.02 g in this run with no
+% interface term (0.105 g in the tornado run), to verify.
+\begin{frame}[t]
+\frametitle{Which family controls the hazard}
+\begin{columns}[T,onlytextwidth]
+\column{0.68\textwidth}
+  \includegraphics[height=6.6cm]{shares}
+\column{0.30\textwidth}
+  \vspace{0.6cm}
+  \begin{itemize}
+    \item Interface 57--88\,\% from Iquique to Puerto Montt; intraslab 85\,\% at Calama, 50--54\,\% in Santiago
+    \item Crustal 43\,\% at Pucón, 66\,\% at Hornopirén, 92\,\% at Puerto Aysén
+  \end{itemize}
+\end{columns}
+\note{fr\_summary.csv has no background / faults split; faults\_pct (PGA change when the faults are removed): Pucon +27 \%, Hornopiren +65 \%, Puerto Aysen +186 \%, elsewhere < 5 \%.}
+\end{frame}
+
+% =====================================================================
+\section{Sensitivity: what moves the result}
+
+% NOTE: rock800_tornado/_tornado/paper_overview.png (1 Oct run, README_final_tornado). Numbers from summary.txt.
+\begin{frame}[t]
+\frametitle{Tornado: largest change of PGA 475\,yr per axis and city}
+\begin{columns}[T,onlytextwidth]
+\column{0.64\textwidth}
+  \includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{tornado_overview}
+\column{0.34\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item GMMs: intraslab up to 27\,\% (Calama), interface 21\,\% (Concepción), crustal 14\,\%
+    \item Catalog rows stay below 15\,\%: $(a,b)$ 14\,\%, segmentation 15\,\%, fit floors 11--14\,\%, completeness $\pm$0.1 $\leq$ 4\,\%
+    \item Fault rows (removal 81\,\%, $M_{\max}$ 35\,\%, depth 26\,\%) only where the crust controls: Pucón and south
+  \end{itemize}
+\end{columns}
+\note{summary.txt: GMM in-slab amax 27.2 (calama), GMM interface 21.0 (concepcion), GMM crust 14.0 (puerto\_williams); (a, b) 14.2 (puerto\_montt); geometry segmented 14.6 (copiapo); interface fit floor 11.4, intraslab fit floors 13.7 (calama); completeness 3.6 / 1.6 / 0.5; faults vs no faults 81.4 (puerto\_williams), fault Mmax 35.4 (puerto\_aysen), fault depth 26.0 (puerto\_williams).}
+\end{frame}
+
+% NOTE: figs/tornado_cities.py on bars.csv (set C); the lines under the panels from figs/tornado_rows.csv.
+\begin{frame}[t]
+\frametitle{Tornado: Iquique, Copiapó, Santiago Centro}
+\begin{center}\includegraphics[width=0.8\textwidth]{tornado_cities_1}\end{center}
+\vspace{-0.2cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.33\textwidth}\small GMM intraslab $-12$ / $+18$\,\%; interface $(a,b)$ $-5$ / $+7$\,\%
+\column{0.33\textwidth}\small GMM interface $-8$ / $+17$\,\%; segmentation $-15$\,\%
+\column{0.33\textwidth}\small GMM intraslab $-15$ / $+17$\,\%; interface $(a,b)$ $-6$ / $+8$\,\%
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Tornado: La Serena, Concepción, Puerto Montt}
+\begin{center}\includegraphics[width=0.8\textwidth]{tornado_cities_2}\end{center}
+\vspace{-0.2cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.33\textwidth}\small GMM intraslab $-11$ / $+18$\,\%; segmentation $-9$\,\%
+\column{0.33\textwidth}\small GMM interface $-11$ / $+21$\,\%; interface $(a,b)$ $-9$ / $+11$\,\%
+\column{0.33\textwidth}\small GMM interface $-10$ / $+18$\,\%; interface $(a,b)$ $-11$ / $+14$\,\%
+\end{columns}
+\end{frame}
+
+% =====================================================================
+\section{The catalog}
+
+% NOTE: results/cat_handler_2/slides/01_pipeline.png; numbers.json and classify.json.
+\begin{frame}[t]
+\frametitle{From Cabello et al.\ (2025) to our catalog}
+\begin{center}\includegraphics[height=4.7cm]{cat_pipeline}\end{center}
+\vspace{-0.1cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+  \begin{itemize}
+    \item 64\,439 agency rows $\to$ 50\,214 events; 22\,\% of rows were duplicates across agencies
+    \item 7\,937 events north of 17°S dropped; 5\,456 Potin relocations; 2\,546 default depths refilled
+  \end{itemize}
+\column{0.48\textwidth}
+  \begin{itemize}
+    \item Frozen 2026-11-04 (sha 27e584a2)
+    \item $M \geq 5.5$: interface 1\,048, intraslab 1\,075, crustal 144, excluded 413
+  \end{itemize}
+\end{columns}
+\note{numbers.json: cab\_rows, events, dup\_frac 0.222, north\_dropped 7937, potin 5456, filled 2546 (the catalog has 2526 events with status filled: 20 refilled rows were later merged or relocated). classify.json family\_M>=5.5.}
+\end{frame}
+
+% NOTE: figs/large_events.py (M >= 7 of the frozen catalog, magnitude against year by family, slide size);
+% eras from EXPLAINER_large_events.
+\begin{frame}[t]
+\frametitle{Large earthquakes: three eras, three sources}
+\begin{center}\includegraphics[width=0.74\textwidth]{large_events}\end{center}
+\vspace{-0.2cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.56\textwidth}
+  {\scriptsize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}lrll@{}}
+    \toprule
+    era & $M\geq7$ & magnitude source & depth status \\
+    \midrule
+    1513--1899 & 55 & CERESIS-GEM 52, paper 3 & assigned 42, free 12 \\
+    1900--1963 & 59 & ISC-GEM 33, ISC 11, CERESIS 8 & free 31, fixed 27 \\
+    1964--2022 & 43 & GCMT 23, paper 12, ISC-GEM 4 & free 35, filled 4 \\
+    \bottomrule
+  \end{tabular}}
+\column{0.42\textwidth}
+  \begin{itemize}\small
+    \item Ruiz \& Madariaga (2018) authoritative: 22 magnitudes, 14 classes, 3 events added
+    \item 157 events of $M \geq 7$; class agrees with the paper for all 52 matched
+  \end{itemize}
+\end{columns}
+\note{EXPLAINER\_large\_events table "where the large events come from"; numbers.json large: n 157, agree 52, differ 0; mag\_over 22; hand.class 18 rows of which 14 from R\&M.}
+\end{frame}
+
+% NOTE: tables from figs/great_table.py on results/cat_handler_2/catalog_marked.csv (great == 1 with a label).
+\begin{frame}[t]
+\frametitle{Great events before 1900}
+\framesubtitle{interface $M \geq 8.0$, intraslab $M \geq 7.6$, crustal $M \geq 6.0$; names from Ruiz \& Madariaga (2018)}
+\vspace{0.1cm}
+{\scriptsize\input{great_pre1900}}
+\note{\input{great_pre1900_notes}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Great events 1900--1963}
+\framesubtitle{interface $M \geq 8.0$, intraslab $M \geq 7.6$, crustal $M \geq 6.0$}
+\vspace{0.1cm}
+{\scriptsize\input{great_1900_1963}}
+\note{\input{great_1900_1963_notes}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Great events 1964--2022}
+\framesubtitle{interface $M \geq 8.0$, intraslab $M \geq 7.6$, crustal $M \geq 6.0$}
+\vspace{0.1cm}
+{\scriptsize\input{great_post1964}}
+\note{\input{great_post1964_notes}}
+\end{frame}
+
+% NOTE: results/cat_handler_2/slides/07_map_decisions.png (hand decisions, unresolved events). Numbers from
+% EXPLAINER_large_events, EXPLAINER_depths_classification 1.4 and checks_1104/a_ceresis_free_to_assigned.csv.
+\begin{frame}[t]
+\frametitle{Historical events are classified by position, not depth}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+  \includegraphics[height=6.1cm]{cat_map_decisions_left}
+\column{0.54\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}\small
+    \item Assigned depth, slab top $<$ 65\,km, no mechanism $\to$ interface: 36 of 41 historical interface events
+    \item Over a deeper slab $\to$ unresolved: 1687 $M$7.2, 1850 $M$7.0, 1870 $M$7.4
+    \item Paper overrides the rule: Santiago 1647 $\to$ intraslab, Pica 1768 $\to$ intermediate-depth, 1879 and 1949 $\to$ Patagonia crustal
+    \item 266 CERESIS depths carry status \texttt{free} (107 of $M \geq 6$): 15 before 1900 at 88.4, 64.5, 47.9\,km; 251 in 1900--1963, 105 at round values
+    \item Setting the 15 to assigned (check of 4 Nov): 1692, 1715, 1716, 1782 (intermediate-depth) and 1861, 1894 (backarc) $\to$ unresolved
+  \end{itemize}
+\end{columns}
+\begin{question}Treat all 266 CERESIS depths as assigned (i.e.\ unknown)? Are the 1900--1963 values (100, 150, 200\,km) measured or estimated?\end{question}
+\note{EXPLAINER\_depths\_classification 1.4: 266 CERESIS-GEM depths with status free, 107 of M >= 6; 15 before 1900; 251 in 1900-1963, 105 of the 266 at round values, 134 of the 266 intermediate-depth. checks\_1104/a\_ceresis\_free\_to\_assigned.csv: 6 class changes, all to unresolved (rule unk\_deep); the other 9 keep their class. Verify the 1900-1963 list by hand (not yet run).}
+\end{frame}
+
+% NOTE: K1_classification_space.png cropped to the scatter panel; rule order from classify.py, thresholds params.py,
+% counts EXPLAINER_depths_classification 2.3 (classify.json).
+\begin{frame}[t]
+\frametitle{Classification rules}
+\framesubtitle{first match wins; trusted depths decide by depth, unknown depths by position; events in brackets}
+\begin{columns}[T,onlytextwidth]
+\column{0.46\textwidth}
+  \vspace{-0.2cm}
+  {\footnotesize
+  \begin{enumerate}\setlength{\itemsep}{0pt}
+    \item Cabello ``Crustal'' remark (12); Jujuy nest (3\,249)
+    \item South of 46.15°S: Antarctic interface, 150\,km band, $\leq$ 60\,km (48); Patagonia crustal (32)
+    \item Outer rise, seaward of the trench (1\,416)
+    \item Arc polygon: sub-slab below the plate (415); intermediate-depth from top $-$15\,km (8\,548); intra-arc $\leq$ cap (853)
+    \item Backarc east of the arc, $\leq$ 30\,km; 50\,km at 27--33.5°S (1\,036)
+    \item Mechanism cone, slab top $<$ 65\,km: interface (879)
+    \item Slab top $<$ 50\,km: band $\pm$11--15\,km interface (14\,233); above it forearc, below intraslab (3\,743)
+    \item Slab top $\geq$ 50\,km: intermediate-depth (6\,889); forearc $\leq$ cap; 30--70\,km unresolved (627)
+    \item Unknown depth: slab top $<$ 50\,km (65 before 1964) interface (2\,434); else unresolved (2\,602)
+  \end{enumerate}}
+\column{0.52\textwidth}
+  \includegraphics[width=0.88\textwidth]{cls_K1_left}\\
+  {\footnotesize Events with a trusted depth: depth minus Slab2 top against the slab-top depth, with the thresholds of the rules.}
+\end{columns}
+\note{Counts per rule: EXPLAINER\_depths\_classification 2.3 (classify.json rule). Thresholds: params.py IF\_MAX\_TOP 50, IF\_MECH\_MAX\_TOP 65, IF\_TOL 11/15, IF\_MAX\_TOP\_HIST 65, EARLY\_YEAR 1964, CRUSTAL\_MAX\_Z 30, PAMPEAN\_MAX\_Z 50, DEEP\_TOL 15, FOREARC\_MAX\_Z 70, PAT\_WIDTH\_KM 150, PAT\_MAX\_Z 60.}
+\end{frame}
+
+% NOTE: K2_excluded_by_rule.png; DECISIONS 35, class_rule_counts.csv, EXPLAINER_depths_classification 2.5-2.6.
+\begin{frame}[t]
+\frametitle{What was changed on 4 Nov, and what is still open}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+  \vspace{0.1cm}
+  \textbf{Changed (DECISIONS 35)}
+  \begin{itemize}
+    \item Antarctic rules extended into the Slab2 gap, 44--46.15°S: +7 Antarctic interface
+    \item Unknown depth in the arc with no slab beneath $\to$ intra-arc: +28
+    \item Pampean crustal cap 50\,km (27--33.5°S): +135 backarc
+  \end{itemize}
+  \vspace{0.2cm}
+  \textbf{Open}
+  \begin{itemize}
+    \item \texttt{unk\_nomech}: 2\,434 interface events (367 $M \geq 5.5$, 198 $M \geq 6$) only because the slab top is $<$ 50\,km
+    \item \texttt{unk\_deep}: 2\,602 unresolved (237 $M \geq 5.5$) enter no fit; \texttt{deep\_mid}: 627 (48)
+  \end{itemize}
+\column{0.46\textwidth}
+  \includegraphics[width=\textwidth]{cls_K2}
+  {\footnotesize Excluded classes by rule.}
+\end{columns}
+\begin{question}Should the 2\,434 unknown-depth interface events stay interface? What to do with the 2\,602 unresolved?\end{question}
+\note{DECISIONS 35; class\_rule\_counts.csv (unk\_nomech 2434 / 367 / 198; unk\_deep 2602 / 237; deep\_mid 762 before the Pampean cap, 627 after); classify.json unresolved 3332 (296 of M >= 5.5).}
+\end{frame}
+
+% NOTE: table from EXPLAINER_depths_classification 1.2 (prepare.py, params.py); figure checks_1104/c2_depth_status.png
+% left panel (M >= 5 by era).
+\begin{frame}[t]
+\frametitle{Depth status}
+\begin{columns}[T,onlytextwidth]
+\column{0.64\textwidth}
+  \vspace{0.1cm}
+  {\footnotesize\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}llrrl@{}}
+    \toprule
+    status & meaning & events & \% & trusted (band) \\
+    \midrule
+    free & agency depth, not a default & 25\,306 & 50.4 & yes ($\pm$15) \\
+    relocated\_cabello & Cabello's CSN rows from Potin & 11\,224 & 22.4 & yes ($\pm$11) \\
+    relocated\_potin & CSN rows we matched to Potin & 5\,456 & 10.9 & yes ($\pm$11) \\
+    fixed & agency default, not refilled & 5\,416 & 10.8 & \textbf{no} \\
+    filled & default refilled: group, Potin, GCMT & 2\,526 & 5.0 & yes ($\pm$15) \\
+    assigned & CERESIS historical depth & 284 & 0.6 & \textbf{no} \\
+    missing & no depth & 2 & 0.0 & \textbf{no} \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.3cm}
+  \begin{itemize}\small
+    \item Defaults = spikes in each agency's histogram: ISC 0, 10, 33, 35, 100, 150, 200\,km; USGS 33, 35; ISC-GEM 15--35
+    \item Relocations exist from 2000 on; before 1964 half the $M \geq 5$ events have no usable depth
+  \end{itemize}
+\column{0.34\textwidth}
+  \includegraphics[width=\textwidth]{cat_depth_era}
+\end{columns}
+\note{EXPLAINER\_depths\_classification 1.1-1.3; UNKNOWN\_DEPTH = fixed, missing, assigned (params.py); IF\_TOL 11 relocated, 15 free / filled. Era counts: checks\_1104/c2\_depth\_status\_m5.csv.}
+\end{frame}
+
+% NOTE: sections_slide/sec04_23S.png (hollow = depth unknown); numbers DEPTHS.md and EXPLAINER_depths_classification 1.4.
+\begin{frame}[t]
+\frametitle{Default depths: the sources are exhausted}
+\begin{columns}[T,onlytextwidth]
+\column{0.42\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item 2\,526 refilled from another agency, Potin or GCMT
+    \item 2\,557 unknown depths remain in the fitted families (441 $M \geq 5.5$); interface 2\,503
+    \item Teleseismic defaults: USGS 33 / 35\,km, ISC 35 / 0 / 10 / 33\,km, ISC-GEM 15--35\,km
+    \item Re-matching all sources without a magnitude limit: a free depth for 117 (4.6\,\%)
+  \end{itemize}
+  \vspace{0.2cm}
+  {\small Next source: ISC-EHB. Cheap test: move the 336 $M \geq 5.5$ interface defaults to intraslab and refit.}
+\column{0.56\textwidth}
+  \includegraphics[width=\textwidth]{sec_23S}
+  {\footnotesize 23°S, $M \geq 5.5$: hollow symbols have no usable depth.}
+\end{columns}
+\begin{question}ISC-EHB matching, the intraslab sensitivity, or both?\end{question}
+\note{DEPTHS.md (3 Nov freeze): 2 525 remaining, 2 383 interface, 336 of M >= 5.5; 117 free depths found (Potin 81, ComCat 15, CSN 15, ISC 6). EXPLAINER\_depths\_classification 1.4 (4 Nov freeze): 2 557 unknown in the fitted families, 441 of M >= 5.5, interface 2 503, crustal 34, in-slab 20.}
+\end{frame}
+
+% NOTE: A1_same_event_consistency.png and M3_source_mix.png (psha_chile7/outputs/a2); EXPLAINER_magnitudes 1-2.
+\begin{frame}[t]
+\frametitle{The same earthquake gets a different $M_w$ depending on the agency row}
+\begin{center}\includegraphics[width=0.72\textwidth]{mag_A1_same_event_consistency}\end{center}
+\vspace{-0.15cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+  \begin{itemize}
+    \item 23\,710 pairs matched by time (15\,s) and distance (50\,km) only; control shifted by 1\,h: 13 matches
+    \item Same event: NEIC $m_b$ $M_w$ 0.3--0.5 above ISC $m_b$, 0.3--0.4 above CSN $M_L$; CSN $M_c$ 0.6 below NEIC $m_b$
+  \end{itemize}
+\column{0.48\textwidth}
+  \begin{itemize}
+    \item Source changes with time: ISC / NEIC $m_b$ 1964--1999, CSN $M_L$ from 2000, GCMT above 5.5
+    \item So offsets become completeness steps between periods and a $b$ that changes with the floor
+  \end{itemize}
+\end{columns}
+\note{EXPLAINER\_magnitudes section 1 (source by era: 1964-1999 ISC 5 028, USGS 7 838; 2000-2013 CSN 13 184) and 2; MAGNITUDES.md section 2. Figure M3 (source mix) is in the backup.}
+\end{frame}
+
+% NOTE: A2_corrections.png; EXPLAINER_magnitudes 3. Wording on (1): file vs paper; the seismologist is a co-author.
+\begin{frame}[t]
+\frametitle{Four causes}
+\begin{center}\includegraphics[width=0.66\textwidth]{mag_A2_corrections}\end{center}
+\vspace{-0.2cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+  \begin{itemize}\small
+    \item NEIC $m_b$: file holds $1.03\,m_b + 0.28$; Table 3 eq.\ IV is $1.04\,m_b - 0.02$: +0.3 on 15\,500 rows
+    \item Our fit to 1\,466 GCMT events reproduces the published equation within 0.08
+    \item ISC $m_b$ saturates: $-0.37$ to $-0.40$ against GCMT at $M_w$ 5.5--6.5
+  \end{itemize}
+\column{0.48\textwidth}
+  \begin{itemize}\small
+    \item $M_d$, $M_c$ and unspecified $m$ taken as $M_w$: off by 0.2--0.6
+    \item Heaping: the $M_L$ slope 0.80 piles events into every fourth 0.1 bin
+    \item 1964--1999: 11--12 intraslab-family $M \geq 5.5$ per year; the modern network 9.4
+  \end{itemize}
+\end{columns}
+\begin{question}Which relation produced the NEIC $m_b$ rows of the file?\end{question}
+\note{Pablo checks Table 3 of Cabello et al. (2025) by hand before the meeting (eq. IV = 1.04 mb - 0.02?). File comparison: outputs/a2/mag/table3\_check.csv. Row counts: 15 500 NEIC mb rows in the file, 10 404 in the fitted catalog (EXPLAINER\_magnitudes 8.2). Symptom: A7\_rates\_per\_period (completeness slide).}
+\end{frame}
+
+% NOTE: tables from EXPLAINER_magnitudes 4 and 5 (MAGNITUDES.md 3-4).
+\begin{frame}[t]
+\frametitle{Targeted correction: keep what validates, fix what fails}
+\vspace{0.1cm}
+{\footnotesize
+\begin{tabular}{@{}lrp{7.9cm}@{}}
+  \toprule
+  scale & rows & action \\
+  \midrule
+  NEIC $m_b$ & 10\,404 & published Table 3 eq.\ IV restored \\
+  ISC $m_b$ & 5\,484 & Cabello + hinge above converted 5.2: $M_w = z + 0.70\,(z - 5.2)$, constant beyond 6.3; 134 GCMT pairs \\
+  ISC / USGS $M_d$, CSN $M_c$, unspecified $m$ & 6\,500 & native + median offset to the validated scale sharing most events, split at 50\,km \\
+  CSN $M_L$, ISC / USGS $M_L$, agency $M_w$, $M_s$ & $\approx$ 25\,000 & unchanged \\
+  GCMT, ISC-GEM, CERESIS-GEM, hand overrides & 3\,670 & unchanged \\
+  \bottomrule
+\end{tabular}}
+\vspace{0.15cm}
+
+{\small Dithering: native value + uniform draw within its 0.1 bin, then rounded. Every event carries a conversion $\sigma$ (0.07 GCMT, 0.25 kept relations).}
+\vspace{0.2cm}
+
+{\footnotesize
+\begin{tabular}{@{}lrr@{}}
+  \toprule
+  validation & file & corrected \\
+  \midrule
+  NEIC $m_b$ $-$ GCMT at converted 5.5 / 6.0 & +0.28 / +0.36 & +0.14 / +0.07 \\
+  ISC $m_b$ $-$ GCMT at 5.5 / 6.0 & $-0.37$ / $-0.40$ & +0.22 / $-0.03$ \\
+  same event: ISC $m_b$ $-$ NEIC $m_b$, $M$ 3.75--5.25 & $-0.31$ to $-0.47$ & $-0.07$ to $-0.24$ \\
+  same event: CSN $M_L$ ($\leq$50\,km) $-$ NEIC $m_b$ & $-0.29$ to $-0.39$ & $-0.15$ to +0.04 \\
+  same event: CSN $M_c$ ($>$50\,km) $-$ NEIC $m_b$ & $-0.59$ to $-0.70$ & 0.00 to 0.01 \\
+  \bottomrule
+\end{tabular}}
+\note{EXPLAINER\_magnitudes sections 4 and 5. Net counts: N(>=4) 50 214 -> 46 841, N(>=5.5) 2 680 -> 2 308, N(>=6) 927 -> 941. Half-sample validation gives the same numbers (A1b).}
+\end{frame}
+
+% NOTE: A6_b_floor_before_after.png; ROUND3 section 1.
+\begin{frame}[t]
+\frametitle{$b$ no longer depends on the floor}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+  \includegraphics[width=\textwidth]{mag_A6_b_floor_before_after}
+\column{0.40\textwidth}
+  \vspace{0.3cm}
+  {\small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    class, floors 4.0--5.3 & file & corrected \\
+    \midrule
+    interface & up to 1.25 & 1.05--1.13 \\
+    intraslab & 1.6--1.75 & 1.25--1.35 \\
+    intermediate-depth & 2.0 & 1.17--1.28 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Table-free $b$-positive since 2000: 1.06 / 1.10 / 1.14
+    \item Method spread of $b$ at a fixed floor halves or better
+  \end{itemize}
+\end{columns}
+\note{ROUND3 section 1; EXPLAINER\_magnitudes 6. Figure: black = Cabello file, pink = corrected, C4 B4 b against the fit floor.}
+\end{frame}
+
+% NOTE: table from EXPLAINER_magnitudes 6 (v3/compare_floors.csv).
+\begin{frame}[t]
+\frametitle{Rates: $N(M \geq 6)$ unchanged, $N(M \geq 7)$ of the intraslab family $\times$1.5--2.5}
+\vspace{0.2cm}
+\resizebox{\textwidth}{!}{\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lllll@{}}
+  \toprule
+  class, floor & $b$: file $\to$ corrected & $N(\geq 6)$/yr & $N(\geq 7)$/yr & shape test \\
+  \midrule
+  interface, 5.5 & 0.91--1.15 $\to$ 0.91--0.99 & 3.7--4.8 $\to$ 3.4--4.9 & 0.28--0.59 $\to$ 0.37--0.58 & 0/12 $\to$ 9/12 \\
+  intraslab, 5.5 & 0.94--1.63 $\to$ 1.01--1.25 & 0.50--0.90 $\to$ 0.42--0.74 & 0.012--0.10 $\to$ 0.026--0.056 & 7/12 $\to$ 12/12 \\
+  intermediate-depth, 5.0 & 1.26--2.01 $\to$ 1.19--1.30 & 1.5--5.0 $\to$ 2.1--2.8 & 0.015--0.22 $\to$ 0.11--0.18 & 0/12 $\to$ 0/12 \\
+  Jujuy nest, 5.5 & 1.16--1.36 $\to$ 1.10--1.29 & 0.24--0.35 $\to$ 0.25--0.35 & 0.009--0.018 $\to$ 0.015--0.025 & 3/12 $\to$ 11/12 \\
+  forearc, 5.5 & 0.91--1.25 $\to$ 0.89--1.22 & 0.17--0.33 $\to$ 0.17--0.32 & 0.006--0.020 $\to$ 0.004--0.015 & 10/12 $\to$ 11/12 \\
+  backarc, 5.5 & 1.16--1.27 $\to$ 1.03--1.29 & 0.12--0.18 $\to$ 0.15--0.24 & 0.006--0.011 $\to$ 0.007--0.019 & 6/6 $\to$ 12/12 \\
+  \bottomrule
+\end{tabular}}
+\vspace{0.4cm}
+\begin{itemize}
+  \item 12 combinations: completeness C1--C4 $\times$ $b$ estimators B1, B2, B4, at fixed floors
+  \item The remaining spread comes from the completeness method, no longer from $b$
+  \item The hazard model has not yet been rerun with the corrected catalog; the tornado's $(a,b)$ row (up to 14\,\%) bounds the effect
+\end{itemize}
+\note{v3/compare\_floors.csv; EXPLAINER\_magnitudes 6; ROUND3 sections 2-3. Backarc and intra-arc columns: corrected on the 4 Nov freeze, file on the 3 Nov freeze.}
+\end{frame}
+
+% NOTE: figs/mfd_before_after.py: observed 1/T-weighted with the C4 table of each fit; v2 (file, 3 Nov freeze) vs v3
+% (corrected, 4 Nov freeze); C4 B2 at floor 5.5.
+\begin{frame}[t]
+\frametitle{Observed and fitted rates before and after the correction}
+\begin{center}\includegraphics[width=0.76\textwidth]{mfd_before_after}\end{center}
+\vspace{-0.25cm}
+\begin{itemize}\small
+  \item One combination: C4 completeness, B2 $b$, floor 5.5; observed rates 1/T-weighted with each fit's completeness table
+  \item Intraslab, intermediate-depth: $b$ 0.94 / 1.36 $\to$ 1.04 / 1.22; $N(\geq 7)$ 0.102 $\to$ 0.043 and 0.128 $\to$ 0.130 here
+\end{itemize}
+\note{Numbers in the panels: v2/real\_fits.csv and v3/real\_fits.csv rows C4 B2 F3\_5.5, variant raw. In this single combination the intraslab N(>=7) falls; the x1.5-2.5 rise of the table is the range over the 12 combinations (compare\_floors.csv).}
+\end{frame}
+
+% NOTE: A7_rates_per_period.png; ROUND3 section 4; C1_real_mc_by_period_raw (v3, redrawn 4 Nov) in the backup.
+\begin{frame}[t]
+\frametitle{Completeness in time}
+\begin{center}\includegraphics[width=0.98\textwidth]{mag_A7_rates_per_period}\end{center}
+\vspace{-0.1cm}
+\begin{itemize}
+  \item Spread across eight $M_c$ estimators shrinks: interface 1980--99 3.7 $\to$ 1.6, 2000--06 2.8 $\to$ 0.8; intermediate-depth 2000--06 2.4 $\to$ 0.4
+  \item Pre-2000 rates above the modern rate disappear (figure: black file, pink corrected)
+  \item Not fixed: 2007--2013 (short-term incompleteness after Maule and the Iquique sequence) and before 1980
+\end{itemize}
+\note{ROUND3 section 4 table; EXPLAINER\_magnitudes 6-7. The 2007-2013 spread gets worse for C4 (3.5 intermediate-depth, 3.7 intraslab) because one detection curve per period cannot hold short-term incompleteness.}
+\end{frame}
+
+% NOTE: C5_real_b_floor.png (v3, redrawn 4 Nov) cropped to the interface panel; EXPLAINER_magnitudes 7.
+\begin{frame}[t]
+\frametitle{What the correction does not fix}
+\begin{columns}[T,onlytextwidth]
+\column{0.58\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Interface $b$ falls from $\sim$1.05 to 0.8 between $M$5.5 and 6.5 on GCMT magnitudes: taper, or completeness of the early periods?
+    \item Intermediate-depth still fails the shape test, driven by 1900--1963 $M \geq 6.4$ (CERESIS, ISC-GEM, unmodified)
+    \item Intra-arc gets worse: few events, local $M_L$
+    \item Absolute $M_w$ at $M$4--4.5 only to $\pm$0.2 (CSN vs USGS $M_w$ differ by 0.3); CSN $M_L$ stays 0.3 above ISC $m_b$ for shared events
+  \end{itemize}
+\column{0.40\textwidth}
+  \includegraphics[width=\textwidth]{v3_C5_interface}
+  {\footnotesize Interface $b$ against the fit floor, corrected catalog (C4 B4, C2 B2, table-free).}
+\end{columns}
+\begin{question}Is the interface $b$ decrease above $M$5.5 real? How much weight for the 1900--1963 intermediate-depth magnitudes?\end{question}
+\note{ROUND3 sections 1 and 3; EXPLAINER\_magnitudes 7.}
+\end{frame}
+
+% NOTE: EXPLAINER_large_events "points to verify"; checks_1104 (b).
+\begin{frame}[t]
+\frametitle{Known issues in the catalog}
+\vspace{0.2cm}
+\begin{itemize}
+  \item 47 missed duplicate pairs at $M \geq 5.5$, 50--90\,km apart: Arauco 2011 (ids 96047 / 96048, 59\,km), San Juan 2021 (205471 / 205472)
+  \item 2014-04-01 23:58 $M$7.0, 11\,min after Iquique: GCMT C201404012358A and ComCat usc000nzwm, a separate event; catalog location is the USGS centroid
+  \item Pica 1768 $M$7.7 is the paper's lower bound ($>$ 7.7); Valdivia 1960 foreshock: time and longitude assumed
+  \item Unresolved $M \geq 7$ in no family: 1687, 1817, 1850, 1870, 1909, 1920-08-03, 1941, 1949-04-25, 1970-06-14
+\end{itemize}
+\note{EXPLAINER\_large\_events points 2-6; checks\_1104 (b): GCMT PDE origin 23:57:58.8 at 19.89 S 70.95 W, centroid 19.85 S 71.39 W 20.6 km, Mw 7.0; ComCat 19.89 S 70.95 W 28.4 km Mww 6.9; the catalog row (19.60 S 71.14 W, 11.5 km) is the USGS moment-tensor centroid from anss\_fm.csv.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Questions for you}
+\vspace{0.1cm}
+\begin{enumerate}\setlength{\itemsep}{3pt}
+  \item Segment the interface or not, and with which boundaries? Is the segment $M_{\max}$ from history defensible?
+  \item Treat all 266 CERESIS ``free'' depths as unknown? Are the 1900--1963 values (100, 150, 200\,km) measured or estimated?
+  \item Should the 2\,434 unknown-depth interface events (\texttt{unk\_nomech}) stay interface? What with the 2\,602 unresolved?
+  \item Default depths: ISC-EHB matching, the intraslab sensitivity for the 336 $M \geq 5.5$ interface defaults, or both?
+  \item Which relation produced the NEIC $m_b$ rows of the file (Table 3 eq.\ IV + 0.3)?
+  \item Is the interface $b$ decrease above $M$5.5 real? Weight of the 1900--1963 intermediate-depth magnitudes?
+  \item Is the Pampean crustal cap of 50\,km at 27--33.5°S right? Keep the interface limit at a 50\,km slab top?
+  \item 2014-04-01 23:58 $M$7.0, the Arauco 2011 pair, Pica 1768, the Valdivia foreshock: anything to change?
+\end{enumerate}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Thank you}
+\figcap{0cm}{1.2cm}{16cm}{7.2cm}{haz_faults}{}
+\end{frame}
+
+% =====================================================================
+% BACKUP
+\appendix
+\section*{Backup}
+
+\begin{frame}[t]
+\frametitle{Backup}
+\vspace{0.3cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Model and catalog}
+\begin{itemize}\small
+  \item Antarctic interface; Magallanes--Fagnano; ground-motion models
+  \item All $M \geq 7$ events (7 tables)
+  \item Magnitude source mix; synthetic selection; relations; change per event
+  \item $M_c$ per period; forest of $N(\geq 6)$; zones
+  \item Cross-sections 19°S and 33°S
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{Final model and earlier talks}
+\begin{itemize}\small
+  \item Tornado Puerto Aysén; tornado over the final tree; epistemic band; shares by period; UHS
+  \item Intraslab depths; intraslab and crustal GMMs
+  \item Earlier classification, fits and tornado (GFZ, Feb 2026)
+  \item Faults: with / without, SARA comparison, BEM, rupture simulations (ESC, Sep 2026)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Antarctic interface}
+\begin{minipage}[t]{0.55\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item South of the Chile triple junction (46.15°S): no Slab2
+    \item Trench from Bird (2003), PB2002; planar, dip 30°, 10--50\,km
+    \item Geodetic: $v$ = 1.8\,cm/yr, $\chi$ = 0.5; 738\,km, 58\,200\,km$^2$
+    \item $b$ = 0.85 from the Patagonia interface class, $M_{\max}$ 8.5
+    \item $N(\geq 7) \approx 0.036$/yr, $N(\geq 8) \approx 0.0036$/yr
+    \item Matters for Puerto Aysén and south only
+  \end{itemize}
+\end{minipage}
+\figat{10.4cm}{0.95cm}{7.9cm}{ant_geometry}
+\note{Final interface build (s04b\_patagonia, patagonia.json). The rock800\_final city results show no interface share at Puerto Williams: check whether the final run carried the source.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Magallanes--Fagnano}
+\begin{minipage}[t]{0.55\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item 13 segments (CL-056, AR-0056), 756\,km, sinistral transform
+    \item Classified crustal by hand: 1879 $M$7.2, 1907 $M$5.5, 1949 $M$8.0, 1970 $M$6.8; 240--350\,km from the trench
+    \item Slip 3.0\,mm/yr in the database vs.\ 4.4--6.6\,mm/yr from GPS (Mendoza et al., 2011)
+    \item Forecast v2 (psha\_chile7): system $M_{\max}$ = 8.0 (1949) + 0.2 instead of per-segment WC94 (6.5--7.6)
+    \item Chilean and Argentine traces overlap over $\sim$90\,km: up to 12\,\% extra moment
+  \end{itemize}
+\end{minipage}
+\figat{9.6cm}{1.3cm}{6.6cm}{cr_cap_south}
+\note{FORECAST\_v2 item 8 (provisional, not in the hazard results shown).}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Ground-motion models}
+\begin{minipage}[t]{0.34\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}\small
+    \item Interface, intraslab: AG20 (SAM), Parker (SA\_S), Kuehn (2020), Montalva (2017)
+    \item Crust: ASK14, BSSA14, CB14, CY14
+    \item Equal weights; $V_{S30}$ 800\,m/s; truncation $3\sigma$
+    \item The spread between models is the largest single term in the tornado
+  \end{itemize}
+\end{minipage}
+\figcap{5.8cm}{1.0cm}{10cm}{5.5cm}{gf_interface}{\tiny Interface median PGA and SA(1.0) against distance, M8.8 and M7.5}
+\end{frame}
+
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1513--1899 (1 of 2)}\vspace{-0.3cm}{\tiny\input{m7_1}}\end{frame}
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1513--1899 (2 of 2)}\vspace{-0.3cm}{\tiny\input{m7_2}}\end{frame}
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1900--1963 (1 of 3)}\vspace{-0.3cm}{\tiny\input{m7_3}}\end{frame}
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1900--1963 (2 of 3)}\vspace{-0.3cm}{\tiny\input{m7_4}}\end{frame}
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1900--1963 (3 of 3)}{\tiny\input{m7_5}}\end{frame}
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1964--2022 (1 of 2)}\vspace{-0.3cm}{\tiny\input{m7_6}}\end{frame}
+\begin{frame}[t]\frametitle{All $M \geq 7$ events, 1964--2022 (2 of 2)}{\tiny\input{m7_7}}\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: which agency and native scale make the catalog}
+\begin{center}\includegraphics[width=0.98\textwidth]{mag_M3_source_mix}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: a calibration selected on the reference $M_w$ over-converts small events (synthetic)}
+\begin{center}\includegraphics[width=0.9\textwidth]{mag_A3_synthetic_selection}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: native $\to$ $M_w$ relations, this work against Cabello et al.\ (2025)}
+\begin{center}\includegraphics[width=0.95\textwidth]{mag_A4_relations_vs_cabello}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: change per event and cumulative counts}
+\begin{center}\includegraphics[width=0.95\textwidth]{mag_A5_change_per_event}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: $M_c$ per period from every estimator, corrected catalog}
+\begin{center}\includegraphics[width=0.98\textwidth,height=6.9cm,keepaspectratio]{v3_C1_real_mc_by_period_raw}\end{center}
+\note{Redrawn 4 Nov from v3/real\_mc.csv (fits of the 2026-11-04 freeze).}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: $N(\geq 6)$ per method combination, corrected catalog}
+\begin{center}\includegraphics[width=0.98\textwidth,height=6.9cm,keepaspectratio]{v3_C4_real_forest_n6}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: zones, corrected catalog}
+\begin{center}\includegraphics[width=0.98\textwidth,height=6.9cm,keepaspectratio]{v3_C6_real_zones_raw}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: cross-section 19°S, all magnitudes}
+\begin{center}\includegraphics[width=0.98\textwidth,height=6.9cm,keepaspectratio]{sec_19S_all}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: cross-section 33°S, all magnitudes}
+\begin{center}\includegraphics[width=0.98\textwidth,height=6.9cm,keepaspectratio]{sec_33S_all}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: depth status as read and after locate; default-depth spikes}
+\includegraphics[width=0.52\textwidth]{cat_depth_status}\hfill\includegraphics[width=0.46\textwidth]{cat_depth_spikes}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: the $M \geq 7$ events on the map}
+\begin{center}\includegraphics[height=6.9cm]{cat_map_m7}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: the Chile triple junction}
+\begin{center}\includegraphics[width=0.98\textwidth,height=6.9cm,keepaspectratio]{cls_K3}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: interface $b$ against the fit floor (Oct 2026 fits)}
+\begin{center}\includegraphics[width=0.9\textwidth,height=6.9cm,keepaspectratio]{if_bfloor}\end{center}
+\end{frame}
+
+% --- final model
+\begin{frame}[t]
+\frametitle{Backup: tornado at Puerto Aysén}
+\begin{center}\includegraphics[width=0.9\textwidth,height=6.9cm,keepaspectratio]{tornado_puerto_aysen}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: tornado over the branches of the final tree}
+\begin{center}\includegraphics[width=0.9\textwidth,height=6.9cm,keepaspectratio]{tornado_tree_overview}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: epistemic band and its sources}
+\begin{center}\includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_epistemic}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: family shares by period}
+\begin{center}\includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_shares_period}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: uniform hazard spectra}
+\begin{center}\includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_uhs_grid}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: intraslab depths}
+\begin{center}\includegraphics[height=6.9cm]{is_depths}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: intraslab and crustal GMMs}
+\figcap{0cm}{1.0cm}{8cm}{3.9cm}{gf_intraslab}{\tiny Intraslab}
+\figcap{8cm}{1.0cm}{8cm}{3.9cm}{gf_crustal}{\tiny Crust}
+\end{frame}
+
+% --- earlier talks
+\begin{frame}[t]
+\frametitle{Backup: tectonic setting}
+\figat{12.5cm}{0.25cm}{8.6cm}{tect_topo_convergence}
+\begin{minipage}{0.7\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Nazca subducts obliquely beneath South America at $\sim$65\,mm/yr
+    \item 1960 $M_w$\,9.5, 2010 $M_w$\,8.8 on the megathrust
+    \item 17 crustal fault systems (Maldonado et al., 2021)
+    \item Crustal slip rates 0.2--7\,mm/yr (Santibáñez et al., 2019), beneath cities
+  \end{itemize}
+\end{minipage}
+\figcap{3.6cm}{4.5cm}{7cm}{4.2cm}{tect_subduction_block}{\tiny Schematic after USGS}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: classified catalog (Sep 2026)}
+\figcap{-1.5cm}{0.9cm}{19cm}{7.9cm}{catalog_classified}{ }
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: earlier logic tree (Feb 2026)}
+\gfz{18}{6.9cm}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: earlier classification sections (Feb 2026)}
+\only<1>{\gfz{4}{6.9cm}}
+\only<2>{\gfz{6}{6.9cm}}
+\only<3>{\gfz{10}{6.9cm}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: earlier rate fits (Feb 2026)}
+\only<1>{\gfz{11}{6.9cm}}
+\only<2>{\gfz{12}{6.9cm}}
+\only<3>{\gfz{13}{6.9cm}}
+\only<4>{\gfz{14}{6.9cm}}
+\only<5>{\gfz{16}{6.9cm}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: earlier component analysis (Feb 2026)}
+\only<1>{\gfz{19}{6.9cm}}
+\only<2>{\gfz{20}{6.9cm}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: earlier curves and tornado, Iquique (Feb 2026)}
+\only<1>{\gfz{22}{6.9cm}}
+\only<2>{\gfz{23}{6.9cm}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: hazard with and without crustal faults (Sep 2026)}
+\only<1>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_nofaults}{Baseline, no faults. PGA 10\,\% in 50\,yr, $V_{S30}$ = 250\,m/s.}}
+\only<2>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_absdiff}{Absolute difference in PGA, 10\,\% in 50\,yr.}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: curves with and without faults (Sep 2026)}
+\figat{0.2cm}{1.1cm}{4.4cm}{curve_iquique_old}
+\figat{5.5cm}{1.1cm}{4.4cm}{curve_pucon_old}
+\figat{10.8cm}{1.1cm}{4.4cm}{curve_santiago_old}
+\begin{textblock*}{15cm}(0.8cm,6.2cm)
+\begin{itemize}\small
+  \item Iquique, Pucón, Santiago Peñalolén
+  \item On the coast the megathrust saturates the curve; near intra-arc faults the fault branch controls the tail
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: comparison with SARA / GEM (Costa et al., 2020)}
+\figcap{0cm}{0.9cm}{16cm}{7.4cm}{haz_comp_sara}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: fault database and MFD shapes}
+\figat{0.2cm}{1.0cm}{7.4cm}{faults_maldonado_mmax}
+\figat{10.5cm}{2.0cm}{4.6cm}{mfd_shapes}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: the weakest input, slip rate}
+\begin{minipage}{0.5\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Fault hazard scales linearly with $\dot s_r$
+    \item \targetsys: two values for 75 strands, 0.5\,mm/yr (NW-striking) and 3\,mm/yr (trench-parallel)
+    \item \targetsyss: 1--7\,mm/yr (Stanton-Yonge et al., 2016) vs.\ 12--25\,mm/yr (De Pascale et al., 2021)
+  \end{itemize}
+\end{minipage}
+\figcap{8.6cm}{0.5cm}{7cm}{7.5cm}{original_sliprates}{Compilation-based slip rates on the \targetsyss{} strands}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: boundary element model}
+\begin{minipage}{0.46\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Slip rates and tractions due to convergence
+    \item Faults are traction-free: they slip until the resolved shear stress vanishes
+    \item Slip rate is an output of orientation, extent and position
+  \end{itemize}
+\end{minipage}
+\figat{0.9cm}{4.7cm}{4.1cm}{fault_orientation_schematic}
+\figcap{8.6cm}{0.8cm}{7.2cm}{7.2cm}{bem_setup}{Locked megathrust (Slab2) at the convergence rate; \targetsyss{} traction-free. VE $\times$4.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: BEM slip rates}
+\only<1>{\figcap{0cm}{0.9cm}{16cm}{7.3cm}{bem_sliprates_n}{Interseismic slip rate resolved by the BEM (mm/yr), north.}}
+\only<2>{\figcap{0cm}{0.9cm}{16cm}{7.3cm}{bem_sliprates_s}{Same model, south.}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: BEM vs.\ compiled slip rates}
+\only<1>{\figcap{4.3cm}{0.9cm}{7.5cm}{7.4cm}{bem_hazard}{Full model, PGA 10\,\% in 50\,yr. Change relative to the compilation-based model.}}
+\only<2>{\figat{0.3cm}{1.4cm}{6.4cm}{pucon_PGA}\figat{8.0cm}{1.4cm}{6.4cm}{puerto_aysen_PGA}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: rate-and-state rupture simulations}
+\only<1>{\figat{1.0cm}{1.1cm}{3.9cm}{temporal}\figat{8.8cm}{0.4cm}{8.4cm}{spatial}}
+\only<2>{\figat{0.4cm}{1.4cm}{6.6cm}{fmd}\figat{8.6cm}{0.9cm}{6.6cm}{hazard_rs}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: completeness windows (Sep 2026)}
+\begin{center}\includegraphics[height=6.9cm]{mc_windows}\end{center}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,412 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{items}[ball]
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[absolute,overlay]{textpos}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+% Name of the fault system used for the BEM and rupture work. Set once here.
+\newcommand{\targetsys}{Liqui\~ne--Ofqui Fault System}
+\newcommand{\targetsyss}{LOFS}
+
+% Absolute placement. Slide is 16 x 9 cm; title bar ~0.8 cm; footer line ~8.9 cm.
+% \figat{x}{y}{height}{file}        figure with its top-left corner at (x,y)
+% \figcap{x}{y}{width}{height}{file}{caption}   centred in a block of given width
+\newcommand{\figat}[4]{\begin{textblock*}{16cm}(#1,#2)\includegraphics[height=#3]{#4}\end{textblock*}}
+\newcommand{\figcap}[6]{\begin{textblock*}{#3}(#1,#2)\centering\includegraphics[height=#4]{#5}\\[2pt]{\footnotesize #6}\end{textblock*}}
+% Labels are edited in figures/faults_labeled.svg (Inkscape); export to faults_labeled.pdf
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{itemize/enumerate body begin}{\large}
+\setbeamertemplate{itemize/enumerate subbody begin}{\normalsize}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+% Placeholder for figures still to be produced
+\newcommand{\placeholder}[3][0.8\textwidth]{%
+  \begin{center}
+  \fcolorbox{red!60}{red!5}{\begin{minipage}[c][#2][c]{#1}\centering\color{red!70!black}\small\textbf{TODO figure}\\[2pt]#3\end{minipage}}
+  \end{center}}
+
+\title{Seismic hazard in Chile: the impact of crustal faults above a subduction megathrust. Traditional PSHA vs. Physics-based rupture forecasts}
+\author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Fabrice Cotton\inst{1}}
+\institute{\inst{1} GFZ German Research Centre for Geosciences}
+\institute{\inst{2} Pontificia Universidad Catolica de Chile}
+
+\date{\tiny September 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------
+% PART I: SETTING  (~2 min)
+% ---------------------------------------------------------------
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+
+% NOTE (1 min): convergence ~65 mm/yr, oblique. The megathrust hosts the
+% largest earthquakes on record and controls hazard along the coast. The
+% upper plate is cut by 17 fault systems (Maldonado et al., 2021). They slip
+% slowly, but they are shallow and some run through cities (San Ramon at the
+% edge of Santiago). Pichilemu 2010: two M~7 crustal events 12 days after
+% Maule, on a fault nobody had mapped.
+\begin{frame}[t]
+\frametitle{Tectonic setting}
+\only<1>{\figat{12.5cm}{0.25cm}{8.6cm}{tect_topo_convergence}}
+\only<2>{\figat{12.5cm}{0.25cm}{8.6cm}{tect_focal_mechanisms}}
+\only<3->{\figat{12.5cm}{0.25cm}{8.6cm}{tect_faults_slab}}
+\begin{minipage}{0.7\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item<1-> Nazca subducts obliquely beneath South America at $\sim$65\,mm/yr
+    \item<2-> The megathrust produces the largest earthquakes on record (1960 $M_w$\,9.5, 2010 $M_w$\,8.8) and controls hazard along the coast
+    \item<3-> The upper plate hosts 17 crustal fault systems (Maldonado et al., 2021), from the Coastal Cordillera to the volcanic arc
+    \item<4-> Crustal faults slip slowly, 0.2--7\,mm/yr (Santiba\~nez et al., 2019), but are shallow and lie beneath cities
+  \end{itemize}
+\end{minipage}
+\only<1-2>{\figcap{3.6cm}{4.5cm}{7cm}{4.2cm}{tect_subduction_block}{\tiny Schematic after USGS}}
+\end{frame}
+
+% NOTE (1 min): four classes, each with its own depth range, mechanism and
+% GMM. The crustal population is small and mostly M<6: the fault
+% contribution to hazard is not visible in the catalog and has to come from
+% fault sources.
+\begin{frame}[t]
+\figcap{-1.5cm}{0.2cm}{19cm}{8.6cm}{catalog_classified}{ }
+\end{frame}
+
+% ---------------------------------------------------------------
+% PART II: BASELINE MODEL (~2.5 min)
+% ---------------------------------------------------------------
+
+% NOTE (45 s): two models differing only in the fault sources. Everything
+% else (GMMs, sites, logic tree) is identical, so any difference in hazard
+% is attributable to the faults.
+\begin{frame}[t]
+\frametitle{Question and model design}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+  \vspace{0.3cm}
+  \begin{block}{Question}
+    How much, and where, do crustal faults change seismic hazard relative to a subduction dominated baseline?
+  \end{block}
+  \vspace{0.4cm}
+  \begin{itemize}
+    \item \textbf{Baseline}: interface + intraslab + distributed crustal seismicity
+    \item \textbf{Total}: baseline + crustal fault sources
+    \item Identical ground-motion models, site conditions and logic tree; only the fault sources differ
+  \end{itemize}
+\column{0.54\textwidth}
+  \vspace{0.3cm}
+  \includegraphics[width=\textwidth]{logic_tree_en}
+\end{columns}
+\end{frame}
+
+% NOTE (45 s): seismic moment rate on the locked interface is set by the
+% geodetic moment rate times coupling (chi = 0.83). The MFD is then solved
+% for the a-value. Two branches: one segment, or per-segment moment
+% deficits after subtracting what the catalog already released.
+\begin{frame}[t]
+\frametitle{Subduction interface: moment-balance }
+\begin{minipage}{0.47\textwidth}
+  \vspace{0.1cm}
+  {\small
+  \begin{align*}
+     \dot M^{\mathrm{geodetic}} &= \chi\,\mu A v \\[3pt]
+    \dot M^{\mathrm{seismic}} &= \int_{m_{\min}}^{\infty}\lambda_{\mathrm{MFD}}(a,b,m)\,M_0(m)\,\mathrm{d}m \\[3pt]
+  \end{align*}}
+  {\footnotesize
+  $\chi$: coupling, 0.83 (Johnson et al., 2023) \\
+  $A$: locked area to 50\,km depth; $v$: convergence rate \\
+  $\mu$: Shear modulus; $\lambda$ Rate}
+  \vspace{0.3cm}
+  \begin{itemize}\normalsize
+    \item Truncated and tapered Gutenberg--Richter; $b$ from the catalog (van der Elst, 2023)
+  \end{itemize}
+\end{minipage}
+\only<1>{\figat{8.1cm}{0.5cm}{8.2cm}{sub_locked}}
+\only<2>{\figat{8.1cm}{0.5cm}{8.2cm}{sub_locked_seg}}
+\end{frame}
+
+% NOTE (30 s): fast. Same recipe for both: adaptive smoothed seismicity,
+% truncated GR, Mmax = catalog max + 0.2, solve for a. If the talk runs
+% long, this slide goes to backup: it is the least essential of Part II.
+\begin{frame}[t]
+\frametitle{Distributed seismicity: intraslab and crustal background}
+\figcap{0.8cm}{1.1cm}{7.2cm}{7.3cm}{forecast_intraslab}{Intraslab}
+\figcap{8cm}{1.1cm}{7.2cm}{7.3cm}{forecast_crust}{Crustal, forearc and intra-arc}
+\end{frame}
+
+% NOTE (45 s): geometry from Maldonado et al. (2021), rates from the
+% Santibanez et al. (2019) compilation. The a-value follows from the
+% long-term moment rate. Three epistemic choices: Mmax, MFD shape, seismic
+% fraction phi. Background is capped near the faults so moment is not
+% counted twice. Point at the map: a-values span >1.5 units, and the
+% spread is mostly slip rate.
+\begin{frame}[t]
+\frametitle{Crustal faults as sources}
+\begin{minipage}{0.42\textwidth}
+  \vspace{0.1cm}
+  {\small
+  \begin{align*}
+    \dot M^{\text{seismic}} = \phi\,\mu\,L\,W\,\dot s_r
+  \end{align*}}
+  {\footnotesize $\dot s_r$: slip rate; $\phi$: seismic fraction, $\{0.5, 0.75, 1\}$ with weights $\{0.25, 0.5, 0.25\}$}
+  \vspace{0.3cm}
+  \begin{itemize}\normalsize
+    \item Geometry from Maldonado et al. (2021)
+    \item Slip rates from the Santiba\~nez et al. (2019) compilation
+    \item $M_{\max}$ from rupture area or from the catalog
+    \item Truncated or tapered GR; $b$ from the catalog; solve for $a$
+    \item Background magnitudes capped around fault sources to avoid double counting
+  \end{itemize}
+\end{minipage}
+\figat{6.9cm}{1.5cm}{6.1cm}{faults_labeled}
+\end{frame}
+
+% ---------------------------------------------------------------
+% PART III: FAULTS MATTER (~2.5 min)
+% ---------------------------------------------------------------
+
+% NOTE (1 min): with / without / difference. The coast does not change: the
+% megathrust saturates it. Inland, differences reach ~0.2 g PGA at 475 yr
+% along the LOFS and near San Ramon. SARA/GEM comparison in backup.
+\begin{frame}[t]
+\frametitle{Hazard with and without crustal faults}
+\only<1>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_nofaults}{Baseline, no faults. PGA with 10\% probability of exceedance in 50 yr, $V_{S30}=250$\,m/s. OpenQuake (Pagani et al., 2014).}}
+\only<2>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_faults}{Baseline + crustal faults. PGA, 10\% in 50 yr, $V_{S30}=250$\,m/s.}}
+\only<3>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_absdiff}{Absolute difference in PGA, 10\% in 50 yr.}}
+\end{frame}
+
+% NOTE (45 s): Iquique: curves are identical, the megathrust controls the
+% whole range. Pucon, on the LOFS: the fault branch separates below ~10% in
+% 50 yr and the two curves differ by more than a factor of two at 2% in 50
+% yr. The effect lives at the return periods used for residential design and
+% microzonation.
+\begin{frame}[t]
+\frametitle{Where faults matter: hazard curves}
+\figat{0.5cm}{1.1cm}{4.4cm}{curve_iquique}
+\figat{8.1cm}{1.1cm}{4.4cm}{curve_pucon}
+\begin{textblock*}{15cm}(0.8cm,6.2cm)
+\begin{itemize}
+  \item On the coast the megathrust and intraplate earthquakes saturates the hazard curve and faults are invisible
+  \item Near intra-arc and urban faults, the fault branch controls the low-probability tail
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% NOTE (45 s): everything on the previous two slides scales linearly with
+% slip rate. In the target system the compilation gives just two values for
+% 75 strands: 0.5 mm/yr on NW-striking strands, 3 mm/yr on trench-parallel
+% ones. Where independent estimates exist they disagree by an order of
+% magnitude (LOFS: 1-7 mm/yr from BEM, 12-25 mm/yr from Holocene offsets).
+% Rates are assigned one fault at a time, with no mechanical link between
+% neighbours or to the megathrust that loads them.
+\begin{frame}[t]
+\frametitle{The weakest input: slip rate}
+\begin{minipage}{0.5\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Fault hazard scales linearly with $\dot s_r$
+    \item In the \targetsys, the compilation assigns two values to 75 strands: 0.5\,mm/yr (NW-striking) and 3\,mm/yr (trench-parallel)
+    \item Where independent estimates exist they disagree by an order of magnitude\\
+      {\footnotesize \targetsyss: 1--7\,mm/yr (Stanton-Yonge et al., 2016) vs.\ 12--25\,mm/yr (De Pascale et al., 2021)}
+    \item Rates are assigned fault by fault, with no mechanical link between neighbours or to the megathrust that loads them
+  \end{itemize}
+\end{minipage}
+\figcap{8.6cm}{0.5cm}{7cm}{7.5cm}{original_sliprates}{Compilation-based slip rates on the \targetsyss{} strands (Santiba\~nez et al., 2019)}
+\end{frame}
+
+% ---------------------------------------------------------------
+% PART IV: PHYSICS-BASED SLIP RATES (~3.5 min)
+% ---------------------------------------------------------------
+
+% NOTE (1 min): elastic half-space loaded by the locked megathrust during
+% the interseismic period. Faults are traction-free surfaces: they slip
+% until the shear stress resolved on them vanishes. Slip rate is therefore
+% an output that depends on orientation w.r.t. the interseismic stress
+% field, on fault length and depth extent, and on distance to the locked
+% patch. Pichilemu 2010 is the observational anchor for "upper-plate faults
+% respond to megathrust loading".
+\begin{frame}[t]
+\frametitle{Boundary element model: slip rates from mechanics}
+\begin{minipage}{0.46\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+      \item Solves slip rates and tractions due to convergence
+    \item Faults are traction-free surfaces: they slip until the resolved shear stress vanishes
+    \item Slip rate is an output, influenced by orientation in the interseismic stress field, extent and position
+  \end{itemize}
+\end{minipage}
+\figat{0.9cm}{4.7cm}{4.1cm}{fault_orientation_schematic}
+\figcap{8.6cm}{0.8cm}{7.2cm}{7.2cm}{bem_setup}{Locked megathrust (Slab2) driven at the convergence rate; \targetsyss{} surfaces traction-free. VE $\times$4.}
+\end{frame}
+
+% NOTE (1 min for both): sub-parallel strands partition slip; oblique and
+% short strands take less. Cross-check against published LOFS rates before
+% showing (1-7 mm/yr, Stanton-Yonge et al., 2016; 12-25 mm/yr from
+% Holocene offsets, De Pascale et al., 2021). If time is short, show only
+% one of the two.
+\begin{frame}[t]
+\frametitle{Mechanically resolved slip rates}
+\figcap{0cm}{0.9cm}{16cm}{7.3cm}{bem_sliprates_n}{Interseismic slip rate resolved by the BEM. Colour: slip rate (mm/yr).}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Mechanically resolved slip rates}
+\figcap{0cm}{0.9cm}{16cm}{7.3cm}{bem_sliprates_s}{Same model, southern part.}
+\end{frame}
+
+% NOTE (1 min): both panels are the FULL model, not fault-only: capped
+% background plus fault sources, identical everywhere except the fault
+% slip rates. Left panel is the BEM hazard, right is the change against
+% the model built on compiled rates. The median change is small because
+% the background dominates away from the traces; the point is that the
+% change is confined to the faults and reaches +135% where they are.
+% Numbers: median +2.2%, p90 30%, max +135%, higher at 10768 of 13684
+% sites, 475 yr. At 2475 yr median +0.0%, max +88%.
+% Say out loud: "small median, large local" is the same pattern as the
+% national with/without comparison. Faults matter where they are.
+\begin{frame}[t]
+\frametitle{Impact on hazard: mechanical vs.\ compiled slip rates}
+\begin{minipage}{0.48\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Same model throughout: identical background seismicity,
+      ground-motion models, sites and logic tree. Only the fault slip
+      rates differ. The BEM
+      resolves a distinct rate for each of the 75 strands
+    \item PGA changes by up to $+135\%$ at 475\,yr, but only where the
+      faults are.
+    \item Higher hazard at $\sim$79\% of sites. Decrease occurs on
+      faults less optimally oriented than the compilation assumed.
+  \end{itemize}
+\end{minipage}
+\figcap{8.3cm}{0.5cm}{7.5cm}{7.4cm}{bem_hazard}{Full model, PGA 10\% in 50\,yr. Change relative to the compilation-based model.}
+\end{frame}
+
+% NOTE (45 s): Pucon: the BEM lifts the whole curve, ~+25% PGA at 475 yr;
+% both fault models sit an order of magnitude above the no-fault SSM, so
+% the fault term dominates here regardless of which rates are used.
+% Puerto Aysen: BEM higher below ~0.1 g, crosses the original, and is
+% slightly lower at 475 yr: the strands near the site are loaded less by
+% the mechanics than the compilation assumed. Envelopes are the four MFD
+% branches; the BEM does not widen them.
+\begin{frame}[t]
+\frametitle{Hazard curves: BEM vs.\ compiled slip rates}
+\figat{0.3cm}{1.4cm}{6.4cm}{pucon_PGA}
+\figat{8.0cm}{1.4cm}{6.4cm}{puerto_aysen_PGA}
+\begin{textblock*}{16cm}(0cm,8cm)\centering\footnotesize Annual probability of exceedance, PGA, $V_{S30}=250$\,m/s. Dotted line is the model without fault sources.\end{textblock*}
+\end{frame}
+
+% NOTE (1 min): VEGA. Rate-and-state friction on the mapped LOFS surfaces,
+% loaded at the BEM interseismic slip rates: a physical earthquake cycle,
+% not a statistical one. Nothing about MFD, Mmax or segmentation is
+% assumed; rates, magnitudes and multi-fault ruptures emerge. 10,000 yr of
+% synthetic catalog, used directly for hazard. Figure interpretation is
+% yours.
+\begin{frame}[t]
+\frametitle{Quasi-dynamic rupture simulations with rate-and-state.}
+\begin{minipage}{0.7\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Rate-and-state friction on the mapped \targetsyss{} surfaces, loaded at the BEM interseismic slip rates. The earthquake cycle is simulated, not assumed (Almakari et al., 2025)
+    \item No magnitude--frequency distribution, $M_{\max}$ or segmentation imposed: rates, magnitudes and multi-fault ruptures are results
+    \item 10{,}000\,yr of synthetic catalog, used directly for hazard
+  \end{itemize}
+\end{minipage}
+\figat{11.6cm}{0.4cm}{8.4cm}{spatial}
+\figat{0.9cm}{4.8cm}{3.9cm}{temporal}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Rupture simulations: implications for hazard}
+\figat{0.4cm}{1.4cm}{6.6cm}{fmd}
+\figat{8.6cm}{0.9cm}{6.6cm}{hazard_rs}
+\begin{textblock*}{16cm}(0cm,7.8cm)\centering\footnotesize Same fault geometry and loading as the BEM branch; hazard from the synthetic catalog against PSHA with compiled slip rates.\end{textblock*}
+\end{frame}
+
+% ---------------------------------------------------------------
+% PART V: CLOSE (~1 min)
+% ---------------------------------------------------------------
+
+\begin{frame}[t]
+\frametitle{Conclusions}
+\begin{itemize}
+  \item Next to a megathrust, crustal faults raise hazard by up to $\sim$0.2\,g (10\% at 475\,yr)
+  \item Whereas crustal faults close to the coast have minor impact, faults away in the Andes range presents the largest hazard increase.
+  \item That impact rests on slip rate, the least constrained input.
+  \item A quasi-static BEM loaded by convergence resolves a rate per strand from orientation and extent. Hazard can be increase up to $+135\%$ on low-rate faults.
+  \item Rate-and-state simulations on the same geometry and loading replace the assumed MFD, $M_{\max}$ and segmentation with emergent ones. It allows to feed hazard directly
+  \item Future work: Whereas BEM parameters are minimum, RS has a large parameter space. Testing with real seismicity is detrimental to constrain parameters, and its validity prospectively.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Thank you}
+\figcap{0cm}{1.2cm}{16cm}{7.2cm}{haz_faults}{}
+\end{frame}
+
+% ---------------------------------------------------------------
+% BACKUP
+% ---------------------------------------------------------------
+\appendix
+
+\begin{frame}[t]
+\frametitle{Comparison with SARA / GEM (Costa et al., 2020)}
+\figcap{0cm}{0.9cm}{16cm}{7.4cm}{haz_comp_sara}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: Santiago Pe\~nalol\'en}
+\figat{2.5cm}{1.2cm}{6.5cm}{curve_santiago}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Data processing and assumptions}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\begin{itemize}\small
+  \item Poisson, stationary sources; logic tree for epistemic uncertainty
+  \item Tectonic classification after Rollins et al. (2025); depth and mechanism distributions after von Specht et al. (2017)
+  \item Declustering: Gardner \& Knopoff (1974); Zaliapin et al. (2008)
+  \item $M_c$ per time window (Mizrahi et al., 2024; van der Elst, 2023)
+  \item $a$--$b$ estimation: Kijko \& Smit (2015)
+  \item Interface locked to 50\,km depth on Slab2 (Hayes et al., 2018)
+  \item GMMs: Abrahamson et al. (2014, 2016); Kuehn et al. (2020)
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{mc_windows}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Fault database (Maldonado et al., 2021)}
+\figcap{0cm}{0.9cm}{16cm}{7.4cm}{faults_maldonado_mmax}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{MFD shapes and BEM reference}
+\figat{0.5cm}{1.5cm}{4.6cm}{mfd_shapes}
+\figcap{7.8cm}{1.5cm}{8cm}{3.8cm}{bem_stantonyonge_sliprates}{Stanton-Yonge et al. (2016)}
+\end{frame}
+
+% NOTE: numbers at 2475 yr from the same run, in case someone asks about
+% the low-probability end: median +0.0%, max +88%.
+
+\end{document}

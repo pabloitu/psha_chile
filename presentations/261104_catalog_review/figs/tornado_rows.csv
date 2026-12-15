@@ -1,0 +1,15 @@
+site,ref_g,gmm_axis,gmm_lo,gmm_hi,cat_axis,cat_lo,cat_hi
+antofagasta,1.3,interface GMM,-10.8,20.0,interface: geometry: segmented,-12.4,0.0
+calama,0.8,in-slab GMM,-27.2,23.2,in-slab: fit floors -0.2 / +0.2,-13.7,0.0
+concepcion,1.2,interface GMM,-10.8,21.0,"interface: (a, b): 5th / 95th percentile",-8.5,11.2
+copiapo,1.0,interface GMM,-8.0,17.4,interface: geometry: segmented,-14.6,0.0
+hornopiren,0.6,crustal GMM,-5.6,6.4,"interface: (a, b): 5th / 95th percentile",-3.0,4.1
+iquique,1.1,in-slab GMM,-11.6,18.2,"interface: (a, b): 5th / 95th percentile",-4.7,6.7
+la_serena,1.3,in-slab GMM,-11.0,18.4,interface: geometry: segmented,-9.0,0.0
+pucon,0.5,crustal GMM,-5.3,6.9,interface: geometry: segmented,-5.7,0.0
+puerto_aysen,0.5,crustal GMM,-10.9,10.6,interface: geometry: segmented,0.0,1.6
+puerto_montt,0.6,interface GMM,-9.6,17.9,"interface: (a, b): 5th / 95th percentile",-10.6,14.2
+puerto_williams,0.1,crustal GMM,-14.0,12.6,crustal: completeness -0.1 / +0.1,-0.5,0.4
+santiago_centro,0.8,in-slab GMM,-14.8,17.0,"interface: (a, b): 5th / 95th percentile",-5.7,8.0
+santiago_penalolen,0.7,in-slab GMM,-15.6,17.3,in-slab: fit floors -0.2 / +0.2,-7.8,0.0
+valparaiso,1.4,interface GMM,-8.8,19.1,"interface: (a, b): 5th / 95th percentile",-7.3,10.7

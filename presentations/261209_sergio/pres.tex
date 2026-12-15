@@ -1,0 +1,1035 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow,booktabs,array}
+\usepackage{tikz}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{appendixnumberbeamer}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+% plain itemize: a short grey dash, no coloured balls
+\setbeamertemplate{itemize item}{\raisebox{0.35ex}{\color{black!55}\rule{0.55em}{0.5pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.35ex}{\color{black!45}\rule{0.4em}{0.5pt}}}
+\setbeamertemplate{enumerate item}{\color{black!60}\insertenumlabel.}
+\setbeamertemplate{itemize/enumerate body begin}{\normalsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\small}
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.0em}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{footline}{\hfill\ifx\cursec\empty\else{\scriptsize\trk{Hazard}\quad\trk{Catalog}\quad\trk{Interface}\quad\trk{In-slab}\quad\trk{Faults}\quad\trk{Ground motion}\hspace*{6mm}}\fi\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+\definecolor{key}{RGB}{31,78,121}
+\setbeamercolor{block title}{fg=white,bg=key}
+\setbeamercolor{block body}{fg=black,bg=black!6}
+% storyline in the foot line, the current part in colour; backup slides carry a tag at the right of the title
+\gdef\cursec{}
+\newcommand{\sect}[1]{\gdef\cursec{#1}}
+\newcommand{\bsect}[1]{\gdef\cursec{}\begin{textblock*}{6cm}(9.75cm,0.6cm)\raggedleft\scriptsize\color{black!50}Backup · #1\end{textblock*}}
+\newcommand{\trk}[1]{\def\tmp{#1}\ifx\tmp\cursec{\color{key}\bfseries #1}\else{\color{black!38}#1}\fi}
+% the message of the slide
+\newcommand{\msg}[1]{{\color{key}\large\bfseries #1\par}\vspace{2.5mm}}
+% a large number with its meaning below
+\newcommand{\bignum}[2]{{\color{key}\LARGE\bfseries #1}\\[-0.3mm]{\footnotesize\color{black!65}#2}\par\vspace{2.6mm}}
+% open question: a coloured box at the bottom of the slide
+\setbeamercolor{qbox}{bg=orange!18,fg=black}
+\newenvironment{question}[1][7.72cm]{\begin{textblock*}{15.2cm}(0.4cm,#1)\begin{beamercolorbox}[rounded=true,sep=4pt,wd=15.2cm]{qbox}\small\textbf{Open question}\quad}{\end{beamercolorbox}\end{textblock*}}
+\newcommand{\foot}[1]{\begin{textblock*}{15.2cm}(0.4cm,8.42cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\footr}[1]{\begin{textblock*}{9.9cm}(5.75cm,8.42cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\Mw}{$M_w$}
+% a number with its place below, for a row of numbers
+\newcommand{\nm}[2]{{\color{key}\Large\bfseries #1}\newline{\footnotesize\color{black!65}#2}}
+% a headed item under a coloured rule, for the closing slides
+\newcommand{\topic}[2]{{\color{key}\rule{\linewidth}{1.2pt}}\\[1.5mm]{\color{key}\large\bfseries #1}\\[2mm]{\normalsize\raggedright #2\par}}
+
+\title{(Crustal) Seismic Hazard Model in Chile}
+\subtitle{Hazard, catalog, sources and ground motion}
+\author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Fabrice Cotton\inst{1}\\[1mm] {\color{black!55}Sergio Ruiz\inst{3}, Muriel Gerbault\inst{4}, Jorge Crempien\inst{2}}}
+\institute{\inst{1} GFZ Helmholtz Centre for Geosciences \and \inst{2} Pontificia Universidad Católica de Chile \and \inst{3} Universidad de Chile \and \inst{4} Géosciences Environnement Toulouse (GET)}
+\date{\tiny December 9, 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+% =====================================================================
+% Hazard
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Final model}\sect{Hazard}
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.75cm,keepaspectratio]{haz_map_pga475.png}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\vspace{2mm}
+\msg{What is modeled}
+{\small\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\color{key}\bfseries}l@{\hspace{3mm}}>{\raggedright\arraybackslash}p{5.1cm}@{}}
+Sources & Interface, in-slab, and the crust: faults and background\\
+Shaking & PGA, SA(0.2 s) and SA(1.0 s), at 475 and 2475 yr\\
+Sites & 34 841, every 0.05°, on rock (Vs30 800 m/s)\\
+Uncertainty & A logic tree, and 51 sensitivity cases at 25 sites\\
+\end{tabular}}
+
+\vspace{2.5mm}
+{\color{key}\rule{\linewidth}{0.8pt}}\\[1mm]
+{\small\color{key}\bfseries PGA at 475 yr}\\[1.5mm]
+\setlength{\tabcolsep}{0pt}\begin{tabular}{@{}*{4}{>{\raggedright\arraybackslash}p{1.78cm}}@{}}
+\nm{1.55 $g$}{Huasco coast, the highest} & \nm{1.16 $g$}{Valparaíso} & \nm{0.67 $g$}{Santiago} & \nm{0.92 $g$}{Concepción}\\
+\end{tabular}
+\end{minipage}
+\note{New figure (figs/hazmap.py): psha\_chile9 runs/hazard/haz-09/tables/grid\_proposed.csv, mean PGA 475 yr, the layout of the official map (haz-09/figs/grid/proposed\_PGA\_475.png) with the same colour range, 0.01 to 2 g, on a square-root scale instead of a logarithmic one (more contrast between 0.3 and 1.5 g). The official map is kept as figures/haz\_map\_pga475\_log.jpg. Grid run of 6--7 Dec on the decided sources (if-07, is-06, cr-22) and the model's ground-motion set. Maximum 1.55 g at 71.54° W, 28.93° S (2475 yr: 2.95 g). City values from haz-08 (25 sites): orchestration/HAZ.md, Report HAZ\_03 and its addendum. 51 levels in haz-08/tables/tornado.csv.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What carries the hazard}\sect{Hazard}
+\begin{minipage}[t]{0.4\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.95cm,keepaspectratio]{haz_shares_crop}\end{minipage}\hfill
+\begin{minipage}[t]{0.56\textwidth}\vspace{3mm}
+\msg{The interface on the coast, the in-slab inland, the crust in the south}
+\begin{itemize}\small
+  \item Coast: the interface carries 60 to 90 \%
+  \item Inland, and at Arica and La Serena, the in-slab leads: Calama 95 \%, Santiago 66 \%
+  \item South of 39° S on the arc, the crust: Puerto Aysén 94 \%
+\end{itemize}
+\vspace{3mm}
+{\small\color{key}\bfseries The rest follows this order: the catalog first, then the interface, the in-slab, the faults, and the ground motion.\par}
+\end{minipage}
+\note{psha\_chile9 runs/hazard/haz-08/figs/shares/contribution\_proposed.png (the run label at the top cropped): share of each tectonic setting in the exceedance of the PGA at 475 yr, the model's ground-motion set, 25 sites; total PGA at the right.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What moves the hazard}\sect{Hazard}
+\begin{center}\includegraphics[width=\textwidth,height=5.2cm,keepaspectratio]{haz_tornado_plain}\end{center}
+\vspace{-3.5mm}
+\begin{itemize}\small
+  \item 51 choices of the model, each changed alone at 25 sites. Here the ten largest at La Serena
+  \item The ground-motion models (GMM) move the hazard most; the source choices stay within about $\pm$ 15 \%
+  \item With the CSN's models: $-$31 to $+$10 \% for the in-slab, $-$16 to $+$3 \% for the interface
+\end{itemize}
+\foot{Thick bar: change of the total hazard. Thin bar: change within the source type. NN: nearest neighbor. GK74: Gardner and Knopoff (1974).}
+\note{New figure (figs/round6.py tornado): psha\_chile9 runs/hazard/haz-08/tables/tornado.csv at La Serena, PGA 475 yr, in the agreed tornado style (psha9.hazard.figs.reduced) with plain names for the levels and branches. 51 levels in the table; shown: the ten largest, with only two of the four ground-motion sets drawn (ours and the CSN's; the GEM and best-fit sets are left out, they are in the official figures of the backup). Not shown (Pablo, 9 Dec): the in-slab sources only from 50 km down, -5.6 \% of the total at La Serena (-10 \% within the in-slab), -8.3 \% at Huasco coast and -9.1 \% at Fray Jorge coast (-28 and -30 \% within the in-slab). CSN set for the in-slab: Contreras and Boroschek 2015 (CB15), Montalva 2017, Youngs 1997, average -4 \%; for the interface also Idini 2017 and Zhao 2016, average -8 \%. The official tornado figures (internal labels) for Fray Jorge coast and Santiago are in the backup.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Next to the CSN model}\sect{Hazard}
+\begin{minipage}[t]{0.33\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.95cm,keepaspectratio]{csn_ratio}\end{minipage}\hfill
+\begin{minipage}[t]{0.63\textwidth}\vspace{3mm}
+\msg{Higher on the coast north of 38° S, about the same in the south}
+\begin{columns}[T,onlytextwidth]
+\column{0.32\textwidth}\bignum{1.2--1.6 $\times$}{north of 38° S, with the CSN's ground-motion models for the subduction}
+\column{0.32\textwidth}\bignum{1.4--2.4 $\times$}{north of 38° S, with our ground-motion models}
+\column{0.32\textwidth}\bignum{0.8--1.4 $\times$}{south of 38° S}
+\end{columns}
+\vspace{1mm}
+\begin{itemize}\small
+  \item The map: our sources, the CSN's subduction ground-motion models, over the CSN map as published
+  \item So the red is not our choice of ground-motion models: it comes from the sources and the site condition
+  \item Not separated yet: ours is at Vs30 800 m/s, theirs at 900, and one of their models reads 800 as soil
+  \item Blue along the arc in the south: their crustal ground-motion model against NGA-West2
+\end{itemize}
+\end{minipage}
+\footr{PGA at 475 yr, total hazard over total hazard, the crustal faults included in both. CSN model as published (Vs30 900 m/s); ours at Vs30 800 m/s. Ranges: 5--95 \% of the grid points.}
+\note{New figure (figs/haz.py): haz-09 tables/grid\_csn\_nga.csv over csn\_published\_475 of runs/compare/csn-01/tables/grid.csv. Our side: the CSN's interface and in-slab models with their weights (bravo\_2026 Table 27) and the four NGA-West2 for the crust; their side: the published total, which carries Arteta et al.\ (2023) for the crust. 5--95 \% of the grid north of 38° S: 1.24--1.61 (median 1.42); with our set 1.43--2.38 (median 1.80); 38--46° S: 0.78--1.40 (median 1.13). Not separated: Vs30 800 against 900, where Contreras and Boroschek (2015) reads our 800 as soil (HAZ\_03, section 5). The brief quoted 1.1--1.4, which is the haz-07 figure after all levers (D-HAZ-13); haz-08 / haz-09 give the values here.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Why higher in regions III and IV}\sect{Hazard}
+\begin{minipage}[t]{0.56\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{csn_why}\end{minipage}\hfill
+\begin{minipage}[t]{0.41\textwidth}\vspace{3mm}
+\msg{The interface agrees. The difference is in the in-slab under the coast.}
+\bignum{1.0--1.1 $\times$}{our interface over the CSN's, same ground-motion models}
+\bignum{0.4--1.3 $g$}{our in-slab alone at these sites}
+\begin{itemize}\small
+  \item Our in-slab rates here are 1.5 to 2 $\times$ theirs
+  \item Their in-slab sources begin where the slab top reaches 50 km
+\end{itemize}
+\end{minipage}
+\foot{PGA at 475 yr, Vs30 800 m/s, CSN ground-motion models for the subduction; CSN published total at Vs30 900 m/s. Totals at these sites: 1.4--1.8 $\times$.}
+\note{New figure (figs/haz.py, figures/csn\_sites.csv). Interface, CSN sources: their distributed interface run on our setup (csn-01, grid point nearest the site; their tree without Contreras and Boroschek). Interface, our sources: haz-08 hazard\_models.csv, mean of the same four models (Idini 2017, Montalva 2017, Youngs 1997, Zhao 2016); ratio 1.01--1.11 at the seven sites. In-slab and total, our sources: haz-08 set csn\_nga. Their published total lies below their own interface alone because of their Contreras and Boroschek branch on rock. Their in-slab is not distributed, so it cannot be drawn. Their in-slab point sources start where Slab2 reaches 50 km (bravo\_2026 p. 125, as quoted in orchestration/CSN.md). In-slab rates on 26--32° S: ours 2.1 x theirs at Mw 5 and 1.5 x at Mw 6--7 (their zone 6, CSN\_01 of 2 Dec; docs/methods/CSN\_COMPARISON.md, closed 4 Dec as explained by the in-slab above 50 km and the full catalog for rates). With their ground-motion set the short-distance values of Montalva et al.\ (2017) add to it (haz-07: no in-slab above 50 km -17 \%, no Montalva in-slab -15 \%, both -20 \% at Fray Jorge coast). Site: Contreras and Boroschek (2015) reads Vs30 800 as soil, x 1.6--2.2, weights 0.2 and 0.34; not separated (HAZ\_03 section 5). Cutting our in-slab at 50 km hypocentral depth lowers the total by 6--9 \% on this coast (haz-08).}
+\end{frame}
+% =====================================================================
+% Catalog
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Catalog}\sect{Catalog}
+\vspace{-2.5mm}
+\begin{center}\includegraphics[height=6.5cm]{cat_mechanisms}\end{center}
+\foot{15 748 earthquakes of \Mw\ $\geq$ 4.5. Focal mechanisms in the color of their class: crustal from \Mw\ 5, the others from \Mw\ 6; circles: named events without a mechanism.}
+\note{The registry figure 3 (psha\_chile9 figures/catalog/mechanisms.py), run unchanged on the final catalog cat-27 by figs/mech.py and saved in the deck folder; the registry copy figures/paper/03\_mechanisms.png is on cat-23 and still shows 1575 at 8.3, 1751 at 9.0 and 1647 off the coast. 623 mechanisms (50 from the literature listed by ISC-GEM), 47 circles, 41 labels.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Hypocenters}\sect{Catalog}
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{cat_depth_error_section}\\[0.5mm]
+{\scriptsize\color{black!65}Section at 35° S. Bars: the depth error of each event, blue as reported by its source, orange from our table. Black line: Slab2 top; blue band: $\pm$ 15 km.}\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}\vspace{3mm}
+\msg{The best location of each event, with an honest depth error}
+\begin{itemize}\small
+  \item 15 748 events of \Mw\ $\geq$ 4.5, from 1513 to 2026
+  \item Local network first inside 18--36° S; calibrated global locations elsewhere and offshore
+  \item An agency's default depth is not taken as a depth: the next source with a solved depth is used
+  \item 2 016 events have no solved depth. They stay in the catalog, with the depth unknown
+  \item Each depth keeps the error its source reports, at least 5 km
+\end{itemize}
+\vspace{1mm}
+\bignum{68 \%}{of the depths within 1$\sigma$ of the calibrated locations (GCCEL), as it should be}
+\end{minipage}
+\note{psha\_chile9 figures/analysis/17\_depth\_sigma\_sections.png, the section at 35.0° S (cropped; cat-23): events of Mw >= 4.5 with a measured depth within 25 km of the line, in the color of their class, each with a bar of its depth error. docs/methods/CATALOGUE.md: location and depth order; agency default depths (spikes of the depth histogram per agency and period, and the documented ones) and locator-fixed depths are skipped, and no depth is filled from Slab2; of the 15 748 events of Mw >= 4.5 in cat-27, 13 483 have a measured depth, 204 a low-quality one, 45 an assigned one, 2 016 none (classified by the shares of their neighbors); depth errors (reported, at least 5 km; a table per source where none is reported); 5 km brings the reported errors to 68 \% within 1 sigma against GCCEL. Event count: cat-26 / cat-27. NonLinLoc: trials/depth\_error/nonlinloc/note\_sergio.md (median sigma\_z 7.1 km; depths 2--3 km deeper than Potin's, unexplained); hazard rows of haz-08: interface below 0.1 \%, in-slab -1.3 to +2.1 \%, crustal below 1.4 \%. Open points in the backup.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Magnitude homogenization}\sect{Catalog}
+\begin{center}\includegraphics[width=0.97\textwidth]{cat_mw_conversions}\end{center}
+\vspace{-3mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.34\textwidth}\msg{All magnitudes are homogenized to \Mw}
+\column{0.63\textwidth}
+\begin{itemize}\small
+  \item A measured \Mw\ goes first: 4 690 of the 15 748 events
+  \item Otherwise one conversion per magnitude type, fitted on Chilean pairs of the same events: 10 120 events
+  \item Black: our relations. Orange and green: two published ones, on the same pairs
+\end{itemize}
+\end{columns}
+\note{psha\_chile9 figures/analysis/08\_mw\_conversions.png (cat-22, copied unchanged): native magnitude against the measured Mw of the same events, with our relations (inverse regression, by depth) and those of Cabello et al.\ (2025) and Candia and Macedo (2026), compared by method. docs/methods/CATALOGUE.md: of the events of Mw >= 4.5, 4 690 take a measured Mw, 10 120 a converted one, 624 an ISC-GEM value, 125 Centennial, 152 Cabello, 26 Ruiz and Madariaga, 12 the literature. Relations fitted on references that reach less far down read 0.1--0.3 higher at native 4--5. Backup: fit direction, four homogenizations, acceptance tests.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What homogeneous magnitudes give}\sect{Catalog}
+\begin{center}\includegraphics[width=0.93\textwidth]{cat_mw_b_floor}\end{center}
+\vspace{-3mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.3\textwidth}\bignum{0.08}{range of $b$ when the fit starts anywhere from \Mw\ 4.7 to 5.8 (1976--2026)}
+\column{0.67\textwidth}
+\begin{itemize}\small
+  \item If the conversions bent the scale, $b$ would change with the magnitude where the fit starts. It does not
+  \item Historical events revised: 1751 now \Mw\ 8.5, 1575 now \Mw\ 9.0, 1647 placed at Santiago, 1730 kept at \Mw\ 9.0
+\end{itemize}
+\end{columns}
+\note{psha\_chile9 figures/analysis/09\_mw\_b\_floor.png (cat-22; each catalog with its own Mw, compared by method). b range over floors 4.7--5.8: ours 0.955--1.034 from 1976, 0.13 from 2011 (docs/methods/CATALOGUE.md, table on cat-23). Right panel: rate of Mw >= 5 per period, declustered. Historical events: 1751 from 9.0 to 8.5 (lomnitz\_2004; an entry error of ours), 1575 from 8.25 to 9.0 (hocking\_2021 pp. 2, 8), 1647 from a coarse point at 72.0° W, 33.0° S to Santiago (lomnitz\_2004 p. 370), 1730 kept at 9.0 (ruiz\_2018 p. 47); net effect on the margin N(>= 8): +1 \%. Table in the backup.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Event classification}\sect{Catalog}
+\begin{minipage}[t]{0.29\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{cat_depth_sketch}\end{minipage}\hfill
+\begin{minipage}[t]{0.35\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{cat_band_plain}\end{minipage}\hfill
+\begin{minipage}[t]{0.33\textwidth}\vspace{2mm}
+\msg{Classes are weights, not labels}
+\begin{itemize}\small
+  \item Interface: within $\pm$ 15 km of the Slab2 top. The depth error decides how much of the event falls inside; the mechanism shifts the odds
+  \item Why 15 km: the 349 interface thrusts with the best depths (calibrated, or fixed by depth phases) sit 1 km below Slab2, 95 \% inside the band
+\end{itemize}
+\vspace{1mm}
+\bignum{85 \%}{of 110 events classified in the literature get the same class, blind}
+\end{minipage}
+\note{psha\_chile9 figures/analysis/17\_depth\_sources.png (right panel, cropped) and the left panel of 15\_class\_band.png redrawn on cat-27 with plain labels (figs/extra.py: 980 interface thrusts with a measured depth, mechanism misfit at most 1, slab top not deeper than 60 km; 349 with GCCEL or depth-phase depths). docs/methods/CLASSIFICATION.md: class weights sum to 1 and are never rounded; band of 15 km around the Slab2 top where the slab top is not deeper than 60 km; mechanism factor 3.9. Why 15 km: the only width that keeps the interface total when sharper depths (Riedel-Hornig et al.\ 2026) replace ours. Withheld mechanisms (1 490 events): Brier 0.230--0.240. 2 798 of the 15 748 events are shared. Backup: validation figure, sensitivity, how firm the shallow in-slab is.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{From events to rates}\sect{Catalog}
+\begin{center}\includegraphics[width=0.9\textwidth,height=4.7cm,keepaspectratio]{st_completeness}\end{center}
+\vspace{-3mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.36\textwidth}\msg{Each class is fitted on the full catalog, where it is complete}
+\column{0.61\textwidth}
+\begin{itemize}\small
+  \item Completeness measured in time: \Mw\ 5.0 from 1990, 7.0 from 1905, 7.5 from 1830, 8.5 from 1550
+  \item No declustering: the hazard is the exceedance from any earthquake
+  \item Tapered Gutenberg--Richter from \Mw\ 5.0; largest magnitude: the largest event plus 0.2
+\end{itemize}
+\end{columns}
+\note{psha\_chile9 figures/paper/26\_completeness\_table.png (stats-11): magnitude against time, with the completeness table of the fits. docs/methods/STATS.md: Mc(t) in windows of 250 events; historical steps read where the counts join the instrumental line, checked by Hakimhashemi--Grünthal (1904 / 1834) and Albarello; maximum likelihood from Mw 5.0; window declustering lowers b from 0.96 to 0.72--0.84 and one method removes Iquique 1877 as an aftershock; the sign of its effect on the interface hazard depends on the algorithm (-22 to +14 \%). Against the CSN's declustered rates this is the largest single choice (interface -16 \% with theirs, backup). Backup: completeness, large-event check, declustering.}
+\end{frame}
+% =====================================================================
+% Interface
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The interface is one source, the full margin}\sect{Interface}
+\begin{minipage}[t]{0.2\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{src_interface}\end{minipage}\hfill
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{if_master}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{3mm}
+\msg{One surface from 15.5 to 45.6° S. Large ruptures do not stop at fixed limits.}
+\begin{itemize}\small
+  \item Ruptures have crossed the proposed limits: 1730, 1751, 1960, 2010
+  \item Two rate models, half each: the fit to the catalog, and the same fit with the rest of the plate budget in a great earthquake (coupling 0.8)
+  \item The catalog alone releases 57 \% of the plate motion
+\end{itemize}
+\end{minipage}
+\begin{textblock*}{7.6cm}(8.0cm,8.05cm)\tiny\color{black!60}Left: the source of the model. Right: the six proposed segments. Bars: rupture extents of the large earthquakes, violet for \Mw\ $\geq$ 8.5.\end{textblock*}
+\note{Figure: psha\_chile9 trials/master\_segments/geometry.png, right panel (cropped; trial figure, the label 26° S (now) is the old limit). Bars: rupture extents, violet Mw >= 8.5. docs/methods/INTERFACE.md (if-07, stats-13): one surface 15.5--45.55° S to 50 km; b 0.957; Mmax 9.7; expected / observed inside the completeness table: Mw >= 7 55.8 / 57.3, Mw >= 8 11.2 / 14.6 (inside the 5--95 \% band); moment-constrained model: Mw >= 7.5 since 1830 27.6 / 32.3, Mw >= 8.5 since 1550 6.8 / 8.3; characteristic event once per 614 yr; the seismic fit releases 0.569 of mu A v. Scaling Strasser and Allen--Hayes. Crossings: INTERFACE\_SEGMENTATION.md section 4.8.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{One margin or segments}\sect{Interface}
+\begin{minipage}[t]{0.6\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{if_mfd_margin_segment}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{1mm}
+\msg{The margin follows its record and closes its budget. A segment does neither.}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}\bignum{56 / 57}{full margin, \Mw\ $\geq$ 7, expected / observed}
+\column{0.48\textwidth}\bignum{6.0 / 1.7}{this segment, \Mw\ $\geq$ 8, plate budget / observed}
+\end{columns}
+\begin{itemize}\small
+  \item Full margin: the plate budget adds one \Mw\ 9.5 every 600 yr
+  \item Segment 29.9--25.5° S: it asks for a \Mw\ 8.6 every 91 yr
+  \item Seismic fits of the six segments: 0.6 to 1.4 $\times$ their record of \Mw\ $\geq$ 7, with $b$ from 0.81 to 1.01
+\end{itemize}
+\end{minipage}
+\foot{Blue: observed rates and the fit to the seismicity. Orange: the same fit with the rest of the plate budget (coupling 0.8) in a great earthquake.}
+\note{New figure (figs/extra.py): two panels of psha\_chile9 trials/master\_segments/fmd\_geo.py (trial, 5 Dec, stats-11) in larger type: the whole margin and the master unit 29.9--25.5° S, each with its own seismic fit (tapered Gutenberg--Richter, 95 \% band) and the moment-constrained list at coupling 0.8 (orange, cumulative). Full margin inside its completeness table (docs/methods/INTERFACE.md, stats-13): Mw >= 7 55.8 / 57.3, Mw >= 8 11.2 / 14.6; with the plate budget Mw >= 8.5 since 1550 6.8 / 8.3. docs/methods/INTERFACE\_SEGMENTATION.md: section 4.5 (the table: 29.9--25.5° S own fit releases 0.32 of the budget, characteristic Mw 8.6 every 91 yr, Mw >= 8 expected 6.0 against 1.7 observed; full margin 11.9 / 14.0), section 4.2 (own fits of the six master units against their record of Mw >= 7: 0.61 to 1.41; full margin 0.98; fitted before 1990 and tested on 1990--2026 the full margin scores +7.3, the six units +3.1), section 4.10 (b 0.81 +- 0.08 to 1.01 +- 0.07 on 113--1 064 events; margin 0.96 +- 0.03). The six units with own fits stay inside the 5--95 \% band of their record (24 of 24 checks); the point is that they follow it worse than the margin and cannot close the budget.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Why the segments left the logic tree}\sect{Interface}
+\begin{minipage}[t]{0.55\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{if_moment_units}\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}\vspace{2mm}
+\msg{Inside segments the moment balance does not close}
+\begin{itemize}\small
+  \item Segment budgets ask for 23 events of \Mw\ $\geq$ 8 since 1830; the record has 14
+  \item To match it, coupling would be 0.2--0.4 between 30 and 19° S
+  \item With their own seismic fits instead, the hazard moves by $-$23 \% at Mejillones and $-$13 \% at Concepción
+\end{itemize}
+\end{minipage}
+\begin{question}[7.55cm]The six proposed segments, each with its own fit, as a segmented alternative in the tree?\end{question}
+\note{New figure (figs/other.py) from the table of docs/methods/INTERFACE\_SEGMENTATION.md, section 4.5 (trials/master\_segments/geo\_units.csv, 5 Dec, stats-11): Mw >= 8, expected at coupling 0.8 against observed, per master unit; summed 23.2 / 14.1, one every 13 yr; full margin 11.9 / 14.0. Coupling that matches the record: 0.75, 0.75, 0.23, 0.26, 0.41, 0.67 from south to north (section 4.6). Limits 19.1, 23.3, 25.5, 29.9, 37° S: persistent barriers (philibosian\_2020, molina\_2021 as cited there). Sensitivity case of haz-08 (six units, own fits) against the full margin, total PGA 475 yr: Mejillones -23 \%, Concepción and Valdivia -13 to -14 \%, Fray Jorge coast -8 \%, Valparaíso +4 \%. Pablo, 5 Dec: segmentation can only be done consistently by fitting with seismic data; barriers have been broken.}
+\end{frame}
+% =====================================================================
+% In-slab
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The slab is active below the interface, under the coast}\sect{In-slab}
+\begin{minipage}[t]{0.64\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{is_section_30S_crop}\end{minipage}\hfill
+\begin{minipage}[t]{0.33\textwidth}\vspace{2mm}
+\msg{These events are in our in-slab sources}
+\bignum{60 \%}{of the in-slab rate within 50 km of the coast is shallower than 50 km}
+\begin{itemize}\small
+  \item Every in-slab source sits at or below the slab top
+  \item This is the population behind the difference in regions III and IV
+  \item In our model it is worth 6 to 9 \% of the hazard on the coast
+\end{itemize}
+\end{minipage}
+\begin{question}[7.55cm]Which events to cite for this population? Candidates: La Ligua 1965, Punitaqui 1997, Coquimbo 2019.\end{question}
+\note{psha\_chile9 figures/analysis/16\_section\_30.30S.png (locator map cropped): section at 30.3° S, events by class, Slab2 top in black; light red: shallow in-slab (slab top at the epicenter not deeper than 50 km). docs/methods/INSLAB.md and Report IS\_06: within 50 km of the coast 59--64 \% of the in-slab rate lies above 50 km; own fit b 1.139, Mmax 7.9; kernel n 7, power 2.0. Sensitivity case of haz-08, in-slab from 50 km down: Fray Jorge coast -9.1 \%, Huasco coast -8.3 \%, Valparaíso -5.8 \% of the total (in-slab alone about -30 \%). Firmness: 43 \% of the shallow in-slab weight is on events of a clear class; NonLinLoc depths and a 20 km band move the hazard by -3.9 \% at most (backup). The papers on the named events are not read yet (docs/methods/CSN\_COMPARISON.md), hence the question. How the CSN model treats in-slab events under the coupled zone is read two ways in our notes (in no source, or counted as interface): open.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The in-slab is a smoothed seismicity model}\sect{In-slab}
+\begin{minipage}[t]{0.3\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=7.0cm,keepaspectratio]{src_inslab}\end{minipage}\hfill
+\begin{minipage}[t]{0.66\textwidth}\vspace{2mm}
+\msg{The rates follow where the in-slab events occur}
+\begin{itemize}\small
+  \item Each event of \Mw\ $\geq$ 5 is spread with an adaptive kernel (Helmstetter et al.\ 2007)
+  \item The kernel is chosen on the events it must forecast: learned on 1964--2010, tested on the 86 events of \Mw\ $\geq$ 6 since 2010
+  \item Where: the declustered events. How often: the full catalog
+  \item Shallow, intermediate and the Jujuy nest: each scaled to its own magnitude--frequency fit, then added
+\end{itemize}
+\end{minipage}
+\note{New figure (figs/round6.py subduction; its interface half, the surface of the full margin from runs/data/data-09/interface\_footprints.geojson, is on the first interface slide): the in-slab rate of Mw >= 5 per 0.1° cell and year, all classes summed (is-06 tables/pattern.csv times the class rates of stats-13; the last panel of registry figure 58, figures/inslab/is\_pattern.py). The four-panel official figure (shallow, intermediate, Jujuy nest, sum; is-04) is figures/is\_pattern.jpg. docs/methods/INSLAB.md (is-06): the pattern is read from the complete, declustered events of Mw >= 5.0 (nearest-neighbor declustering); adaptive kernel of helmstetter\_2007 with n 7, power 2.0, floor 2.5 km, the maximum of the information gain per earthquake (0.799 nats; 0.784 for the earlier kernel); each sub-class scaled to its own fit (shallow b 1.139, Mmax 7.9). orchestration/IS.md, Report IS\_05. Known shortfall: 0.61 against 0.74 events of Mw >= 6.5 per year, the known limitation before 1964 and of the shape.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Depth and mechanism of the sources come from the events}\sect{In-slab}
+\begin{minipage}[t]{0.36\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{src_npd_balls}\end{minipage}\hfill
+\begin{minipage}[t]{0.61\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{is_depth_hist_north}\\[2mm]
+\begin{itemize}\small
+  \item Mechanisms: the two main types of each class, one plane each from the summed moment tensors
+  \item In-slab depths: 95 \% of the events lie in the upper 44 \% of the slab; the relocated catalog of Riedel-Hornig et al.\ gives 48 \%
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 figures/paper/36\_npd\_balls.png (stats-11; shallow in-slab normal 0.51 / reverse 0.49, intermediate normal 0.84 / strike-slip 0.16) and figures/analysis/37\_inslab\_depth\_hist.png (top two rows, cropped; distance below the Slab2 top, catalog against Riedel-Hornig et al.\ 2026). docs/methods/STATS.md: the in-slab zone runs from the slab top to 0.439 of the slab thickness (Riedel-Hornig 0.475, for testing only), in three slices weighted by the events. Crustal hypocenters at 10 km, interface rake 90°.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The double seismic zone}\sect{In-slab}
+\begin{center}\includegraphics[width=\textwidth,height=4.9cm,keepaspectratio]{is_dsz_slices}\end{center}
+\vspace{-3.5mm}
+\msg{Three depth slices, weighted by the events}
+\vspace{-1.5mm}
+\begin{itemize}\small
+  \item Two planes resolve only at 20--23.5° S, 8--13 km apart, close to the depth errors
+\end{itemize}
+\begin{question}Is this enough, or two planes as separate sources in the north?\end{question}
+\note{New figure (figs/round6.py dsz): trench-normal sections at 20.5 and 22.5° S with the projection, slab and relief of registry figure 37 (figures/stats/inslab\_sections.py; land x 3), from the trench. Swath of +-10 km: at +-50 km the two bands merge, and of the sections tried at 19 to 24° S with +-10 and +-25 km these two show them best (also 23° S). In-slab events of the depth set of stats-13 (weight >= 0.05, faded by weight); interface events of cat-27 (weight >= 0.5) and the interface source, the slab top down to 50 km; the three slice hypocenters of the cells of is-06 (tables/depth\_cells.csv) within 7 km of the line, the line width the slice weight. Where the slab top is at 70--130 km: weights 0.38 / 0.50 / 0.12 at 20.5° S and 0.21 / 0.41 / 0.38 at 22.5° S; slices 9.1 / 16.7 / 31.2 km and 7.6 / 17.6 / 30.9 km below the top. The sections along the whole margin are in the backup. After the meeting of 8 Nov the plan was two planes as separate sources (psha\_chile8 WORKLOG.md). What we found: psha\_chile8 explore/X1/REPORT.md, finding 14: two-plane detections in Potin at 20--23.5° S and 80--120 km, separation 8--13 km; the pairs at 40--80 km are interface against in-slab, not a double seismic zone. The catalog shows two peaks at 0.12 and 0.30 of the slab thickness (docs/LEARNINGS.md). Rule: the double seismic zone is not a class; a catalog class would need a second slab surface; the in-slab sources handle it (docs/methods/CLASSIFICATION.md). Three slices against one layer: at most 3.7 \% of the total (psha\_chile8, 17 Nov); at La Serena -1.4 \% in haz-08. No test of separate planes as sources exists in psha\_chile9.}
+\end{frame}
+% =====================================================================
+% Faults
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Where the faults matter}\sect{Faults}
+\begin{minipage}[t]{0.4\textwidth}\vspace{4mm}\centering\includegraphics[width=\linewidth,height=5.3cm,keepaspectratio]{flt_where}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\textwidth}\vspace{3mm}
+\msg{The faults matter in the south, and little anywhere else}
+\bignum{16--38 \%}{lower without the faults at Pucón, Hornopirén and Puerto Aysén}
+\bignum{4 \%}{lower next to the San Ramón fault, in Santiago}
+\begin{itemize}\small
+  \item Along the Liquiñe--Ofqui system and in Magallanes they set the hazard
+  \item On the coast they change it by less than 5 \%; north of 39° S the subduction sets it
+  \item Still, the fault model has a problem to solve: next slide
+\end{itemize}
+\end{minipage}
+\foot{Sensitivity case of December 1 (earlier ground-motion set). Final model with / without faults: Pucón 0.37 / 0.30 $g$, Hornopirén 0.47 / 0.31 $g$, Puerto Aysén 0.37 / 0.31 $g$.}
+\note{New figure (figs/other.py): the no-faults level of the crustal tornado (haz-02 on cr-20, kept in haz-08/tables/tornado.csv), change of the total PGA 475 yr. Santiago, San Ramón is the site Santiago Peñalolén (-3.8 \%; crustal family -7 \%). Puerto Williams: the Magallanes--Fagnano system. Without faults the background is not cut at Mw 6, so some sites rise slightly. Final model at the three towns: trials/nov2025\_model (haz-08 trees with the no-faults ratio of cr-22). Crustal share of the hazard in haz-08: Puerto Aysén 94 \%, Santiago centro 1 \%, Valparaíso 3 \%.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Single faults do not match the seismicity}\sect{Faults}
+\begin{minipage}[t]{0.52\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.75cm,keepaspectratio]{flt_single_mfd}\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}\vspace{2mm}
+\msg{From the slip rates, each fault alone gives too many \Mw\ 6 and no \Mw\ 7.7}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}\bignum{9 $\times$}{the observed rate of \Mw\ $\geq$ 6, SARA database}
+\column{0.48\textwidth}\bignum{27 $\times$}{the same with the CSN database}
+\end{columns}
+\begin{itemize}\small
+  \item Liquiñe--Ofqui region: two fault databases, SARA (ours) and the CSN, each fault alone with a truncated Gutenberg--Richter
+  \item Both start far above the catalog at \Mw\ 6
+  \item The longest trace is 118 km: \Mw\ 7.4, with 2 m of slip. For \Mw\ 7.7 it would need 5.6 m, or a rupture of about 260 km
+\end{itemize}
+\end{minipage}
+\foot{Line: seismic share of the slip 0.8. Band: 0.6 to 1. Dashed: largest magnitude of a single fault, no margin added.}
+\note{New figure (figs/round6.py single): the single faults of database A (SARA release, curated) and database B (the CSN fault database, named on this slide at Pablo's word, 9 Dec) on one axes, both with our single-fault treatment and branches (not the CSN model's own magnitude--frequency distributions), from the caches of psha\_chile9 figures/crustal/lofs\_single.py (registry figure 56, cr-21), with the catalog fit of the region. Per database the branches without Mmax margin of one shape, the truncated Gutenberg--Richter of each fault (the form al2 of psha9.crustal.faults.shape; Pablo, 9 Dec), seismic share of the slip 0.8 as the line and 0.6 to 1 as the band. N(Mw >= 6): database A 0.53 per yr (0.39--0.66), database B 1.57 (1.18--1.96), catalog fit 0.058: 9 x and 27 x. Over the six shapes of the model the means are 0.42 and 1.21, 7 x and 21 x; the reference branch of Report CR\_02 gives 7.3 x. Slip for Mw 7.7 (M0 = 10\^{}(1.5 Mw + 9.05) N m, rigidity 30 GPa, width 20 km): 5.6 m on the 118 km fault of database A, against 2.0 m for its Mw 7.4; 6.0 m on the 110 km fault of database B, against 1.5 m for its Mw 7.3. With the scaling law of the model (Leonard 2014, as implemented in OpenQuake) Mw 7.7 needs 5 100 km2: 256 km at 20 km width, 342 km at 15 km. The longest linked rupture (339 km, 15 km) needs 2.6 m. Longest single fault of the region (psha9.crustal.faults.load): database A 118 km (Falla Comau, Mmax 7.4; 68 faults, median 38 km, three longer than 100 km); database B 110 km (Mmax 7.3; 71 faults, median 39 km, one longer than 100 km). Mmax from Leonard at 20 km thickness. The Mw >= 7 point since 1905 of the official figure is not drawn. N(Mw >= 7): A 0.016, B 0.052, fit 0.0042, observed since 1905 with the 1927 event 0.016 (not in the fit). Largest single-fault Mmax of database A 7.4; the tapered shapes leave a small rate above it, below 1 in 10 000 yr at Mw 7.6. P(Mw 7.7 since 1830) 0.002 with single faults (Report CR\_02). cr-22 moves the fits by less than 2 \% at Mw >= 6. The background below Mw 6 is not drawn.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The faults can break together}\sect{Faults}
+\begin{minipage}[t]{0.63\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{flt_ruptures}\end{minipage}\hfill
+\begin{minipage}[t]{0.34\textwidth}\vspace{1mm}
+\msg{Linked ruptures reach the \Mw\ 7.7 of the record}
+\bignum{97}{linked ruptures on the Liquiñe--Ofqui, up to 339 km}
+\begin{itemize}\small
+  \item Jumps up to 15 km, kept when the stress change favors the next trace
+  \item Alone, the largest trace gives \Mw\ 7.4. Aysén 1960 was \Mw\ 7.7
+  \item In the CSN model each fault is its own source: 65 on this system, up to \Mw\ 7.2
+\end{itemize}
+\end{minipage}
+\foot{Left: the 48 traces of the system. Red: three of the 97 linked ruptures. Their rates come from two methods, half each: SHERIFS and an inversion.}
+\note{New figure (figs/extra.py): the traces of the Liquiñe--Ofqui system of database A (psha9.crustal.multifault.system) and three of the 97 whole-fault ruptures of runs/crustal/cr-22/tables/mf\_scenarios.csv (jump 15 km, passing the Coulomb filter): the longest, and the longest ones north of it that do not overlap. Mw: the rate-weighted value of the reference SHERIFS branch in figures/analysis/57\_ruptures/j15c\_allowed/index.csv (cr-21; 7.7 / 7.8 / 8.0 at the top by scaling law). Largest single-fault Mmax 7.4; P(Mw 7.7 since 1830) 0.002 with single faults (Report CR\_02). CSN model: 130 simple fault sources, each with its own magnitude--frequency distribution from Mw 6.0 (their OpenQuake input, DBCSN\_OQ\_FAULTS\_SCC1\_leonard.xml); the 65 of the Liquiñe--Ofqui system end at Mw 6.2 to 7.2 (upper bin edge).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Seismicity, geology and seismogenic depth have to agree}\sect{Faults}
+\begin{minipage}[t]{0.6\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{flt_lofs_methods}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{1mm}
+\msg{They only agree with linked ruptures and a low seismic share of the slip}
+\bignum{0.9--2.3 $\times$}{the observed rate of \Mw\ $\geq$ 6 with linked ruptures}
+\begin{itemize}\small
+  \item Linked ruptures move the slip to larger, rarer events, up to \Mw\ 7.7--8.0
+  \item The catalog is met when a quarter to a third of the slip is seismic, or if the slip rates are lower than the database gives
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 figures/supplement/57\_lofs\_methods.png (cr-21; cr-22 moves the fits by less than 2 \% at Mw >= 6). Liquiñe--Ofqui region, database A, 48 linked traces and 22 others. Catalog fit N(>= 6) 0.057 per yr (observed since 1976: 3.8 weighted events). Single faults at 80 \% seismic slip: 0.42 per yr, 7.3 x the fit; largest single-fault Mmax 7.4; P(Mw 7.7 since 1830) 0.002. SHERIFS over the tree: 0.93--2.31 x the fit, 41--47 \% of the slip unspent, effective coupling 0.32--0.58; it meets the fit at coupling 0.25--0.35. Inversion (UCERF3 form): coupling 0.25 by construction. Thickness 15 km for linked ruptures (20 km: 2.36 x against 1.85 x). Tops 7.7 / 7.8 / 8.0 by scaling law. docs/methods/CRUSTAL.md; orchestration/CR.md, Report CR\_02; runs/crustal/cr-22/tables/coupling.csv.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The slip rate of the Liquiñe--Ofqui}\sect{Faults}
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=5.55cm,keepaspectratio]{flt_slip_csn}\end{minipage}\hfill
+\begin{minipage}[t]{0.46\textwidth}\vspace{1mm}
+\msg{The least known input of the fault model}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}\bignum{3 mm/yr}{our model, summed across the system (median)}
+\column{0.48\textwidth}\bignum{14 mm/yr}{CSN model, the same sum}
+\end{columns}
+\begin{itemize}\small
+  \item Published: 6.5 mm/yr from GPS, up to 25 from geology
+  \item What the catalog supports as seismic slip: about 1 mm/yr
+\end{itemize}
+\end{minipage}
+\begin{question}[7.62cm]Which slip rate for the Liquiñe--Ofqui?\end{question}
+\foot{CSN model: slip rates recovered from the moment rates of its 65 fault sources on the system.}
+\note{New figure (figs/extra.py), after psha\_chile9 trials/partition/latitude.py: at each latitude the slip rates of the traces that cross it, summed. Ours: the 48 traces of database A (34 at 3.0 and 36 at 0.5 mm/yr over all 70 faults; class values, net or strike-slip not stated); 0.5--15.5 mm/yr, median 3.0. CSN model: the 65 sources of their Liquiñe--Ofqui system, trace from their OpenQuake input, slip rate restored from their moment budget (psha\_chile8 model/faults/tables/mascsn\_restored\_2026-11-15.csv: 26 sources at 2.0 and 29 at 7.0 mm/yr, the rest 2.3--10.6); summed 2.0--32.3 mm/yr, median 14.0; their Table 17 gives 4--12 mm/yr for the system. Whether the restored rates assume full coupling is to be checked. Published rates: 6.5 mm/yr GPS sliver (Wang et al.\ 2007), 18.8 +- 2 Holocene at Liquiñe (Astudillo-Sotomayor et al.\ 2021), 11.6--24.6 south of 45° S (De Pascale et al.\ 2021), quoted from an earlier report, the papers are not read. Seismic slip the catalog supports: summed rate times the seismic share 0.34. The database A or B question is on the closing slide and in the backup.}
+\end{frame}
+% =====================================================================
+% Ground motion
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Ground-motion models chosen on the large events}\sect{Ground motion}
+\begin{center}\includegraphics[width=0.8\textwidth]{gm_bias_large}\end{center}
+\vspace{-4mm}
+\begin{itemize}\small
+  \item The largest lever of the model: these choices move the hazard more than any source choice
+  \item 43 050 Chilean records, 17 candidate models, scored by likelihood, EDR and bias at three periods
+  \item One rule for both zones: keep the models that can be the best on the large events ($p_\mathrm{best} \geq 0.05$), and require the set to have no bias
+  \item Chosen, in color: three models for the interface, two for the in-slab; the four NGA-West2 for the crust
+\end{itemize}
+\note{New figure (figs/round6.py bias) from psha\_chile9 runs/gmm/gmm-03/stats.csv (bias and its standard error, 90 \% interval), behind each marker the mean residual of every event of the subset (residuals\_*.csv.gz), a few beyond the axis, and trials/gmm\_sets/screened\_boot.csv (p\_best of the screened ranking; 1 000 resamples of whole events). Negative: the model predicts too high. Records: flatfiles of Bastías et al.\ (6 679 events, 43 050 records; used: Mw >= 5, Rrup <= 300 km: interface 529 events / 5 292 records, in-slab 384 / 4 968). Why Mw >= 6.5: these events drive the hazard, and only there the scatter of the data matches the models' sigma. In-slab on Mw >= 6.0 (36 events; only 10 of Mw >= 6.5): Idini 2017 passes the p\_best screen but the set then fails the bias test at SA 0.2 s. The screen before ranking: superseded versions, global versions where a South America one exists, papers not peer reviewed. docs/methods/GROUND\_MOTION.md; orchestration/GMM.md, Report GMM\_02. gmm-03 reads cat-23.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What the in-slab residuals show}\sect{Ground motion}
+\begin{center}\includegraphics[width=\textwidth,height=4.75cm,keepaspectratio]{gm_dist_inslab}\end{center}
+\vspace{-3.5mm}
+\msg{Every model misses somewhere. The set is chosen where the hazard comes from.}
+\vspace{-1.5mm}
+\begin{itemize}\small
+  \item Montalva 2017: no bias overall, but 1.9 $\times$ too high within 60 km, where the coast sits above the slab
+  \item Parker 2020: too low at every distance, 1.6 $\times$ on all events and 1.2 $\times$ on \Mw\ $\geq$ 6
+  \item Zhao 2016: too high beyond 100 km on all events, no bias on \Mw\ $\geq$ 6
+  \item The in-slab set is Parker and Zhao, half each. Montalva alone adds 39 \% on the coast at 30.6° S
+\end{itemize}
+\note{New figure (figs/round6.py dist): in-slab PGA residuals of gmm-03 (4 968 records, 384 events of Mw >= 5), every record as a transparent point, and the bias per bin of hypocentral distance with its 90 \% interval (mixed-effects bias, psha9.gmm.residuals.bias). Bias per bin, 30--60 / 60--80 / 80--100 / 100--150 / 150--200 / 200--300 km: Montalva 2017 -0.63, -0.16, 0.17, 0.09, 0.17, 0.06; Parker 2020 0.43, 0.62, 0.78, 0.61, 0.52, 0.31; Zhao 2016 0.06, 0.15, 0.19, -0.25, -0.45, -0.72. Bias on all events / on Mw >= 6 (stats.csv): Montalva +0.04 / +0.23, Parker +0.47 / +0.17, Zhao -0.43 / +0.01; exp(0.63) = 1.9, exp(0.47) = 1.6, exp(0.17) = 1.2. Positive: the model predicts too low. The interface figure is in the backup. Chosen sets, equal weights inside each zone: interface Parker 2020, Abrahamson and Gülerce 2020, Zhao 2016; in-slab Parker 2020, Zhao 2016; crust the four NGA-West2; Parker and Abrahamson and Gülerce in their South America versions. Montalva 2017: interface bias on Mw >= 6.5 -0.33 / -0.29 / -0.36 (PGA, 0.2 s, 1 s); on all events it ranks first in both zones, and it is in the CSN set. Alone against the model: +39 \% at Fray Jorge coast, +21 \% Valparaíso, -37 \% Calama (haz-08). Its paper is not read; its range of validity is not known to us. Backup: Arteta et al.\ (2023), Contreras and Boroschek (2015), truncation.}
+\end{frame}
+% =====================================================================
+% Closing
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Open questions}\sect{}
+\vspace{9mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.225\textwidth}
+\topic{Interface}{The six proposed segments, each with its own fit, as a segmented alternative in the tree?}
+\column{0.225\textwidth}
+\topic{In-slab}{The two planes of the double seismic zone as separate sources in the north?\\[2.5mm] Which events to cite for the in-slab under the coast?}
+\column{0.225\textwidth}
+\topic{Fault slip rates}{Liquiñe--Ofqui: 3 mm/yr in our model, 14 in the CSN model, 6.5 to 25 published, about 1 supported by the catalog.}
+\column{0.225\textwidth}
+\topic{Fault database}{Database A alone, or A and B as two branches?}
+\end{columns}
+\foot{Coming: the depths relocated with NonLinLoc, as a sensitivity case.}
+\note{The open questions of the source slides in one place. The published slip rates are quoted from an earlier report; the papers are not read.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Next, the paper}\sect{}
+\vspace{6mm}
+{\color{key}\fontsize{21}{25}\selectfont\bfseries The full hazard model\par}
+\vspace{8mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.225\textwidth}
+\topic{Catalog}{15~748 events, 1513 to 2026\\[1.5mm] Magnitudes homogenized to \Mw\\[1.5mm] A depth error for every event, classes as weights}
+\column{0.225\textwidth}
+\topic{Sources}{Interface: one margin\\[1.5mm] In-slab: smoothed seismicity in three depth slices\\[1.5mm] Faults: linked ruptures on the Liquiñe--Ofqui}
+\column{0.225\textwidth}
+\topic{Ground motion}{Residual analysis on 43~050 Chilean records\\[1.5mm] Models chosen on the large events, with no bias as a set}
+\column{0.225\textwidth}
+\topic{Hazard}{Maps at 475 and 2475 yr\\[1.5mm] 51 sensitivity cases at 25 sites}
+\end{columns}
+\note{The contents of the paper, as on the slides before.}
+\end{frame}
+
+% =====================================================================
+\appendix
+% =====================================================================
+\begin{frame}[t]
+\frametitle{Backup}\sect{}
+\vspace{8mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.47\textwidth}
+\begin{itemize}\normalsize
+  \item Results: sensitivity, the CSN comparison choice by choice
+  \item Catalog: sources, magnitudes, classification, NonLinLoc, historical events
+  \item Statistics: completeness, large events, declustering
+\end{itemize}
+\column{0.47\textwidth}
+\begin{itemize}\normalsize
+  \item Interface and in-slab
+  \item Faults
+  \item Ground motion: residual detail, Arteta in the south, Contreras and Boroschek, truncation
+  \item What we tried and dropped
+\end{itemize}
+\end{columns}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: results
+% ---------------------------------------------------------------------
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity on the coast at 30.6° S}\bsect{Results}
+\begin{center}\includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{haz_tor_fray_jorge}\end{center}
+\vspace{-3mm}
+\begin{itemize}\small
+  \item The ground-motion choices lead; every source choice stays within about $\pm$ 15 \%
+  \item In-slab from 50 km down: $-$9 \%. Six master segments: $-$8 \%
+\end{itemize}
+\note{psha\_chile9 runs/hazard/haz-08/figs/tornado/Fray\_Jorge\_coast.png (copied unchanged; some labels overlap). Change of the total PGA 475 yr against each level's base; thick bar over all tectonic settings, pale bar within the setting. Levels shown: at least 1 \%.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity at Santiago}\bsect{Results}
+\begin{center}\includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{haz_tor_santiago}\end{center}
+\vspace{-3mm}
+\begin{itemize}\small
+  \item Inland the in-slab ground-motion model is the first lever
+\end{itemize}
+\note{psha\_chile9 runs/hazard/haz-08/figs/tornado/Santiago\_centro.png (copied unchanged).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity at Concepción}\bsect{Results}
+\begin{center}\includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{haz_tornado_concepcion}\end{center}
+\vspace{-3.5mm}
+\begin{itemize}\small
+  \item On a coast set by the interface, the declustering of the interface rates is the first source lever
+  \item It goes both ways: Grünthal $+$23 \%, Gardner--Knopoff $+$13 \%, nearest neighbor $-$12 \%, Uhrhammer $-$14 \%
+\end{itemize}
+\foot{Thick bar: change of the total hazard. Thin bar: change within the source type. NN: nearest neighbor. GK74: Gardner and Knopoff (1974). The model does not decluster.}
+\note{New figure (figs/round6.py tornado): haz-08 tables/tornado.csv at Concepción, PGA 475 yr, the same style and names as the La Serena figure of the main part; the ten largest levels, ours and the CSN's ground-motion sets only. PGA 475 yr at Concepción: interface 0.87 g, in-slab 0.30 g, total 0.92 g. Interface rates from declustered catalogs against the full catalog: nearest neighbor -12.1 \%, Gardner--Knopoff windows +13.0 \%, Grünthal windows +22.6 \%, Uhrhammer windows -14.0 \%.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Every site next to the CSN model}\bsect{Results}
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{csn_allsites}\end{minipage}\hfill
+\begin{minipage}[t]{0.3\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{csn_ratio_model}\end{minipage}\hfill
+\begin{minipage}[t]{0.2\textwidth}\vspace{4mm}
+{\small Left: PGA at 475 yr per site.\\[2mm] Right: our model over the CSN map as published.\\[2mm] South of Concepción the two are within about 30 \%.}
+\end{minipage}
+\note{New figures (figs/haz.py): haz-08 tables (csn.csv, hazard.csv) at the sites north of 46° S; haz-09 grid\_proposed.csv over the CSN's published grid. At 2475 yr their PGA is capped at 1.40 g on part of the coast, so those ratios overstate the difference. Punta Arenas: 0.88 with NGA-West2 crustal.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Where we differ from the CSN model, choice by choice}\bsect{Results}
+\vspace{1mm}
+{\footnotesize\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.2cm}@{}}
+\toprule
+Choice & CSN model & Ours & Our hazard with their choice\\
+\midrule
+Rates & declustered catalog & full catalog & interface $-$16 \%\\
+Magnitudes near \Mw\ 5 & their homogenization & ours, on Chilean pairs & interface $-$7 \%\\
+Completeness & Stepp, per zone & measured in time, historical steps & interface $-$5 \%\\
+Interface zones & three, limits at 25 and 36° S & one margin & $-$2 to $-$12 \%; more at the limits\\
+Rupture scaling & Leonard (2014) & Strasser, Allen--Hayes & interface $-$7 \%\\
+In-slab under the coast & from the slab top at 50 km & under the coast too & total $-$6 to $-$9 \% on the coast\\
+Ground motion & their set of published models & chosen on residuals of large events & interface $-$8 to $-$15 \%; in-slab up on the coast, down inland\\
+Site & Vs30 900 m/s & Vs30 800 m/s & about 2 \%, more through one model\\
+\bottomrule
+\end{tabular}}
+\vspace{2mm}
+
+{\small\color{black!65}Each is a defensible choice. The effects add up along the coast.}
+\note{docs/methods/CSN\_COMPARISON.md, section 3 (3 Dec; interface effects measured on the tree before the final pruning, medians north / central / Concepción) and Report HAZ\_03 (haz-08: in-slab from 50 km down; the CSN's subduction ground-motion models against ours). Declustering: other algorithms give -20 to +14 \%. Leonard (2014) gives 0.65--0.8 x Strasser's area. Site: Contreras and Boroschek (2015) treats Vs30 below 900 as soil (x 1.6--2.2 at our 800), with weight 0.2 interface and 0.34 in-slab in the CSN set.}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: catalog
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Source catalogs in time}\bsect{Catalog}
+\begin{center}\includegraphics[width=0.82\textwidth,height=6.3cm,keepaspectratio]{cat_sources_time}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item Instrumental from 1904: Centennial, ISC-GEM, ISC with ISC-EHB, GCCEL, Potin et al.\ (to 2020), CSN (from 2020); before 1904 Cabello et al.\ (2025) and Ruiz and Madariaga (2018)
+\end{itemize}
+\note{psha\_chile9 figures/presentation/06\_sources\_time.png. 200 400 events from 1513 to 9 Nov 2026 in the whole catalog (stated for cat-15).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Which source for each property}\bsect{Catalog}
+\begin{center}\includegraphics[width=0.95\textwidth,height=6.8cm,keepaspectratio]{cat_rules}\end{center}
+\note{psha\_chile9 figures/presentation/07\_catalog\_rules\_slide.png: the order of the sources for magnitude, epicenter and depth.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Conversions to \Mw}\bsect{Catalog}
+\begin{center}\includegraphics[width=\textwidth,height=5.4cm,keepaspectratio]{cat_mw_fit_direction}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item Our own regressions on Chilean pairs, the form chosen by cross-validation in time blocks
+  \item Published relations read 0.1 to 0.3 higher on the same events
+\end{itemize}
+\note{psha\_chile9 figures/analysis/08\_mw\_fit\_direction.png (cat-22): the inverse fit in use against forward least-squares and orthogonal fits and the published relations. docs/methods/TRIED\_AND\_DROPPED.md, entry on forward fits and published conversions: +0.08 to +0.30.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Four homogenizations on the same events}\bsect{Catalog}
+\begin{center}\includegraphics[width=\textwidth,height=4.6cm,keepaspectratio]{cat_mw_four}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item On \Mw\ $\geq$ 6 the four catalogs give the same rates within 3 \%
+  \item The difference sits near \Mw\ 5, where no event has a measured \Mw: no test decides it
+  \item With the CSN magnitudes our interface hazard on the coast is 7 \% lower; kept as a sensitivity case
+\end{itemize}
+\note{psha\_chile9 trials/csn\_homogenisation/compare.png (cat-23; a draft figure with panel titles inside). docs/methods/CATALOGUE.md: b range over floors 4.7--5.8 from 1976: ours 0.08, CSN 0.17, Candia and Macedo 0.14, Cabello et al.\ 0.24; their Mw below 6 on our events moves N(>= 8) by -19 \%, -53 \%, -25 \%. Compared by method.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Acceptance tests of the magnitudes}\bsect{Catalog}
+\begin{center}\includegraphics[width=\textwidth]{cat_mw_acceptance}\end{center}
+\begin{itemize}\small
+  \item A line fitted on \Mw\ 5.0--6.5 predicts 29 to 35 events of \Mw\ $\geq$ 7 since 1976; 34 are observed
+  \item Converted values within 0.1 of a regional \Mw\ in 17 of 20 bins
+\end{itemize}
+\note{psha\_chile9 figures/analysis/13\_mw\_acceptance.png (cat-22). docs/methods/CATALOGUE.md: b varies 0.08--0.18 over the floors; the declustered rate of Mw >= 5.5 drifts 13.7 \% over four periods. Known limitation: converted mb reads about 0.1 high at Mw 5.0--5.5.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Historical events changed in the last update}\bsect{Catalog}
+\vspace{3mm}
+{\small\renewcommand{\arraystretch}{1.4}
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Event & Before & Now & Source\\
+\midrule
+1575 & \Mw\ 8.25 & \Mw\ 9.0 & Hocking et al.\ (2021), ``\Mw\ $>$ 9'': the bound taken as the value\\
+1647 & coarse point off the coast, 72.0° W, 33.0° S & Santiago, 70.65° W, 33.44° S, in-slab & Lomnitz (2004), the place of damage; class from Ruiz and Madariaga (2018)\\
+1730 & \Mw\ 9.0 & \Mw\ 9.0, kept & Ruiz and Madariaga (2018), ``larger than M 9.0''; the CSN's 9.2 moves the rates of \Mw\ $\geq$ 8 by less than 0.5 \%\\
+1751 & \Mw\ 9.0 & \Mw\ 8.5 & Lomnitz (2004); the 9.0 was an entry error of ours\\
+\bottomrule
+\end{tabular}}
+\vspace{4mm}
+\begin{itemize}\small
+  \item Together: the rate of \Mw\ $\geq$ 8 on the margin rises 1 \%
+  \item 1647 as in-slab at Santiago lowers the largest shallow in-slab magnitude from 8.2 to 7.9
+\end{itemize}
+\note{docs/methods/CATALOGUE.md and orchestration/CAT.md (3--6 Dec): hocking\_2021 pp. 2, 8; lomnitz\_2004 pp. 370--371; ruiz\_2018 pp. 47, 52. Lomnitz calls the epicenter of 1647 unresolved. Applied in cat-26 / cat-27.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Interface thrusts around Slab2}\bsect{Catalog}
+\begin{center}\includegraphics[width=\textwidth]{cat_class_band}\end{center}
+\begin{itemize}\small
+  \item The 349 thrusts with calibrated or depth-phase depths: median 1 km below Slab2, the same in every segment, period and size
+  \item Shifting Slab2 toward them made both blind tests worse
+\end{itemize}
+\note{psha\_chile9 figures/analysis/15\_class\_band.png (cat-23). docs/methods/CLASSIFICATION.md: median 1.1 km below Slab2, scatter 6.7 km, 95 \% within 15 km.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Validation of the classification rules}\bsect{Catalog}
+\begin{minipage}[t]{0.62\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.8cm,keepaspectratio]{cat_class_review}\end{minipage}\hfill
+\begin{minipage}[t]{0.35\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item Every alternative setting against the model's, on two blind tests: classes from the literature, and withheld mechanisms
+  \item $\pm$ 10 and $\pm$ 12.5 km are worse on the literature test, $\pm$ 20 km worse on the mechanisms
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 figures/analysis/19\_fig\_review.png (method review on cat-08, not rerun). Brier differences against the model: +0.034 and +0.018 (10, 12.5 km, literature), +0.024 (20 km, mechanisms).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{How firm is the shallow in-slab under the coast}\bsect{Catalog}
+\begin{minipage}[t]{0.58\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.8cm,keepaspectratio]{cat_certainty}\end{minipage}\hfill
+\begin{minipage}[t]{0.39\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item 43 \% of its weight is on events of a clear class; the rest is shared with the interface
+  \item NonLinLoc depths: weight at \Mw\ $\geq$ 5 from 662 to 679
+  \item A band of $\pm$ 20 km as a bound: $-$26 \% of the shallow in-slab, at most $-$3.9 \% of the hazard
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 trials/class\_certainty/certainty.png (cat-27, the NonLinLoc twin cat-29 and the 20 km band cat-30; trial figure in the default style). orchestration/CAT.md, Report CAT\_11: Potin sets only 15 \% of that weight; most shared weight comes from ISC-EHB, ISC and events without a depth. Hazard rows of haz-08.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{NonLinLoc relocation of the Potin et al.\ picks, first results}\bsect{Catalog}
+\begin{center}\includegraphics[width=0.8\textwidth,height=4.4cm,keepaspectratio]{cat_nonlinloc}\end{center}
+\vspace{-2mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.44\textwidth}
+\begin{itemize}\small
+  \item 117 422 of 118 004 events located
+  \item Median depth error 7 km; 10 km before 1995, 6 km after 2012
+  \item 65 \% within 1$\sigma$ of GCCEL
+  \item Depths 2--3 km deeper than Potin's, not explained yet
+\end{itemize}
+\column{0.53\textwidth}
+{\small\textbf{Open}}
+\begin{itemize}\small
+  \item Per-event depth errors for the 2024 catalog: do location densities exist?
+  \item Is the ``CSN version 2019'' model on Zenodo the one of the final locations?
+  \item Are the station terms available?
+  \item Is a NonLinLoc $\sigma_z$ a fair depth error for 1982--2020?
+\end{itemize}
+\end{columns}
+\note{psha\_chile9 trials/depth\_error/nonlinloc/fig\_note.png and note\_sergio.md (draft, not sent). Potin's 1.10 M P and 0.93 M S picks relocated with NonLinLoc in the six CSN 3D models. In the model this is a sensitivity case only (class totals at Mw >= 4.5: interface -1.5 \%, in-slab +1.0 \%, crustal -1.5 \%).}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: statistics
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Completeness}\bsect{Statistics}
+\begin{center}\includegraphics[width=0.9\textwidth,height=4.5cm,keepaspectratio]{st_completeness}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item Instrumental: measured in moving windows; the margin is complete at \Mw\ 5.0 from 1990
+  \item Historical: \Mw\ 7.0 from 1905, 7.5 from 1830, 8.5 from 1550
+  \item Two published methods agree on the first two steps: 1904 and 1834
+\end{itemize}
+\note{psha\_chile9 figures/paper/26\_completeness\_table.png (stats-11). docs/methods/STATS.md: Mc(t) in windows of 250 events; the historical steps read where the counts join the instrumental line; checks by Hakimhashemi--Grünthal (1904 / 1834) and Albarello.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Do the fits forecast the large events}\bsect{Statistics}
+\begin{minipage}[t]{0.6\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{st_large_event_check}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item Tapered Gutenberg--Richter, maximum likelihood from \Mw\ 5.0
+  \item Margin: 56 expected against 57 observed at \Mw\ $\geq$ 7; 11 against 15 at \Mw\ $\geq$ 8
+  \item Largest magnitude: the largest event plus 0.2
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 figures/supplement/32\_large\_event\_check.png (27 Nov, stats-11, seven segments shown). docs/methods/STATS.md on stats-13: margin b 0.957 (sd 0.026), Mmax 9.7; in-slab intermediate 6.9 / 10.7, shallow 2.7 / 2.6, crustal 3.9 / 4.7 at Mw >= 7. Known shortfall of the in-slab at Mw >= 6.5 (observed 0.735 per yr against 0.606).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{No declustering for the rates}\bsect{Statistics}
+\begin{center}\includegraphics[width=0.92\textwidth,height=5.2cm,keepaspectratio]{st_declustered_rates}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item The target is the exceedance from any earthquake
+  \item Window methods lower $b$ from 0.96 to 0.72--0.84, and one removes Iquique 1877 as an aftershock
+  \item The sign of the effect depends on the algorithm: $-$22 to +14 \% on the interface hazard
+\end{itemize}
+\note{psha\_chile9 figures/presentation/29\_declustered\_rates.png. docs/methods/STATS.md (stats-13): interface b full 0.957, nearest neighbor 0.902, Gardner--Knopoff 0.762, Grünthal 0.718, Uhrhammer 0.839.}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: interface and in-slab
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Interface magnitude--frequency distributions}\bsect{Interface}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{if_mfds}\end{center}
+\note{psha\_chile9 figures/paper/59\_if\_mfds.png (drawn on the source run of 2--3 Dec, before if-07).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Seismic moment against the plate budget}\bsect{Interface}
+\begin{center}\includegraphics[width=\textwidth]{if_moment_ratio}\end{center}
+\begin{itemize}\small
+  \item Full margin: the catalog fit releases 57 \% of the plate motion; at coupling 0.8 the rest goes into a great earthquake every 600 yr
+  \item Segments alone release 19--45 \%: in five of the six, the budget would need a great earthquake every 60 to 300 yr
+\end{itemize}
+\note{psha\_chile9 figures/supplement/42\_moment\_ratio.png (stats-11). docs/methods/INTERFACE.md and INTERFACE\_SEGMENTATION.md section 4.5: budget = coupling x 30 GPa x surface x 6.6 cm/yr.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{More open questions on the interface}\bsect{Interface}
+\vspace{6mm}
+\begin{itemize}\normalsize
+  \item \textbf{1730.} Does it cross 29.9° S, or end near 30° S?
+  \item \textbf{29.9 to 19.1° S.} Its record of great earthquakes is what a coupling of 0.2--0.4 gives. A deficit waiting, a short record, or aseismic slip?
+  \item \textbf{Taltal.} The limit at 25.5° S, or at 26° S where 1819 and 1922 end?
+  \item \textbf{Antofagasta.} No giant earthquake is known there. Is a largest magnitude of 9.7 for the whole margin acceptable?
+\end{itemize}
+\note{docs/methods/INTERFACE\_SEGMENTATION.md, section 11 (for the coauthors). 1730: 28.6° S in ruiz\_2018 Fig. 2; near 30° S in metois\_2016 and herrera\_2024 (the latter two as cited there, not re-read).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{In-slab depth model along the margin}\bsect{In-slab}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{is_sections_north}\end{center}
+\note{psha\_chile9 figures/paper/37\_inslab\_sections\_north.png (stats-11): sections with the three depth slices of the in-slab zone.}
+\end{frame}
+% ---------------------------------------------------------------------
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{In-slab depths below the slab top, all latitudes}\bsect{In-slab}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{is_depth_hist}\end{center}
+\note{psha\_chile9 figures/analysis/37\_inslab\_depth\_hist.png: distance below the Slab2 top per latitude band, our catalog against Riedel-Hornig et al.\ (2026); dashed: 95 \% of the band.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The double seismic zone in two catalogs, 20.5° S}\bsect{In-slab}
+\begin{center}\includegraphics[width=\textwidth,height=6.0cm,keepaspectratio]{is_dsz_cats_205S}\end{center}
+\vspace{-3.5mm}
+\begin{itemize}\small
+  \item A dense cluster under the slab top and a sparse lower band, in both catalogs. At \Mw\ $\geq$ 4.5: 32 and 13 events
+\end{itemize}
+\foot{Sections 20 km wide. Riedel-Hornig et al.: events of 2017 to 2022. Small Potin events without a magnitude in our table appear only under ``all events''.}
+\note{New figure (figs/round6.py dsz\_cats): the section of the main slide at 20.5° S, zoomed on the slab, +-10 km; depth set of stats-13 (in-slab weight >= 0.05): the events of our catalog with a Potin et al.\ depth, and the Riedel-Hornig et al.\ catalog (in the run for testing only); columns all events, Mw >= 4, Mw >= 4.5, with the magnitudes of the run's table (44 932 of the 61 540 catalog events of the depth set have none). Counts: Potin 649 / 90 / 32, Riedel-Hornig 677 / 45 / 13. Slab2 top and the three slice depths of is-06. Neither paper is read.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The double seismic zone in two catalogs, 22.5° S}\bsect{In-slab}
+\begin{center}\includegraphics[width=\textwidth,height=6.0cm,keepaspectratio]{is_dsz_cats_225S}\end{center}
+\vspace{-3.5mm}
+\begin{itemize}\small
+  \item Two bands with all events, clearer in Riedel-Hornig et al. At \Mw\ $\geq$ 4.5: 16 and 8 events, too few to draw two planes
+\end{itemize}
+\foot{Sections 20 km wide. Riedel-Hornig et al.: events of 2017 to 2022. Small Potin events without a magnitude in our table appear only under ``all events''.}
+\note{New figure (figs/round6.py dsz\_cats): the section of the main slide at 22.5° S, zoomed on the slab, +-10 km; depth set of stats-13 (in-slab weight >= 0.05): the events of our catalog with a Potin et al.\ depth, and the Riedel-Hornig et al.\ catalog (in the run for testing only); columns all events, Mw >= 4, Mw >= 4.5, with the magnitudes of the run's table (44 932 of the 61 540 catalog events of the depth set have none). Counts: Potin 577 / 50 / 16, Riedel-Hornig 606 / 31 / 8. Slab2 top and the three slice depths of is-06. Neither paper is read.}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: faults
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The fault model}\bsect{Faults}
+\begin{minipage}[t]{0.47\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{flt_faults_model}\end{minipage}\hfill
+\begin{minipage}[t]{0.49\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item Database A: 138 faults, 132 sources
+  \item Background seismicity up to \Mw\ 6 where faults are mapped; the faults carry everything above
+  \item Liquiñe--Ofqui: 48 traces that can link, by two methods (SHERIFS and an inversion), half each
+  \item 12 branches: seismic share of the slip 0.6, 0.8, 1.0 and three scaling laws
+  \item Database B as single faults, a sensitivity case: +9 to +40 \% at the southern towns
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 figures/paper/54\_faults\_model.png (cr-21). docs/methods/CRUSTAL.md: SHERIFS x three seismic shares x three laws (9 at 1/18), inversion x three laws (3 at 1/6); laws Leonard 2014, Wells and Coppersmith 1994, Hanks and Bakun 2008; seismogenic thickness 20 km for single faults, 15 km for the linked system.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Linking the traces of the Liquiñe--Ofqui}\bsect{Faults}
+\begin{center}\includegraphics[width=0.85\textwidth,height=4.9cm,keepaspectratio]{flt_mf_sketch}\end{center}
+\vspace{-1mm}
+\begin{itemize}\small
+  \item Jumps up to 15 km, with a Coulomb filter: 97 linked ruptures, the longest 339 km
+  \item 10 km and 20 km as sensitivity cases; 20 km gives ruptures up to 478 km
+\end{itemize}
+\note{psha\_chile9 figures/presentation/57\_mf\_sketch.png. orchestration/CR.md: 15 km with the Coulomb filter keeps 97 of 121 scenarios (359 km unfiltered); 10 km: 46 of 52; 20 km: 114 of 229.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The seismic share of the slip, method by method}\bsect{Faults}
+\begin{center}\includegraphics[width=\textwidth,height=5.5cm,keepaspectratio]{flt_coupling}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item Single faults meet the catalog only at a seismic share of 0.11; linked ruptures at 0.25--0.35
+  \item A longer record does not close the gap: back to 1905 the observed rate rises 9 \%
+\end{itemize}
+\note{psha\_chile9 figures/supplement/56\_coupling.png (cr-21; the same on cr-22 in runs/crustal/cr-22/figs/coupling.png). orchestration/CR.md, Report CR\_02: 41--47 \% of the slip is not spent by SHERIFS; it sits on the 3 mm/yr traces that join few ruptures. The data cannot separate aseismic slip, slip rates that are too high, or missing ruptures.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Hazard curves at three towns on the Liquiñe--Ofqui}\bsect{Faults}
+\begin{center}\includegraphics[width=\textwidth,height=5.6cm,keepaspectratio]{flt_curves_towns}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item Final model: the faults add 19 to 49 \% at 475 yr. In the November 2025 model they added 45 to 126 \%
+\end{itemize}
+\note{psha\_chile9 trials/nov2025\_model/figs/compare\_curves.png. The two models are at different site conditions (Vs30 380 and 800), so the absolute levels do not compare.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sharing one arc slip rate among the traces}\bsect{Faults}
+\begin{minipage}[t]{0.6\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{flt_slip_profile}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item Slip partitioned by orientation with an arc total of 3 mm/yr: the faults are still 1.4 $\times$ the catalog
+  \item A boundary-element model of the system puts 36--54 \% of the slip on the main traces
+  \item Both narrow the gap, neither closes it; the model keeps the database rates
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 figures/supplement/54\_slip\_profile.png (Report CR\_03, trial). orchestration/BEM.md (trial): kinematic runs agree 0.97--1.00 across geometry and mesh; main traces 0.36 of length x rate, 0.45 with a root to 50 km, 0.54 with a root to the slab.}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: ground motion
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Bias per magnitude band, interface}\bsect{Ground motion}
+\begin{minipage}[t]{0.6\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{gm_bias_mw_interface}\end{minipage}\hfill
+\begin{minipage}[t]{0.37\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item All 17 candidates, three periods
+  \item The chosen three stay near zero from \Mw\ 6.5 up
+  \item Below \Mw\ 6.5 the data scatter more than the models' $\sigma$ allow, so those events do not choose
+\end{itemize}
+\end{minipage}
+\note{psha\_chile9 runs/gmm/gmm-03/figs/bias\_mw\_interface.png (copied unchanged). Interface sigma on all events: data 0.84--0.92 against models 0.66--0.88, the excess between events; on Mw >= 6.5 about equal.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What the interface residuals show}\bsect{Ground motion}
+\begin{center}\includegraphics[width=\textwidth]{gm_dist_interface}\end{center}
+\vspace{-2mm}
+\begin{itemize}\small
+  \item Parker 2020 and Abrahamson \& Gülerce 2020 are too low on all events, and without bias on \Mw\ $\geq$ 6.5
+  \item Montalva 2017 has no bias on all events, and is 1.4 $\times$ too high on \Mw\ $\geq$ 6.5
+\end{itemize}
+\note{New figure (figs/round6.py dist): interface PGA residuals of gmm-03 (5 292 records, 529 events of Mw >= 5) against rupture distance, every record as a transparent point, the bias per distance bin with its 90 \% interval. Bias on all events / on Mw >= 6.5: Montalva +0.02 / -0.33, Parker +0.41 / +0.05, Abrahamson and Gülerce +0.27 / +0.07, Zhao -0.08 / +0.02.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Montalva et al.\ (2017) in-slab at the coast}\bsect{Ground motion}
+\begin{center}\includegraphics[width=\textwidth]{gm_m17_coast}\end{center}
+\begin{itemize}\small
+  \item Alone it gives 1.87 $g$ of in-slab PGA at 475 yr on the coast at 30.6° S; the other models 0.5--1.2 $g$
+  \item 89 \% of that comes from distances under 50 km, where no in-slab record exists closer than 31 km
+\end{itemize}
+\note{psha\_chile9 trials/m17\_slab/m17\_slab\_coast.png (trial on gmm-02; panel titles inside). orchestration/GMM.md, Addendum 3.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Arteta et al.\ (2023) in the south}\bsect{Ground motion}
+\begin{minipage}[t]{0.36\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{haz_map_csn_exact}\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=4.3cm,keepaspectratio]{haz_map_csn_nga}\end{minipage}\hfill
+\begin{minipage}[t]{0.25\textwidth}\vspace{2mm}
+{\small Our sources with the CSN's ground-motion set: crustal Arteta et al.\ (left), NGA-West2 (right).}
+\end{minipage}\\[1mm]
+\includegraphics[width=0.74\textwidth,height=2.5cm,keepaspectratio]{gm_arteta_scaling}
+\begin{textblock*}{4cm}(11.9cm,5.4cm)
+{\small Used on long ruptures, outside the data it was built on: no saturation above \Mw\ 6.75, slow decay. PGA at 475 yr 0.6--0.8 $g$ in the south where NGA-West2 gives 0.05--0.3 $g$.}
+\end{textblock*}
+\note{psha\_chile9 runs/hazard/haz-09/figs/grid/csn\_exact\_PGA\_475.png and csn\_nga\_PGA\_475.png; trials/haz\_arteta/scaling.png (median PGA against distance at Mw 6, 7, 7.5, 8). All statements are from the OpenQuake implementation; the paper is not read. On our 52 crustal events (Mw <= 7) the model is unbiased: the records cannot test it at large magnitudes. It is not a faulty model; it is used outside its range. The CSN comparison is always shown with NGA-West2 crustal beside it.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Contreras and Boroschek (2015), and truncation}\bsect{Ground motion}
+\vspace{5mm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+{\normalsize\bfseries Contreras and Boroschek (2015)}
+\begin{itemize}\small
+  \item In the CSN set; a congress paper, so outside ours by the screen the CSN itself applies
+  \item Coded here from the paper, to run their set exactly
+  \item Rock only from Vs30 900 m/s: at our 800 it reads soil, 1.6--2.2 $\times$ higher
+  \item Bias on interface \Mw\ $\geq$ 6.5: $-$0.36
+\end{itemize}
+\column{0.48\textwidth}
+{\normalsize\bfseries Truncation}
+\begin{itemize}\small
+  \item 3$\sigma$ in every run
+  \item Measured on the earlier model: 2.5$\sigma$ gives $-$1 to $-$5 \%, 4$\sigma$ gives 0 to +3 \% at 475 yr
+  \item No basis in the records for truncating below 3$\sigma$ (Bommer and Abrahamson 2006; Strasser et al.\ 2009)
+\end{itemize}
+\end{columns}
+\note{docs/methods/GROUND\_MOTION.md: Contreras and Boroschek (2015), ACHISINA congress, read; coded in src/psha9/gmm/gsims.py with 11 tests. Truncation: bommer\_abrahamson\_2006 pp. 1972--1973 and strasser\_etal\_2009 pp. 41, 43 (read for this point). Graeme's open point: what he means by downscaling the models.}
+\end{frame}
+% ---------------------------------------------------------------------
+% backup: tried and dropped
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What we tried and dropped, catalog to interface}\bsect{Record}
+\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{8.9cm}@{}}
+\toprule
+Tried & Why it was dropped\\
+\midrule
+Depth errors from the rms, or no minimum & 2--3 km where 5--6 km is needed\\
+Published conversions to \Mw & read 0.1--0.3 high on Chilean pairs\\
+Band of $\pm$ 10, 12.5 or 20 km around Slab2 & interface $-$17 \%, $-$8 \%, +15 \%; worse on the blind tests\\
+A default depth for events without one & Brier score 1.15 against 0.20 with class shares\\
+Window declustering for the rates & $b$ 0.71--0.83 against 0.95; removes Iquique 1877\\
+Stepp or change points for completeness & 10 events of \Mw\ $\geq$ 8 expected against 19 observed\\
+Fit floors other than \Mw\ 5.0 & $b$ moves by 0.08 at 4.5, with opposite sign in other families\\
+Seven segments with their own fits & 0.7--2.3 $\times$ their record of \Mw\ $\geq$ 7; rank 62 of 64 segmentations\\
+A $b$-value per segment & moves the hazard by $-$27 to +31 \%\\
+Plate budget inside segments & 47 events of \Mw\ $\geq$ 7.5 expected against 32\\
+Thingbaijam and Leonard scaling & misfit of $-$1.15$\sigma$ on seven Chilean ruptures; Leonard is not an interface relation\\
+\bottomrule
+\end{tabular}}
+\vspace{1mm}
+
+{\small\color{black!65}112 paths on record, each with what was tried, the result and the decision. Many stay as sensitivity cases.}
+\note{docs/methods/TRIED\_AND\_DROPPED.md (6 Dec; 112 entries: data 4, magnitudes 9, depths 6, classification 9, statistics 29, interface 7, in-slab 7, crustal and faults 23, ground motion 11, logic tree and hazard 7).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What we tried and dropped, in-slab to hazard}\bsect{Record}
+\vspace{1mm}
+{\small\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{8.9cm}@{}}
+\toprule
+Tried & Why it was dropped\\
+\midrule
+Declustered spatial patterns for the in-slab & forecast later events worse than the full pattern\\
+One pattern for shallow and intermediate & shallow share 22 \% against 25 \% observed\\
+In-slab only from 50 km down & kept in the model; a sensitivity case\\
+Every fault breaking alone & 7 $\times$ the catalog at \Mw\ $\geq$ 6; P(\Mw\ 7.7 since 1830) 0.002\\
+Jumps of 20 km without a filter & 13 chains over 500 km, the longest 726 km\\
+An exact inversion without a moment fix & 99 \% of the ruptures at the floor; implied coupling 0.34\\
+Slip rates from a boundary-element model & 1.2 $\times$ the catalog, but 64 \% of the slip not spent\\
+Ranking ground motion on all events & 90 \% of the events are \Mw\ 5--6.5; the set is then biased on \Mw\ $\geq$ 6.5\\
+Montalva et al.\ (2017) & 1.4 $\times$ too high on interface \Mw\ $\geq$ 6.5, 1.9 $\times$ in-slab within 60 km\\
+Arteta et al.\ (2023) for the crust & outside its range on long ruptures\\
+Declustered rates as a branch & the algorithm sets the sign: $-$20 to +14 \%\\
+Coupling 0.7, 0.8, 0.9 as a branch & spread under 5 \%\\
+\bottomrule
+\end{tabular}}
+\note{docs/methods/TRIED\_AND\_DROPPED.md, entries 67, 71, 112, 85, 78, 88--89, 93--94, 99, 101, 96, 106, 107.}
+\end{frame}
+
+\end{document}

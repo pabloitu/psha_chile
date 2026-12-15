@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1127" height="765" viewBox="0 0 1127 765">
+  <image xlink:href="faults_avalue.jpeg" x="0" y="0" width="1127" height="765"/>
+  <g id="Coastal_faults">
+    <line x1="192" y1="54" x2="158" y2="115" stroke="#000" stroke-width="1.5"/>
+    <rect x="188" y="32" width="134" height="26" rx="3" fill="#fff" fill-opacity="0.85"/>
+    <text x="192" y="50" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold">Coastal faults</text>
+  </g>
+  <g id="Atacama_FS">
+    <line x1="248" y1="283" x2="180" y2="321" stroke="#000" stroke-width="1.5"/>
+    <rect x="244" y="261" width="98" height="26" rx="3" fill="#fff" fill-opacity="0.85"/>
+    <text x="248" y="279" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold">Atacama FS</text>
+  </g>
+  <g id="San_Ramón_F.">
+    <line x1="699" y1="306" x2="637" y2="382" stroke="#000" stroke-width="1.5"/>
+    <rect x="695" y="284" width="116" height="26" rx="3" fill="#fff" fill-opacity="0.85"/>
+    <text x="699" y="302" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold">San Ramón F.</text>
+  </g>
+  <g id="Liquiñe–Ofqui_FS">
+    <line x1="676" y1="581" x2="564" y2="566" stroke="#000" stroke-width="1.5"/>
+    <rect x="672" y="559" width="152" height="26" rx="3" fill="#fff" fill-opacity="0.85"/>
+    <text x="676" y="577" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold">Liquiñe–Ofqui FS</text>
+  </g>
+  <g id="Magallanes_FS">
+    <line x1="834" y1="643" x2="902" y2="666" stroke="#000" stroke-width="1.5"/>
+    <rect x="830" y="621" width="125" height="26" rx="3" fill="#fff" fill-opacity="0.85"/>
+    <text x="834" y="639" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="bold">Magallanes FS</text>
+  </g>
+</svg>

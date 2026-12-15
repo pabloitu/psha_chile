@@ -1,0 +1,560 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+% \usepackage[spanish,es-noshorthands]{babel}
+\setbeamertemplate{items}[ball]
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage[absolute,overlay]{textpos}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+\usepackage{media9}
+
+% Slide is 16 x 9 cm; title bar ~0.8 cm; footer ~8.9 cm.
+\newcommand{\figat}[4]{\begin{textblock*}{16cm}(#1,#2)\includegraphics[height=#3]{#4}\end{textblock*}}
+\newcommand{\figcap}[6]{\begin{textblock*}{#3}(#1,#2)\centering\includegraphics[height=#4]{#5}\\[2pt]{\footnotesize #6}\end{textblock*}}
+\setbeamercolor{msgbox}{bg=darkred!10,fg=darkred}
+\newcommand{\msg}[1]{\begin{textblock*}{15cm}(0.5cm,7.85cm)\begin{beamercolorbox}[rounded=true,shadow=true,wd=15cm,sep=3pt]{msgbox}\centering\normalsize #1\end{beamercolorbox}\end{textblock*}}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{itemize/enumerate body begin}{\large}
+\setbeamertemplate{itemize/enumerate subbody begin}{\normalsize}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+% Section transition: the four parts, the current one highlighted
+\newcommand{\roadmapbody}[2]{%
+\vspace{0.8cm}
+\begin{center}{\Large ¿Dónde estamos?}\end{center}
+\vspace{0.3cm}
+\begin{center}
+\begin{tikzpicture}[node distance=0.35cm, every node/.style={font=\normalsize}]
+\foreach \i/\t in {1/{Terremotos\\en Chile},2/{¿Cómo se estima\\la amenaza sísmica?},3/{Un modelo\\para Chile},4/{Del modelo al\\diseño minero}}{
+  \ifnum\i=#1
+    \node[draw=darkred,fill=darkred!15,thick,rounded corners,minimum width=3.4cm,minimum height=1.3cm,align=center,font=\normalsize\bfseries] (n\i) at ({(\i-2.5)*3.75},0) {\t};
+  \else
+    \ifnum\i<#1
+      \node[draw=gray!60,fill=gray!15,rounded corners,minimum width=3.4cm,minimum height=1.3cm,align=center,text=gray] (n\i) at ({(\i-2.5)*3.75},0) {\t};
+    \else
+      \node[draw=gray!60,rounded corners,minimum width=3.4cm,minimum height=1.3cm,align=center,text=gray!80] (n\i) at ({(\i-2.5)*3.75},0) {\t};
+    \fi
+  \fi}
+\foreach \i/\j in {1/2,2/3,3/4}{\draw[-{Latex[length=2.5mm]},gray] (n\i) -- (n\j);}
+\end{tikzpicture}
+\end{center}
+\vspace{0.5cm}
+\begin{center}\begin{minipage}{13cm}\large #2\end{minipage}\end{center}}
+
+\title{Amenaza sísmica en Chile y su aplicación al diseño de infraestructura minera}
+\author{Pablo Iturrieta}
+\institute{GFZ Helmholtz Centre for Geosciences, Potsdam}
+\date{\small Noviembre 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+
+% ===============================================================
+% I. TERREMOTOS EN CHILE (~5 min)
+% ===============================================================
+\begin{frame}[t]
+\roadmapbody{1}{¿Qué es un terremoto? ¿Dónde ocurren en Chile? ¿Cuál es su impacto en una estructura?}
+\end{frame}
+
+% NOTE (1 min): reproducir el video. Una falla es un plano en la roca; en un terremoto los dos
+% lados deslizan metros en segundos. El deslizamiento emite ondas; las ondas son lo que sentimos.
+% Magnitud: area de la falla x deslizamiento.
+\begin{frame}[t]
+\frametitle{¿Qué es un terremoto?}
+\begin{columns}[T,onlytextwidth]
+\column{0.36\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Una falla es un plano en la roca a lo largo del cual los dos bloques pueden deslizar.
+    \item En un terremoto, ese deslizamiento ocurre en segundos: metros de desplazamiento sobre cientos de kilómetros cuadrados.
+    \item El deslizamiento emite ondas sísmicas. Las ondas son lo que sentimos como movimiento del suelo.
+    \item La magnitud depende del área que rompe y de cuánto desliza.
+  \end{itemize}
+\column{0.62\textwidth}
+  \vspace{0.2cm}
+  \centering
+  \includemedia[
+    width=\textwidth, height=0.66\textwidth,
+    activate=pageopen,
+    addresource=figures/rupture_small.mp4,
+    flashvars={source=figures/rupture_small.mp4&autoPlay=true&loop=true}
+  ]{\includegraphics[width=\textwidth]{last_frame_b.jpg}}{VPlayer.swf}
+  \\{\footnotesize Simulación de una ruptura en una falla de Nueva Zelanda. Color: deslizamiento en metros.}
+\end{columns}
+\end{frame}
+
+% NOTE (1 min): Nazca se hunde bajo Sudamerica a 65 mm/yr. El contacto se traba y acumula
+% energia por decadas. Click 2: la placa continental ademas esta cortada por fallas.
+\begin{frame}[t]
+\frametitle{¿Dónde ocurren en Chile?}
+\only<1>{\figat{12.5cm}{0.25cm}{8.6cm}{tect_topo_convergence}}
+\only<2>{\figat{12.5cm}{0.25cm}{8.6cm}{tect_faults_slab}}
+\begin{minipage}{0.7\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item<1-> La placa de Nazca se hunde bajo la placa Sudamericana a unos 65\,mm/año.
+    \item<1-> El contacto entre ambas placas permanece trabado y acumula energía durante décadas. Al liberarse, produce los terremotos más grandes que se han registrado (Valdivia 1960, $M_w$\,9.5).
+    \item<2-> La placa continental, además, está cortada por fallas. Son más lentas, pero someras y cercanas a ciudades y faenas.
+  \end{itemize}
+\end{minipage}
+\only<1>{\figcap{3.6cm}{4.6cm}{7cm}{4.0cm}{tect_subduction_block}{\tiny Esquema USGS}}
+\end{frame}
+
+% NOTE (1.5 min): corte transversal. Tres familias: interfaz (contacto, M9), intraplaca (dentro
+% de la placa que baja, 60-150 km), cortical (fallas someras). Click 2: la seccion real a 35S con
+% los sismos registrados: Maule 2010 en la interfaz, Chillan 1939 intraplaca, Pichilemu 2010 cortical.
+\begin{frame}[t]
+\frametitle{¿Dónde ocurren en Chile? Tres tipos de terremotos}
+\only<1>{\figat{0.3cm}{1.2cm}{7.3cm}{sch_section.jpg}}
+\only<2>{\figcap{0cm}{1.2cm}{16cm}{6.8cm}{sec_35S_events}{Sismos $M\geq5.5$ en un corte a 35°S. Maule 2010 en la interfaz, Chillán 1939 dentro de la placa, Pichilemu 2010 en la corteza.}}
+\end{frame}
+
+% NOTE (1.5 min): que es un sismograma: aceleracion del suelo vs tiempo. Tres cosas para leer:
+% cuanto (PGA), cuanto dura, con que ritmo oscila. Click 2: inercia. Si el suelo acelera, la masa
+% se resiste: el edificio siente una fuerza lateral proporcional a la aceleracion. Con 0.5 g,
+% la mitad de su peso empujando de lado.
+\begin{frame}[t]
+\frametitle{¿Cuál es su impacto en una estructura?}
+\only<1>{
+\figcap{0.3cm}{1.3cm}{9.2cm}{4.4cm}{iquique_resampled_dt0p1s}{Aceleración del suelo registrada en Iquique durante el terremoto de 2014 ($M_w$\,8.2)}
+\begin{textblock*}{5.8cm}(10.0cm,1.3cm)
+\begin{itemize}
+  \item Un acelerograma registra cómo se mueve el suelo en el tiempo.
+  \item De él leemos la aceleración máxima (PGA, en fracción de $g$), la duración y el ritmo con que oscila.
+\end{itemize}
+\end{textblock*}}
+\only<2>{
+\figat{0.4cm}{1.2cm}{5.6cm}{sch_fma}
+\begin{textblock*}{5.6cm}(10.2cm,1.3cm)
+\begin{itemize}
+  \item Cuando el suelo acelera, la masa de la estructura se resiste a seguirlo.
+  \item El resultado es una fuerza lateral proporcional a la aceleración: con un PGA de 0.5\,$g$, equivale a la mitad del peso de la estructura empujándola de lado.
+  \item El suelo también se desplaza, lo que importa para tuberías, correas y rieles.
+\end{itemize}
+\end{textblock*}}
+\msg{Si conociéramos el movimiento del suelo que ocurrirá durante la vida útil de una obra, podríamos diseñarla para resistirlo.}
+\end{frame}
+
+% NOTE (1.5 min): seguir el orden de la tesis. 1: en un sitio de NZ, un sismometro. 2: eje PGA vs
+% tiempo, 50 anos hacia el futuro: que probabilidad hay de superar 0.6 g. 3: lo que paso en los
+% ultimos 50 anos. 4: los ultimos 500 anos. No sabemos cuando, pero podemos contar.
+\begin{frame}[t]
+\frametitle{Pero no sabemos qué movimiento ocurrirá}
+\only<1-3>{\figat{0.5cm}{1.2cm}{7.3cm}{nz_seism}}
+\only<2>{\figat{7.0cm}{1.2cm}{7.3cm}{pga_axes_1970_2080_2}}
+\only<3>{\figat{7.0cm}{1.2cm}{7.3cm}{pga_1970_2080_2}}
+\only<4>{\figcap{0.3cm}{1.2cm}{15.4cm}{5.7cm}{pga_full}{PGA estimada en un sitio de Nueva Zelanda para cada terremoto desde 1500.}}
+\only<1-3>{\begin{textblock*}{4.6cm}(11.2cm,1.3cm)
+\begin{itemize}
+  \item<1-> En este sitio instalamos un sismómetro y registramos cada terremoto.
+  \item<2-> Durante los próximos 50 años, ¿qué probabilidad hay de que el PGA supere 0.6\,$g$?
+  \item<3-> En los últimos 50 años ocurrió dos veces.
+\end{itemize}
+\end{textblock*}}
+\only<4>{\msg{No podemos predecir el próximo terremoto, pero sí contar cuán seguido se supera cada nivel de movimiento. Eso es la amenaza sísmica.}}
+\end{frame}
+
+% ===============================================================
+% II. COMO SE ESTIMA LA AMENAZA (~8 min)
+% ===============================================================
+\begin{frame}[t]
+\roadmapbody{2}{Cómo se calcula esa probabilidad: un modelo de fuentes, un modelo de movimiento del suelo, y la curva que resulta de combinarlos.}
+\end{frame}
+
+% NOTE (1 min): fuente, trayecto, sitio. Dos preguntas, dos modelos.
+\begin{frame}[t]
+\frametitle{Análisis probabilístico de amenaza sísmica (PSHA)}
+Estima la probabilidad de que el movimiento del suelo en un sitio supere un cierto nivel durante un cierto tiempo.
+\vspace{0.2cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+  \centering\includegraphics[width=\textwidth]{source_path_site}\\{\footnotesize Fuente, trayecto y sitio}
+\column{0.5\textwidth}
+  \begin{exampleblock}{Modelo de fuentes sísmicas}
+  Dónde pueden ocurrir terremotos, de qué magnitud y con qué frecuencia.
+  \end{exampleblock}
+  \vspace{0.2cm}
+  \begin{alertblock}{Modelo de movimiento del suelo}
+  Dado un terremoto de magnitud $M$ a una distancia $R$, cuánto se mueve el suelo en el sitio, según sus condiciones.
+  \end{alertblock}
+\end{columns}
+\end{frame}
+
+% NOTE (1 min): dos fuentes de informacion: fallas (geologia) y sismos pasados (catalogo). Guardamos
+% Chile para la parte III.
+\begin{frame}[t]
+\frametitle{Modelo de fuentes: ¿dónde?}
+\begin{columns}[T,onlytextwidth]
+\column{0.42\textwidth}
+  \vspace{0.3cm}
+  \begin{exampleblock}{Fuentes de información}
+  \begin{itemize}
+    \item<1-> Fallas geológicas: dónde puede romper.
+    \item<2-> Sismicidad pasada: dónde ha roto.
+  \end{itemize}
+  \end{exampleblock}
+  \vspace{0.3cm}
+  \only<2>{\begin{alertblock}{Limitaciones}
+  \begin{itemize}
+    \item El mapeo de fallas es incompleto.
+    \item El catálogo cubre décadas; los ciclos sísmicos duran siglos.
+  \end{itemize}
+  \end{alertblock}}
+\column{0.56\textwidth}
+  \only<1>{\centering\includegraphics[height=6.3cm]{faults_map}\\{\footnotesize Fallas de Nueva Zelanda (Seebeck et al., 2024)}}
+  \only<2>{\centering\includegraphics[height=6.3cm]{catalog_nz}\\{\footnotesize Sismicidad desde 1964 (Christophersen et al., 2022)}}
+\end{columns}
+\end{frame}
+
+% NOTE (1 min): Gutenberg-Richter. Por cada grado de magnitud, diez veces menos sismos. Contando
+% los chicos se estima cuan seguido vienen los grandes. Mmax: el mayor que cabe en la falla.
+\begin{frame}[t]
+\frametitle{Modelo de fuentes: ¿de qué magnitud y con qué frecuencia?}
+\figat{0.3cm}{1.2cm}{6.8cm}{sch_gr}
+\begin{textblock*}{5.6cm}(10.3cm,1.3cm)
+\begin{itemize}
+  \item Los sismos pequeños son muchos; los grandes, pocos.
+  \item La relación de Gutenberg--Richter: por cada grado de magnitud hay unas diez veces menos sismos.
+  \item Contando los sismos pequeños del catálogo se estima la frecuencia de los grandes.
+  \item $M_{\max}$ es el mayor terremoto que cabe en la falla, según su área.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% NOTE (1.5 min): 1: mas magnitud y menos distancia, mas movimiento. 2: con la misma M y R los
+% registros varian x2-3; esa dispersion se mide con miles de registros y es lo que hace
+% probabilistico el calculo. 3: el suelo blando amplifica.
+\begin{frame}[t]
+\frametitle{Modelo de movimiento del suelo}
+\only<1>{\figat{0.3cm}{1.2cm}{6.8cm}{sch_gmm_1}}
+\only<2>{\figat{0.3cm}{1.2cm}{6.8cm}{sch_gmm_2}}
+\only<3>{\figat{0.3cm}{1.2cm}{6.8cm}{sch_gmm_3}}
+\begin{textblock*}{5.6cm}(10.3cm,1.3cm)
+\begin{itemize}
+  \item<1-> El movimiento crece con la magnitud y decae con la distancia.
+  \item<2-> Dos terremotos de igual magnitud y distancia no producen el mismo movimiento: la variabilidad observada es de un factor 2 a 3.
+  \item<2-> Esa dispersión se mide con miles de registros, y es parte del cálculo.
+  \item<3-> Las condiciones del sitio importan: el suelo blando amplifica el movimiento respecto a la roca.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% NOTE (1.5 min): combinando: para cada terremoto posible y cada movimiento posible, se cuenta cuan
+% seguido se supera cada PGA. 2: dos niveles de diseno. 3: "cada 475 anos" es un promedio.
+\begin{frame}[t]
+\frametitle{Curva de amenaza sísmica}
+\only<1>{\figat{0.3cm}{1.2cm}{6.8cm}{sch_curve_1}}
+\only<2->{\figat{0.3cm}{1.2cm}{6.8cm}{sch_curve_2}}
+\begin{textblock*}{5.6cm}(10.3cm,1.3cm)
+\begin{itemize}
+  \item<1-> Para cada terremoto posible, y cada movimiento que ese terremoto puede producir, se cuenta cuán seguido se supera cada nivel de PGA en el sitio.
+  \item<1-> El resultado es la probabilidad anual de excedencia de cada nivel.
+  \item<2-> Dos niveles habituales en diseño: 10\,\% en 50 años (1 vez cada 475 años) y 2\,\% en 50 años (1 vez cada 2475 años).
+  \item<3-> ``Cada 475 años'' es un promedio, no un calendario.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% NOTE (45 s): una curva por punto, un mapa.
+\begin{frame}[t]
+\frametitle{Mapa de amenaza sísmica}
+\figcap{0.5cm}{1.2cm}{8cm}{6.1cm}{hazard_model_nz}{Modelo Nacional de Amenaza Sísmica de Nueva Zelanda 2022 (Gerstenberger et al., 2023). PGA con 10\,\% de probabilidad de excedencia en 50 años, $V_{S30}=250$\,m/s.}
+\begin{textblock*}{6.5cm}(9.3cm,1.5cm)
+\begin{itemize}
+  \item Se calcula la curva en cada punto de una grilla.
+  \item Se fija un nivel de probabilidad y se lee el PGA correspondiente.
+  \item El mapa muestra un solo nivel; la curva contiene toda la información.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% ===============================================================
+% III. UN MODELO PARA CHILE (~8 min)
+% ===============================================================
+\begin{frame}[t]
+\roadmapbody{3}{La misma receta aplicada a Chile: los terremotos que tenemos, cómo los modelamos, y qué dice la curva en una ciudad minera.}
+\end{frame}
+
+% NOTE (1.5 min): catalogo clasificado. Nombrar: Valdivia 1960, Maule 2010, Illapel 2015 (interfaz);
+% Chillan 1939 (intraplaca, el mas letal); Pichilemu 2010 (cortical, 12 dias despues de Maule).
+\begin{frame}[t]
+\frametitle{Terremotos de Chile}
+\only<1>{\figat{0.6cm}{1.2cm}{7.3cm}{catalog_classified}}
+\only<2>{\figcap{0.2cm}{1.2cm}{15.6cm}{6.8cm}{cat_large_events}{Grandes terremotos desde 1500, por tipo de fuente.}}
+\end{frame}
+
+% NOTE (1.5 min): las fuentes del modelo. Interfaz: zona trabada (rojo), su tasa se deduce de cuan
+% rapido la carga la convergencia (GPS). Intraplaca y cortical distribuida: del catalogo. Fallas:
+% de la geologia (velocidad de deslizamiento).
+\begin{frame}[t]
+\frametitle{Fuentes sísmicas del modelo}
+\figcap{0.3cm}{1.2cm}{6.6cm}{6.8cm}{fuentes}{ }
+\begin{textblock*}{8.5cm}(7.3cm,1.3cm)
+\begin{itemize}
+  \item Interfaz de subducción: la zona trabada entre placas. Su tasa de terremotos se deduce de cuán rápido la carga la convergencia, medida con GPS.
+  \item Intraplaca: sismicidad dentro de la placa que se hunde. Tasas a partir del catálogo.
+  \item Cortical: sismicidad distribuida (catálogo) y fallas mapeadas (geología, a partir de su velocidad de deslizamiento).
+  \item Cada tipo de fuente tiene su propio modelo de movimiento del suelo.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% NOTE (opcional, 1 min; SALTAR SI VAMOS TARDE).
+\begin{frame}[t]
+\frametitle{Fuentes sísmicas del modelo}
+\only<1>{\figcap{0.5cm}{1.2cm}{15cm}{6.8cm}{sub_locked_seg}{Interfaz: segmentos de la zona trabada, cargados por la convergencia.}}
+\only<2>{\figcap{0.8cm}{1.2cm}{7.2cm}{6.8cm}{forecast_intraslab}{Intraplaca: tasa de sismos por celda.}\figcap{8cm}{1.2cm}{7.2cm}{6.8cm}{forecast_crust}{Cortical distribuida.}}
+\only<3>{\figcap{3cm}{1.2cm}{10cm}{6.8cm}{faults_labeled}{Fallas corticales como fuentes (Maldonado et al., 2021).}}
+\end{frame}
+
+% NOTE (2 min): Copiapo en roca. A 475 anos ~1.0 g; interfaz e intraplaca aportan parecido; las
+% fallas casi nada. A 2475 anos ~1.9 g. Click 2: Antofagasta vs Calama: en una manda la interfaz,
+% en la otra la intraplaca.
+\begin{frame}[t]
+\frametitle{Curvas de amenaza: Copiapó}
+\only<1>{
+\figat{0.3cm}{1.2cm}{7cm}{fr_curves_copiapo_PGA}
+\begin{textblock*}{6.3cm}(9.6cm,1.3cm)
+\begin{itemize}
+  \item Una curva por tipo de fuente y la curva total (negro). Sitio en roca.
+  \item A 475 años el PGA es de $\sim$1.0\,$g$. Interfaz e intraplaca aportan en proporción similar; las fallas corticales, muy poco.
+  \item A 2475 años, $\sim$1.9\,$g$. Para el cierre de un depósito, el nivel de diseño es otro.
+  \item La banda gris es la incertidumbre del modelo.
+\end{itemize}
+\end{textblock*}}
+\only<2>{
+\figat{0.3cm}{1.2cm}{6.3cm}{fr_curves_antofagasta_PGA}
+\figat{8.3cm}{1.2cm}{6.3cm}{fr_curves_calama_PGA}
+\msg{En Antofagasta domina la interfaz; en Calama, la intraplaca. El terremoto que controla el diseño cambia de una faena a otra.}}
+\end{frame}
+
+% NOTE (1 min): mapa. 2: con fallas; 3: diferencia. Este numero existe para cualquier punto.
+\begin{frame}[t]
+\frametitle{Mapa de amenaza sísmica de Chile}
+\only<1>{\figcap{0cm}{1.2cm}{15.5cm}{6.3cm}{haz_nofaults}{PGA con 10\,\% de probabilidad de excedencia en 50 años, sin fallas corticales ($V_{S30}=250$\,m/s). Cálculo con OpenQuake (Pagani et al., 2014).}}
+\only<2>{\figcap{0cm}{1.2cm}{15.5cm}{6.3cm}{haz_faults}{Incluyendo las fallas corticales.}}
+\only<3>{\figcap{0cm}{1.2cm}{15.5cm}{5.7cm}{haz_absdiff}{Diferencia absoluta. Las fallas suman hasta 0.2\,$g$ hacia el interior; en la costa domina la subducción.}}
+\only<3>{\msg{La curva y el mapa existen para cualquier punto donde se vaya a construir un tranque, una planta o una tubería.}}
+\end{frame}
+
+% ===============================================================
+% IV. DEL MODELO AL DISENO MINERO (~7 min)
+% ===============================================================
+\begin{frame}[t]
+\roadmapbody{4}{Qué hace un ingeniero con ese número. El caso del tranque de relaves.}
+\end{frame}
+
+% NOTE (1 min): recorrer el panel superior: el movimiento entra por la roca; la fundacion lo amplifica
+% y puede licuar; el muro siente inercia, se asienta, pierde revancha; aguas abajo esta la gente.
+\begin{frame}[t]
+\frametitle{El tranque de relaves y el movimiento del suelo}
+\figat{0.6cm}{1.2cm}{7.35cm}{tranque_infografia.jpg}
+\end{frame}
+
+% NOTE (1.5 min): que se hace con un PGA: pseudo-estatico, Newmark, licuefaccion.
+\begin{frame}[t]
+\frametitle{Diseño a partir del PGA}
+\large
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\vspace{0.2cm}
+\begin{block}{Análisis pseudo-estático}
+El muro se carga lateralmente con una fracción de su peso ($k_h$ proporcional al PGA) y se verifica la estabilidad del talud. Define el ángulo del talud, el método constructivo y el drenaje.
+\end{block}
+\vspace{0.2cm}
+\begin{block}{Desplazamiento acumulado (Newmark)}
+Cada vez que la aceleración supera la que el talud resiste, el bloque se desplaza. Define la revancha y el asentamiento admisible del coronamiento.
+\end{block}
+\column{0.48\textwidth}
+\vspace{0.2cm}
+\begin{block}{Licuefacción}
+El movimiento aumenta la presión de poros; la arena suelta pierde resistencia. Define la densidad de compactación, el drenaje y el ciclonado.
+\end{block}
+\vspace{0.4cm}
+\begin{alertblock}{Entrada común}
+El PGA del modelo de amenaza al nivel de diseño: 475 años para operación, 2475 años o más para el cierre.
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+% NOTE (1.5 min): duracion (presion de poros ciclo a ciclo), ritmo (el muro tiene su periodo propio;
+% columpio), secuencia (el desplazamiento se acumula). Por eso el analisis dinamico.
+\begin{frame}[t]
+\frametitle{Por qué el PGA no basta}
+\figcap{0.3cm}{1.2cm}{8.2cm}{4.1cm}{iquique_resampled_dt0p1s}{Iquique 2014. El PGA es un solo punto del registro.}
+\begin{textblock*}{7cm}(8.8cm,1.2cm)
+El PGA no dice:
+\begin{itemize}
+  \item<1-> Cuánto dura el movimiento. La presión de poros sube ciclo a ciclo: un $M$\,8.8 sacude durante dos minutos; un $M$\,6.5, quince segundos.
+  \item<2-> Con qué ritmo oscila. Un muro de 100\,m tiene un período propio de oscilación; si el movimiento del suelo lo acompaña, la respuesta se amplifica.
+  \item<3-> En qué orden vienen los pulsos. El desplazamiento se acumula pulso a pulso.
+\end{itemize}
+\end{textblock*}
+\only<3>{\msg{Para la obra crítica se exige un análisis dinámico, con el registro completo como entrada al modelo del muro.}}
+\end{frame}
+
+% NOTE (1.5 min): desagregacion en Copiapo: de todos los terremotos que suman el 1.0 g, cuales pesan
+% mas. Mayoria M8.5-9 interfaz a 55 km; minoria M7.2 intraplaca a 80 km. Dos escenarios, dos juegos
+% de registros. Click 2: por tipo de fuente, todas las ciudades.
+\begin{frame}[t]
+\frametitle{¿Qué registro usar? El terremoto representativo}
+\only<1>{
+\figat{0.3cm}{1.2cm}{7cm}{disagg_copiapo_475}
+\begin{textblock*}{5.4cm}(10.4cm,1.3cm)
+\begin{itemize}
+  \item Desagregación: de todos los terremotos que contribuyen al PGA de 475 años en Copiapó, cuáles pesan más.
+  \item La mayor parte viene de un $M$\,8.5--9 en la interfaz, a unos 55\,km.
+  \item Una parte menor, de un $M$\,7--7.5 intraplaca, a unos 80\,km.
+  \item Esos escenarios definen qué registros usar: reales escalados, o sintéticos.
+\end{itemize}
+\end{textblock*}}
+\only<2>{
+\figcap{0.3cm}{1.2cm}{15.4cm}{5.9cm}{disagg_trt_475}{Contribución por tipo de fuente y escenario medio ($M$, $R$) en cada ciudad, 475 años.}
+}
+\only<2>{\msg{El modelo probabilístico indica qué terremoto determinista hay que hacerle correr al tranque.}}
+\end{frame}
+
+% NOTE (1 min): de la sismologia a la ingenieria.
+\begin{frame}[t]
+\frametitle{Del modelo de amenaza al diseño}
+\figat{0.3cm}{1.3cm}{4.9cm}{sch_chain}
+\begin{textblock*}{15cm}(0.5cm,6.4cm)
+\begin{itemize}
+  \item El modelo de amenaza entrega un número para el diseño estático y un escenario para el análisis dinámico.
+  \item Las decisiones de diseño (talud, drenaje, densidad, revancha) son del ingeniero; el modelo define contra qué se diseña.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+% ===============================================================
+% V. CIERRE
+% ===============================================================
+\begin{frame}[t]
+\frametitle{Conclusiones}
+\vspace{0.3cm}
+\begin{itemize}
+  \item No es posible predecir terremotos, pero sí cuantificar el movimiento del suelo que una obra debe resistir durante su vida útil.
+  \item Chile tiene tres tipos de terremotos. Cuál de ellos controla la amenaza depende de dónde está la faena.
+  \item El modelo de amenaza entrega ese número en cualquier punto y para cualquier nivel de probabilidad, sea para la operación o para el cierre.
+  \item El PGA define la geometría del diseño; el terremoto representativo y su registro completan el análisis dinámico.
+  \item El modelo tiene incertidumbre. El diseño debe conocerla.
+\end{itemize}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Muchas gracias}
+\figcap{0cm}{1.2cm}{16cm}{6.8cm}{haz_faults}{}
+\begin{textblock*}{6cm}(9.8cm,7.9cm)\footnotesize pablo.iturrieta@gfz.de\end{textblock*}
+\end{frame}
+
+% ===============================================================
+% BACKUP
+% ===============================================================
+\appendix
+
+\begin{frame}[t]
+\frametitle{Backup: árbol lógico}
+\figcap{0.5cm}{1.2cm}{15cm}{6.8cm}{logic_tree_es}{Cada rama es una alternativa plausible del modelo. La banda gris de las curvas de amenaza proviene de aquí.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: espectro de amenaza uniforme, Copiapó}
+\figat{0.3cm}{1.2cm}{7.35cm}{fr_uhs_copiapo}
+\begin{textblock*}{6cm}(10cm,1.5cm)
+\begin{itemize}
+  \item Cada estructura responde a un período distinto: un muro de 100\,m, una nave industrial, un chancador.
+  \item El espectro entrega la aceleración que experimentaría cada una.
+  \item Es la base del espectro de diseño de la norma.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: contribución de cada tipo de fuente por ciudad}
+\figat{1cm}{1.2cm}{7.35cm}{shares}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: dónde importan las fallas corticales}
+\figat{0.5cm}{1.2cm}{4.4cm}{curve_pucon}
+\figat{8.5cm}{1.2cm}{4.4cm}{curves3}
+\begin{textblock*}{15cm}(0.8cm,6.2cm)
+\begin{itemize}
+  \item En la costa, la subducción domina la curva y las fallas son invisibles.
+  \item Cerca de fallas del arco volcánico (Pucón, Aysén), la falla controla la cola de baja probabilidad.
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: sensibilidad del PGA en Copiapó}
+\figcap{1cm}{1.2cm}{14cm}{6.8cm}{tornado_copiapo_PGA}{Cambio del PGA a 475 años al variar cada decisión del modelo.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: velocidades de deslizamiento a partir de la mecánica}
+\figcap{0cm}{1.2cm}{16cm}{6.8cm}{bem_sliprates_n}{Modelo de elementos de borde: la subducción carga las fallas corticales y éstas deslizan según su orientación.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: simulaciones del ciclo sísmico}
+\figat{0.4cm}{1.2cm}{6.6cm}{spatial}
+\figat{8.6cm}{1.2cm}{6.6cm}{hazard_rs.jpg}
+\begin{textblock*}{16cm}(0cm,7.8cm)\centering\footnotesize Fricción rate-and-state sobre las fallas mapeadas. Tasas, magnitudes y rupturas multi-falla son resultado, no supuesto. 10\,000 años de catálogo sintético.\end{textblock*}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: comparación con SARA / GEM (Costa et al., 2020)}
+\figcap{0cm}{1.2cm}{16cm}{6.8cm}{haz_comp_sara}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: datos y supuestos}
+\begin{columns}[T,onlytextwidth]
+\column{0.5\textwidth}
+\begin{itemize}\small
+  \item Fuentes estacionarias (Poisson); árbol lógico para la incertidumbre epistémica.
+  \item Clasificación tectónica según Rollins et al. (2025).
+  \item Declustering: Gardner \& Knopoff (1974); Zaliapin et al. (2008).
+  \item Completitud por ventana temporal.
+  \item Interfaz trabada hasta 50\,km sobre Slab2 (Hayes et al., 2018); acoplamiento 0.83 (Johnson et al., 2023).
+  \item Fallas: Maldonado et al. (2021); tasas: Santibáñez et al. (2019).
+  \item GMMs: Abrahamson et al. (2014, 2016); Kuehn et al. (2020).
+  \item Cálculo: OpenQuake (Pagani et al., 2014).
+\end{itemize}
+\column{0.5\textwidth}
+\includegraphics[width=\textwidth]{mc_windows}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: $V_{S30}$ y amplificación de sitio}
+\figcap{3cm}{1.2cm}{10cm}{6.8cm}{fig1_vs30}{Modelo regional de $V_{S30}$ a partir de la topografía (Heath et al., 2020). Las curvas de Copiapó corresponden a roca (800\,m/s).}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: cortes a 23°S y 37°S}
+\only<1>{\figcap{0cm}{1.2cm}{16cm}{6.8cm}{sec_23S_events}{Tocopilla 2007 y Antofagasta 1995 en la interfaz.}}
+\only<2>{\figcap{0cm}{1.2cm}{16cm}{6.8cm}{sec_37S_events}{Valdivia 1960 y Concepción 1835 en la interfaz.}}
+\end{frame}
+
+\end{document}

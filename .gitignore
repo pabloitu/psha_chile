@@ -16,7 +16,6 @@ __pycache__/
 oq-engine/
 SeismoStats/
 pycsep/
-presentations/
 out/
 results/catalogs/integrated/tol_*/
 results/catalogs/integrated/fixdep_if/
@@ -37,7 +36,6 @@ __pycache__/
 oq-engine/
 SeismoStats/
 pycsep/
-presentations/
 out/
 psha_chile4_pack/
 results/catalogs/integrated/tol_*/
@@ -59,7 +57,6 @@ __pycache__/
 oq-engine/
 SeismoStats/
 pycsep/
-presentations/
 out/
 psha_chile4_pack/
 results/catalogs/integrated/tol_*/
@@ -81,9 +78,15 @@ __pycache__/
 oq-engine/
 SeismoStats/
 pycsep/
-presentations/
 out/
 psha_chile4_pack/
 results/catalogs/integrated/tol_*/
 results/catalogs/integrated/fixdep_if/
 match.pkl
+
+# presentations: sources and figures in git; compiled and heavy files stay out (copied to rs80 with rsync)
+presentations/**/build/
+presentations/**/*.pdf
+presentations/**/*.odp
+presentations/**/*.vtp
+presentations/**/*.mp4

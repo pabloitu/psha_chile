@@ -1,0 +1,225 @@
+set,model,site,pga
+GMM-1R,interface,Iquique,0.7263
+GMM-1R,interface,Calama,0.2776
+GMM-1R,interface,Antofagasta,1.0779
+GMM-1R,interface,Copiapó,0.6895
+GMM-1R,interface,La Serena,0.8996
+GMM-1R,interface,Valparaíso,1.0543
+GMM-1R,interface,Santiago centro,0.4401
+GMM-1R,interface,Santiago Peñalolén,0.3774
+GMM-1R,interface,Concepción,1.0367
+GMM-1R,interface,Pucón,0.2663
+GMM-1R,interface,Puerto Montt,0.4843
+GMM-1R,interface,Hornopirén,0.2858
+GMM-1R,interface,Puerto Aysén,0.1230
+GMM-1R,interface,Puerto Williams,
+GMM-1R,in-slab,Iquique,0.7266
+GMM-1R,in-slab,Calama,0.6347
+GMM-1R,in-slab,Antofagasta,0.6602
+GMM-1R,in-slab,Copiapó,0.5601
+GMM-1R,in-slab,La Serena,0.9636
+GMM-1R,in-slab,Valparaíso,0.7563
+GMM-1R,in-slab,Santiago centro,0.5915
+GMM-1R,in-slab,Santiago Peñalolén,0.5645
+GMM-1R,in-slab,Concepción,0.4334
+GMM-1R,in-slab,Pucón,0.1797
+GMM-1R,in-slab,Puerto Montt,0.1925
+GMM-1R,in-slab,Hornopirén,0.1454
+GMM-1R,in-slab,Puerto Aysén,0.0239
+GMM-1R,in-slab,Puerto Williams,
+GMM-1R,crustal,Iquique,0.3012
+GMM-1R,crustal,Calama,0.0578
+GMM-1R,crustal,Antofagasta,0.2394
+GMM-1R,crustal,Copiapó,0.1058
+GMM-1R,crustal,La Serena,0.1493
+GMM-1R,crustal,Valparaíso,0.2799
+GMM-1R,crustal,Santiago centro,0.1331
+GMM-1R,crustal,Santiago Peñalolén,0.1672
+GMM-1R,crustal,Concepción,0.1375
+GMM-1R,crustal,Pucón,0.3800
+GMM-1R,crustal,Puerto Montt,0.1051
+GMM-1R,crustal,Hornopirén,0.5085
+GMM-1R,crustal,Puerto Aysén,0.4861
+GMM-1R,crustal,Puerto Williams,0.0744
+GMM-1R,all three,Iquique,1.0297
+GMM-1R,all three,Calama,0.6814
+GMM-1R,all three,Antofagasta,1.2416
+GMM-1R,all three,Copiapó,0.8820
+GMM-1R,all three,La Serena,1.2904
+GMM-1R,all three,Valparaíso,1.2814
+GMM-1R,all three,Santiago centro,0.7350
+GMM-1R,all three,Santiago Peñalolén,0.7083
+GMM-1R,all three,Concepción,1.1170
+GMM-1R,all three,Pucón,0.4794
+GMM-1R,all three,Puerto Montt,0.5332
+GMM-1R,all three,Hornopirén,0.6006
+GMM-1R,all three,Puerto Aysén,0.5017
+GMM-1R,all three,Puerto Williams,0.0744
+GMM-FIT,interface,Iquique,0.6288
+GMM-FIT,interface,Calama,0.2195
+GMM-FIT,interface,Antofagasta,0.9211
+GMM-FIT,interface,Copiapó,0.5574
+GMM-FIT,interface,La Serena,0.7506
+GMM-FIT,interface,Valparaíso,0.8979
+GMM-FIT,interface,Santiago centro,0.3433
+GMM-FIT,interface,Santiago Peñalolén,0.2923
+GMM-FIT,interface,Concepción,0.8744
+GMM-FIT,interface,Pucón,0.2093
+GMM-FIT,interface,Puerto Montt,0.4009
+GMM-FIT,interface,Hornopirén,0.2338
+GMM-FIT,interface,Puerto Aysén,0.1079
+GMM-FIT,interface,Puerto Williams,
+GMM-FIT,in-slab,Iquique,0.5746
+GMM-FIT,in-slab,Calama,0.4936
+GMM-FIT,in-slab,Antofagasta,0.5205
+GMM-FIT,in-slab,Copiapó,0.4289
+GMM-FIT,in-slab,La Serena,0.7249
+GMM-FIT,in-slab,Valparaíso,0.6072
+GMM-FIT,in-slab,Santiago centro,0.4597
+GMM-FIT,in-slab,Santiago Peñalolén,0.4421
+GMM-FIT,in-slab,Concepción,0.3730
+GMM-FIT,in-slab,Pucón,0.1644
+GMM-FIT,in-slab,Puerto Montt,0.1736
+GMM-FIT,in-slab,Hornopirén,0.1357
+GMM-FIT,in-slab,Puerto Aysén,0.0271
+GMM-FIT,in-slab,Puerto Williams,
+GMM-FIT,crustal,Iquique,0.3012
+GMM-FIT,crustal,Calama,0.0578
+GMM-FIT,crustal,Antofagasta,0.2394
+GMM-FIT,crustal,Copiapó,0.1058
+GMM-FIT,crustal,La Serena,0.1493
+GMM-FIT,crustal,Valparaíso,0.2799
+GMM-FIT,crustal,Santiago centro,0.1331
+GMM-FIT,crustal,Santiago Peñalolén,0.1672
+GMM-FIT,crustal,Concepción,0.1375
+GMM-FIT,crustal,Pucón,0.3800
+GMM-FIT,crustal,Puerto Montt,0.1051
+GMM-FIT,crustal,Hornopirén,0.5085
+GMM-FIT,crustal,Puerto Aysén,0.4861
+GMM-FIT,crustal,Puerto Williams,0.0744
+GMM-FIT,all three,Iquique,0.8478
+GMM-FIT,all three,Calama,0.5213
+GMM-FIT,all three,Antofagasta,1.0229
+GMM-FIT,all three,Copiapó,0.6731
+GMM-FIT,all three,La Serena,0.9872
+GMM-FIT,all three,Valparaíso,1.0551
+GMM-FIT,all three,Santiago centro,0.5543
+GMM-FIT,all three,Santiago Peñalolén,0.5503
+GMM-FIT,all three,Concepción,0.9332
+GMM-FIT,all three,Pucón,0.4339
+GMM-FIT,all three,Puerto Montt,0.4362
+GMM-FIT,all three,Hornopirén,0.5551
+GMM-FIT,all three,Puerto Aysén,0.4915
+GMM-FIT,all three,Puerto Williams,0.0744
+GMM-CSN,interface,Iquique,0.5855
+GMM-CSN,interface,Calama,0.2305
+GMM-CSN,interface,Antofagasta,0.8361
+GMM-CSN,interface,Copiapó,0.5236
+GMM-CSN,interface,La Serena,0.6892
+GMM-CSN,interface,Valparaíso,0.8171
+GMM-CSN,interface,Santiago centro,0.3402
+GMM-CSN,interface,Santiago Peñalolén,0.2961
+GMM-CSN,interface,Concepción,0.7954
+GMM-CSN,interface,Pucón,0.2218
+GMM-CSN,interface,Puerto Montt,0.3868
+GMM-CSN,interface,Hornopirén,0.2408
+GMM-CSN,interface,Puerto Aysén,0.1199
+GMM-CSN,interface,Puerto Williams,
+GMM-CSN,in-slab,Iquique,0.5960
+GMM-CSN,in-slab,Calama,0.4364
+GMM-CSN,in-slab,Antofagasta,0.5589
+GMM-CSN,in-slab,Copiapó,0.4309
+GMM-CSN,in-slab,La Serena,0.7602
+GMM-CSN,in-slab,Valparaíso,0.6706
+GMM-CSN,in-slab,Santiago centro,0.4449
+GMM-CSN,in-slab,Santiago Peñalolén,0.4232
+GMM-CSN,in-slab,Concepción,0.4360
+GMM-CSN,in-slab,Pucón,0.1714
+GMM-CSN,in-slab,Puerto Montt,0.1915
+GMM-CSN,in-slab,Hornopirén,0.1449
+GMM-CSN,in-slab,Puerto Aysén,0.0315
+GMM-CSN,in-slab,Puerto Williams,
+GMM-CSN,crustal,Iquique,0.1982
+GMM-CSN,crustal,Calama,0.0654
+GMM-CSN,crustal,Antofagasta,0.1948
+GMM-CSN,crustal,Copiapó,0.0998
+GMM-CSN,crustal,La Serena,0.1333
+GMM-CSN,crustal,Valparaíso,0.1856
+GMM-CSN,crustal,Santiago centro,0.1167
+GMM-CSN,crustal,Santiago Peñalolén,0.1286
+GMM-CSN,crustal,Concepción,0.7207
+GMM-CSN,crustal,Pucón,0.8645
+GMM-CSN,crustal,Puerto Montt,0.6982
+GMM-CSN,crustal,Hornopirén,0.6462
+GMM-CSN,crustal,Puerto Aysén,0.6530
+GMM-CSN,crustal,Puerto Williams,0.0882
+GMM-CSN,all three,Iquique,0.7890
+GMM-CSN,all three,Calama,0.4646
+GMM-CSN,all three,Antofagasta,0.9534
+GMM-CSN,all three,Copiapó,0.6288
+GMM-CSN,all three,La Serena,0.9496
+GMM-CSN,all three,Valparaíso,1.0003
+GMM-CSN,all three,Santiago centro,0.5251
+GMM-CSN,all three,Santiago Peñalolén,0.4956
+GMM-CSN,all three,Concepción,1.1487
+GMM-CSN,all three,Pucón,0.8773
+GMM-CSN,all three,Puerto Montt,0.8121
+GMM-CSN,all three,Hornopirén,0.6818
+GMM-CSN,all three,Puerto Aysén,0.6566
+GMM-CSN,all three,Puerto Williams,0.0882
+GMM-GEM,interface,Iquique,0.5268
+GMM-GEM,interface,Calama,0.2443
+GMM-GEM,interface,Antofagasta,0.7511
+GMM-GEM,interface,Copiapó,0.5363
+GMM-GEM,interface,La Serena,0.6624
+GMM-GEM,interface,Valparaíso,0.7471
+GMM-GEM,interface,Santiago centro,0.3722
+GMM-GEM,interface,Santiago Peñalolén,0.3280
+GMM-GEM,interface,Concepción,0.7300
+GMM-GEM,interface,Pucón,0.2359
+GMM-GEM,interface,Puerto Montt,0.3846
+GMM-GEM,interface,Hornopirén,0.2441
+GMM-GEM,interface,Puerto Aysén,0.1082
+GMM-GEM,interface,Puerto Williams,
+GMM-GEM,in-slab,Iquique,0.5941
+GMM-GEM,in-slab,Calama,0.4678
+GMM-GEM,in-slab,Antofagasta,0.5441
+GMM-GEM,in-slab,Copiapó,0.4306
+GMM-GEM,in-slab,La Serena,0.7471
+GMM-GEM,in-slab,Valparaíso,0.6530
+GMM-GEM,in-slab,Santiago centro,0.4557
+GMM-GEM,in-slab,Santiago Peñalolén,0.4361
+GMM-GEM,in-slab,Concepción,0.4161
+GMM-GEM,in-slab,Pucón,0.1647
+GMM-GEM,in-slab,Puerto Montt,0.1795
+GMM-GEM,in-slab,Hornopirén,0.1350
+GMM-GEM,in-slab,Puerto Aysén,0.0269
+GMM-GEM,in-slab,Puerto Williams,
+GMM-GEM,crustal,Iquique,0.3027
+GMM-GEM,crustal,Calama,0.0537
+GMM-GEM,crustal,Antofagasta,0.2507
+GMM-GEM,crustal,Copiapó,0.0987
+GMM-GEM,crustal,La Serena,0.1445
+GMM-GEM,crustal,Valparaíso,0.2806
+GMM-GEM,crustal,Santiago centro,0.1257
+GMM-GEM,crustal,Santiago Peñalolén,0.1564
+GMM-GEM,crustal,Concepción,0.1326
+GMM-GEM,crustal,Pucón,0.3851
+GMM-GEM,crustal,Puerto Montt,0.1026
+GMM-GEM,crustal,Hornopirén,0.4772
+GMM-GEM,crustal,Puerto Aysén,0.4548
+GMM-GEM,crustal,Puerto Williams,0.0747
+GMM-GEM,all three,Iquique,0.8125
+GMM-GEM,all three,Calama,0.5163
+GMM-GEM,all three,Antofagasta,0.9062
+GMM-GEM,all three,Copiapó,0.6647
+GMM-GEM,all three,La Serena,0.9527
+GMM-GEM,all three,Valparaíso,0.9743
+GMM-GEM,all three,Santiago centro,0.5785
+GMM-GEM,all three,Santiago Peñalolén,0.5733
+GMM-GEM,all three,Concepción,0.8301
+GMM-GEM,all three,Pucón,0.4638
+GMM-GEM,all three,Puerto Montt,0.4308
+GMM-GEM,all three,Hornopirén,0.5535
+GMM-GEM,all three,Puerto Aysén,0.4696
+GMM-GEM,all three,Puerto Williams,0.0747

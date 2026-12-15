@@ -1,0 +1,165 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow,booktabs,array}
+\usepackage{tikz}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{appendixnumberbeamer}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+% plain itemize: a short grey dash, no coloured balls
+\setbeamertemplate{itemize item}{\raisebox{0.35ex}{\color{black!55}\rule{0.55em}{0.5pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.35ex}{\color{black!45}\rule{0.4em}{0.5pt}}}
+\setbeamertemplate{enumerate item}{\color{black!60}\insertenumlabel.}
+\setbeamertemplate{itemize/enumerate body begin}{\normalsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\small}
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.0em}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{footline}{\hfill\ifx\cursec\empty\else{\scriptsize\trk{Model}\quad\trk{Comparison}\quad\trk{Open points}\hspace*{6mm}}\fi\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+\definecolor{key}{RGB}{31,78,121}
+\setbeamercolor{block title}{fg=white,bg=key}
+\setbeamercolor{block body}{fg=black,bg=black!6}
+% storyline in the foot line, the current part in colour; backup slides carry a tag at the right of the title
+\gdef\cursec{}
+\newcommand{\sect}[1]{\gdef\cursec{#1}}
+\newcommand{\bsect}[1]{\gdef\cursec{}\begin{textblock*}{6cm}(9.75cm,0.6cm)\raggedleft\scriptsize\color{black!50}Backup · #1\end{textblock*}}
+\newcommand{\trk}[1]{\def\tmp{#1}\ifx\tmp\cursec{\color{key}\bfseries #1}\else{\color{black!38}#1}\fi}
+% the message of the slide
+\newcommand{\msg}[1]{{\color{key}\large\bfseries #1\par}\vspace{2.5mm}}
+% a large number with its meaning below
+\newcommand{\bignum}[2]{{\color{key}\LARGE\bfseries #1}\\[-0.3mm]{\footnotesize\color{black!65}#2}\par\vspace{2.6mm}}
+% open question: a coloured box at the bottom of the slide
+\setbeamercolor{qbox}{bg=orange!18,fg=black}
+\newenvironment{question}[1][7.72cm]{\begin{textblock*}{15.2cm}(0.4cm,#1)\begin{beamercolorbox}[rounded=true,sep=4pt,wd=15.2cm]{qbox}\small\textbf{Open question}\quad}{\end{beamercolorbox}\end{textblock*}}
+\newcommand{\foot}[1]{\begin{textblock*}{15.2cm}(0.4cm,8.42cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\footr}[1]{\begin{textblock*}{9.9cm}(5.75cm,8.42cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\Mw}{$M_w$}
+% a number with its place below, for a row of numbers
+\newcommand{\nm}[2]{{\color{key}\Large\bfseries #1}\newline{\footnotesize\color{black!65}#2}}
+% a headed item under a coloured rule, for the closing slides
+\newcommand{\topic}[2]{{\color{key}\rule{\linewidth}{1.2pt}}\\[1.5mm]{\color{key}\large\bfseries #1}\\[2mm]{\normalsize\raggedright #2\par}}
+
+\title{Seismic Hazard Chile}
+\author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Sergio Ruiz\inst{3}, Fabrice Cotton\inst{1}}
+\institute{\inst{1} GFZ Helmholtz Centre for Geosciences \quad \inst{2} Pontificia Universidad Católica de Chile \quad \inst{3} Universidad de Chile}
+\date{\tiny December 15, 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+% Model
+\begin{frame}[t]
+\frametitle{Hazard map}\sect{Model}
+\vspace{-0.3cm}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{haz_map_pga475.jpg}\end{center}
+\note{figs/hazmap.py on runs/hazard/haz-19/tables/grid\_proposed.csv, the grid of FINAL\_02 (13 Dec); square-root colour scale 0.01 to 1.6 g (max 1.55 g at 71.54° W, 28.93° S). The grid of the final run (haz-23) was still running on 14 Dec; replace when it is in. Mean PGA 475 yr, Vs30 800 m/s, the model's ground-motion set.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What controls the hazard}\sect{Model}
+\begin{minipage}[t]{0.4\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{haz_shares}\end{minipage}\hfill
+\begin{minipage}[t]{0.55\textwidth}\vspace{2.5cm}
+\begin{itemize}
+  \item Interface on the coast
+  \item In-slab inland
+  \item Crust in the south
+\end{itemize}
+\end{minipage}
+\note{runs/hazard/haz-22/figs/shares/contribution\_proposed.png. Share of each setting in the exceedance of PGA 475 yr, 25 sites. Calama 95 \% in-slab, Santiago centro 69 \%.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Hazard curves}\sect{Model}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}\centering\includegraphics[width=\linewidth]{haz_curves_huasco}\end{column}
+\begin{column}{0.5\textwidth}\centering\includegraphics[width=\linewidth]{haz_curves_calama}\end{column}
+\end{columns}
+\note{runs/hazard/haz-22/figs/curves/proposed/, Huasco coast and Calama. Bands: 5 to 95 \% of the logic tree.}
+\end{frame}
+% Comparison
+\begin{frame}[t]
+\frametitle{Next to the CSN model}\sect{Comparison}
+\begin{center}\includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{fig3_bridge}\end{center}
+\vspace{-2mm}
+{\small Ours is 1.5 to 1.8 times the CSN at PGA, 2.5 at Calama. Less at SA(1.0).\par}
+\note{runs/compare/csn-02/figs/fig3\_bridge.png, PGA 475 yr; steps in order, compounding to the ratio. Ours at Vs30 800, the CSN at 900. SA(1.0) ratios 1.15 to 1.40. Values: Iquique 0.53 / 0.94, Huasco coast 0.90 / 1.48, Fray Jorge coast 0.85 / 1.40, Valparaíso 0.69 / 1.12, Concepción 0.57 / 0.88, Copiapó 0.44 / 0.73, Calama 0.38 / 0.94, Santiago centro 0.37 / 0.66 g.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Huasco coast}\sect{Comparison}
+\begin{center}\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{site_Huasco_coast}\end{center}
+\vspace{-2mm}
+{\small Most of the difference is the in-slab above 50 km.\par}
+\note{site\_Huasco\_coast.png (csn-02). The step depends on the order: +28 \% forward, +14 \% reverse, +23 \% Shapley; the CSN in-slab set gives close shallow events more ground motion than Parker and Zhao.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Calama}\sect{Comparison}
+\begin{center}\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{site_Calama}\end{center}
+\vspace{-2mm}
+{\small Most of the difference is the in-slab ground-motion models.\par}
+\note{site\_Calama.png (csn-02). In-slab models x 1.85, of which CB15's switch to soil at Vs30 800 is +21 \%. In-slab sources +19 \%. Calama's 475-yr level sits in the upper tail (epsilon 1.7 to 2.5).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity at Calama}\sect{Comparison}
+\begin{center}\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{haz_tornado_calama}\end{center}
+\note{runs/hazard/haz-22/figs/tornado/Calama.png, PGA 475 yr, each choice changed alone in our model. With the CSN in-slab set: -35 \% on average (CB15 -22, Montalva -37, Youngs -48).}
+\end{frame}
+% Open points
+\begin{frame}[t]
+\frametitle{What we could not reproduce}\sect{Open points}
+\vspace{6mm}
+\begin{itemize}\setlength{\itemsep}{4mm}
+  \item The interface rates per zone
+  \item The in-slab sources: we only have them by difference
+  \item Near Calama, uniform zones against smoothed seismicity
+\end{itemize}
+\note{Our refit of their interface rates lowers the total by up to 27 \% (Concepción); the catalog and rate-method steps rest on it. Their in-slab can't be resolved at Fray Jorge and Concepción. Near Calama: 25 \% of our zone-5 in-slab rate on 14 \% of its area. The split also depends on the order of the steps, which their files would remove.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Questions}\sect{Open points}
+\vspace{6mm}
+\begin{itemize}\setlength{\itemsep}{4mm}
+  \item Could we get the in-slab source files, or the curves per tectonic setting?
+  \item And the interface events per zone used for the rates?
+  \item Mean or median in the published values?
+\end{itemize}
+\note{Our main value is the mean; 0 to 7 \% above the median at PGA 475 yr.}
+\end{frame}
+% Backup
+\appendix
+\begin{frame}[t]
+\frametitle{All eight sites}\bsect{Comparison}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{cascade_steps}\end{center}
+\note{cascade\_steps.png (csn-02), PGA 475 yr.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Interface steps}\bsect{Comparison}
+\begin{center}\includegraphics[width=0.92\textwidth,height=6.9cm,keepaspectratio]{fig1_interface}\end{center}
+\note{fig1\_interface.png (csn-02).}
+\end{frame}
+\begin{frame}[t]
+\frametitle{In-slab steps}\bsect{Comparison}
+\begin{center}\includegraphics[width=0.92\textwidth,height=6.9cm,keepaspectratio]{fig2_inslab}\end{center}
+\note{fig2\_inslab.png (csn-02).}
+\end{frame}
+\end{document}

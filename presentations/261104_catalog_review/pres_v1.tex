@@ -1,0 +1,620 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{items}[ball]
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow,booktabs}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{appendixnumberbeamer}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+\newcommand{\targetsys}{Liqui\~ne--Ofqui Fault System}
+\newcommand{\targetsyss}{LOFS}
+
+% Absolute placement. Slide is 16 x 9 cm; title bar ~0.8 cm; footer line ~8.9 cm.
+% \figat{x}{y}{height}{file}        figure with its top-left corner at (x,y)
+% \figcap{x}{y}{width}{height}{file}{caption}   centred in a block of given width
+\newcommand{\figat}[4]{\begin{textblock*}{16cm}(#1,#2)\includegraphics[height=#3]{#4}\end{textblock*}}
+\newcommand{\figcap}[6]{\begin{textblock*}{#3}(#1,#2)\centering\includegraphics[height=#4]{#5}\\[2pt]{\footnotesize #6}\end{textblock*}}
+% \gfz{page}{height}: a page of the GFZ deck (figures/gfz_2602.pdf), centred
+\newcommand{\gfz}[2]{\begin{center}\includegraphics[page=#1,height=#2,trim=0 0 0 50,clip]{gfz_2602}\end{center}}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{itemize/enumerate body begin}{\normalsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\small}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+\newcommand{\placeholder}[3][0.8\textwidth]{%
+  \begin{center}
+  \fcolorbox{red!60}{red!5}{\begin{minipage}[c][#2][c]{#1}\centering\color{red!70!black}\small\textbf{TODO}\\[2pt]#3\end{minipage}}
+  \end{center}}
+
+\AtBeginSection[]{\begin{frame}[t]\frametitle{Outline}\vspace{0.6cm}\tableofcontents[currentsection]\end{frame}}
+
+\title{A seismic hazard model for Chile: model, results and the catalog behind it}
+\author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Fabrice Cotton\inst{1}}
+\institute{\inst{1} GFZ German Research Centre for Geosciences \and \inst{2} Pontificia Universidad Católica de Chile}
+\date{\tiny November 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+
+% NOTE: the order of the talk. Model first, so the catalog decisions later
+% have a place to land: we show what the catalog feeds, what comes out, and
+% how much the catalog choices move the result, before opening the catalog.
+\begin{frame}[t]
+\frametitle{Outline}
+\vspace{0.6cm}
+\tableofcontents
+\vspace{0.4cm}
+\begin{block}{Today}
+  The catalog feeds every source except the faults. We first show the model and its results, then how much catalog decisions move them, and then go through the catalog itself.
+\end{block}
+\end{frame}
+
+\section{The hazard model}
+
+% NOTE: tect_faults_slab is from the ESC deck (Sep 2026); the map content
+% (slab, faults) has not changed in the final model.
+\begin{frame}[t]
+\frametitle{Inputs and source families}
+\figat{11.3cm}{0.95cm}{7.9cm}{tect_faults_slab}
+\begin{minipage}{0.68\textwidth}
+  \vspace{0.2cm}
+  \textbf{Inputs}
+  \begin{itemize}
+    \item Homogenized catalog (this review): rates, $b$, $M_{\max}$, spatial patterns
+    \item Slab2 geometry (Hayes et al., 2018); convergence 6.6\,cm/yr
+    \item Fault database (Maldonado et al., 2021), slip rates (Santiba\~nez et al., 2019)
+  \end{itemize}
+  \vspace{0.15cm}
+  \textbf{Six source models, three tectonic families}
+  \begin{itemize}
+    \item Interface: Nazca megathrust; Antarctic interface south of the triple junction
+    \item In-slab: intermediate-depth seismicity
+    \item Crust: distributed background; mapped faults; Magallanes--Fagnano
+  \end{itemize}
+  \vspace{0.15cm}
+  {\small Families combined in rate space as independent Poisson sources; exact mean, fractiles by Monte Carlo.}
+\end{minipage}
+\end{frame}
+
+% NOTE: page 37 of the GFZ deck (Feb 2026, updated). Close to the final
+% tree of TORNADO_final.md / README_final_tornado.md: 4 GMMs per subduction
+% family, 180 crustal paths. Older detail to check: the "catalog convention"
+% node shows full / declustered, the final model fixes full-catalog rates.
+\begin{frame}[t]
+\frametitle{Logic tree}
+\begin{columns}[T,onlytextwidth]
+\column{0.42\textwidth}
+  \centering
+  \includegraphics[page=37,height=6.9cm,trim=222 0 231 0,clip]{gfz_2602}
+\column{0.56\textwidth}
+  \vspace{0.3cm}
+  {\small
+  \begin{tabular}{@{}llr@{}}
+    \toprule
+    family & branches & n \\
+    \midrule
+    interface & geometry: full margin / segmented & 2 \\
+              & rate: seismic / geodetic & 2 \\
+              & $(a,b)$: 5th / ML / 95th & 3 \\
+              & GMM & 4 \\
+    in-slab   & GMM & 4 \\
+    crust     & $\phi$ 0.6 / 0.8 / 1.0 & 3 \\
+              & fault MFD: AL-I, II, III, YC, tapered & 5 \\
+              & fault $M_{\max}$: obs.\,+0.2, WC94, L14 & 3 \\
+              & GMM & 4 \\
+    \bottomrule
+  \end{tabular}}
+  \vspace{0.3cm}
+  \begin{itemize}\small
+    \item Catalog enters through $(a,b)$, $M_{\max}$ and the smoothed patterns; most of it is fixed, with its range stated in the tornado
+  \end{itemize}
+\end{columns}
+\end{frame}
+
+% NOTE: figures from the final interface build (psha_chile6, mmin_haz-5.5).
+% if_mfd_2rows is s04_mfd.png re-arranged in two rows.
+% Locked 10-50 km on Slab2. Catalog moment is 98 % of geodetic on the full
+% margin, so the seismic and geodetic branches agree there; they diverge
+% under segmentation.
+\begin{frame}[t]
+\frametitle{Subduction interface}
+\begin{minipage}[t]{0.46\textwidth}
+  \vspace{0.1cm}
+  {\small
+  \begin{align*}
+    \dot M^{\mathrm{geodetic}} &= \chi\,\mu A v \\[2pt]
+    \dot M^{\mathrm{seismic}} &= \int_{m_{\min}}^{\infty}\lambda_{\mathrm{MFD}}(a,b,m)\,M_0(m)\,\mathrm{d}m
+  \end{align*}}
+  \begin{itemize}\small
+    \item Locked 10--50\,km on Slab2; full margin or four segments
+    \item Seismic branch: $(a,b)$ from the full catalog above the $b$ plateau floor; 5th / ML / 95th of $N(\geq 8.8)$
+    \item Geodetic branch: keeps $b$, rescales the rate to $\chi\mu Av$
+    \item Tapered GR, corner 9.6; segment $M_{\max}$ from history
+  \end{itemize}
+\end{minipage}
+\only<1>{\figat{7.9cm}{1.0cm}{6.5cm}{if_geometry}}
+\only<2>{\figcap{7.7cm}{1.0cm}{8.2cm}{6.3cm}{if_mfd_2rows}{\tiny Fits per segment and full margin}}
+\end{frame}
+
+% NOTE: final in-slab build (psha_chile6, intraslab/ref). Three classes, one
+% pooled b, Mmax observed + 0.2. Nodal planes: N-S strike, 60 W normal and
+% 30 E reverse.
+\begin{frame}[t]
+\frametitle{In-slab (intermediate depth)}
+\begin{minipage}[t]{0.36\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}\small
+    \item Classes: intra-slab, deep slab, deep nest
+    \item Adaptive smoothed seismicity (Helmstetter et al., 2007), declustered map, equal pattern weights
+    \item Truncated GR, $b$ pooled over the classes, $M_{\max}$ = observed + 0.2
+    \item Point sources at the Slab2 depth below the interface
+  \end{itemize}
+\end{minipage}
+\figat{6.1cm}{1.0cm}{4.3cm}{is_maps}
+\figcap{6.3cm}{5.4cm}{9.5cm}{2.9cm}{is_fit}{\tiny Intra-slab class: fit and $b$ against the fit floor}
+\end{frame}
+
+% NOTE: final crustal build (psha_chile6, crustal/ref). Own b per class,
+% background capped at 6.0 inside a 5 km buffer of the faults.
+\begin{frame}[t]
+\frametitle{Crustal background}
+\begin{minipage}[t]{0.36\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}\small
+    \item Classes: forearc, intra-arc, backarc, Patagonia crust
+    \item Smoothed seismicity, truncated GR, own $b$ per class
+    \item Hypocentre 10\,km
+    \item Capped at $M$\,6.0 within 5\,km of mapped faults: no moment counted twice
+  \end{itemize}
+\end{minipage}
+\figat{6.0cm}{1.0cm}{4.4cm}{cr_maps}
+\figcap{6.3cm}{5.5cm}{9.5cm}{2.8cm}{cr_fit_forearc}{\tiny Forearc: fit and $b$ against the fit floor}
+\end{frame}
+
+% cr_cap_north / cr_cap_south are crops of crustal/ref/figures/s04_cap.png.
+% NOTE: faults_labeled is from the ESC deck (Sep 2026): system names and
+% the a-values of the older fault model. The right panel is the final
+% build (buffers and capped background cells).
+\begin{frame}[t]
+\frametitle{Crustal faults}
+\begin{minipage}[t]{0.42\textwidth}
+  \vspace{0.1cm}
+  {\small
+  \begin{align*}
+    \dot M^{\text{seismic}} = \phi\,\mu\,L\,W\,\dot s_r
+  \end{align*}}
+  \begin{itemize}\small
+    \item Geometry from Maldonado et al.\ (2021), slip rates from Santiba\~nez et al.\ (2019)
+    \item $\phi$ = 0.6 / 0.8 / 1.0; seismogenic depth 20\,km
+    \item MFD: AL-I, II, III (Anderson \& Luco, 1983), YC (1985), tapered
+    \item $M_{\max}$: observed + 0.2, WC94 or Leonard (2014) from the area
+    \item Moment balanced at the bin centres
+  \end{itemize}
+\end{minipage}
+\figat{7.2cm}{1.6cm}{4.3cm}{faults_labeled}
+\figat{13.6cm}{0.95cm}{7.8cm}{cr_cap_north}
+\end{frame}
+
+% NOTE: final interface build (s04b_patagonia). Reported as "not
+% implemented" in TORNADO_final.md (30 Sep); switched on for the
+% README_final_tornado run (1 Oct). The rock800_final city results
+% (2 Oct, 08:05) show no interface share at Puerto Williams: check
+% whether the final run carried it.
+\begin{frame}[t]
+\frametitle{Antarctic interface}
+\begin{minipage}[t]{0.55\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item South of the Chile triple junction (46.15$^\circ$S): no Slab2
+    \item Trench from Bird (2003), PB2002; planar, dip 30$^\circ$, 10--50\,km
+    \item Geodetic: $v$ = 1.8\,cm/yr, $\chi$ = 0.5; 738\,km, 58\,200\,km$^2$
+    \item $b$ = 0.85 from the Patagonia interface class, $M_{\max}$ 8.5
+    \item $N(\geq 7) \approx 0.036$/yr, $N(\geq 8) \approx 0.0036$/yr
+    \item Matters for Puerto Ays\'en and south only
+  \end{itemize}
+\end{minipage}
+\figat{10.4cm}{0.95cm}{7.9cm}{ant_geometry}
+\end{frame}
+
+% NOTE: figure is the south of the final crustal cap figure. The Mmax
+% change (system value 8.2) and the overlap are from FORECAST_v2.md
+% (psha_chile7, 6 Oct, provisional): not in the hazard results shown here.
+\begin{frame}[t]
+\frametitle{Magallanes--Fagnano}
+\begin{minipage}[t]{0.55\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}
+    \item 13 segments (CL-056, AR-0056), 756\,km, sinistral transform
+    \item Classified crustal by hand: 1879 M7.2, 1907 M5.5, 1949 M8.0, 1970 M6.8; 240--350\,km from the trench
+    \item Slip 3.0\,mm/yr in the database vs.\ 4.4--6.6\,mm/yr from GPS (Mendoza et al., 2011)
+    \item Final forecast (psha\_chile7): system $M_{\max}$ = 8.0 (1949) + 0.2 instead of per-segment WC94 (6.5--7.6)
+    \item Chilean and Argentine traces overlap over $\sim$90\,km: up to 12\,\% extra moment
+  \end{itemize}
+\end{minipage}
+\figat{9.6cm}{1.3cm}{6.6cm}{cr_cap_south}
+\end{frame}
+
+\section{Ground motion}
+
+% NOTE: final GMM set (_gmm_final). Equal weights; selection is still open
+% (TORNADO_final.md section 5).
+\begin{frame}[t]
+\frametitle{Ground-motion models}
+\begin{minipage}[t]{0.34\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}\small
+    \item Interface, in-slab: AG20 (SAM), Parker (SA\_S), Kuehn (2020), Montalva (2017)
+    \item Crust: ASK14, BSSA14, CB14, CY14
+    \item Equal weights; $V_{S30}$ 800\,m/s; truncation $3\sigma$
+    \item The spread between models is the largest single term in the tornado
+  \end{itemize}
+\end{minipage}
+\figcap{5.8cm}{1.0cm}{10cm}{5.5cm}{gf_interface}{\tiny Interface median PGA and SA(1.0) against distance, M8.8 and M7.5}
+\end{frame}
+
+\section{Results}
+
+% NOTE: final tree, rock800_final (2 Oct). Mean and 5-95 % band; lines per
+% family. Puerto Williams in this run has no interface or fault term.
+\begin{frame}[t]
+\frametitle{Hazard curves at the cities}
+\begin{center}
+  \includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_curves_grid_PGA}
+\end{center}
+\end{frame}
+
+% NOTE: numbers from rock800_final/_report/fr_summary.csv.
+\begin{frame}[t]
+\frametitle{PGA at 475 and 2475\,yr, and which family controls it}
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+{\scriptsize\renewcommand{\arraystretch}{0.82}
+\begin{tabular}{@{}lccccc@{}}
+  \toprule
+  & \multicolumn{2}{c}{PGA [g]} & \multicolumn{3}{c}{share at 475\,yr [\%]} \\
+  \cmidrule(lr){2-3}\cmidrule(l){4-6}
+  city & 475\,yr (5--95\,\%) & 2475\,yr & interface & in-slab & crust \\
+  \midrule
+  Iquique            & 1.18 (0.88--1.51) & 2.16 & 58 & 40 & 2 \\
+  Calama             & 0.83 (0.57--1.03) & 1.50 & 14 & 85 & 1 \\
+  Antofagasta        & 1.37 (0.99--1.83) & 2.55 & 79 & 21 & 0 \\
+  Copiap\'o          & 1.03 (0.75--1.32) & 1.90 & 66 & 33 & 1 \\
+  La Serena          & 1.37 (1.04--1.76) & 2.47 & 57 & 43 & 1 \\
+  Valpara\'iso       & 1.37 (1.07--1.79) & 2.57 & 70 & 29 & 0 \\
+  Santiago Centro    & 0.81 (0.62--1.02) & 1.51 & 47 & 50 & 3 \\
+  Santiago Pe\~nalol\'en & 0.74 (0.57--0.93) & 1.38 & 40 & 54 & 6 \\
+  Concepci\'on       & 1.22 (0.94--1.63) & 2.36 & 79 & 20 & 1 \\
+  Puc\'on            & 0.51 (0.37--0.62) & 0.90 & 37 & 20 & 43 \\
+  Puerto Montt       & 0.63 (0.48--0.87) & 1.32 & 88 & 11 & 1 \\
+  Hornopir\'en       & 0.65 (0.42--0.81) & 1.15 & 28 & 5 & 66 \\
+  Puerto Ays\'en     & 0.50 (0.23--0.68) & 0.90 & 7 & 0 & 92 \\
+  \bottomrule
+\end{tabular}}
+\column{0.42\textwidth}
+  \vspace{0.2cm}
+  \begin{itemize}\small
+    \item North and centre: interface and in-slab; in-slab controls Calama and Santiago
+    \item Crust controls from Puc\'on south (LOFS)
+    \item Rock, $V_{S30}$ 800\,m/s; mean of the full tree
+    \item Final model within $-9$ to $+5$\,\% of the sensitivity campaign at every city
+  \end{itemize}
+\end{columns}
+\end{frame}
+
+% NOTE: hazard maps from the ESC deck (Sep 2026): older model (psha_chile5,
+% V_S30 250 m/s). The final model was run at the cities only; no map yet.
+\begin{frame}[t]
+\frametitle{Hazard map}
+\figcap{0cm}{1.0cm}{15.5cm}{7.0cm}{haz_faults}{PGA, 10\,\% in 50\,yr, $V_{S30}$ = 250\,m/s. Earlier model version (Sep 2026); the final model has been run at the cities only.}
+\end{frame}
+
+\section{Sensitivity: what moves the result}
+
+% NOTE: README_final_tornado run (rock800_tornado, paper_overview, set C).
+% Largest change of PGA 475 per axis and city, in % of the reference.
+% Say: GMM rows are large everywhere; catalog rows ((a, b), segmentation,
+% coupling, geodetic rate, Mmax) are below ~15 %. The fault rows are large
+% only at the southern cities, where the crust controls.
+\begin{frame}[t]
+\frametitle{Tornado: all cities}
+\begin{columns}[T,onlytextwidth]
+\column{0.64\textwidth}
+  \includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{tornado_overview}
+\column{0.34\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}\small
+    \item GMMs: in-slab up to 27\,\%, interface 21\,\%, crust 14\,\%
+    \item Catalog decisions: $(a,b)$ 5/95 up to 14\,\%, fit floors 11--14\,\%, completeness $\pm$0.1 under 4\,\%
+    \item Faults ($M_{\max}$, depth, MFD) dominate only where the crust controls: Puc\'on to Puerto Williams
+  \end{itemize}
+\end{columns}
+\end{frame}
+
+% NOTE: same run, two cities from the coast.
+\begin{frame}[t]
+\frametitle{Tornado: Santiago and Concepci\'on}
+\figat{0.1cm}{1.1cm}{4.0cm}{tornado_santiago_centro}
+\figat{8.0cm}{1.1cm}{4.0cm}{tornado_concepcion}
+\begin{textblock*}{15cm}(0.6cm,5.6cm)
+\begin{itemize}\small
+  \item Santiago: in-slab GMM first ($-15$ to $+17$\,\%), then interface GMM; $(a,b)$ and segmentation come after
+  \item Concepci\'on: interface GMM ($\sim$21\,\%) ahead of $(a,b)$ and segmentation
+  \item The catalog changes the reference curve by less than the GMM spread: this is the range against which we review it
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+\section{The catalog}
+
+\begin{frame}[t]
+\frametitle{Large historical events}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Classification rules}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Depths and default depths}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Magnitude homogenization: problem}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Magnitude homogenization: correction and validation}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Fits before and after the correction}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Known issues}
+\placeholder{6cm}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Thank you}
+\figcap{0cm}{1.2cm}{16cm}{7.2cm}{haz_faults}{}
+\end{frame}
+
+% BACKUP
+
+\appendix
+\section*{Backup}
+
+\begin{frame}[t]
+\frametitle{Backup}
+\vspace{0.5cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\textbf{Final model}
+\begin{itemize}\small
+  \item Tornado, Puerto Ays\'en
+  \item Tornado over the final tree
+  \item Epistemic band and its sources
+  \item Shares by period; UHS
+  \item In-slab depths; in-slab and crustal GMMs
+\end{itemize}
+\column{0.48\textwidth}
+\textbf{From earlier talks}
+\begin{itemize}\small
+  \item Tectonic setting; earlier classification
+  \item Earlier logic tree, rates and fits (GFZ, Feb 2026)
+  \item Faults: with / without, SARA comparison
+  \item BEM slip rates and rupture simulations (ESC, Sep 2026)
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% NOTE: README_final_tornado run. Here the faults are the largest axis.
+\begin{frame}[t]
+\frametitle{Backup: tornado at Puerto Ays\'en}
+\begin{center}\includegraphics[width=0.9\textwidth,height=6.9cm,keepaspectratio]{tornado_puerto_aysen}\end{center}
+\end{frame}
+
+% NOTE: rock800_final/_tornado_tree: per branch axis of the final tree,
+% before the README_final_tornado run.
+\begin{frame}[t]
+\frametitle{Backup: tornado over the branches of the final tree}
+\begin{center}\includegraphics[width=0.9\textwidth,height=6.9cm,keepaspectratio]{tornado_tree_overview}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: epistemic band and its sources}
+\begin{center}\includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_epistemic}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: family shares by period}
+\begin{center}\includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_shares_period}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: uniform hazard spectra}
+\begin{center}\includegraphics[width=0.97\textwidth,height=6.9cm,keepaspectratio]{fr_uhs_grid}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: in-slab depths}
+\begin{center}\includegraphics[height=6.9cm]{is_depths}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: in-slab and crustal GMMs}
+\figcap{0cm}{1.0cm}{8cm}{3.9cm}{gf_intraslab}{\tiny In-slab}
+\figcap{8cm}{1.0cm}{8cm}{3.9cm}{gf_crustal}{\tiny Crust}
+\end{frame}
+
+% NOTE: from the ESC deck (Sep 2026).
+\begin{frame}[t]
+\frametitle{Backup: tectonic setting}
+\figat{12.5cm}{0.25cm}{8.6cm}{tect_topo_convergence}
+\begin{minipage}{0.7\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Nazca subducts obliquely beneath South America at $\sim$65\,mm/yr
+    \item The megathrust produces the largest earthquakes on record (1960 $M_w$\,9.5, 2010 $M_w$\,8.8)
+    \item The upper plate hosts 17 crustal fault systems (Maldonado et al., 2021)
+    \item Crustal faults slip slowly, 0.2--7\,mm/yr (Santiba\~nez et al., 2019), but are shallow and lie beneath cities
+  \end{itemize}
+\end{minipage}
+\figcap{3.6cm}{4.5cm}{7cm}{4.2cm}{tect_subduction_block}{\tiny Schematic after USGS}
+\end{frame}
+
+% NOTE: from the ESC deck (Sep 2026): classification before this review.
+\begin{frame}[t]
+\frametitle{Backup: classified catalog (Sep 2026)}
+\figcap{-1.5cm}{0.9cm}{19cm}{7.9cm}{catalog_classified}{ }
+\end{frame}
+
+% NOTE: GFZ deck p.18 (Feb 2026): earlier logic tree (slip-rate branches,
+% chi +- 0.1, two in-slab GMMs). Superseded by p.37 in the main part.
+\begin{frame}[t]
+\frametitle{Backup: earlier logic tree (Feb 2026)}
+\gfz{18}{6.9cm}
+\end{frame}
+
+% NOTE: GFZ deck pp.3-10 (Feb 2026): classification sections before this
+% review.
+\begin{frame}[t]
+\frametitle{Backup: earlier classification sections (Feb 2026)}
+\only<1>{\gfz{4}{6.9cm}}
+\only<2>{\gfz{6}{6.9cm}}
+\only<3>{\gfz{10}{6.9cm}}
+\end{frame}
+
+% NOTE: GFZ deck pp.11-17 (Feb 2026): rate fits on the earlier catalog.
+\begin{frame}[t]
+\frametitle{Backup: earlier rate fits (Feb 2026)}
+\only<1>{\gfz{11}{6.9cm}}
+\only<2>{\gfz{12}{6.9cm}}
+\only<3>{\gfz{13}{6.9cm}}
+\only<4>{\gfz{14}{6.9cm}}
+\only<5>{\gfz{16}{6.9cm}}
+\end{frame}
+
+% NOTE: GFZ deck pp.19-20 (Feb 2026).
+\begin{frame}[t]
+\frametitle{Backup: earlier component analysis (Feb 2026)}
+\only<1>{\gfz{19}{6.9cm}}
+\only<2>{\gfz{20}{6.9cm}}
+\end{frame}
+
+% NOTE: GFZ deck pp.22-23 (Feb 2026): earlier curves and tornado, Iquique.
+\begin{frame}[t]
+\frametitle{Backup: earlier curves and tornado, Iquique (Feb 2026)}
+\only<1>{\gfz{22}{6.9cm}}
+\only<2>{\gfz{23}{6.9cm}}
+\end{frame}
+
+% NOTE: ESC deck (Sep 2026), older model, V_S30 250 m/s.
+\begin{frame}[t]
+\frametitle{Backup: hazard with and without crustal faults (Sep 2026)}
+\only<1>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_nofaults}{Baseline, no faults. PGA 10\,\% in 50\,yr, $V_{S30}$ = 250\,m/s.}}
+\only<2>{\figcap{0cm}{1.2cm}{15.5cm}{7.cm}{haz_absdiff}{Absolute difference in PGA, 10\,\% in 50\,yr.}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: curves with and without faults (Sep 2026)}
+\figat{0.2cm}{1.1cm}{4.4cm}{curve_iquique}
+\figat{5.5cm}{1.1cm}{4.4cm}{curve_pucon}
+\figat{10.8cm}{1.1cm}{4.4cm}{curve_santiago}
+\begin{textblock*}{15cm}(0.8cm,6.2cm)
+\begin{itemize}\small
+  \item Iquique, Puc\'on, Santiago Pe\~nalol\'en
+  \item On the coast the megathrust saturates the curve; near intra-arc faults the fault branch controls the tail
+\end{itemize}
+\end{textblock*}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: comparison with SARA / GEM (Costa et al., 2020)}
+\figcap{0cm}{0.9cm}{16cm}{7.4cm}{haz_comp_sara}{}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: fault database and MFD shapes}
+\figat{0.2cm}{1.0cm}{7.4cm}{faults_maldonado_mmax}
+\figat{10.5cm}{2.0cm}{4.6cm}{mfd_shapes}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: the weakest input, slip rate}
+\begin{minipage}{0.5\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}
+    \item Fault hazard scales linearly with $\dot s_r$
+    \item In the \targetsys, the compilation assigns two values to 75 strands: 0.5\,mm/yr (NW-striking) and 3\,mm/yr (trench-parallel)
+    \item Independent estimates disagree by an order of magnitude\\
+      {\footnotesize \targetsyss: 1--7\,mm/yr (Stanton-Yonge et al., 2016) vs.\ 12--25\,mm/yr (De Pascale et al., 2021)}
+  \end{itemize}
+\end{minipage}
+\figcap{8.6cm}{0.5cm}{7cm}{7.5cm}{original_sliprates}{Compilation-based slip rates on the \targetsyss{} strands}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: boundary element model}
+\begin{minipage}{0.46\textwidth}
+  \vspace{0.1cm}
+  \begin{itemize}
+    \item Slip rates and tractions due to convergence
+    \item Faults are traction-free: they slip until the resolved shear stress vanishes
+    \item Slip rate is an output of orientation, extent and position
+  \end{itemize}
+\end{minipage}
+\figat{0.9cm}{4.7cm}{4.1cm}{fault_orientation_schematic}
+\figcap{8.6cm}{0.8cm}{7.2cm}{7.2cm}{bem_setup}{Locked megathrust (Slab2) at the convergence rate; \targetsyss{} traction-free. VE $\times$4.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: BEM slip rates}
+\only<1>{\figcap{0cm}{0.9cm}{16cm}{7.3cm}{bem_sliprates_n}{Interseismic slip rate resolved by the BEM (mm/yr), north.}}
+\only<2>{\figcap{0cm}{0.9cm}{16cm}{7.3cm}{bem_sliprates_s}{Same model, south.}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: BEM vs.\ compiled slip rates}
+\only<1>{\figcap{4.3cm}{0.9cm}{7.5cm}{7.4cm}{bem_hazard}{Full model, PGA 10\,\% in 50\,yr. Change relative to the compilation-based model.}}
+\only<2>{\figat{0.3cm}{1.4cm}{6.4cm}{pucon_PGA}\figat{8.0cm}{1.4cm}{6.4cm}{puerto_aysen_PGA}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: rate-and-state rupture simulations}
+\only<1>{\figat{1.0cm}{1.1cm}{3.9cm}{temporal}\figat{8.8cm}{0.4cm}{8.4cm}{spatial}}
+\only<2>{\figat{0.4cm}{1.4cm}{6.6cm}{fmd}\figat{8.6cm}{0.9cm}{6.6cm}{hazard_rs}}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: completeness windows (Sep 2026)}
+\begin{center}\includegraphics[height=6.9cm]{mc_windows}\end{center}
+\end{frame}
+
+\end{document}

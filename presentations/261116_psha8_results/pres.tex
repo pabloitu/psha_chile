@@ -1,0 +1,907 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{blocks}[rounded][shadow=true]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow,booktabs,array}
+\usepackage{tikz}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{appendixnumberbeamer}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+% plain itemize: a short grey dash, no coloured balls
+\setbeamertemplate{itemize item}{\raisebox{0.35ex}{\color{black!55}\rule{0.55em}{0.5pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.35ex}{\color{black!45}\rule{0.4em}{0.5pt}}}
+\setbeamertemplate{enumerate item}{\color{black!60}\insertenumlabel.}
+\setbeamertemplate{itemize/enumerate body begin}{\normalsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\small}
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.0em}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{footline}{\hfill\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+% question to the co-authors: a coloured box at the bottom of the slide
+\setbeamercolor{qbox}{bg=orange!15,fg=black}
+\newenvironment{question}{\begin{textblock*}{15.2cm}(0.4cm,7.75cm)\begin{beamercolorbox}[rounded=true,sep=4pt,wd=15.2cm]{qbox}\small\textbf{Question}\quad}{\end{beamercolorbox}\end{textblock*}}
+\newcommand{\foot}[1]{\begin{textblock*}{15.2cm}(0.4cm,8.45cm)\tiny\color{black!60}#1\end{textblock*}}
+
+\title{The role of Crustal Faults}
+\subtitle{Catalog homogenization, classification, earthquake statistics, fault models, ground motions, hazard sensitivity}
+\author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Fabrice Cotton\inst{1}\\[1mm] {\color{black!55}Sergio Ruiz, Muriel Gerbault, Jorge Crempien}}
+\institute{\inst{1} GFZ Helmholtz Centre for Geosciences \and \inst{2} Pontificia Universidad Católica de Chile}
+\date{\tiny 16 November 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+
+% ---------------------------------------------------------------------
+% NOTE: if_fmd and is_fmd copied unchanged from presentations/261104_catalog_review/figures (fc03_fmd_interface and
+% fc03_fmd_intraslab of psha_chile6/outputs/forecast_slides, Oct 2026, on the catalogue of Cabello et al. 2025).
+\begin{frame}[t]
+\frametitle{Motivation}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+  \includegraphics[width=\textwidth]{old_if_fmd}
+\column{0.45\textwidth}
+  \includegraphics[width=\textwidth]{old_is_fmd}
+\end{columns}
+\vspace{0.1cm}
+\begin{itemize}\small
+  \item FMDs from the Cabello et al.\ (2025) catalog bend below $M_w$ 6
+  \item $b$ depends on $M_{min}$ of the fit $\rightarrow$ fits started at $M_w$ 5.6--6.0
+  \item Origin: magnitude conversions $\rightarrow$ new homogenized catalog
+\end{itemize}
+\foot{Fits of October 2026 (psha\_chile6), on the catalog of Cabello et al.\ (2025), before any magnitude correction.}
+\note{Figures copied unchanged from the 4 Nov deck (if\_fmd, is\_fmd). Floors: psha\_chile6 interface/config.py (MMIN\_FIT 5.8, seg2 6.0) and the 4 Nov deck foot (in-slab 5.7 / 6.0 / 5.6).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Large earthquakes and mechanisms}
+\begin{center}\includegraphics[width=\textwidth,height=6.95cm,keepaspectratio]{cat_mechanisms}\end{center}
+\note{psha\_chile8/catalog/FIGURES/maps/mechanisms\_utm.png (catalog/fig\_mechanisms.py, catalogue 17g, copied unchanged). Beachballs coloured by class: crustal from Mw 5, others from Mw 6, ISC-GEM literature mechanisms before 1976. Named events without a mechanism as circles; labels from catalog/named\_events.csv. Faults still to be added (FIGURES.md).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Catalog}
+\begin{center}\includegraphics[width=0.94\textwidth]{fig_rules}\end{center}
+\vspace{-0.25cm}
+\begin{itemize}\small
+  \item 13 catalogs merged: 14\,279 events $M_w \geq$ 4.5 since 1513 (164 with $M_w \geq$ 7)
+  \item Magnitude, epicenter and depth from the best source per period
+  \item Measured $M_w$: 4\,296 events; converted: 9\,177. Large events reviewed one by one
+\end{itemize}
+\note{Numbers: catalog/frozen/2026-11-16/DECISIONS\_NOTE.md (Numbers), overrides\_A6.csv (100 accepted rows, WORKLOG 16 Nov A9). Rules: catalog/RULES\_LOCATION\_MAGNITUDE.md; figure redrawn from catalog/figs/rules/rules\_fig.py with shorter labels. Converted = proxy; the 806 = ISC-GEM 542, Centennial 126, Cabello 104, R\&M 27, A6 7.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Conversion to $M_w$}
+\begin{center}\includegraphics[width=\textwidth]{fig_conv}\end{center}
+\begin{itemize}\small
+  \item Few small events have a measured $M_w$ $\rightarrow$ calibration pairs bend at low magnitudes
+  \item Cabello and Candia regress $M_w$ on $m_b$ / $M_L$ and follow the bend: small events 0.2--0.3 too high
+  \item Inverse regression ($m_b$ / $M_L$ on $M_w$): within 0.1 of independent $M_w$
+\end{itemize}
+\note{Pairs: explore/P1/tables/pairs\_2026-11-16.csv, ISC Bulletin magnitudes (ISC mb, NEIC mb, GUC ML, ISC MS) on our events with a measured Mw. Our relations: catalog/frozen/2026-11-16/relations\_2026-11-16a.csv (shallow solid, deep dashed). Cabello et al. (2025) Table 3: NEIC mb as their USGS mb 1.04 mb - 0.02; ISC mb 0.87 mb + 0.75; CSN ML 0.80 ML + 1.15 (<= 50 km), 0.94 ML + 0.30 (> 50 km); ISC Ms exp(-0.22 + 0.23 Ms) + 2.86. Candia and Macedo (2026) Table 6: ComCat mb 0.994 M + 0.179; CSN 0.907 M + 0.417; ComCat Ms 0.696 M + 1.879 below 6.2, Mw = M above. Lines drawn where their stated Mw range holds. On the same events their Mw minus ours: +0.31 / +0.18 at 4.5--4.75 (explore/P1/tables/*\_mw\_offsets). Test 4: catalog/merged/mw\_tests\_2026-11-16a.csv.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Conversion: ours, Cabello and Candia}
+\begin{center}\includegraphics[height=5.6cm]{mag_compare_residual}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Same events, converted magnitude minus measured $M_w$: ours close to 0 at $M_w$ 4.5--5.5
+  \item Cabello and Candia: 0.15--0.3 too high for small events, too low for large ones
+\end{itemize}
+\note{psha\_chile8/catalog/FIGURES/magnitudes/compare\_residual\_converted.png (catalog/magnitude\_check.py, catalogue 17g, copied unchanged). Medians per 0.25 bin. Too high below and too low above: regression slopes below 1, which compress the scale; this steepens b and raises N(>=5). Deep CSN ML in Cabello: +0.2--0.35 everywhere (one relation for all depths). Ours rises to +0.1--0.3 above Mw 5.5 for mb: few pairs, mb saturation, and the tilt of binning against the converted magnitude.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{$b$-value stability}
+\begin{center}\includegraphics[width=\textwidth]{fig_bstab}\end{center}
+\begin{itemize}\small
+  \item Our $b$ is stable with $M_{min}$; theirs varies up to 0.5
+  \item Rate of $M \geq$ 5: 44--57 per yr in every period (ours); higher and drifting (theirs)
+\end{itemize}
+\note{catalog/merged/mw\_tests\_2026-11-16a.csv tests 1 and 2 (magnitude\_check.py): Aki b on the full catalogue against the lowest magnitude of the fit; rates on the Gardner--Knopoff declustered catalogue of each. Limit of test 1: 0.2.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Classification}
+\begin{columns}[T,onlytextwidth]
+\column{0.71\textwidth}
+  \includegraphics[width=\textwidth]{fig_classes}
+\column{0.27\textwidth}
+  \vspace{0.3cm}
+  \begin{itemize}\small
+  \item 4\,500 interface, 8\,100 in-slab, 1\,160 crustal, 540 outer-rise
+  \item 80\,\% of events in a single class, the rest shared by weights
+  \item Most sensitive choice: interface band width ($\pm$\,15\,km)
+  \item Same classification applied to Cabello and Candia
+\end{itemize}
+\end{columns}
+\foot{Section at 31--33° S (dashed line on the map), Slab2 top. Mw $\geq$ 4.5, sized by Mw.}
+\note{Weights summed, Mw >= 4.5 in the domain: frozen 2026-11-16 DECISIONS\_NOTE (interface 4 502.8 incl. 142 Antarctic; crustal forearc 573.1, arc 221.1, backarc 310.7, Patagonia 54). Split: 1 733 with a depth, 1 247 without. Band sensitivity: Open points of the same note. P1 matching: explore/P1/REPORT.md. Candia's own IF/SL/SC classes are not used.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Completeness}
+\begin{columns}[T,onlytextwidth]
+\column{0.66\textwidth}
+  \includegraphics[width=\textwidth]{fig_completeness}
+\column{0.32\textwidth}
+  \vspace{0.2cm}
+  \begin{tabular}{rr}\toprule Mw from & complete since\\\midrule 5.0 & 1976\\ 5.2 & 1964\\ 7.0 & 1905\\ 7.5 & 1830\\ 8.0 & 1500\\\bottomrule\end{tabular}
+  \vspace{0.3cm}
+  \begin{itemize}\small
+  \item One table for all classes, from the whole catalog
+  \item Mixed windows (short for small, long for large events): $b$ = 1.06 and $M_w \geq$ 7 underpredicted
+  \item Same table for Cabello and Candia
+\end{itemize}
+\end{columns}
+\note{fits/tables/table\_2026-11-16.csv; DECISIONS Statistics (15 Nov); fits/FITS.md section 1 and 8. The same table is applied unchanged to Cabello and Candia in P1. Mixed windows: B9 section 1 and summary point 1 (network table 4.5/2000, 5.0/1976, 5.5/1964, 6.5/1930, 7.0/1900: interface b 1.06, 29 fitted against 44 observed Mw >= 7), on the 14 Nov catalogue.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Completeness in time}
+\begin{center}\includegraphics[height=2.75cm]{fit_mc_time}\\[1mm]\includegraphics[height=2.75cm]{fit_historical}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item $M_c$ about 5.2 before 1990, 4.0--4.4 today; the south complete at $M_w$ 5.0 only from 1999
+  \item Large events: the rate breaks at 1905, 1830 and 1550, as Hakimhashemi and Grünthal (2012)
+\end{itemize}
+\note{psha\_chile8/fits/FIGURES/completeness/mc\_time.png and historical.png (fits/run.py figs.fig\_mc and fig\_historical, catalogue 17g, copied unchanged). Albarello et al. (2001) give later years. The table on the previous slide (16f) still lists Mw 8.0 from 1500; the 17g table uses Mw 8.5 from 1550.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Interface fits}
+\begin{center}\includegraphics[height=5.5cm]{fit_if_segments}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Whole margin $b$ = 0.94; the four segments 0.92--0.96
+  \item $M_{max}$: 9.7 for the margin, 8.7--9.7 per segment
+\end{itemize}
+\note{psha\_chile8/fits/FIGURES/fits/fmd\_interface\_segments.png (fits/run.py figs.fig\_fmd, catalogue 17g, trial; copied unchanged). Cumulative and incremental, 95 \% confidence, Poisson 1 sigma, completeness years. 26--17.6 S 0.92 +- 0.05 (Mmax 9.1), 32--26 S 0.92 +- 0.03 (8.7), 37--32 S 0.96 +- 0.04 (9.2), 45.6--37 S 0.95 +- 0.13 (9.7). Every unit passes the large-event check on the measured tables (FIGURES.md).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Fits per class}
+\begin{center}\includegraphics[width=0.86\textwidth,height=5.5cm,keepaspectratio]{fit_fmd_classes}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item In-slab $b$: 1.13 shallow, 1.18 intermediate, 1.17 Jujuy nest; crustal classes share one $b$ (1.01)
+  \item Large old events (circles) not in the fit
+\end{itemize}
+\note{psha\_chile8/fits/FIGURES/fits/fmd\_classes.png (fits/run.py figs.fig\_fmd, catalogue 17g; copied unchanged; the non-interface classes are refitted next, FIGURES.md). Mmax: shallow 8.2, intermediate 8.2, nest 7.4, forearc 7.2, arc 7.9, backarc 7.7, Patagonia 8.0. Old version (16f, with the interface): backup.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Fits: ours vs.\ Cabello and Candia}
+\begin{center}\includegraphics[width=0.9\textwidth]{fig_fmd}\end{center}
+\begin{columns}[T,onlytextwidth]
+\column{0.52\textwidth}
+  \begin{itemize}\small
+  \item Their $b$: 0.14--0.24 higher; $N(M_w \geq 5)$: about twice ours
+  \item 25\,\% of Cabello $M_w \geq$ 5 events are duplicates
+\end{itemize}
+\column{0.46\textwidth}
+  {\scriptsize
+  \begin{tabular}{lccc}\toprule b, N($\geq$\,5) & interface & in-slab & crustal\\\midrule
+  this study & 0.96, 25 & 1.16, 38 & 1.00, 7.5\\
+  Cabello & 1.10, 53 & 1.40, 101 & 1.22, 17\\
+  Candia & 1.13, 43 & 1.38, 70 & 1.23, 14\\\bottomrule\end{tabular}}
+\end{columns}
+\note{explore/P1/tables/fits\_2026-11-16.csv: tapered line, our completeness table, our Mmax (interface 9.7, in-slab 8.2, crustal 8.0) and the Kagan corner from each b; 500 bootstrap replicates. Families: interface without the Antarctic interface; in-slab = shallow + intermediate + nest; crustal = forearc + arc + backarc + Patagonia. Ours with the magnitude-error weight, theirs without. Cabello once each: interface 1.07 / 39.8, in-slab 1.30 / 72, crustal 1.14 / 12.7. Candia lists 4 \% twice.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Large events}
+\begin{center}\includegraphics[width=0.56\textwidth]{fig_large_ours}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item 37 of 41 counts inside the Poisson 5--95\,\% band (about 4 misses expected by chance)
+  \item Misses: 32--26° S at $M_w$ 7.0 (too few), intermediate in-slab at 7.0 and 7.5 (old events), Patagonia at 7.5
+\end{itemize}
+\foot{Line: fitted number inside the completeness table; band: Poisson 5--95 \%; open circle: outside the band.}
+\note{figs/large\_ours.csv (figs.py fig\_large\_ours, tapered, no bootstrap). Patagonia at 7.5: 1.7 observed (1949 doublet) against 0.26. DECISIONS: the failures are left as they are and named in the discussion.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Large events from the small ones}
+\begin{center}\includegraphics[width=0.88\textwidth]{fig_test3}\end{center}
+\begin{itemize}\small
+  \item Fit on $M_w$ 5.0--6.5 since 1976 $\rightarrow$ predict larger events in the same period
+  \item Ours and Cabello pass in all units; Candia fails in 5 of 10 (interface: 22 observed $M_w \geq$ 7, 7 predicted)
+  \item Cabello passes since duplicates inflate both small and large events
+\end{itemize}
+\note{explore/P1/tables/test3\_2026-11-16.csv: test 3 of magnitude\_check.py per unit on the P1 catalogues, Weichert b on Mw 5.0--6.5 since 1976, counts by class weight, no magnitude-error weight for any catalogue. Ours 32--26° S: 3.0 observed against 7.2 predicted (band 3--12).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Magnitude errors}
+\begin{center}\includegraphics[width=0.9\textwidth]{fig_sigma}\end{center}
+\begin{itemize}\small
+  \item Magnitude errors inflate counts $\rightarrow$ each event weighted by $\exp(-\beta^2\sigma^2/2)$
+  \item Rates $-$8 to $-$11\,\%, $b$ unchanged
+  \item Not applied by Cabello or Candia
+\end{itemize}
+\note{Left: figs/sigma\_effect.csv, tapered fits on the frozen catalogue with and without the weight (Patagonia takes the forearc b, not shown). Right: explore/B9/tables/magerr\_paired.csv (B9 section 6), events of 2000 on with both a measured and a converted Mw. DECISIONS Magnitudes: one rule for every event, no branch, no cap on sigma; Cabello sigma 0.5 kept.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Depths}
+\begin{center}\includegraphics[width=0.72\textwidth]{fig_depth}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item 2\,600 events: depth from a different catalog than the epicenter
+  \item 1\,850 events (13\,\%) without depth, mostly before 1982 $\rightarrow$ class shares of similar events
+\end{itemize}
+\begin{question}Events without depth: keep them in the rates (current), or test rates without them?\end{question}
+\note{Left: figs/depth\_sources.csv from the frozen catalogue (depth\_src against loc\_src; measured 12 395, from another catalogue 2 611, assigned 31, none 1 853). Right: schematic with a slab top at 40 km, the band of 15 km and an event at 50 $\pm$ 10 km; the rule of classify.py also uses the Haynie et al. (2026) depth scores and the mechanism. No depth: the class shares of the classified events of the same slab-top, latitude and magnitude bin. Without the shared events N(>=5) would be x0.77 interface, x0.54 shallow in-slab, x0.40 forearc (fits 2026-11-16b).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Declustering}
+\begin{center}\includegraphics[width=0.9\textwidth]{fig_decluster}\end{center}
+\begin{itemize}\small
+  \item Events kept: Gardner--Knopoff 42\,\%, nearest neighbor 77\,\%
+  \item Gardner--Knopoff removes mostly small events (interface $b$ 0.96 $\to$ 0.76); nearest neighbor lowers all rates
+  \item Rates from the full catalog; declustered fits for one interface branch and the smoothed seismicity
+\end{itemize}
+\note{fits/tables/fits\_declustered\_2026-11-16b.csv: tapered, table of the full catalogue, own b. Kept share: fits/DECLUSTER.md section 1. Interface b: gk\_family 0.76, nn\_family 0.89. In-slab and the Jujuy nest: Gardner--Knopoff raises N(>=7) (b 0.77 for the nest). DECISIONS: rate convention full vs declustered open until the tornado.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Declustering the interface}
+\begin{center}\includegraphics[height=5.5cm]{fit_if_declustered}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Full catalog $b$ = 0.94; window methods 0.70--0.81; nearest neighbour 0.88
+  \item Above $M_w$ 7.5 all catalogs nearly agree
+\end{itemize}
+\note{psha\_chile8/fits/FIGURES/declustering/interface\_margin\_declustered.png (fits/run\_declustered.py, catalogue 17g; copied unchanged). Gardner--Knopoff 0.74, Grünthal 0.70, Uhrhammer 0.81, nearest neighbour 0.88 (b-positive 0.88). N(>=7) fitted / observed: 51/50, 40/43, 42/43, 28/33, 34/41. Team question 1 (full or declustered rates).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Summary: catalog}
+\begin{itemize}
+  \item Standard $M_w$ regressions overestimate small events; inverse regression corrects it
+  \item Stable $b$ and constant rate of small events since 1976
+  \item Cabello and Candia: twice our small events, higher $b$; Cabello with many duplicates
+  \item Fits consistent with large events, except old intermediate in-slab events
+  \item Open: full vs.\ declustered rates, events without depth, interface band width
+\end{itemize}
+\note{Parts to come: source models (S1--S5, C14), tornado (E17), hazard results.}
+\end{frame}
+
+% =====================================================================
+% source models
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Interface model}
+\begin{minipage}[t]{0.2\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{ssm_if_geometry}\end{minipage}\hfill
+\begin{minipage}[t]{0.78\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{ssm_if_mfds}\\[1mm]
+\begin{itemize}\small
+  \item Slab2 top between 10 and 50\,km; full margin or four segments (0.5 / 0.5)
+  \item Rates: catalog fit or plate-motion budget (0.5 / 0.5); the geodetic rates are 2--5 times higher north of 32° S
+\end{itemize}
+\end{minipage}
+\note{model/interface/figs/geometry.png and mfds.png (if\_build.py, fits 2026-11-16f; top row the seismic fit with the (a, b) range, bottom row the rate branches as weighted means). DECISIONS Interface: rates seismic and geodetic 0.5 / 0.5, geometry full margin and four segments 0.5 / 0.5; Mmax = largest weight-1 event + 0.2, pads 0 / 0.4 as tornado rows; scaling Strasser, Thingbaijam, Allen--Hayes 1/3 each.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{In-slab model: rates}
+\begin{minipage}[t]{0.48\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{ssm_is_pattern}\end{minipage}\hfill
+\begin{minipage}[t]{0.5\textwidth}\vspace{2mm}\centering\includegraphics[width=\linewidth]{ssm_is_mfds}
+\begin{itemize}\small
+  \item Smoothed seismicity per class (adaptive kernel), scaled to the class fit
+  \item Shallow, intermediate depth and the Jujuy nest
+  \item Old intermediate events ($M_w \geq$ 7 before 1976) stay above the line
+\end{itemize}
+\end{minipage}
+\note{model/inslab/figs/2026-11-16/pattern\_gk.png (Gardner--Knopoff option; nearest neighbour in pattern\_nn.png) and mfd\_sources.png. Kernel Helmstetter et al. (2007), n calibrated per class on events before 2010 against 2010--today (REPORT\_S2). One point source per cell, shallow and intermediate summed; nest separate.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{In-slab model: depths}
+\begin{center}\includegraphics[width=0.53\textwidth]{ssm_is_sections}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Ruptures between the slab top and 0.475 of the slab thickness (95\,\% of the in-slab events)
+  \item Three slices with weights from the nearby events (dot size), or one layer
+\end{itemize}
+\note{model/inslab/figs/2026-11-16d/sections\_layers.png (C15, run 2026-11-16d). Depths: final catalogue from 1990 (weight 1, no ISC/CSN web/ComCat depths) and Riedel-Hornig et al. (2026) inside Chile. Slice weights: share of events per slice, smoothed with the kernel of the rate pattern. One layer: top + 0.252 x thickness (half of the events). Lower depth 0.65 as a tornado row. REPORT\_C14, REPORT\_C15.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Crustal model: background}
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{ssm_cr_background_nn}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\vspace{6mm}
+\begin{itemize}\small
+  \item Smoothed seismicity, nearest-neighbour declustering, four classes summed
+  \item Most of the rate along the coast and the Andes in the north; Aysén high, Patagonia low
+\end{itemize}
+\end{minipage}
+\note{psha\_chile8/model/crustal/FIGURES/maps/background\_N5.png (figs\_paper.py background\_map, pattern nn; copied unchanged). N(Mw >= 5) per year and 0.1 deg cell. Aysén: the 2007 fjord swarm; Gardner--Knopoff keeps 1 of its 11 events, nearest neighbour 4 (gk/nn\_2026-11-18). Rates per class: forearc 3.48, arc 1.38, backarc 0.40, Patagonia 0.20 per yr (16f).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Crustal model: fits}
+\begin{center}\includegraphics[width=0.94\textwidth]{fig_crustal_fits}\end{center}\vspace{-2mm}
+\begin{itemize}\small
+  \item One $b$ for all crustal classes (1.01), fitted on 1976--2026
+  \item $M_{max}$: largest event + 0.2 (forearc 7.2, arc 7.9, backarc 7.7, Patagonia 8.0)
+  \item Red: the large old events (1927, Aysén 1960; the 1949 doublet), not in the fit. Both sit above the line
+  \item Above $M_w$ 6 this background is shared with the faults (next part)
+\end{itemize}
+\note{figs/figs.py fig\_crustal\_fits (fits/run.py on catalogue 2026-11-16c, as fits 2026-11-16f; band 5--95 \% of 200 bootstrap replicates). Diamonds: N(>= M) of the class weight with Mw >= 7 counted since 1905 and Mw >= 7.5 since 1830, out of the fit. Arc 1905--2026: 1.25 expected, 1.7 observed (FITS.md). Forearc Mmax set by Pichilemu 2010 (7.0); arc by Aysén 1960 (7.7); backarc by 1894 / Caucete 1977 (7.5); Patagonia by the 1949 doublet (7.8).}
+\end{frame}
+% =====================================================================
+% fault models
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Fault database A: GEM vs.\ CHAF}
+\begin{minipage}[t]{0.66\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{flt_gem_chaf}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item Start: GEM South America faults, cleaned
+  \item CHAF (Maldonado et al.\ 2021) has 10 fault systems that GEM lacks
+  \item Added from CHAF: Mejillones N, Valparaíso, Quintay, Santa María, and 4 more
+  \item Database A: 138 faults, 5\,850\,km
+\end{itemize}
+\end{minipage}
+\note{model/faults/REPORT\_D16.md sections 1--2; data/faults/faults\_gem\_extra\_2026-11-15.shp (138 faults; 130 GEM SARA segments, 93 Chilean, 27 Argentine, 10 Peruvian). Map: figs/faultmaps.py on the gray basemap (same inputs as model/faults/figs.py). CHAF strand on a GEM trace: within 2 km over more than half of the strand. Slip rates mostly class values (0.5 / 3 mm/yr). Ranking of missing faults: tables/missing\_2026-11-15.csv.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Fault database B: CSN}
+\begin{minipage}[t]{0.66\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth]{flt_A_B}\end{minipage}\hfill
+\begin{minipage}[t]{0.32\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item CSN: fault model of the new national hazard model (CSN)
+  \item B: 129 CSN faults in Chile + 37 GEM faults in Argentina and Peru
+  \item CSN gives only OpenQuake sources; we recovered their slip rates from the moment of each source
+  \item Liquiñe--Ofqui: 7\,mm/yr in CSN, 3\,mm/yr in GEM
+\end{itemize}
+\end{minipage}
+\note{model/faults/REPORT\_D16b.md sections 1--2; data/faults/faults\_B\_2026-11-15.gpkg. Only in one database: less than half of the trace within 5 km of the other. Only in B: Santa María, Liquiñe--Ofqui branches, Magallanes parallel strand, El Yolki (1 278 km); only in A: Wager, Quintay, Valparaíso, arc transverse faults (398 km). Slip rates restored from the FaultQuake moment budget (Tavakolizadeh et al. 2024): Mmax 130 of 130, rates within 2 \%; moment capped at an aspect-ratio length (28.7 km at 12 km width). Atacama about 0.5 mm/yr, not the 0.06 of their Table 17. Concepción: B adds Santa María, fault N(M >= 6) within 50 km x10 (tables/d16b\_cities\_2026-11-15.csv). B runs with our rules and with the CSN moment (B-mm).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Magallanes--Fagnano}
+\begin{center}\includegraphics[width=0.9\textwidth]{flt_fagnano}\end{center}\vspace{-2mm}
+\begin{itemize}\small
+  \item One trace per section: 7 segments, 490\,km, one source for the whole system
+  \item Slip rate 5.9\,mm/yr from GPS, $M_{max}$ 8.0
+\end{itemize}
+\note{REPORT\_D16 section 3 and REPORT\_D16b section 2. Dashed: all GEM SARA traces of the system; thick: the traces of database A. Parallel strands removed because the GPS rate is that of the whole zone (strand 722 alone adds 0.036 events of M >= 6 per yr). Slip 5.9 (4.4--6.8) mm/yr; Mmax Leonard (2014). In B: main trace at 5.9 mm/yr; CSN parallel strand 722 and splays kept as published. One system N(>=6.5) 0.019--0.021, N(>=7) 0.006 per yr.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Fault sources}
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.7cm,keepaspectratio]{flt_faults_A}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\vspace{6mm}
+\begin{itemize}\small
+  \item Database A on the crustal classes
+  \item Liquiñe--Ofqui: main and secondary traces; Magallanes--Fagnano: one system source
+  \item Other faults by slip rate
+\end{itemize}
+\end{minipage}
+\note{psha\_chile8/model/crustal/FIGURES/maps/faults\_A.png (figs\_paper.py fault\_map; class domains of data/class\_domains\_2026-11-18.geojson, redrawn in psha\_chile9; copied unchanged). Cities of the final run, with Punta Arenas and Ushuaia.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Faults and background seismicity}
+\begin{center}\includegraphics[width=\textwidth]{flt_mfd_classes}\end{center}
+\begin{itemize}\small
+  \item Background: catalog fit of each class. Faults: from slip rates, $M_w \geq$ 6
+  \item Forearc and backarc: faults below the fit
+  \item Arc: single faults 3 times the fit at $M_w$ 6; with multi-fault ruptures 2 times, up to $M_w$ 7.8. Patagonia: 3 times
+\end{itemize}
+\note{psha\_chile8/model/crustal/FIGURES/mfd/mfd\_classes.png (figs\_paper.py mfds; tables/class\_mfd\_2026-11-18.csv from join.py; copied unchanged). Database A, final tree. Arc at Mw 6: single faults at Leonard 3.2x the fit, multi-fault 2.0x, model total (tree mean) 2.1x; single faults stop near 7.5. Patagonia 3.0x. Band: Leonard + 0.2 / 0.4. Old 16e figure (join\_A): backup.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Intra-arc earthquakes on Liquiñe--Ofqui}
+\begin{minipage}[t]{0.5\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{flt_lofs_events}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\vspace{6mm}
+\begin{itemize}\small
+  \item Aysén 1960 ($M_w$ 7.7) and 1927 ($M_w$ 7.1); swarms in 1991 and 2007
+  \item The faults near Aysén can host at most $M_w$ 6.9--7.2
+  \item psha\_chile7 removed the 1960 event by hand. Now it stays, so the arc needs ruptures longer than one fault
+\end{itemize}
+\end{minipage}
+\note{catalog/figs/classify/lofs\_south.png (catalogue 2026-11-16e, Mw >= 3). REPORT\_S3 sections 1b and 4. Aysén 1960: slow, probably multiple, 3 km from Canal Costa; Leonard Mmax of that fault 6.9--7.2. Old events without measured depth (open circles) are kept in the arc. Using the class maximum (7.9) for every fault passes the count test, but then a 30 km fault hosts Mw 7.9.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Multi-fault ruptures}
+\begin{center}\includegraphics[width=0.72\textwidth]{flt_mf_sketch}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Neighbouring faults closer than a jump distance (5, 10 or 15\,km) can break together
+  \item Only simple chains of whole faults, with limits on the change of strike and rake (UCERF3 rules)
+  \item Each fault shares its slip between its own ruptures and the linked ones (SHERIFS)
+\end{itemize}
+\note{model/crustal/rupset.py (UCERF3 path rules, Milner et al. 2015, on 5 km subsections; strict rule: whole faults only; merged to whole-fault scenarios) and multifault.py (SHERIFS, Chartier et al. 2019, RUPSET = "strict"); REPORT\_S3 sections 12--13. The strict set replaced the earlier chains (300 scenarios up to 416 km, with splays 810 km), which branched and ran side by side. Sketch only, no data.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Multi-fault ruptures: examples}
+\begin{center}\includegraphics[width=0.86\textwidth]{flt_mf_zoom}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Jump 15\,km: 75 ruptures on the main traces (121 with branches), up to 7 faults and 359\,km
+  \item Largest: $M_w$ 7.5 (10\,km thick faults) or 7.8 (20\,km); smallest: 2 faults, 35\,km, $M_w$ 6.5
+\end{itemize}
+\note{figs/2026-11-16e/scenarios\_j15\_main/001 and 070, scenarios\_j15\_all/003 and 005 (one page per scenario, largest first; 196 pages). Database A, jump 15 km, strict UCERF3 set (REPORT\_S3 section 12, tables/rupset\_compare\_2026-11-16e.csv). Jump 5 km: 12 scenarios, 229 km; jump 10 km: 25, 229 km. None reaches the arc cap of 7.9.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Multi-fault: jump distance and thickness}
+\begin{center}\includegraphics[width=0.53\textwidth]{flt_mf_study}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item Multi-fault ruptures halve the excess of $M_w$ 6 events on the arc (25 $\rightarrow$ 12 since 1976, 6.5 observed)
+  \item 10\,km thick faults fit the $M_w$ 6 count best; only 20\,km reaches the size of Aysén 1960
+\end{itemize}
+\note{model/crustal/figs/summary/06 (= figs/2026-11-16e/mf\_lofs\_study\_A.png), REPORT\_S3 sections 13--14, 10 seeds. Arc Mw >= 6 since 1976, jump 15 km: 9.2 / 12.2 / 15.3 at 10 km (psi 0.6 / 0.8 / 1.0), 11.7 / 15.7 / 19.6 at 20 km; single faults 25.4 (10 km, psi 0.8). Mw >= 7 since 1905 (1.7 observed): 0.5--0.9 at 10 km, 1.3--2.2 at 20 km. Passing (p >= 0.05) on main traces: jump 15, psi 0.6 at 10 km (0.19) and at 20 km (0.05). With splays (jump 15, 10 km): 7.2 / 9.7 / 12.3, passes at psi 0.6 and 0.8, but the splays leave 30--35 \% of their slip unused.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Arc: which fault models pass}
+\begin{center}\includegraphics[width=0.6\textwidth]{flt_tradeoff}\end{center}\vspace{-2mm}
+\begin{itemize}\small
+  \item Only database A with multi-fault ruptures fits both the $M_w$ 6 and the $M_w$ 7 counts
+  \item Database B and single faults fail
+\end{itemize}
+\note{model/crustal/figs/summary/07 (= figs/2026-11-16e/check\_tradeoff.png). REPORT\_S3 sections 10d, 10e and 14. B's Liquiñe--Ofqui moment is 2--3 times A's; B and B-mm at jump 15 km: 31--66 and 15--37 expected. The legend's chain sizes up to 1000 km suggest the figure still includes the old chain cases; to check with S3.}
+\end{frame}
+
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Magallanes--Fagnano as separate traces}
+\begin{center}\includegraphics[width=0.72\textwidth]{flt_fagnano_row}\end{center}\vspace{-2mm}
+\begin{itemize}\small
+  \item The mapped traces do not link (67\,km gap), so the largest event drops to $M_w$ 7.3--7.6
+  \item More $M_w$ 6 events (none observed since 1976) and nothing as large as the 1949 doublet
+  \item We keep one source for the whole system; separate traces only as a sensitivity
+\end{itemize}
+\note{model/crustal/figs/summary/12\_fagnano\_row.png; REPORT\_S3 section 14, fagnano\_row.py. Joined source Mmax 7.7 / 8.0. Three traces east of 67.6 W (82 km) are outside the crustal grid when split. Patagonia Mw >= 6 since 1976: joined 2.5--5.5, split 3.9--8.7. Mw >= 7.5 since 1830 (1.7 observed): joined 0.15--0.41, split 0--0.16.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Summary: fault models}
+\begin{itemize}
+  \item Two fault databases: A (GEM with CHAF additions) and B (CSN)
+  \item In the forearc and backarc the faults add little to the catalog rate
+  \item In the arc, faults on their own predict 3 times the $M_w$ 6 events we observe, and no single fault can produce Aysén 1960
+  \item Letting Liquiñe--Ofqui faults break together fixes most of this: ruptures up to 360\,km, $M_w$ 7.5--7.8
+  \item In the tree: single faults and multi-fault ruptures, half weight each
+  \item Open: fault thickness, branch faults, Patagonia
+\end{itemize}
+\note{S5\_HANDOFF: OpenQuake files of this version in model/crustal/nrml/2026-11-16g, not marked ready yet, (check S5 for the crustal rows used in the tornado). Database B fails the arc count in every case (REPORT\_S3 14).}
+\end{frame}
+
+% =====================================================================
+% ground motion
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Strong-motion records}
+\begin{center}\includegraphics[width=0.74\textwidth]{fig_gm_data}\end{center}
+\begin{itemize}\small
+  \item Bastías et al.\ (2026) database, matched to our catalog and classes: 9\,421 records, 465 stations, $M_w$ 5.0--8.8, $R_{rup} \leq$ 300\,km
+  \item 1985 (Valparaíso, $M_w$ 7.9) to 2024; 98\,\% of the records from 2010 on
+  \item Interface up to $M_w$ 8.8; in-slab with only two events $M_w >$ 7; few records within 30\,km
+  \item 14 candidate GMMs + GEM models
+\end{itemize}
+\note{gmm/REPORT\_GM1.md section 1 (selection table) and 2 (screening, Cotton et al. 2006 criteria as in CSN p. 88). Records: gmm/tables/records\_2026-11-15.csv, catalogue 2026-11-14c. Vs30 measured at 57 \% (interface) and 43 \% (in-slab) of the records. 22 events dropped by the Mw check.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Residuals}
+\begin{center}\includegraphics[width=0.62\textwidth]{fig_gm_resid}\end{center}\vspace{-2mm}
+\begin{itemize}\small
+  \item Residual = ln(obs / pred) = between-event ($\delta B$) + within-event ($\delta W$)
+  \item Montalva (2017) close to zero; AG20 and Kuehn (old tree) underpredict, mostly in-slab
+  \item Not used so far: Arteta (2021) close to AG20; Si (2020) overpredicts deep in-slab events
+  \item All: deep interface events underpredicted; overprediction within 50\,km
+\end{itemize}
+\note{PGA. Lines: binned means with one standard error; solid in the tree, dashed old tree (psha\_chile6), dotted not used. Interface PGA bias / LLH: M17 0.03 / 1.96, AG20 SA 0.31 / 2.02, K20 SA 0.56 / 2.16, S20 0.40 / 2.11, A21 0.53 / 2.64; in-slab: 0.21 / 1.80, 0.57 / 1.95, 0.70 / 2.09, -0.06 / 2.03, 0.59 / 1.96. Grey: Montalva 2017 event terms (left, centre) and within-event residuals (right). gmm/tables/residuals\_*\_2026-11-15.csv.gz. Split after Abrahamson \& Youngs (1992). Interface event terms rise by about 1.8--2.1 ln units per 100 km for the current-tree models (FIGURES\_GUIDE).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Large events}
+\begin{center}\includegraphics[width=0.74\textwidth]{fig_gm_llh}\end{center}
+\begin{itemize}\small
+  \item All events: Montalva (2017) best
+  \item $M_w \geq$ 6.5 (control the hazard): NGA-Sub South America best
+  \item In-slab: only 10 events
+\end{itemize}
+\begin{question}GMM weights from the fit to all events, or to the large ones?\end{question}
+\note{LLH of Scherbaum et al. (2009), mean over PGA, SA(0.2), SA(1.0); common record set; *: current tree. gmm/tables/scores\_2026-11-15.csv and scores\_subsets\_2026-11-15.csv (label Mw >= 6.5: 36 interface, 10 in-slab events). GEM models (Zhao 2006, Montalva 2016, Abrahamson 2015 high) are not in the subset scores.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Selected GMMs}
+\vspace{2mm}
+\centering\scriptsize
+\renewcommand{\arraystretch}{1.35}
+\setlength\tabcolsep{4pt}\begin{tabular}{>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.8cm}}
+\toprule
+ & \textbf{A. Best four, our records} & \textbf{B. Our old tree} & \textbf{C. CSN} & \textbf{D. GEM South America} \\
+\midrule
+interface & Montalva (2017) \newline Zhao (2016) \newline Abrahamson \& Gülerce (2020), SA \newline Youngs (1997)
+ & Abrahamson \& Gülerce (2020), SA \newline Parker (2020), SA \newline Kuehn (2020), SA \newline Montalva (2017)
+ & Idini (2017) \newline Montalva (2017) \newline Youngs (1997) \newline Zhao (2016)
+ & Zhao (2006) \newline Abrahamson (2015), high \newline Montalva (2016) \\
+in-slab & Montalva (2017) \newline Abrahamson (2015) \newline Abrahamson \& Gülerce (2020), SA \newline Youngs (1997)
+ & the same four as interface
+ & Montalva (2017) \newline Youngs (1997)
+ & Abrahamson (2015) \newline Montalva (2016) \\
+crustal & ASK14, BSSA14, \newline CB14, CY14 & ASK14, BSSA14, \newline CB14, CY14 & Arteta (2023) & Akkar (2014) \newline Bindi (2014) \newline BSSA14 \\
+\bottomrule
+\end{tabular}
+
+\vspace{3mm}
+\begin{itemize}\small
+  \item Equal weights within each set; each set run as a whole in the tornado
+  \item Crustal GMMs not tested (subduction records only)
+\end{itemize}
+\note{SUMMARY\_GM1 section 2 and gmm/tables/gmm\_sets\_2026-11-15.csv (OpenQuake strings, weights, GM1 numbers). Set A: GM1 mean rank among the 14 candidates. Set C leaves out Contreras \& Boroschek (2015), not in OpenQuake. Set D: GEM South America v2016 without stable crust. Site: Vs30 800, backarc False; Idini 2017 with soiltype 1. DECISIONS 15 Nov.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{GMM sets for the tornado}
+\begin{center}\includegraphics[width=0.88\textwidth]{fig_gm_sets}\end{center}
+\begin{itemize}\small
+  \item A: best four (this study), B: current tree, C: CSN, D: GEM
+  \item Interface $M_w$ 8: sets differ by a factor 1.4--1.5 near the source, B highest
+  \item In-slab $M_w$ 7: B $\sim$1.5 times the others near the source
+\end{itemize}
+\note{Crop of gmm/figures/summary\_sets.png (gmm/summary.py, OpenQuake 3.27). Thick line: set mean of ln; thin: members; Vs30 800. Members: SUMMARY\_GM1 section 2 and gmm/tables/gmm\_sets\_2026-11-15.csv. Set C leaves out Contreras \& Boroschek (2015), not in OpenQuake. B is 15--25 \% above A at every distance (interface).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Summary: ground motion}
+\begin{itemize}
+  \item Coastal hazard well above CSN and GEM
+  \item Chilean records: Chilean models (Montalva) fit best
+  \item Current tree: underpredicts on average, but best for large events and highest near the source
+  \item Next: four sets in the tornado $\rightarrow$ GMM vs.\ source-model effect
+  \item Open: Montalva 2016 vs.\ 2017, adding Zhao (2006), weight of large events
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+% hazard
+\begin{frame}[t]
+\frametitle{Hazard: old vs.\ new model}
+\begin{minipage}[t]{0.52\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.8cm,keepaspectratio]{haz_steps}\end{minipage}\hfill
+\begin{minipage}[t]{0.45\textwidth}\vspace{6mm}
+\begin{itemize}\small
+  \item New source model (same GMMs): $-$4 to $-$17\,\%
+  \item New GMMs (GM1 best four): a further $-$16 to $-$25\,\% from Iquique to Concepción, $-$2 to $-$9\,\% in the south
+  \item Total: $-$23 to $-$37\,\% in the north and centre, $-$1 to $-$16\,\% in the south
+  \item Coast: 1.1--1.4\,g $\rightarrow$ 0.85--1.06\,g
+\end{itemize}
+\end{minipage}
+\foot{PGA 475\,yr, $V_{S30}$ 800\,m/s, reference branches of the three families combined. Old GMMs: AG20 SA, Parker SA, Kuehn SA, Montalva 2017.}
+\note{psha\_chile8/hazard/out/ref\_compare.csv (S5, 16 Nov; WORKLOG "Pablo's decisions on the review"). psha6 ref: psha\_chile6 tornado reference. New: interface margin\_full\_own\_taper\_ml\_seis with three scaling relations, in-slab gk\_taper\_ml\_l3, crustal multi-fault A 15 km psi 0.8 depth 10 km. GMM-FIT crustal = GMM-1R (ASK14, BSSA14, CB14, CY14). Puerto Williams: crustal only (0.105 to 0.074).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Which source controls the hazard}
+\begin{minipage}[t]{0.56\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.6cm,keepaspectratio]{haz_contribution}\end{minipage}\hfill
+\begin{minipage}[t]{0.42\textwidth}\vspace{8mm}
+\begin{itemize}\small
+  \item Coast: mostly interface (Antofagasta, Concepción, Puerto Montt over 75\,\%)
+  \item Calama and Santiago: mostly in-slab (60--84\,\%)
+  \item From Pucón south: crustal faults (58--100\,\%)
+\end{itemize}
+\end{minipage}
+\note{psha\_chile8/hazard/out/shares/contribution.png and contribution.csv: share of the 475-yr exceedance rate per tectonic setting at the total PGA 475 yr, reference branches (crustal family 2026-11-16g).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity: all cities}
+\begin{center}\includegraphics[width=0.9\textwidth]{haz_matrix}\end{center}\vspace{-3mm}
+\begin{itemize}\small
+  \item North and centre: the GMM sets move the PGA most (15--40\,\%), then segmentation and declustering
+  \item South: the fault choices lead (with or without faults, fault database, Liquiñe--Ofqui branch traces)
+\end{itemize}
+\foot{Largest change of the total PGA 475 yr per factor and city (\%), colour capped at 30.}
+\note{psha\_chile8/hazard/out/tornado\_matrix/matrix.png and matrix.csv; ranking in hazard/out/tornado/summary.txt. Largest over the cities: crustal GMM set 107 \% (Pucón), with faults 75 \% (Puerto Aysén), LOFS secondary traces 48 \%, fault database 44 \%, in-slab GMM set 27 \% (Calama), interface GMM set 24 \% (Concepción). Below 5 \%: GMM truncation, linkage, layers, lower depth, MFD shapes, crustal background rates and pads.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity: Iquique}
+\vspace{2mm}
+\begin{center}\includegraphics[width=\textwidth,height=6.6cm,keepaspectratio]{haz_tor_Iquique}\end{center}
+\note{psha\_chile8/hazard/out/tornado\_prelim/<city>.png (hazard/tornado\_prelim.py): factors that move the total PGA 475 yr by 1 \% or more, ordered by the change; dark bar the change of the total, pale bar the change within the family. Reference PGA: Iquique 1.03 g, Santiago centro 0.74 g.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity: Santiago}
+\vspace{2mm}
+\begin{center}\includegraphics[width=\textwidth,height=6.6cm,keepaspectratio]{haz_tor_Santiago_centro}\end{center}
+\note{As Iquique.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity: Concepción}
+\vspace{2mm}
+\begin{center}\includegraphics[width=\textwidth,height=6.6cm,keepaspectratio]{haz_tor_Concepcion}\end{center}
+\note{As Iquique.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity: Puerto Aysén}
+\vspace{2mm}
+\begin{center}\includegraphics[width=\textwidth,height=6.6cm,keepaspectratio]{haz_tor_Puerto_Aysen}\end{center}
+\note{As Iquique. Reference PGA: Concepción 1.12 g, Puerto Aysén 0.57 g. Puerto Aysén: without faults -75 \%, linked LOFS branch traces -48 \%, CSN fault database +44 \%, fault Mmax pad -22 \%.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Hazard curves}
+\begin{center}\includegraphics[height=3.4cm]{haz_curve_Iquique}\hspace{2mm}\includegraphics[height=3.4cm]{haz_curve_Santiago_centro}\\[1mm]
+\includegraphics[height=3.4cm]{haz_curve_Concepcion}\hspace{2mm}\includegraphics[height=3.4cm]{haz_curve_Puerto_Aysen}\end{center}
+\note{psha\_chile8/hazard/out/curves/<city>.png: reference curves per tectonic setting and total, band the range of the tornado branches. All 14 cities: curves/all.png.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% =====================================================================
+% from the tornado to the logic tree (verdicts of 17 Nov)
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Tornado to Logic Tree}
+\vspace{3mm}
+\begin{itemize}
+  \item A level goes into the tree if its branches spread the total PGA 475\,yr by 10\,\% or more at one city
+  \item Below that, we choose one branch by scientific soundness
+  \item Some are open, for today: declustered rates, fault database, fault system
+  \item Equal weights in each level
+\end{itemize}
+\note{presentations/261116\_psha8\_results/TORNADO\_verdicts\_2026-11-17.md and .csv (copy of psha\_chile8/hazard/out/verdicts\_2026-11-17, HAZ; calcs 522--642; interface 16c, in-slab 16c + 16d, crustal 16g). Rule: Pablo, 17 Nov. DECISIONS Logic tree: equal weights unless set otherwise (16 Nov).}
+\end{frame}
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Proposed logic tree}
+\begin{tikzpicture}[remember picture,overlay]
+\node[anchor=north east,inner sep=0] at (current page.north east) {\includegraphics[height=\paperheight]{logictree}};
+\end{tikzpicture}
+\note{figs/logictree.py writes figures/logictree.svg, .pdf and .png. Levels from TORNADO\_verdicts\_2026-11-17; dashed = open (team topics). Secondary traces always in (Pablo, 17 Nov); psi now in the moment-rate level; fault Mmax pad as a branch (22 \%). Fault MFD shapes of the single faults (six, 1/36 per psi x thickness x shape in the 16g tree) are not drawn; most will be dropped. Rupture scaling of the crustal background (WC94) as in psha\_chile7.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Questions}
+\begin{enumerate}\small
+  \item Interface and in-slab rates: full catalogue or declustered? (21\,\% and 10\,\%)
+  \item GMM fit: all magnitudes, or only large events?
+  \item Fault system: single and multi-fault at 0.5 / 0.5, or multi-fault only?
+  \item Fault database: A (GEM) or B (CSN)? B fails the arc count test
+  \item Interface $b$: does the misfit at 32--26° S mean one shared $b$?
+  \item GMM truncation: at what level?
+  \item Arteta (2023): keep as comparison only?
+  \item Geodetic branch: 13\,\% spread now, 1.2\,\% in psha\_chile6. Probably fine
+\end{enumerate}
+\note{TORNADO\_verdicts\_2026-11-17.md, "Topics for the team". Topic 1: Statistics and In-slab lines of DECISIONS say full catalogue, the Interface line says open. Topic 4: single vs multi moves the total by only 3.7 \%, but jump and secondary traces exist only in multi-fault.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Hazard: old model vs.\ CSN and GEM}
+\begin{minipage}[t]{0.27\textwidth}\vspace{0pt}\centering\includegraphics[height=6.2cm]{fig_mascsn}\end{minipage}\hfill
+\begin{minipage}[t]{0.33\textwidth}\vspace{4mm}\includegraphics[width=\textwidth]{fig_haz_ours}\end{minipage}\hfill
+\begin{minipage}[t]{0.36\textwidth}\vspace{4mm}
+\begin{itemize}\small
+  \item Old model (psha\_chile6): 1.0--1.4\,g on the coast (PGA, 10\,\% in 50\,yr, $V_{S30}$ 800\,m/s)
+  \item CSN and GEM: below $\sim$1\,g
+  \item Most of this gap came from the GMMs: with the new GMMs our coast drops to 0.8--1.0\,g
+\end{itemize}
+\end{minipage}
+\foot{Left: Bravo Sagua et al.\ (2026), CSN (MASCSN26) report v1.1, Figure 78 (two of five panels). Right: psha\_chile6 final model (Oct 2026), mean and 5--95\,\%.}
+\note{Ours: fr\_summary.csv of psha\_chile6 (project file), PGA 475 yr, Vs30 800 m/s; not yet rerun on psha\_chile8. Map values read from the colour scale of the report figure (Vs30 900 for CSN, 760 for GEM v2023.1): CSN mostly 0.5--0.8 g on the coast, GEM up to about 1 g at 23--31 S. Different Vs30, so a rough comparison. The GMM sets of both models enter the tornado E17 (DECISIONS, 10 and 15 Nov).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Hazard with the CSN and GEM GMMs}
+\begin{center}\includegraphics[width=0.98\textwidth]{haz_gmm_sets}\end{center}\vspace{-2mm}
+\begin{itemize}\small
+  \item Same new sources, four GMM sets: with the GMMs of CSN or GEM, the coast drops to 0.8--1.0\,g
+  \item New GMMs (FIT) land close to CSN and GEM: most of the old gap to those maps was the GMMs
+  \item CSN crustal set (Arteta 2023 alone) gives 5$\times$ the crustal PGA at Concepción and Puerto Montt: to check
+\end{itemize}
+\note{psha\_chile8/hazard/out/gmm\_sets/gmm\_sets.png and pga475.csv (hazard/gmm\_sets.py). All three families, GMM-1R / FIT / CSN / GEM: Iquique 1.03 / 0.85 / 0.79 / 0.81; Antofagasta 1.24 / 1.02 / 0.95 / 0.91; La Serena 1.29 / 0.99 / 0.95 / 0.95; Valparaíso 1.28 / 1.06 / 1.00 / 0.97; Santiago centro 0.74 / 0.55 / 0.53 / 0.58; Concepción 1.12 / 0.93 / 1.15 / 0.83. The CSN and GEM maps themselves (their sources) are not run here: only their GMMs on our sources.}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Summary: hazard}
+\begin{itemize}
+  \item The new model lowers the hazard: $-$23 to $-$37\,\% in the north and centre
+  \item About a third from the source model, two thirds from the GMMs fitted to Chilean records
+  \item With the new GMMs we are close to CSN and GEM GMMs on the same sources
+  \item North and centre: the GMMs are the largest uncertainty (15--40\,\%)
+  \item From Pucón south the crustal faults control the hazard; there the fault choices matter most (up to 75\,\%)
+  \item Next: full logic trees, check of the CSN crustal GMM (Arteta 2023)
+\end{itemize}
+\end{frame}
+
+% =====================================================================
+\appendix
+\section*{Backup}
+
+\begin{frame}[t]
+\frametitle{Backup: source catalogs}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{cat_sources_maps}\end{center}
+\note{psha\_chile8/catalog/FIGURES/sources/sources\_maps.png.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Backup: source catalogs in time}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{cat_sources_time}\end{center}
+\note{psha\_chile8/catalog/FIGURES/sources/sources\_time.png.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Backup: classes}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{cat_classes_map}\end{center}
+\note{psha\_chile8/catalog/FIGURES/maps/classes\_m45.png.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Backup: conversion residuals}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{mag_residual_converted}\end{center}
+\note{psha\_chile8/catalog/FIGURES/magnitudes/residual\_converted.png.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Backup: $b$ against the fit floor}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{mag_b_floor}\end{center}
+\note{psha\_chile8/catalog/FIGURES/magnitudes/test1\_b\_floor.png.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Backup: fits per class (16f)}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{fig_fmd_classes}\end{center}
+\note{psha\_chile8/figs/figs.py, fits 16f.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Backup: faults and background (16e)}
+\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{flt_join_A}\end{center}
+\note{psha\_chile8/model/crustal/figs/summary/03.}
+\end{frame}
+% ---------------------------------------------------------------------
+
+\begin{frame}[t]
+\frametitle{Backup: their Mw minus ours}
+\begin{center}\includegraphics[width=0.85\textwidth]{fig_mw}\end{center}
+\note{explore/P1/tables/*\_mw\_offsets\_2026-11-16.csv (left) and mw\_tests test 2 (right).}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: tornado, Iquique, Calama, Antofagasta}
+\begin{center}\includegraphics[height=6.9cm]{haz_full_Iquique}\hfill\includegraphics[height=6.9cm]{haz_full_Calama}\hfill\includegraphics[height=6.9cm]{haz_full_Antofagasta}\end{center}
+\note{psha\_chile8/hazard/out/tornado\_full/<city>.png: every factor, change of the total PGA 475 yr.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: tornado, Copiapó, La Serena, Valparaíso}
+\begin{center}\includegraphics[height=6.9cm]{haz_full_Copiapo}\hfill\includegraphics[height=6.9cm]{haz_full_La_Serena}\hfill\includegraphics[height=6.9cm]{haz_full_Valparaiso}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: tornado, Santiago centro, Santiago Peñalolén, Concepción}
+\begin{center}\includegraphics[height=6.9cm]{haz_full_Santiago_centro}\hfill\includegraphics[height=6.9cm]{haz_full_Santiago_Penalolen}\hfill\includegraphics[height=6.9cm]{haz_full_Concepcion}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: tornado, Pucón, Puerto Montt, Hornopirén}
+\begin{center}\includegraphics[height=6.9cm]{haz_full_Pucon}\hfill\includegraphics[height=6.9cm]{haz_full_Puerto_Montt}\hfill\includegraphics[height=6.9cm]{haz_full_Hornopiren}\end{center}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: tornado, Puerto Aysén, Puerto Williams}
+\begin{center}\includegraphics[height=6.9cm]{haz_full_Puerto_Aysen}\hspace{1cm}\includegraphics[height=6.9cm]{haz_full_Puerto_Williams}\end{center}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Backup: crustal counts and moment}
+\begin{center}\includegraphics[width=0.8\textwidth]{flt_counts}\\[-1mm]\includegraphics[width=0.8\textwidth]{flt_moments}\end{center}
+\note{model/crustal/figs/summary/08 and 09; REPORT\_S3 section 10e. Moment: observed with windows by magnitude (Mw < 7 since 1976, 7--7.4 since 1905, >= 7.5 since 1830). Forearc model 2x under the observed count at Mw 6.5--7. Arc: A faults release about the catalog moment, so the bulge is the MFD shape, not the moment. Patagonia: faults a fifth of the catalog moment (1949 doublet), but over at Mw 6. Backarc: San Juan 1944 and 1894 put the observed moment 3x above the fit.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: interface segments}
+\begin{center}\includegraphics[width=\textwidth]{fig_segments}\end{center}
+\foot{Dashed and dotted: the 5th and 95th percentile branches of the rate at the controlling magnitude (weights 0.185 / 0.63 / 0.185).}
+\note{fits/tables/fits\_2026-11-16b.csv columns a\_p05, b\_p05, a\_p95, b\_p95.}
+\end{frame}
+
+\begin{frame}[t]
+\frametitle{Backup: Cabello and Candia in numbers}
+{\scriptsize
+\begin{tabular}{llcccc}\toprule
+unit & catalogue & b (sd) & N($\geq$\,5) & N($\geq$\,7) & Mw $\geq$ 7 fitted / observed\\\midrule
+interface & this study & 0.96 (0.02) & 25.2 & 0.305 & 55.7 / 51.6\\
+ & Cabello & 1.10 (0.02) & 52.6 & 0.338 & 56.0 / 62.1\\
+ & Candia & 1.13 (0.02) & 42.7 & 0.239 & \textbf{39.7 / 60.5}\\
+in-slab & this study & 1.16 (0.02) & 38.2 & 0.177 & \textbf{26.3 / 39.0}\\
+ & Cabello & 1.40 (0.02) & 101.0 & 0.156 & \textbf{21.5 / 41.5}\\
+ & Candia & 1.38 (0.02) & 70.5 & 0.121 & \textbf{17.0 / 39.5}\\
+crustal & this study & 1.00 (0.04) & 7.5 & 0.070 & 10.0 / 9.3\\
+ & Cabello & 1.22 (0.03) & 17.0 & 0.059 & 8.0 / 9.9\\
+ & Candia & 1.23 (0.04) & 14.2 & 0.048 & 6.6 / 10.9\\
+intermediate in-slab & this study & 1.16 (0.03) & 25.3 & 0.120 & \textbf{17.9 / 28.5}\\
+ & Cabello & 1.40 (0.02) & 69.2 & 0.107 & \textbf{14.7 / 29.8}\\
+ & Candia & 1.38 (0.03) & 48.4 & 0.084 & \textbf{11.8 / 28.8}\\
+interface 32--26° S & this study & 0.94 (0.03) & 7.4 & 0.097 & \textbf{17.4 / 9.9}\\
+ & Cabello & 1.07 (0.03) & 14.6 & 0.104 & 16.9 / 13.3\\
+ & Candia & 1.10 (0.04) & 11.1 & 0.071 & 11.6 / 10.0\\\bottomrule
+\end{tabular}}
+\vspace{0.2cm}
+\begin{itemize}\small
+  \item Mw $\geq$ 5.0 in the domain: Cabello 10\,553 (2\,568 listed twice), Candia 8\,839 (357), ours 5\,463
+  \item Bold: outside the Poisson 5--95 \% band
+\end{itemize}
+\note{explore/P1/REPORT.md and tables/. Ours without the magnitude-error weight: interface 0.95, 27.5; in-slab 1.15, 42.6; crustal 1.01, 8.3.}
+\end{frame}
+
+\end{document}
