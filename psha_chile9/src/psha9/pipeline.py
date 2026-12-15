@@ -8,7 +8,9 @@ edited.
 
 The chain is in two parts (brief FINAL_03): a start ends after the step STOP, the hazard at the 25 sites with the
 tornado, whatever --to says; the grid, the grid without faults and the disaggregation start with
---from haz_nofaults_start, after Pablo has read the tornado.
+--from haz_nofaults_start, after Pablo has read the tornado. The three are sent first, one after another, and waited
+for after: the disaggregation takes its ground motions from the 25 sites, not from the grid, and a machine runs
+one job at a time whatever the number of queues on it (hazard.remote).
 
 Usage: python -m psha9.pipeline [--dry] [--no-tag] [--from <step>[:<n>]] [--to <step>]
 (--no-tag: start without the git check; run.yaml then holds `git describe --tags --dirty`)
@@ -56,9 +58,11 @@ STEPS = [
     ("gmm", "gmm", None, ["run"], ["gmm.run"]),
     ("haz_sites", "hazard", None, ["run"], QUEUE + ["hazard.tables", "hazard.figs", "hazard.curves", "hazard.verdicts"]),
     ("haz_nofaults_start", "hazard", "hazard_nofaults", ["run"], ["hazard.remote start"]),
-    ("haz_grid", "hazard", "hazard_grid", ["run"], QUEUE + ["hazard.grid table noise check maps"]),
+    ("haz_grid_start", "hazard", "hazard_grid", ["run"], ["hazard.remote start"]),
+    ("haz_disagg_start", "hazard", "hazard_disagg", ["run"], ["hazard.disagg targets", "hazard.remote start"]),
+    ("haz_grid", "hazard", "hazard_grid", [], ["hazard.remote wait", "hazard.grid table noise check maps"]),
     ("haz_nofaults", "hazard", "hazard_nofaults", [], ["hazard.remote wait"]),
-    ("haz_disagg", "hazard", "hazard_disagg", ["run"], ["hazard.disagg targets"] + QUEUE + ["hazard.disagg table figs"]),
+    ("haz_disagg", "hazard", "hazard_disagg", [], ["hazard.remote wait", "hazard.disagg table figs"]),
 ]
 STOP = "haz_sites"
 ID = re.compile(r"^(?:runs/\w+/)?((?:data|cat|stats|if|is|cr|gmm|haz)-\d+)(?:/.*)?$")

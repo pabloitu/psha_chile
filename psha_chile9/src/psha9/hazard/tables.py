@@ -210,7 +210,8 @@ def compare(h):
 def csn(h):
     """
     The trees against the CSN's published hazard (MASCSN26, Vs30 900, the nearest point of their grid; D-HAZ-12) at
-    the IMTs both hold, PGA and SA(1.0), 475 and 2475 yr, read twice (D-GMM-03): our sources with their ground-motion
+    the IMTs both hold (config imts against theirs of config/compare.yaml: PGA and SA(1.0), and SA(0.3) from the run
+    that has it), 475 and 2475 yr, read twice (D-GMM-03): our sources with their ground-motion
     models exactly (csn_exact, crustal Arteta 2023) and with the four NGA-West2 crustal models (csn_nga); beside them
     the model (gmm.model). note: Arteta 2023 moves the total by more than 5 % against NGA-West2 there, so its value
     carries the flag of D-GMM-03 (out of range for long ruptures). capped: their value is the top of their levels.
@@ -224,7 +225,7 @@ def csn(h):
     g = lambda s, n, imt, poe, m="all": x.get((s, n, imt, m, poe), np.nan)
     out = []
     for j, n, k in zip(i, st.name, km):
-        for imt in ("PGA", "SA(1.0)"):
+        for imt in [m for m in J.CFG["imts"] if m in CS.CFG["theirs"]["imts"]]:
             for poe in J.CFG["poes"]:
                 c = CS.col(imt, poe)
                 p = d[c].iloc[j]

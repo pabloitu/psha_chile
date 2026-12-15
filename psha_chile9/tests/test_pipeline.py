@@ -1,4 +1,7 @@
 """The chain: no run id is written by two steps, every command finds its config keys, the tag enters run.yaml once."""
+import os
+import subprocess
+
 import psha9.pipeline as P
 
 
@@ -30,13 +33,55 @@ def test_tag_goes_into_run_yaml_once_and_a_failed_command_stops(tmp_path, monkey
 def test_a_start_ends_after_the_25_sites():
     n = [s[0] for s in P.STEPS]
     stop = n.index(P.STOP)
-    assert P.STOP == "haz_sites" and n[stop + 1:] == ["haz_nofaults_start", "haz_grid", "haz_nofaults", "haz_disagg"]
+    assert P.STOP == "haz_sites" and n[stop + 1:] == ["haz_nofaults_start", "haz_grid_start", "haz_disagg_start",
+                                                      "haz_grid", "haz_nofaults", "haz_disagg"]
     assert P.span([]) == (0, stop, 0)
     assert P.span(["--no-tag", "--to", "haz_disagg"])[1] == stop
     assert P.span(["--from", "haz_sites:3"]) == (stop, stop, 2)
     assert P.span(["--to", "crustal"])[1] == n.index("crustal")
     assert P.span(["--from", "haz_nofaults_start"]) == (stop + 1, len(n) - 1, 0)
     assert P.span(["--dry"]) == (0, len(n) - 1, 0)
+
+
+def test_the_grid_and_the_disaggregation_are_sent_before_any_is_waited_for():
+    n = [s[0] for s in P.STEPS]
+    cmds = {s[0]: s[4] for s in P.STEPS}
+    for a in ("nofaults", "grid", "disagg"):
+        assert cmds[f"haz_{a}_start"][-1] == "hazard.remote start" and cmds[f"haz_{a}"][0] == "hazard.remote wait"
+        assert n.index(f"haz_{a}_start") < n.index("haz_grid")
+    t = P.config("hazard")["disagg"]["targets"]
+    assert t["run"] == P.config("hazard")["run"] and t["grid"] == P.config("hazard", "hazard_grid")["run"]
+
+
+def test_two_queues_on_a_machine_never_run_two_jobs_at_once(tmp_path):
+    """Two queues started together in one repo (the grid and the disaggregation), with a stand-in for oq that takes
+    0.3 s to show as executing: no job starts while another runs, and every job ends."""
+    from psha9.hazard import remote as R
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "openquake_remote.cfg").write_text("")
+    oq = tmp_path / "bin" / "oq"
+    oq.parent.mkdir()
+    oq.write_text(f"""#!/usr/bin/env bash
+M={tmp_path}/running
+if [ "$2" = --lhc ]; then [ -d $M ] && echo "1 | executing"; exit 0; fi
+sleep 0.3
+mkdir $M 2>/dev/null || echo overlap >> {tmp_path}/overlap
+sleep 0.3
+echo "#1 done"
+rmdir $M 2>/dev/null
+""")
+    oq.chmod(0o755)
+    env, ps = dict(os.environ, PATH=f"{oq.parent}:{os.environ['PATH']}"), []
+    for r in ("haz-a", "haz-b"):
+        d = tmp_path / "runs" / "hazard" / r
+        for j in ("j1", "j2", "j3"):
+            (d / "jobs" / j).mkdir(parents=True)
+            (d / "jobs" / j / "gmm_lt.xml").write_text("")
+        (d / "queue.sh").write_text(R.QUEUE)
+        ps.append(subprocess.Popen(["bash", "queue.sh", "j1", "j2", "j3"], cwd=d, env=env, stdout=subprocess.DEVNULL))
+    assert [p.wait(timeout=50) for p in ps] == [0, 0]
+    assert not (tmp_path / "overlap").exists()
+    assert len(list(tmp_path.glob("runs/hazard/*/jobs/*/calc.txt"))) == 6
 
 
 def test_the_measurement_job_is_in_the_run_of_the_25_sites_only():

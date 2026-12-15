@@ -126,6 +126,31 @@ def test_union_holds_every_model_once():
             assert {g for g, _ in G.gmms(s, [f])[G.TRT[f]]} <= set(u)
 
 
+def test_every_model_of_the_union_has_every_period_of_the_run():
+    """A period outside a model's coefficient table stops a job on the server; here it stops before one is sent."""
+    from openquake.hazardlib import valid
+    from openquake.hazardlib.imt import from_string
+    import psha9.gmm.gsims  # noqa: F401
+    for f in J.FAM:
+        for g, _ in G.gmms(J.CFG["gmm_union"], [f])[G.TRT[f]]:
+            o = valid.gsim(g)
+            ts = [t for t in (getattr(o, a, None) for a in dir(o)) if type(t).__name__ == "CoeffsTable" and t.sa_coeffs]
+            assert ts, g
+            for t in ts:
+                for m in J.CFG["imts"]:
+                    t[from_string(m)]
+
+
+def test_csn_table_holds_the_periods_both_models_have(tmp_path, monkeypatch):
+    import pandas as pd
+    from psha9.hazard import tables as T
+    (tmp_path / "tables").mkdir()
+    monkeypatch.setattr(T.J, "run_dir", lambda run=None: tmp_path)
+    o = T.csn(pd.DataFrame(columns=["gmm", "site", "imt", "model", "poe", "mean"]))
+    assert list(o.imt.unique()) == ["PGA", "SA(0.3)", "SA(1.0)"] and (o.csn_g > 0).all()
+    assert len(o) == len(J.sites()) * 3 * len(J.CFG["poes"])
+
+
 def test_jobs_dealt_once_each_and_a_host_named_twice_takes_two_shares():
     from psha9.hazard import remote as R
     js = [f"j{i}" for i in range(11)]
@@ -164,6 +189,43 @@ def test_combination_against_joint_realizations():
         assert np.allclose(q[:, s, 0], P.wquant(cj[s, :, 0], wj, K.QUANTILES), rtol=1e-10)
     one = [parts[0]]
     assert np.allclose(K.mean(one), np.einsum("r,srml->sml", one[0][1] / one[0][1].sum(), one[0][0]))
+
+
+def test_quantiles_are_openquakes():
+    """DECISIONS item 29: exact() and wquant() give OpenQuake's quantile_curve, also where curves are equal and their
+    weights are not (OpenQuake sorts curve, then weight)."""
+    from openquake.hazardlib.stats import quantile_curve
+    rng = np.random.default_rng(3)
+    c = np.sort(rng.uniform(1e-4, 0.3, (3, 9, 2, 7)), axis=-1)[..., ::-1]
+    c[:, 5:] = c[:, :4]
+    w = rng.uniform(0.05, 1, 9)
+    w /= w.sum()
+    q = K.exact([(c, w)])
+    for i, x in enumerate(K.QUANTILES):
+        for s in range(3):
+            assert np.allclose(q[i, s], quantile_curve(x, c[s], w), rtol=1e-10)
+            assert np.allclose(P.wquant(c[s, :, 0], w, [x])[0], quantile_curve(x, c[s, :, 0], w), rtol=1e-12)
+    # two equal curves of weights 0.2 and 0.6 under a higher one: the median lies on the equal pair
+    e = np.array([[0.1], [0.1], [0.3]])
+    assert np.allclose(P.wquant(e, np.array([0.6, 0.2, 0.2]), [0.1, 0.5, 0.9]), [[0.1], [0.1], [0.2]])
+
+
+def test_family_quantiles_against_openquake():
+    """One family of the run, its realizations as the tables read them: exact() against OpenQuake's function. Curves
+    are stored in single precision; realizations equal to that precision may sort differently (1e-7)."""
+    from openquake.hazardlib.stats import quantile_curve
+    if not (J.run_dir() / "jobs" / "tree_is" / "build.json").exists():
+        pytest.skip("no run")
+    b = json.loads((J.run_dir() / "jobs" / "tree_is" / "build.json").read_text())
+    if b.get("datastore") is None:
+        pytest.skip("not pulled")
+    r = P.gset(P.family("inslab"), G.CFG["model"])
+    c, w = r["curves"], r["w"] / r["w"].sum()
+    q = K.exact([(c, w)])
+    for i, x in enumerate(K.QUANTILES):
+        o = np.array([quantile_curve(x, c[s], w) for s in range(c.shape[0])])
+        ok = o > 1e-6
+        assert np.abs(q[i][ok] / o[ok] - 1).max() < 1e-6
 
 
 MMIN = {"interface": 5.5, "inslab": 5.5, "crustal": 5.0}

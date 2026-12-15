@@ -56,8 +56,10 @@ families:
 # soiltype: class sI (rock, no site term) of Idini et al. 2017, read only by that model (psha_chile8
 # gmm/REPORT_GM1.md, section 9)
 site: {vs30: 800.0, z1pt0: -999, z2pt5: -999, soiltype: 1}
-# haz-04 and the grid: PGA first (brief HAZ_02, Pablo); haz-01 to haz-03, haz-06: PGA, SA(0.2), SA(1.0)
-imts: [PGA, SA(0.2), SA(1.0)]
+# haz-04 and the grid: PGA first (brief HAZ_02, Pablo); haz-01 to haz-03, haz-06 to haz-25: PGA, SA(0.2), SA(1.0);
+# from the run after haz-25 SA(0.3) too, the short period of the CSN's published table (Pablo, 14 Dec: "add sa0.3");
+# the ranking of the ground-motion models stays on PGA, SA(0.2), SA(1.0) (config/gmm.yaml map_imts)
+imts: [PGA, SA(0.2), SA(0.3), SA(1.0)]
 # max 10 g from haz-09: SA(0.2) at 2475 yr passed 6 g at the coast in haz-08 (haz-01 to haz-08: 6 g)
 levels: {min: 0.001, max: 10.0, n: 45}
 # 475 and 2475 yr in an investigation time of 1 yr (2475 yr in the final runs only, D-HAZ-04; haz-01, haz-02: 475)

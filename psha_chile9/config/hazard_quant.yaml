@@ -1,0 +1,6 @@
+# FIXES_01, DECISIONS item 29 (15 Dec): the tables of haz-22 again with the quantile rule of OpenQuake 3.26. No job
+# runs: every job is that of haz-22, taken over by logs/fixes/take_all.py when its hash (job file, the two trees, the
+# sites) is the old one; its record points to the datastore of haz-22. Everything else as hazard.yaml. Run with
+# PSHA9_HAZARD_ALT=hazard_quant.yaml
+run: haz-26
+compare: {run: haz-22}

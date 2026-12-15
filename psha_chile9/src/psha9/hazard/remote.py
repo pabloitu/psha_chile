@@ -28,11 +28,14 @@ QUEUE = """#!/usr/bin/env bash
 # whose sites are beyond the integration distance of every source is zero hazard ("none" in calc.txt), not a failure;
 # a job with Contreras & Boroschek (2015) runs through psha9.gmm.oqrun from the repo's src (D-GMM-03); before each
 # job it waits while other users load the machine with more than 8 cores (D-HAZ-08); no job starts after the time
-# in the file stop_at (seconds since 1970), if there is one
+# in the file stop_at (seconds since 1970), if there is one; the queues of several runs on one machine take turns
+# job by job through a lock on runs/hazard/queue.lock, held from the wait to the end of the job
 cd "$(dirname "$0")"
 R=$PWD; while [ ! -f "$R/config/openquake_remote.cfg" ] && [ "$R" != / ]; do R=$(dirname "$R"); done
 busy() { ps -eo user:32,pcpu --no-headers | awk -v me="$USER" '$1!=me && $1!="root" {c+=$2} END {print int(c)}'; }
+exec 9> ../queue.lock
 for j in "$@"; do
+    flock 9
     while oq engine --lhc 2>/dev/null | grep -q executing; do sleep 60; done
     while [ "$(busy)" -gt 800 ]; do echo "   other users at $(busy) % cpu, waiting $(date '+%T')"; sleep 300; done
     if [ -f stop_at ] && [ "$(date +%s)" -ge "$(cat stop_at)" ]; then
@@ -40,10 +43,11 @@ for j in "$@"; do
     fi
     echo "== $j $(date '+%F %T')"; t0=$(date +%s)
     if grep -q ContrerasBoroschek jobs/$j/gmm_lt.xml; then
-        (cd jobs/$j && PYTHONPATH="$R/src" python -m psha9.gmm.oqrun job.ini > oq.log 2>&1)
+        (cd jobs/$j && PYTHONPATH="$R/src" python -m psha9.gmm.oqrun job.ini > oq.log 2>&1 9>&-)
     else
-        (cd jobs/$j && oq engine --run job.ini > oq.log 2>&1)
+        (cd jobs/$j && oq engine --run job.ini > oq.log 2>&1 9>&-)
     fi
+    flock -u 9
     id=$(grep -oE "#[0-9]+ " jobs/$j/oq.log | tail -1 | tr -d "# ")
     if grep -q "far from all seismic sources" jobs/$j/oq.log; then
         echo "none $(( $(date +%s) - t0 ))" > jobs/$j/calc.txt

@@ -2,8 +2,9 @@
 the GMM branch set is per tectonic region), so their realizations are independent and
 PoE_total = 1 - prod_f (1 - PoE_f) holds realization by realization. The mean follows exactly: the family mean rates
 -ln(1 - mean PoE_f) add. Fractiles are weighted quantiles over the joint realizations, every combination of one
-realization per family with the product of their weights: exact() enumerates them, fractiles() draws them at random
-when the product is too large. Ported unchanged from psha_chile8 hazard/combine.py."""
+realization per family with the product of their weights: exact() enumerates them by OpenQuake's quantile rule,
+fractiles() draws them at random when the product is too large. Ported from psha_chile8 hazard/combine.py; the
+quantile rule is OpenQuake's since DECISIONS item 29 (14 Dec)."""
 
 import numpy as np
 
@@ -46,9 +47,10 @@ def exact(parts, q=QUANTILES, nmax=5e6):
     """
     Exact weighted quantiles over all combinations of one realization per part.
 
-    Same quantile definition as hazard.post.wquant (cumulative weight minus half the
-    weight, linear interpolation), so the result is what a job enumerating the joint
-    tree would give from its realization curves.
+    The quantile rule of OpenQuake 3.26 (hazardlib.stats.quantile_curve), as hazard.post.wquant: the curves sorted,
+    equal curves in the order of their weights, and the quantile read by linear interpolation on their cumulative
+    weight. It is what a job enumerating the joint tree gives from its realization curves. To haz-22 the knots were
+    the cumulative weight minus half the weight.
 
     Parameters
     ----------
@@ -75,8 +77,8 @@ def exact(parts, q=QUANTILES, nmax=5e6):
             for i, (c, _) in enumerate(parts):
                 t = t + rate(c[s, :, m]).reshape([len(c[s]) if j == i else 1 for j in range(k)] + [-1])
             t = 1 - np.exp(-t.reshape(n, -1))
-            r = np.argsort(t, axis=0)
-            cs = np.cumsum(w[r], axis=0) - 0.5 * w[r]
+            r = np.lexsort((np.broadcast_to(w[:, None], t.shape), t), axis=0)
+            cs = np.cumsum(w[r], axis=0)
             v = np.take_along_axis(t, r, axis=0)
             for l in range(t.shape[1]):
                 o[:, s, m, l] = np.interp(q, cs[:, l], v[:, l])

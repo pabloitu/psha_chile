@@ -4,5 +4,7 @@
 run: haz-23
 sites: grid
 jobs: {trees: [interface, inslab, crustal], rows: {}, checks: {}, mmax: {}}
-# one machine, as haz-09 (Pablo, 6 Dec: "would prefer to use one machine")
-hosts: [rs28]
+# haz-09 to haz-23: rs28 alone (Pablo, 6 Dec: "would prefer to use one machine"); from the run after haz-23: rs28 and
+# rs1, three shares to two, about their speed on the grid's crustal jobs in haz-19 (1.2 against 2.0 machine-hours
+# for 12 jobs each); rs80 is left to the disaggregation (Pablo, 14 Dec: "Prepare it")
+hosts: [rs28, rs28, rs28, rs1, rs1]

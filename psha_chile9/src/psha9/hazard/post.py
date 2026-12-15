@@ -97,9 +97,11 @@ def mean(r):
 
 
 def wquant(c, w, q):
-    """Weighted quantiles across realizations; c (rlzs, levels)."""
-    o = np.argsort(c, axis=0)
-    cs = np.cumsum(w[o], axis=0) - 0.5 * w[o]
+    """Weighted quantiles across realizations by OpenQuake's rule (hazardlib.stats.quantile_curve of 3.26: linear
+    interpolation on the cumulative weight of the sorted curves, equal curves in the order of their weights);
+    c (rlzs, levels)."""
+    o = np.lexsort((np.broadcast_to(w[:, None], c.shape), c), axis=0)
+    cs = np.cumsum(w[o], axis=0)
     s = np.take_along_axis(c, o, axis=0)
     return np.array([[np.interp(qq, cs[:, j], s[:, j]) for j in range(c.shape[1])] for qq in q])
 

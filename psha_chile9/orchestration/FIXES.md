@@ -288,6 +288,55 @@ git add psha_chile9/docs/methods/STATS.md psha_chile9/orchestration/FIXES.md psh
 git commit -m "psha9 FIXES_01 (REV_STATS): Mw 5.0 step kept at 1990, window Mc as the mean of 200 samples (Pablo, 14 Dec)"
 ```
 
+### Addition (14 Dec): the completeness table of every unit under each estimator
+Pablo reopened Question 1: do the analysis right and take the table it gives, with a rebuild if needed. Trial `trials/fixes/stats/mc_table.py` (trial, not used; 27 min): all 1 639 windows of the 8 series of `stats-23` (the margin and the seven segments), 200 resamples per window, 5 seed sets. Seed set 0 reproduces the run's Mc and its 16th percentile in every window, the run's rule with 30 samples gives the run's tables, and the fits rebuilt under the run's table equal `fits.csv` within 1.6 × 10⁻⁴ (24 units).
+
+**The margin's table, the year from which each magnitude is complete** (seed set 0; the fits read it from Mw 5.0):
+
+| Mw | `stats-23` (run's rule, 30 samples) | window Mc = mean of 200 samples | run's rule, 200 samples |
+|---|---|---|---|
+| 4.1 | 2024 | not complete | 2022 |
+| 4.2 | 2024 | 2023 | 2016 |
+| 4.3 | 2016 | 2016 | 2016 |
+| 4.4 | 2011 | 2016 | 2011 |
+| 4.5 | 2011 | 2016 | 2011 |
+| 4.6 | 1996 | 2016 | 1996 |
+| 4.7 | 1995 | 2011 | 1994 |
+| 4.8 | 1990 | 1996 | 1990 |
+| 4.9 | 1990 | 1994 | 1980 |
+| 5.0 | 1990 | 1990 | 1964 |
+| 5.1 and above | 1964 | 1964 | 1964 |
+
+- Over the 5 seed sets the rows below Mw 4.8 move by a step of 0.1 or a few years under every rule; the rows of Mw 5.0 and 5.1, the ones the fits read, are the same in 5 of 5 under the mean (1990, 1964) and under the run's rule with 200 samples (1964, 1964). Under the run's rule with 30 samples Mw 5.0 is 1990 in 3, 1964 in 1 and 1974 in 1.
+- The mean is compared with the magnitude as it is (a mean of 5.03 leaves the 5.0 bin incomplete). Rounded to 0.1 first, the margin's Mw 5.0 step is 1979, 1982 and 1990 (three times) over the seed sets: not stable, not proposed.
+- Asking for two windows in a row changes nothing on the margin and makes segment 2 unstable (1964 twice, 1997 three times): not proposed, and one parameter less.
+
+**The segments, Mw 5.0 complete from** (the other steps in `mc_table.txt`):
+
+| series | `stats-23` | mean of 200 | run's rule, 200 |
+|---|---|---|---|
+| segments 1, 3, 5, 6, 7 | 1964 | 1964 | 1964 |
+| segment 2 | 1964 | 1995 (1997 in 4 of the 5 seed sets) | 1964 |
+| segment 4 | 1964 | 2000 (5 of 5), then 5.1 from 1964 | 1964 |
+
+**Fits under each table against `stats-23`** (tapered; N per year; seed set 0; every unit in `mc_table_fits.csv`):
+
+| unit | `stats-23`: b, N(≥ 7) | mean of 200 | run's rule, 200 |
+|---|---|---|---|
+| interface, full margin | 0.957, 0.358 | equal | b 0.928, N(≥ 7) +9.2 %, N(≥ 8) +16.6 % |
+| master units 1 to 6 | (six fits) | equal | N(≥ 7) +2.0 to +13.9 % |
+| in-slab, shallow / intermediate | 1.140, 0.0432 / 1.177, 0.1104 | equal | +4.1 % / +4.8 % |
+| Jujuy nest | 1.208, 0.0093 | equal | +20 % |
+| crustal: forearc / arc / backarc | 1.036 / 1.094 / 0.949 | equal | forearc +11 %, arc +1.7 %, backarc −14 % |
+| segment 2 | 0.979, 0.0949 | b 1.025, N(≥ 7) −14 % | equal |
+| segment 4 | 0.857, 0.0706 | b 0.877, N(≥ 7) −5.6 % | equal |
+
+- **With the window's Mc as the mean of 200 samples every unit of the tree keeps its fit**: the interface margin, the master units, the in-slab and the crust all read the margin's series, and its table from Mw 5.0 is the run's. Only the own fits of segments 2 and 4 move; they are in the supplementary comparison of the segments, not in the tree. A rebuild of the statistics under this rule would give the sources of today (by this trial; the rebuild itself would confirm it).
+- **With the run's rule and 200 samples** the whole model moves as in the table of part 1 (interface +9 % at N(≥ 7)).
+- **Recommendation: the mean of 200 samples, compared as it is, one window, no percentile and no run length.** It is the estimator of the paper (woessner_wiemer_2005 p. 690, read) with nothing of ours added; it gives one table over the seed sets where the fits read it; and it errs towards calling a magnitude incomplete, which costs events and no bias. The run's rule calls a window incomplete only when its Mc is above the magnitude by one bootstrap deviation, so it leans towards completeness. My reading, not a test: adding the Mw 5.0 events of 1964–1990 lowers the interface b from 0.957 to 0.928, the direction that missing small events would give.
+- It is again the rule under which the model stays, and the note must say that both were measured and why this one was taken.
+- Left open by the trial: segment 2's year changes by two years with the seed (1995, 1997) under the mean; with the rule in the code the run's own seed fixes it.
+
 ## Report FIXES_01 (REV_HAZ)
 
 *Started 14 Dec, 02:40. Note for REV_SRC while this is in work: REV_HAZ takes every row of `numbers.csv` for `INTERFACE.md` (all 81 moved rows, lines 125–352: the Antarctic numbers of `if-12`, the tornado effects of `haz-22`, the scaling of items 26, 31, 32) and section 4 of `part1/INTERFACE.md`. Nothing of `INTERFACE.md` is left for REV_SRC unless this report says so below.*
@@ -407,6 +456,132 @@ git -C /data/PyCharmProjects/psha_chile add psha_chile9/docs/methods/HAZARD.md p
 git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FIXES_01 (REV_HAZ): notes HAZARD, CSN_COMPARISON, GROUND_MOTION, INTERFACE to the final run; report"
 ```
 `FIXES.md` is shared: the other sessions' reports are in the same file and go in with it. No tag: no chain start follows.
+
+### Addendum, 14 Dec 13:30: the next full run, faster (asked by Pablo in chat; prepared, not applied)
+**Pablo's words:** "What do you think will be the fastest and most optimal way to run the full run again, once model is settled?"; "confirm point 2 in the code. I can ask my vega code to stop in the meantime, so machines are free. I also prefer a clean final run end to end."; "Prepare it."
+
+**Confirmed in the code:** the disaggregation takes its ground motions from the 25-site run (`hazard/jobs.py`, `targets()`: `tables/hazard.csv` of `haz-22`); the grid is read only where that table has no value, and `haz-22` has all 150 (25 sites, three periods, two return periods). It waits for the grid today only through the order of the steps in `pipeline.py`.
+
+**Prepared: `trials/fixes_haz/chain/chain_order.patch`** (trial, not used; nothing in `src/`, `config/` or `tests/` changed; `git apply --check` passes on today's files). Three changes:
+- `pipeline.py`: after the stop, the three runs are sent first (grid without faults, grid, disaggregation) and waited for after; the start command stays `--from haz_nofaults_start`.
+- `hazard/remote.py`, the queue script: a lock per machine (`runs/hazard/queue.lock`, `flock`), held from the wait to the end of each job, so that two queues on one machine take turns job by job. Without it two queues that look at the same moment both start: the new test fails on today's script with two jobs running at once.
+- machine lists: grid `[rs28, rs28, rs28, rs1, rs1]` (was rs28 alone), disaggregation `[rs80, rs80, rs80, rs1, rs28]` (was two shares for rs80).
+
+**Tests** (on a copy of the code with the patch, `trials/fixes_haz/chain/check.log`): `tests/test_pipeline.py` and `tests/test_hazard.py` 24 passed, 1 skipped; two new tests (the three runs are sent before any is waited for; two queues on one machine never run two jobs at once and every job ends); the dry chain of step 4 prints with every run made by a step.
+
+**Not tested:** the lock on the servers themselves (`flock` is there on pansito; not looked for on rs1, rs28, rs80); the interface and in-slab chunks of the grid on rs1 (only its crustal chunks ran there, `haz-19`). **Estimate, not measured:** about 11 to 13 h for the three runs on free machines, against 20 to 29 h now (33 machine-hours of the earlier runs over three machines). A queue that stops at a failed job of the disaggregation is seen only when the grid's wait has ended.
+
+**Defaults taken:** the shares of the machine lists (grid three to two from the machine-hours of `haz-19`; disaggregation three shares to rs80 because the grid now loads rs1 and rs28); the lock file under `runs/hazard/` (in the repo's folder on each machine, outside git).
+
+**Question for Pablo (asked by him in chat, open): SA(0.3) to match the CSN.** The CSN's table holds PGA, SA(0.3), SA(1.0), SA(3.0) at 10 % and 2 % in 50 yr on Vs30 900 (`data/restricted/mascsn26/README.md`); ours PGA, SA(0.2), SA(1.0) on Vs30 800, so only PGA and SA(1.0) meet. Checked on OpenQuake's tables: every model of `proposed` and `csn_exact` has SA(0.3) (Contreras & Boroschek 2015 by interpolation, its table runs 0.04 to 2 s); at 3 s that model has nothing. The ranking of the ground-motion models uses PGA, SA(0.2), SA(1.0) (`config/gmm.yaml` `map_imts`); the record table's periods there are 0.1, 0.2, 0.5, 1, 2 s, no 0.3. Recommendation: add SA(0.3) as a fourth period of the clean final run for the comparison, keep SA(0.2) and the ranking as they are; not SA(3.0). Cost: about a third more time in the classical jobs (estimate).
+
+**Step 4, state at 13:25:** the VPN dropped at about 04:10; four of the 48 grid jobs were fetched before (interface chunks, 26 to 30 min each). The jobs run on rs28 without it; the fetching waits for the login.
+
+**Left to do:** apply the patch with the other pending changes when the step-4 tables are written and before the clean run; new run ids then.
+
+### Addendum, 14 Dec 13:50: SA(0.3) decided (prepared, not applied; no run started)
+**Pablo's words:** "add sa0.3 dont start the final run yet".
+
+**Why it is a patch and not in `config/` yet:** the disaggregation step of the running chain builds its jobs from `config/hazard.yaml` when the grid's tables are written; a fourth period there now would enter `haz-25`.
+
+**Prepared: `trials/fixes_haz/sa03/sa03.patch`** (trial, not used; `git apply --check` passes):
+- `config/hazard.yaml`: `imts: [PGA, SA(0.2), SA(0.3), SA(1.0)]`, for the 25 sites and the grid. The disaggregation steps keep PGA, SA(0.2), SA(1.0); the ranking of the ground-motion models keeps PGA, SA(0.2), SA(1.0) (`config/gmm.yaml`, not touched).
+- `hazard/tables.py`, the table against the CSN's published values (`tables/csn.csv`): the periods are those both models hold, read from the two configs, in place of the list PGA, SA(1.0) written in the code; with the patch PGA, SA(0.3), SA(1.0).
+- two tests: every model of the three sets the trees run has every period of the run in its coefficient table (a missing one would stop a job on the server); the CSN table holds PGA, SA(0.3), SA(1.0) with a published value at every site.
+
+**Tests** (`trials/fixes_haz/sa03/check.log`): on a copy with this patch alone `test_hazard.py`, `test_pipeline.py`, `test_gsims.py` 35 passed, 1 skipped; on a copy with the three waiting patches applied one after another (quantile rule, chain order, SA(0.3)) 39 passed, 1 skipped.
+
+**Not done, stated:** the stage that reruns the CSN's own input (`config/compare.yaml`, `ours.imts`) is not in the chain and keeps its three periods; the maps of the grid are drawn per period of the config, so SA(0.3) maps come by themselves. No job with four periods has run: the third more time is an estimate.
+
+**Order when the step-4 tables are written:** the three patches (`quantile_rule.patch`, `chain/chain_order.patch`, `sa03/sa03.patch`), the Kuehn set, new run ids, tests, then Pablo's commit and tag; the clean run starts on his word only.
+
+**Step 4, 13:44:** VPN back (Pablo's login at about 13:35); 13 of the 48 grid jobs left on rs28.
+
+### Addendum, 14 Dec 23:15: step 4 taken up after the laptop went down; the forearc fault depth (asked by Pablo in chat)
+**Pablo's words:** "are we ready with the grid? or did we canceled? Also, I want to check if the hazard in coastal faults increased because of the increased depth we gave the forearc faults".
+
+**Step 4.** Nothing was cancelled. All 48 grid jobs of `haz-23` finished on rs28 ("queue done" 14:31 there, 15:31 here: 13.3 h from the sending) and the grid without faults `haz-24` on rs80 at 03:14. The chain on pansito stopped between 14:53 and 15:04 with 13 jobs not fetched (its last line is 14:53:50; the laptop was booted again at 18:53). Taken up at 23:11 with `logs/final3/start6.sh`: `python -m psha9.pipeline --no-tag --from haz_grid:2 --to haz_nofaults` (the grid's fetch, its tables, noise, check and maps, then the fetch of `haz-24`); nothing is sent to a server. `--no-tag` because HEAD is five commits of notes after `final-2026-12f` and `crustal/build.py` is changed in the working tree (REV_CR); `src/psha9/hazard` and `config/` are as at the tag (`git diff --stat final-2026-12f`: that one file). `run.yaml` of `haz-23` will carry `final-2026-12f-5-gfef68d5-dirty`. **The disaggregation `haz-25` is not started**: question to Pablo, below.
+
+**Forearc faults at 30 km: the hazard at the faults** (trial, not used: `trials/fixes_haz/forearc_depth/at_faults.py`, `.csv`, `.log`, `.png`). The pair of runs that differs by the thickness alone is the grid of `haz-19` (`cr-25`, thickness by class) against `haz-16` (`cr-24`, every single fault at 20 km); read at the grid node nearest to the midpoint of each forearc fault, the 26 faults inside the grid (the nine sections in Peru lie 17 to 110 km off it). Mean of the model's set:
+
+| | crustal family alone | total |
+|---|---|---|
+| PGA, 475 yr | −3.8 to +10.8 %, median +4.4 % (up at 22 faults, down at one) | −0.2 to +0.5 %, median +0.1 % |
+| SA(1.0), 475 yr | −3.2 to +14.8 %, median +5.0 % | −0.3 to +1.3 %, median +0.4 % |
+| PGA, 2475 yr | −3.5 to +6.1 %, median +1.9 % | 0.0 to +1.4 % |
+| SA(1.0), 2475 yr | −5.0 to +9.6 %, median +2.7 % | −0.1 to +1.9 % |
+
+- Largest: Paranal +10.8 % (0.176 → 0.195 g), Salar Grande +9.7 % (0.292 → 0.320 g), Chomache +7.6 %, Chuculay 3 +7.1 %, Marga Marga +6.6 %; Mejillones +4.3 %, Valparaíso +4.8 %. Down: Zofri −3.8 % (0.264 → 0.254 g). The four faults cut by the slab top (24 to 28 km) rise by 1.7 to 4.9 %.
+- The crust at these faults is 0.16 to 0.35 g of a total of 0.37 to 1.25 g at PGA 475 yr, so the total moves by half a percent at most.
+- In the sources the same step was +49 % moment rate, +16 % N(≥ 6) and Mmax +0.1 to +0.2 on the forearc faults (`CRUSTAL.md`). My reading of why the hazard moves less, not tested: the slip rate is the same, the added area goes mostly into larger and deeper ruptures, and the background around the faults is equal in the two runs.
+- These are the runs of 13 Dec, one step before the final model; `haz-22` and `haz-23` keep the 30 km and have no 20 km twin.
+
+**Question for Pablo:** send the disaggregation `haz-25` (585 jobs on rs80, rs1, rs28; 9 to 14 h) when the grid's tables are written, or leave it to the clean final run? Recommendation: send it; it was part of step 4, it gives the scenarios the audit asks for (part 6), and the three patches wait half a day longer.
+
+**THE STEP-4 TABLES ARE WRITTEN (REV_HAZ, 15 Dec, 00:13).** The grid `haz-23` has its tables, noise, check and 18 maps (`18 haz_grid: done`, 00:12:07) and the grid without faults `haz-24` is fetched (00:12:53); the disaggregation `haz-25` is left for later by Pablo and is not part of this run. The chain is not running any more: `config/`, the source runs and the code may change from here on, by the brief's rule.
+- `haz-23`: 34 841 nodes, three periods, no empty value. Maximum at Huasco coast (71.54° W, 28.93° S): PGA 1.488 / 2.838 g at 475 / 2475 yr, SA(0.2) 3.658 / 7.337 g, SA(1.0) 0.593 / 1.214 g.
+- Against the 25 sites (`haz-22`, the nearest node, up to 3.3 km away), mean of the model's set: −2.7 to +5.3 %; above 3 % only at Pucón (+3.8 to +5.3 %, the node 2.1 km from the site, beside the Liquiñe–Ofqui).
+- Monte Carlo noise of the fractiles (two seeds, 500 sites): the model's set at most 2.8 % (2.3 % in `haz-19`); the two CSN sets at most 5.9 % (84 % fractile of SA(1.0) at 475 yr; 3.7 % in `haz-19`). Larger than before in the CSN sets; it bears on the open question of the grid fractiles by the rule.
+- Against the grid before it (`haz-19`), PGA 475 yr: within 4 % north of 33° S; −8 to +12 % at 33–38° S (10 nodes beyond 10 %); −5 to +44 % at 38–47° S; +24 to +91 % at 47–51° S and +1 to +84 % south of it, every node of 47–51° S beyond 10 %. By family it is what the 25 sites showed between `haz-18` and `haz-22` (step 3 of FINAL_03): interface −2 to −7 % north of 47° S and about +50 % south of it, crust +14 to +54 % in the median, in-slab −10 % in the median at 38–47° S (to −41 % at single nodes). Not traced node by node.
+- `run.yaml` of `haz-23` carries `tag: final-2026-12f-5-gfef68d5-dirty` (the take-up with `--no-tag`, above); `haz-24` carries `final-2026-12f`.
+
+**Do the faults show in the hazard maps?** (Pablo, 14 Dec: "I want to check if we can distinguish the faults in the spatial hazard, at any RP or SA."; trial, not used: `trials/fixes_haz/faults_in_maps/with_without.py`, `maps.py`, `with_without_haz19.csv`, `.log`, `maps_haz19.png`, `zoom_haz19.png`.) The grid of the model against the same grid with the crust as background alone (no fault sources, no cut at Mw 6; interface and in-slab the same), mean of the model's set, from the hazard curves at 475, 2475 and 10 000 yr. Done on the pair of 13 Dec (`haz-19` with `cr-25` against the no-faults grid `haz-17` with `cr-24`), because `haz-24` is not fetched yet. Change of the total, largest node per stretch:
+
+| stretch | PGA 475 yr | PGA 10 000 yr | SA(1.0) 475 yr | SA(1.0) 10 000 yr |
+|---|---|---|---|---|
+| 17–27° S | +4.1 % (Salar Grande: 0.926 → 0.964 g) | +0.6 % | +10.1 % | +4.5 % |
+| 27–33° S | +0.3 % | 0.0 % | +2.5 % | +0.2 % |
+| 33–37.8° S (Valparaíso to Santiago: San Ramón) | about +5 % | – | – | – |
+| Liquiñe–Ofqui, 38–47° S | +90 % (38.2° S: 0.253 → 0.481 g) | +66 % | +92 % | +108 % |
+| Magallanes–Fagnano | 0.012 → 0.340 g | 0.104 → 1.202 g | 0.008 → 0.214 g | 0.050 → 1.009 g |
+
+- North of the Liquiñe–Ofqui system the faults do not show in the total at any period or return period, and less at long return periods than at 475 yr; in the crustal family alone they do (Salar Grande: crust 0.155 → 0.339 g at PGA 475 yr). SA(0.2) follows PGA.
+- South of 38° S the two linked systems are the map. Beside them the total is lower with the faults than without: to −16 % at PGA 475 yr and −37 % at SA(1.0) 10 000 yr east of the Liquiñe–Ofqui at 45–46° S, to −20 % north of the Fagnano: the background there is cut at Mw 6 and the faults are far.
+- Not the final pair: in `cr-26` the Liquiñe–Ofqui region starts at 37.8° S and the cut outside it is by buffers. To be run again on `haz-23` against `haz-24` when both are in (the same script, `PSHA9_HAZARD_ALT=hazard_grid.yaml`, `haz-24`).
+
+**The same on the final pair, `haz-23` against `haz-24`** (15 Dec, 00:25; `with_without_haz23.csv`, `.log`, `maps_haz23.png`, `zoom_haz23.png`). The reading stands; largest node per stretch, change of the total:
+
+| stretch | PGA 475 yr | PGA 10 000 yr | SA(1.0) 475 yr | SA(1.0) 10 000 yr | nodes above +10 % (PGA 475 yr) |
+|---|---|---|---|---|---|
+| 17–27° S | +4.4 % (Salar Grande: 0.908 → 0.948 g) | +0.7 % | +11.0 % | +5.7 % | 0 |
+| 27–33° S | +0.4 % | 0.0 % | +2.9 % | +0.3 % | 0 |
+| 33–36° S | +11.0 % (35.98° S, 71.39° W: 0.490 → 0.544 g) | +5.9 % | +13.8 % | +12.8 % | 2 |
+| 36–37.8° S | +21.9 % (at the edge of the Liquiñe–Ofqui region) | +11.6 % | +24.0 % | +19.3 % | 29 |
+| Liquiñe–Ofqui, 37.8–47° S | +84.5 % (38.0° S: 0.258 → 0.476 g) | +66.4 % | +91.2 % | +103 % | 1510 |
+| south of 47° S | 0.012 → 0.358 g | 0.105 → 1.263 g | – | 0.047 → 1.056 g | 4524 |
+
+- Valparaíso to Santiago: −1 to +6 % at PGA 475 yr; the +6 % is the San Ramón fault. The node at 35.98° S is where the Mesamávida fault was added in `cr-26` (my reading from the place, not checked against the trace).
+- Lower with the faults than without only east of the Liquiñe–Ofqui at 45.4° S: −15.7 % at PGA 475 yr, −45 % at SA(1.0) 10 000 yr (829 nodes below −10 % at PGA 475 yr; 2939 in the pair of 13 Dec). South of 47° S none below −8.4 %: the cut by buffers.
+- SA(0.2) follows PGA (36–37.8° S: +24.7 % at 475 yr).
+
+**Answer (Pablo, 14 Dec, 23:20):** "Leave it for later". `haz-25` is not sent; the id stays free. Consequences: part 6 (the audit's Part 5 scenarios at Huasco coast and Fray Jorge coast) waits for a disaggregation; step 4 of this run ends with the tables of the grid `haz-23` and the fetch of `haz-24`, and "the step-4 tables are written" of the brief's rule then means those. Default taken: the three waiting patches and the Kuehn set go in after that, as the brief orders; a disaggregation sent afterwards is then one of the changed code and config (new run ids), not the twin of `haz-22`.
+
+### Addendum, 15 Dec 00:30: after the step-4 tables, the changes applied (REV_HAZ)
+**Done, in this order** (each from its script and log in `logs/fixes/`; no job was sent to a server):
+1. **Quantile rule (part 1, item 29)** into `hazard/combine.py` and `hazard/post.py` from `trials/fixes_haz/quantile_rule.patch`, with its two tests (`apply_quant.sh`, `.log`): `test_hazard.py`, `test_pipeline.py` 24 passed, 1 skipped.
+2. **`haz-26`: the tables of `haz-22` with the new rule**, beside the old (`config/hazard_quant.yaml`, `logs/fixes/take_all.py`, `quant_run.sh`, `.log`): the 93 jobs of `haz-22` taken over, each built again and taken only with the same hash; its records point to the datastores of `haz-22` (`from_run`). Tables only (`hazard.csv`, `hazard_models.csv`, `shares.csv`, `tornado.csv`, `single.csv`, `mmax.csv`, `csn.csv`, `compare.csv` against `haz-22`); no figures, the means are equal (largest change of a mean 0.0). The change is the trial's to the digit: total median at PGA 475 yr −6.1 % at La Serena (1.168 → 1.097 g), −0.5 to −0.7 % at Copiapó, Ovalle, Los Vilos, nothing elsewhere; other fractiles of the total within 0.1 % (0.3 % at SA(0.2)); median at 2475 yr to −8.1 %, SA(0.2) −1.3 %, SA(1.0) −2.4 %; interface to −7.9 % (to −9.0 % at SA(0.2)); in-slab median to −17.4 % (−24.9 % at 2475 yr), 84 % fractile −4.2 to −10.0 %; crustal median to −22.7 %.
+3. **Chain order with the lock of the queue, and SA(0.3)** from `trials/fixes_haz/chain/chain_order.patch` and `trials/fixes_haz/sa03/sa03.patch` (`apply_chain_sa03.sh`, `.log`), after `haz-26` was written so that its jobs keep the three periods: `test_hazard.py`, `test_pipeline.py`, `test_gsims.py`, `test_disagg.py` 43 passed, 1 skipped; the chain prints dry.
+4. **`HAZARD.md`** to `haz-23`, `haz-24`, `haz-26`: the runs behind the numbers, the quantile rule and what it moves, the grid's check, noise and maximum, the faults in the maps, SA(0.3).
+
+**Outputs:** `runs/hazard/haz-23` (grid: tables, 18 maps), `runs/hazard/haz-24` (grid without faults), `runs/hazard/haz-26` (25 sites, new rule); `config/hazard_quant.yaml`; trials `trials/fixes_haz/forearc_depth/`, `trials/fixes_haz/faults_in_maps/` (trial, not used).
+
+**Changed files:** `src/psha9/hazard/combine.py`, `post.py`, `remote.py`, `tables.py`, `src/psha9/pipeline.py`, `config/hazard.yaml`, `hazard_grid.yaml`, `hazard_disagg.yaml`, `hazard_quant.yaml` (new), `tests/test_hazard.py`, `tests/test_pipeline.py`, `docs/methods/HAZARD.md`, this file. Not mine and still uncommitted in the tree: `src/psha9/crustal/build.py`, `tests/test_crustal.py` (REV_CR).
+
+**Defaults taken:** `haz-26` holds tables only, no figures; `config/hazard.yaml` still names `haz-22` to `haz-25` as its runs, the ids of the clean run are set when it is prepared with the other stages'; the copies of code under `trials/fixes_haz/chain/` and `trials/fixes_haz/sa03/` (a, b, c) stay on disk, outside git.
+
+**Left to do:**
+- **Kuehn 2020 as the tornado row `gmm_kuehn` (part 2):** not done. It needs the set in `config/model.yaml` and jobs of its own at the 25 sites (the interface tree with that model; about five minutes on pansito for the reference path in the trial, the tree on rs80). The trial's numbers stand in `GROUND_MOTION.md` until then. Recommendation: put the set into the trees of the clean run, where the row then costs one more model in the interface jobs, instead of a run of its own now.
+  **Answer (Pablo, 15 Dec, 00:35): "No, kuhn no ira".** Kuehn 2020 goes neither into the trees of the clean run nor into a run of its own: part 2 of this brief is closed without the row. **For the orchestrator: this takes back the row of DECISIONS item 28** (the three interface models stay; the row `gmm_kuehn` is not made). `GROUND_MOTION.md` says so in its four places (the tornado list, "The rule keeps four", item 15 of "chosen after a result", row 16 of the table) and keeps the trial's numbers marked as a trial.
+- **Part 6**, the audit's Part 5 scenarios: waits for a disaggregation (Pablo, 14 Dec: "Leave it for later").
+- **Grid fractiles by the rule** (question 1 above, open): the drawn median of the total was 15 % above the rule's at La Serena in the trial; the CSN sets' noise rose to 5.9 % in `haz-23`.
+- **Not tested:** the lock on the servers (`flock` there), the grid's interface and in-slab chunks on rs1, a job with four periods.
+- The run ids and the tag of the clean final run; it starts on Pablo's word only.
+
+**Git commands for Pablo** (from `/data/PyCharmProjects/psha_chile`; the two files of REV_CR are left out):
+```
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/src/psha9/hazard/combine.py psha_chile9/src/psha9/hazard/post.py psha_chile9/src/psha9/hazard/remote.py psha_chile9/src/psha9/hazard/tables.py psha_chile9/src/psha9/pipeline.py psha_chile9/config/hazard.yaml psha_chile9/config/hazard_grid.yaml psha_chile9/config/hazard_disagg.yaml psha_chile9/config/hazard_quant.yaml psha_chile9/tests/test_hazard.py psha_chile9/tests/test_pipeline.py psha_chile9/docs/methods/HAZARD.md psha_chile9/docs/methods/GROUND_MOTION.md psha_chile9/orchestration/FIXES.md
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FIXES_01 (REV_HAZ): quantile rule of OpenQuake 3.26 (item 29, haz-26), chain sends grid and disaggregation together with a queue lock, SA(0.3) as fourth period; no Kuehn row (Pablo, 15 Dec); HAZARD.md on haz-23, haz-24"
+```
 
 ## Report FIXES_01 (REV_SRC)
 
