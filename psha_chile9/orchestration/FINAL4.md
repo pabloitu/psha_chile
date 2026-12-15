@@ -117,6 +117,7 @@ None made.
 
 ### Decisions with Pablo (in his words)
 - 15 Dec, to the estimator of the completeness table: "Yes, mean of two samples." (read as the mean of 200 samples, the first of the two choices asked).
+- 15 Dec, later, after I said the estimator is now in the code although the brief says "unchanged": "Yes, do it like that." So item 2 of "Done" stands; the orchestrator can name the setting in DECISIONS item 33.
 - Item 32, 14 Dec: "Just use Allen Hayes".
 
 ### Defaults taken
