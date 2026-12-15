@@ -143,11 +143,14 @@ def rows(fam, ids):
 
 def parts(ps):
     """
-    Paths grouped by their sections files, each group a job of its own; the family is the mixture of the groups
-    (weights the groups' shares). OpenQuake merges the sections of every branch of a job and needs their ids unique
-    (cr-20: the SHERIFS and inversion sections share the Fagnano ids). With unique ids (cr-21) one job still fails: the
-    two methods' backgrounds share their 20 725 point-source ids, 6 486 of them with other rates, and in one job the
-    inversion paths lose most of their background north of 39° S (haz-03, tree_cr against row_cr_method_u3).
+    Paths grouped by their sections files and their background file, each group a job of its own; the family is the
+    mixture of the groups (weights the groups' shares). OpenQuake merges the sections of every branch of a job and
+    needs their ids unique (cr-20: the SHERIFS and inversion sections share the Fagnano ids). With unique ids (cr-21)
+    one job still fails: the two methods' backgrounds share their 20 725 point-source ids, 6 486 of them with other
+    rates, and in one job the inversion paths lose most of their background north of 39° S (haz-03, tree_cr against
+    row_cr_method_u3). So a job holds one background file: the paths without a sections file, the single-fault system
+    (DECISIONS item 34; its background is cut by the single-fault buffers), are the group "single", and paths of one
+    sections file with different backgrounds are groups named by the end of the background's name.
 
     Returns
     -------
@@ -155,14 +158,17 @@ def parts(ps):
     """
     g = {}
     for p in ps:
-        k = "_".join(f.stem.split("_sections_", 1)[1] for f in p[1] if "_sections_" in f.name)
-        g.setdefault(k, []).append(p)
-    if len(g) == 1:
+        k = "_".join(f.stem.split("_sections_", 1)[1] for f in p[1] if "_sections_" in f.name) or "single"
+        b = "_".join(sorted(f.stem for f in p[1] if "_bg_" in f.name))
+        g.setdefault(k, {}).setdefault(b, []).append(p)
+    if sum(len(v) for v in g.values()) == 1:
         return {"": (ps, 1.0)}
     out = {}
-    for k, q in g.items():
-        w = sum(x[2] for x in q)
-        out[k] = ([(a, b, c / w) for a, b, c in q], w)
+    for k, v in g.items():
+        n = len(os.path.commonprefix(list(v)))
+        for b, q in v.items():
+            w = sum(x[2] for x in q)
+            out[k if len(v) == 1 else f"{k}_{b[n:] or 'base'}"] = ([(x, fs, c / w) for x, fs, c in q], w)
     return out
 
 

@@ -5,4 +5,5 @@
 run: haz-24
 sites: grid
 jobs: {trees: [], rows: {}, checks: {crustal: [no_faults]}, mmax: {}}
+# rs80, sent once the disaggregation there is in (brief FINAL_04; the order of the chain, psha9.pipeline)
 hosts: [rs80]

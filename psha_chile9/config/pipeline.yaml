@@ -1,0 +1,40 @@
+# The chain (python -m psha9.pipeline): where its logs go and what each step is expected to take
+# one log per step; the chain's own lines (start with the estimate, end with the time taken) go to its standard
+# output, which the start script writes to chain.log in the same folder (FINAL_04: logs/final4)
+log: logs/final4
+# minutes per step, printed before the step starts. Measured in the chain of 13-14 Dec (logs/final3/pipeline.log)
+# unless a comment says otherwise; estimates, not measured, where the step changes in FINAL_04
+minutes:
+  data: 1
+  cat: 2
+  data_figs: 1
+  cat_nll: 2
+  cat_band20: 1
+  cat_band125: 1
+  stats: 7
+  stats_nll: 7
+  stats_band20: 7
+  stats_band125: 7
+  stats_hg: 7
+  interface: 2
+  # 10 min on 13 Dec; one more row, its sources cut in magnitude bands (REV_SRC)
+  inslab: 15
+  # 36 min on 13 Dec with 5 SHERIFS runs per branch; 25 runs, the single-fault branches at three psi and three more
+  # rows now: REV_CR's number
+  crustal: 90
+  gmm: 3
+  # 156 min on 13 Dec for 93 jobs over rs1, rs28 and rs80 (4.8 machine-hours and the waits for other users); a
+  # fourth period (a third more per job), one more crustal part and the new rows
+  haz_sites: 210
+  haz_grid_start: 2
+  # the targets of the rows, about 720 job folders built and copied to rs80
+  haz_disagg_start: 10
+  # 13.2 machine-hours for 48 jobs on rs28 on 14 Dec; 12 more jobs (the single-fault part) and a fourth period:
+  # about 20 machine-hours over rs1 and rs28, then the tables by enumeration (about 50 min on 6 processes)
+  haz_grid: 700
+  # about 720 jobs on rs80 alone, 14 h at its times of haz-11 (0.9 to 1.7 min a job); the step starts when the grid
+  # is in, so most of it has passed
+  haz_disagg: 160
+  haz_nofaults_start: 2
+  # one job, 61 min on rs80 on 14 Dec with three periods
+  haz_nofaults: 90

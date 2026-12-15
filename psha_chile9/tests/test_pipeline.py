@@ -33,24 +33,45 @@ def test_tag_goes_into_run_yaml_once_and_a_failed_command_stops(tmp_path, monkey
 def test_a_start_ends_after_the_25_sites():
     n = [s[0] for s in P.STEPS]
     stop = n.index(P.STOP)
-    assert P.STOP == "haz_sites" and n[stop + 1:] == ["haz_nofaults_start", "haz_grid_start", "haz_disagg_start",
-                                                      "haz_grid", "haz_nofaults", "haz_disagg"]
+    assert P.STOP == "haz_sites" and n[stop + 1:] == ["haz_grid_start", "haz_disagg_start", "haz_grid", "haz_disagg",
+                                                      "haz_nofaults_start", "haz_nofaults"]
     assert P.span([]) == (0, stop, 0)
     assert P.span(["--no-tag", "--to", "haz_disagg"])[1] == stop
     assert P.span(["--from", "haz_sites:3"]) == (stop, stop, 2)
     assert P.span(["--to", "crustal"])[1] == n.index("crustal")
-    assert P.span(["--from", "haz_nofaults_start"]) == (stop + 1, len(n) - 1, 0)
+    assert P.span(["--from", "haz_grid_start"]) == (stop + 1, len(n) - 1, 0)
     assert P.span(["--dry"]) == (0, len(n) - 1, 0)
 
 
-def test_the_grid_and_the_disaggregation_are_sent_before_any_is_waited_for():
+def test_the_grid_and_the_disaggregation_are_sent_together_and_the_grid_without_faults_after():
+    """Brief FINAL_04: the grid on rs1 and rs28, the disaggregation on rs80 at the same time, the grid without
+    faults on that machine once the disaggregation is in."""
     n = [s[0] for s in P.STEPS]
     cmds = {s[0]: s[4] for s in P.STEPS}
     for a in ("nofaults", "grid", "disagg"):
         assert cmds[f"haz_{a}_start"][-1] == "hazard.remote start" and cmds[f"haz_{a}"][0] == "hazard.remote wait"
-        assert n.index(f"haz_{a}_start") < n.index("haz_grid")
+    assert n.index("haz_grid_start") < n.index("haz_disagg_start") < n.index("haz_grid")
+    assert n.index("haz_disagg") < n.index("haz_nofaults_start") < n.index("haz_nofaults")
+    hosts = {a: P.config("hazard", f"hazard_{a}")["hosts"] for a in ("grid", "disagg", "nofaults")}
+    assert set(hosts["grid"]) == {"rs1", "rs28"} and hosts["disagg"] == ["rs80"] == hosts["nofaults"]
+    assert set(P.config("hazard")["hosts"]) == {"rs1", "rs28", "rs80"}
+    assert "noise" not in cmds["haz_grid"][1]
     t = P.config("hazard")["disagg"]["targets"]
     assert t["run"] == P.config("hazard")["run"] and t["grid"] == P.config("hazard", "hazard_grid")["run"]
+
+
+def test_every_step_says_how_long_it_takes_before_it_starts(tmp_path, monkeypatch, capsys):
+    assert set(P.CHAIN["minutes"]) == {s[0] for s in P.STEPS} and all(m > 0 for m in P.CHAIN["minutes"].values())
+    monkeypatch.setattr(P, "ROOT", tmp_path)
+    monkeypatch.setattr(P, "LOG", tmp_path)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "data.yaml").write_text("run: data-01\n")
+    f = tmp_path / "runs" / "data" / "data-01" / "run.yaml"
+    f.parent.mkdir(parents=True)
+    f.write_text("date: x\n")
+    P.run(0, "data", "data", None, ["run"], ["!true"], "final-x")
+    a, b = capsys.readouterr().out.splitlines()
+    assert a.startswith(f" 1 data: starts, about {P.CHAIN['minutes']['data']:g} min") and b.startswith(" 1 data: done in")
 
 
 def test_two_queues_on_a_machine_never_run_two_jobs_at_once(tmp_path):

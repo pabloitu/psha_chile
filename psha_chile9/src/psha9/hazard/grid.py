@@ -1,14 +1,16 @@
 """Final model on the 0.05° grid, ported from psha_chile8 hazard/grid.py. Per chunk (post.family by chunk; the crustal
 tree in its two parts; a family with no source within its distance is zero) and per GMM set (post.gset): the three
 family trees combined in rate space. Per site and IMT (one row each, column imt): the ground motion of the mean and of
-the quantile curves at each return period (quantiles by Monte Carlo over the joint realizations, per IMT in blocks of
-sites; config grid draws and block) and each family's mean. Checks: the Monte Carlo noise on one chunk, and the grid
-point nearest each site of the cities run against that run. Writes tables/grid_<set>.csv, tables/grid_noise.csv,
-tables/grid_check.csv and the check maps figs/grid/<set>_<imt>_475.png/.pdf (mean at 475 yr, three latitude bands side
-by side; colours on the 1-2-5 values around the lowest and highest mean of the IMT over the sets).
+the quantile curves at each return period and each family's mean. The quantiles are those of the model's own
+realizations, every combination of one realization per family, by OpenQuake's quantile rule (combine.exact, as at the
+25 sites; DECISIONS item 29), per IMT in blocks of sites (config grid block); to haz-23 they were 10 000 random draws
+of the joint realizations. Check: the grid point nearest each site of the cities run against that run. Writes
+tables/grid_<set>.csv, tables/grid_check.csv and the check maps figs/grid/<set>_<imt>_475.png/.pdf (mean at 475 yr,
+three latitude bands side by side; colours on the 1-2-5 values around the lowest and highest mean of the IMT over the
+sets).
 (haz-05: PGA alone, cities run haz-03; haz-09: PGA, SA(0.2), SA(1.0), cities run haz-08)
 
-Usage: python -m psha9.hazard.grid [table] [noise] [check] [maps] [lin] [hist]
+Usage: python -m psha9.hazard.grid [table] [check] [maps] [lin] [hist]
 (lin: the model's PGA map on a linear scale from 0 to LIN g, figs/grid/<set>_PGA_475_lin<LIN>.png/.pdf)
 """
 import sys
@@ -62,11 +64,11 @@ def chunk(c):
     return rs, r0["imtls"]
 
 
-def quant(parts, q, seed=0):
-    g = J.CFG["grid"]
-    n = len(parts[0][0])
-    return np.concatenate([K.fractiles([(x[a:a + g["block"]], w) for x, w in parts], q, n=g["draws"], seed=seed)
-                           for a in range(0, n, g["block"])], axis=1)
+def quant(parts, q):
+    """Quantile curves (len(q), sites, imts, levels) of the joint realizations of the parts, by enumeration."""
+    b = J.CFG["grid"]["block"]
+    return np.concatenate([K.exact([(x[a:a + b], w) for x, w in parts], q) for a in range(0, len(parts[0][0]), b)],
+                          axis=1)
 
 
 def one(c):
@@ -108,26 +110,6 @@ def table():
     for s in res[0]:
         pd.concat([res[c][s] for c in range(n)]).to_csv(J.run_dir() / "tables" / f"grid_{s}.csv", index=False,
                                                         float_format="%.5g")
-
-
-def noise():
-    """Monte Carlo noise of the quantiles: two seeds on the first sites of one chunk (config grid noise), per set,
-    IMT and return period, the largest and the 95th percentile of the relative difference over the sites."""
-    q, nz = J.CFG["quantiles"], J.CFG["grid"]["noise"]
-    rs, il = chunk(nz["chunk"])
-    out = []
-    for s, ss in bysets(rs).items():
-        for m, (imt, lv) in enumerate(il.items()):
-            parts = [(r["curves"][:nz["sites"], :, [m]], r["w"]) for r in ss.values()]
-            a, b = quant(parts, q, 0)[:, :, 0], quant(parts, q, 1)[:, :, 0]
-            for poe in J.CFG["poes"]:
-                for i, x in enumerate(q):
-                    d = np.abs(gm(a[i], lv, poe) / gm(b[i], lv, poe) - 1)
-                    out.append(dict(gmm=s, imt=imt, rp=J.rp(poe), quantile=x, max_pct=100 * np.nanmax(d),
-                                    p95_pct=100 * np.nanpercentile(d, 95), sites=int(np.isfinite(d).sum())))
-    d = pd.DataFrame(out)
-    d.to_csv(J.run_dir() / "tables" / "grid_noise.csv", index=False, float_format="%.4g")
-    return d
 
 
 def check():
@@ -229,12 +211,11 @@ def hist():
 
 
 if __name__ == "__main__":
-    steps = sys.argv[1:] or ["table", "noise", "check", "maps"]
+    steps = sys.argv[1:] or ["table", "check", "maps"]
     pd.set_option("display.width", 200)
     for k in steps:
-        r = {"table": table, "noise": noise, "check": check, "maps": maps, "hist": hist,
+        r = {"table": table, "check": check, "maps": maps, "hist": hist,
              "lin": lambda: maps([G.CFG["model"]], LIN, ["PGA"])}[k]()
         if isinstance(r, pd.DataFrame):
-            print(r.round(2).to_string(index=False) if k == "noise" else
-                  r.groupby(["gmm", "imt", "rp", "stat"], sort=False).pct.agg(["min", "median", "max"]).round(1)
+            print(r.groupby(["gmm", "imt", "rp", "stat"], sort=False).pct.agg(["min", "median", "max"]).round(1)
                   .to_string())

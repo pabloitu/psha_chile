@@ -52,6 +52,7 @@ REF = {("interface", "geometry"): "full margin", ("interface", "rate model"): "s
        ("inslab", "MFD shape"): "tapered", ("inslab", "Mmax pad"): "+0.2", ("inslab", "hypocentres"): "three layers",
        ("inslab", "lower zone limit"): "slab depth model", ("inslab", "rupture scaling"): "Strasser",
        ("inslab", "catalogue"): "reference", ("inslab", "depth of the in-slab sources"): "all depths",
+       ("inslab", "rupture aspect ratio"): "1",
        ("crustal", "catalogue"): "reference", ("crustal", "background rates"): "full",
        ("crustal", "spatial pattern"): "NN", ("crustal", "background MFD"): "tapered",
        ("crustal", "class Mmax pad"): "+0.2", ("crustal", "fault linkage"): "multi-fault",
@@ -61,7 +62,9 @@ REF = {("interface", "geometry"): "full margin", ("interface", "rate model"): "s
        ("crustal", "multi-fault thickness (km)"): "15 km", ("crustal", "max. jump distance (km)"): "15 km",
        ("crustal", "Coulomb filter"): "on", ("crustal", "single-fault Mmax pad"): "+0",
        ("crustal", "fault database, single-fault"): "GEM", ("crustal", "with faults"): "yes",
-       ("crustal", "hypocentre depth"): "one depth"}
+       ("crustal", "hypocentre depth"): "one depth",
+       ("crustal", "inversion at the slip rates, catalogue rows up to Mw"): "tied to the catalogue",
+       ("crustal", "target shape of the Magallanes–Fagnano (SHERIFS)"): "truncated GR"}
 SHORT = {"seg": "seven segments", "geo08": "moment-constrained", "ab_p05": "5th", "ab_p95": "95th", "decl_nn": "NN",
          "decl_gk": "GK74", "decl_gruenthal": "Grünthal", "decl_uhrhammer": "Uhrhammer", "b_shared": "shared b",
          "b_margin": "whole-margin b", "nb_p05": "NB 5th", "nb_p95": "NB 95th", "poisson_p05": "Poisson 5th",
@@ -75,13 +78,16 @@ SHORT = {"seg": "seven segments", "geo08": "moment-constrained", "ab_p05": "5th"
          "msr_AllenHayesIntraslab": "Allen–Hayes", "cat_nll": "NonLinLoc", "fit_cut": "truncated",
          "mmax_pad00": "+0", "mmax_pad04": "+0.4", "segmented": "single-fault", "psi060": "0.6", "psi100": "1.0",
          "scaling_WC1994": "WC1994", "scaling_HB08": "HB08", "method_u3": "U3",
-         "LOFS_z20_psi0.8_Le2010_j15c_x22": "20 km", "LOFS_z15_psi0.8_Le2010_j10c_x22": "10 km",
-         "LOFS_z15_psi0.8_Le2010_j20c_x22": "20 km", "LOFS_z15_psi0.8_Le2010_j15n_x22": "off",
          "fault_pad02": "+0.2", "fault_pad04": "+0.4", "db_B": "CSN", "no_faults": "no",
          "master_own": "six master units", "band20": "± 20 km band", "cat_band20": "± 20 km band",
          "band125": "± 12.5 km band", "cat_band125": "± 12.5 km band",
          "mags": "Mw before D-CAT-26", "crop_from50": "from 50 km", "hg": "Hakimhashemi–Grünthal",
-         "depth3": "three depths"}
+         "depth3": "three depths", "aspect_own": "length / width of the scaling", "kuehn": "Kuehn 2020 alone"}
+# labels by level, for rows whose id changes with the run (the multi-fault rows carry the rupture set's key)
+KM = lambda v: f"{float(v):g} km"
+FMT = {("crustal", "multi-fault thickness (km)"): KM, ("crustal", "max. jump distance (km)"): KM,
+       ("crustal", "Coulomb filter"): lambda v: "on" if str(v) == "True" else "off",
+       ("crustal", "inversion at the slip rates, catalogue rows up to Mw"): lambda v: f"Mw {float(v):g}"}
 GSIM = {"AbrahamsonGulerce2020": "AG20", "ParkerEtAl2020": "Parker", "KuehnEtAl2020": "Kuehn",
         "MontalvaEtAl2017": "Montalva17", "ZhaoEtAl2016": "Zhao16", "YoungsEtAl1997": "Youngs97",
         "IdiniEtAl2017": "Idini17", "AbrahamsonEtAl2015": "BCHydro", "AbrahamsonEtAl2014": "ASK14",
@@ -107,7 +113,8 @@ def table():
     """The tornado at PGA 475 yr, one line per branch, level average and GMM set, with display labels."""
     d = pd.read_csv(J.run_dir() / "tables" / "tornado.csv")
     d = d[(d.imt == IMT) & (d.poe == J.CFG["poes"][0])].copy()
-    d["label"] = [short(v) if k == "model" else SHORT.get(r, v) for k, r, v in zip(d.kind, d.row, d.value)]
+    d["label"] = [short(v) if k == "model" else SHORT.get(r) or FMT.get((f, a.split(", under ")[0]), str)(v)
+                  if k == "row" else SHORT.get(r, v) for f, a, k, r, v in zip(d.family, d.level, d.kind, d.row, d.value)]
     return d.rename(columns={"level": "axis", "total_pct": "combined_pct"})
 
 

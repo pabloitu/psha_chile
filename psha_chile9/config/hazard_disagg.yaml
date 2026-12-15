@@ -2,6 +2,6 @@
 # this id), no trees and no tornado rows; everything else as hazard.yaml. Run with PSHA9_HAZARD_ALT=hazard_disagg.yaml
 run: haz-25
 jobs: {trees: [], rows: {}, checks: {}, mmax: {}}
-# rs80 ran a disaggregation job of haz-11 in about half the time of rs1 and rs28: two shares to haz-25; three from
-# the run after it, sent together with the grid, which loads rs1 and rs28
-hosts: [rs80, rs80, rs80, rs1, rs28]
+# rs80 alone (brief FINAL_04), at the same time as the grid on rs1 and rs28: it ran a disaggregation job of haz-11 in
+# about half their time (haz-11, haz-20: the three machines)
+hosts: [rs80]

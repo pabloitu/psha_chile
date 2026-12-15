@@ -2,8 +2,9 @@
 the GMM branch set is per tectonic region), so their realizations are independent and
 PoE_total = 1 - prod_f (1 - PoE_f) holds realization by realization. The mean follows exactly: the family mean rates
 -ln(1 - mean PoE_f) add. Fractiles are weighted quantiles over the joint realizations, every combination of one
-realization per family with the product of their weights: exact() enumerates them by OpenQuake's quantile rule,
-fractiles() draws them at random when the product is too large. Ported from psha_chile8 hazard/combine.py; the
+realization per family with the product of their weights: exact() enumerates them by OpenQuake's quantile rule, at
+the sites and on the grid (hazard.grid; the final run has 8 640 to 21 600 combinations per GMM set); fractiles() draws
+them at random and is left for a product too large to enumerate. Ported from psha_chile8 hazard/combine.py; the
 quantile rule is OpenQuake's since DECISIONS item 29 (14 Dec)."""
 
 import numpy as np

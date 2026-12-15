@@ -32,11 +32,10 @@ extra_sites:
 sites: null
 # site grid 0.05° (D-HAZ-05, D-HAZ-07): the whole grid in `chunks` jobs per tree of equal size (haz-05, haz-09: 12
 # chunks of about 2 900 sites)
-# draws, block, workers: grid.py, the Monte Carlo quantiles (draws of the joint realizations) in blocks of sites,
-# the chunks in a pool of processes; cities: the run of the sites the grid is checked against; noise: the Monte
-# Carlo noise measured with two seeds on the first `sites` sites of chunk `chunk` (0-based)
-grid: {file: data/raw/grids/chile_005.csv, chunks: 12, draws: 10000, block: 250, workers: 6, cities: haz-22,
-       noise: {chunk: 4, sites: 500}}
+# block, workers: grid.py, the quantiles of the joint realizations by enumeration (DECISIONS item 29, FINAL_04) in
+# blocks of sites, the chunks in a pool of processes; cities: the run of the sites the grid is checked against
+# (to haz-23: 10 000 random draws of the joint realizations, their noise measured with two seeds)
+grid: {file: data/raw/grids/chile_005.csv, chunks: 12, block: 250, workers: 6, cities: haz-22}
 # machine of this run (config/hosts.yaml); local: this machine
 # (haz-06: local, rs1 and rs28 not reachable on 3 Dec; haz-07: rs1, Pablo 4 Dec; haz-08: rs1, rs28, rs80 by
 # --host, D-HAZ-08; haz-09: rs28 alone, Pablo 6 Dec: "would prefer to use one machine"; haz-10: rs80, next to haz-09
@@ -93,8 +92,8 @@ gmm_union: [proposed, csn_exact, csn_nga]
 # the GMM rows of the tornado, each set against the model (D-LT-09; haz-02 to haz-07: every set of model.yaml); a
 # set with the model's models in a family has no row there
 # (haz-08: csn_nga, gem, fit; the "GEM" set out from the next run, Pablo 11 Dec: the model is compared with GEM's
-# current model directly, Q-66)
-gmm_rows: [csn_nga, fit]
+# current model directly, Q-66; from the run after haz-26: kuehn, Kuehn 2020 alone on the interface, item 28)
+gmm_rows: [csn_nga, fit, kuehn]
 # tables of the full trees (tables.compare): an earlier run at the sites both hold (to haz-12 also psha_chile8's
 # references at its cities, PGA 475 yr; out of the pipeline, Pablo 11 Dec)
 # (haz-03: run haz-01; haz-06: haz-03, the trees before the pruning; haz-07: haz-06, the same trees; haz-08: haz-07

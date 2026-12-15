@@ -1,16 +1,19 @@
 """The model in one chain, from data/raw/ to the hazard tables: every stage in order, each with its own config (an
-overlay for the twins of the catalogue and STATS and for the other hazard runs), one log per step in logs/final/,
-stopping at the first error. The hazard jobs go to the machines of config/hosts.yaml (hazard.remote start, wait).
+overlay for the twins of the catalogue and STATS and for the other hazard runs), one log per step in the folder
+`log` of config/pipeline.yaml, stopping at the first error. The hazard jobs go to the machines of config/hosts.yaml
+(hazard.remote start, wait). Before a step starts, its line gives the time it took in the last chain or an estimate
+(`minutes` of config/pipeline.yaml).
 
 A real start needs no change in tracked files, no file in src/ or config/ outside git and a tag on HEAD;
 `git describe --tags` goes into the run.yaml of every run (key `tag`). A step whose run exists stops: a run is never
 edited.
 
-The chain is in two parts (brief FINAL_03): a start ends after the step STOP, the hazard at the 25 sites with the
-tornado, whatever --to says; the grid, the grid without faults and the disaggregation start with
---from haz_nofaults_start, after Pablo has read the tornado. The three are sent first, one after another, and waited
-for after: the disaggregation takes its ground motions from the 25 sites, not from the grid, and a machine runs
-one job at a time whatever the number of queues on it (hazard.remote).
+The chain is in two parts (briefs FINAL_03, FINAL_04): a start ends after the step STOP, the hazard at the 25 sites
+with the tornado, whatever --to says; the grid, the disaggregation and the grid without faults start with
+--from haz_grid_start, after Pablo has read the tornado. The grid (rs1, rs28) and the disaggregation (rs80) are sent
+one after the other and waited for after: the disaggregation takes its ground motions from the 25 sites, not from
+the grid. The grid without faults goes to the disaggregation's machine once the disaggregation is in (two queues on
+a machine take turns job by job, hazard.remote, so sent earlier it would run in between).
 
 Usage: python -m psha9.pipeline [--dry] [--no-tag] [--from <step>[:<n>]] [--to <step>]
 (--no-tag: start without the git check; run.yaml then holds `git describe --tags --dirty`)
@@ -30,7 +33,8 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-LOG = ROOT / "logs" / "final"
+CHAIN = yaml.safe_load((ROOT / "config" / "pipeline.yaml").read_text())
+LOG = ROOT / CHAIN["log"]
 ALT = {"catalog": "PSHA9_CATALOG_ALT", "stats": "PSHA9_STATS_ALT", "hazard": "PSHA9_HAZARD_ALT"}
 ROWS = yaml.safe_load((ROOT / "config" / "model.yaml").read_text())["crustal"]["tornado"]["cat"]
 CAT = ["catalog.build", "catalog.classify", "catalog.figs runs/catalog/{run}",
@@ -57,12 +61,12 @@ STEPS = [
         "!python -m pytest -q tests/test_crustal.py"]),
     ("gmm", "gmm", None, ["run"], ["gmm.run"]),
     ("haz_sites", "hazard", None, ["run"], QUEUE + ["hazard.tables", "hazard.figs", "hazard.curves", "hazard.verdicts"]),
-    ("haz_nofaults_start", "hazard", "hazard_nofaults", ["run"], ["hazard.remote start"]),
     ("haz_grid_start", "hazard", "hazard_grid", ["run"], ["hazard.remote start"]),
     ("haz_disagg_start", "hazard", "hazard_disagg", ["run"], ["hazard.disagg targets", "hazard.remote start"]),
-    ("haz_grid", "hazard", "hazard_grid", [], ["hazard.remote wait", "hazard.grid table noise check maps"]),
-    ("haz_nofaults", "hazard", "hazard_nofaults", [], ["hazard.remote wait"]),
+    ("haz_grid", "hazard", "hazard_grid", [], ["hazard.remote wait", "hazard.grid table check maps"]),
     ("haz_disagg", "hazard", "hazard_disagg", [], ["hazard.remote wait", "hazard.disagg table figs"]),
+    ("haz_nofaults_start", "hazard", "hazard_nofaults", ["run"], ["hazard.remote start"]),
+    ("haz_nofaults", "hazard", "hazard_nofaults", [], ["hazard.remote wait"]),
 ]
 STOP = "haz_sites"
 ID = re.compile(r"^(?:runs/\w+/)?((?:data|cat|stats|if|is|cr|gmm|haz)-\d+)(?:/.*)?$")
@@ -122,7 +126,8 @@ def dry(steps):
         txt = leaves(c)
         reads = list(dict.fromkeys(m.group(1) for m in map(ID.match, txt) if m and m.group(1) not in own))
         old |= {r for r in reads if r not in made}
-        print(f"\n{i + 1:2d} {s}: config/{cfg}.yaml" + (f" + config/{alt}.yaml" if alt else ""))
+        print(f"\n{i + 1:2d} {s}: config/{cfg}.yaml" + (f" + config/{alt}.yaml" if alt else "")
+              + f"  (about {CHAIN['minutes'][s]:g} min)")
         for r in own:
             print(f"     writes  runs/{cfg}/{r}"
                   + ("  EXISTS, the id is not free" if (ROOT / "runs" / cfg / r).exists() else ""))
@@ -144,6 +149,7 @@ def run(i, s, cfg, alt, keys, cmds, tag, skip=0):
                PATH=f"{Path(sys.executable).parent}:{os.environ['PATH']}",
                **({ALT[cfg]: f"{alt}.yaml"} if alt else {}))
     t0 = time.time()
+    print(f"{i + 1:2d} {s}: starts, about {CHAIN['minutes'][s]:g} min ({datetime.datetime.now():%F %T})", flush=True)
     with open(LOG / f"{i + 1:02d}_{s}.log", "a") as lg:
         for x in cmds[skip:]:
             x = x.format(**c)
