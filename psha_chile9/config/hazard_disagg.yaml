@@ -1,6 +1,6 @@
 # Disaggregation of the model (as haz-11, brief HAZ_04): the jobs of the block `disagg` of hazard.yaml (its `run` is
 # this id), no trees and no tornado rows; everything else as hazard.yaml. Run with PSHA9_HAZARD_ALT=hazard_disagg.yaml
-run: haz-25
+run: haz-29
 jobs: {trees: [], rows: {}, checks: {}, mmax: {}}
 # rs80 alone (brief FINAL_04), at the same time as the grid on rs1 and rs28: it ran a disaggregation job of haz-11 in
 # about half their time (haz-11, haz-20: the three machines)

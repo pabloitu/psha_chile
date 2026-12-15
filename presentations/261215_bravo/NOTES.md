@@ -1,13 +1,13 @@
 # 261215 deck: meeting with Francisco Bravo (CSN)
 
-Built 14 Dec 2026 from the preamble of `../261209_sergio/pres.tex` (foot line: Model, Comparison, Open points). 10 main slides, 3 backup. Text kept short; numbers and sources are in the `\note{}` of each slide.
+Built from the preamble of `../261209_sergio/pres.tex` (foot line: Model, Comparison, Open points). 11 main slides, 32 backup. Slides carry a figure and at most one line; numbers and sources are in the `\note{}` of each slide.
 
-- Compile: `pdflatex -output-directory=build pres.tex` twice, then copy `build/pres.pdf`.
-- `figures/`, copied unchanged from psha_chile9:
-  - `haz_map_pga475.jpg`: `figs/hazmap.py` on `runs/hazard/haz-19/tables/grid_proposed.csv`: the official layout, square-root colour scale from 0.01 to 1.6 g (the official map runs to 2 g on a log scale). JPEG, quality 88. The final grid `haz-23` was still running on 14 Dec; when it is in: `PYTHONPATH=../../psha_chile9/src python figs/hazmap.py haz-23`, then convert to JPEG and recompile.
-  - `haz_shares.png`: `runs/hazard/haz-22/figs/shares/contribution_proposed.png`
-  - `haz_curves_huasco.png`, `haz_curves_calama.png`, `haz_tornado_calama.png`: `runs/hazard/haz-22/figs/curves/proposed/`, `figs/tornado/`
-  - `fig1_interface.png`, `fig2_inslab.png`, `fig3_bridge.png`, `cascade_steps.png`, `site_Huasco_coast.png`, `site_Calama.png`: `runs/compare/csn-02/figs/`
-  - `logo_gfz.png`: from the 9 Dec deck
-- Numbers in the notes from `orchestration/WATER.md`, Report WATERFALL_01 (haz-22).
+- Compile from this folder: `pdflatex -output-directory=build pres.tex` twice; the PDF is `build/pres.pdf`.
+- Figures made here (nothing computed, tables of psha_chile9 only), with `PYTHONPATH=../../psha_chile9/src`:
+  - `python figs/hazmap.py haz-23`: `haz_map_pga475`, `haz_map_sa10_475`, and the two maps with the CSN ground-motion models (`haz_map_csn_arteta`, `haz_map_csn_nga`; the deck uses their south panel, cropped). Square-root colour scale. Saved as PNG; the deck reads JPEG copies (quality 88).
+  - `python figs/compare.py`: `fig1_interface`, `fig2_inslab`, `fig3_bridge`, `cascade_coast`, `cascade_inland`, `site_*`, `gm_cb15_vs30`, from `runs/compare/csn-02/tables/`. The drawing code is csn-02's `figs.py` with plain step names, no notes under the tables, the two scaling steps merged.
+- Copied unchanged from `runs/hazard/haz-22/figs/`: `haz_shares` (shares/contribution_proposed), `haz_tornado_*`, `haz_tornado_matrix`; `curve_01..25` are `curves/proposed/<site>.png`, north to south, legend cropped.
+- From `../261209_sergio/figures/` (earlier runs, methods unchanged): `cat_*`, `is_section_30S_crop`, `src_*`, `if_master`, `gm_bias_large`, `gm_dist_inslab`, `gm_arteta_scaling`.
+- Step names: "rate fit" is csn-02's "rate method" (their rate fit against ours, both on our catalogue); "our rerun of their model" is the port; "our refit of their rates" is the reproduction step.
+- No longer used, can be deleted from `figures/`: `cascade_steps.png`, `haz_curves_all.png`, `haz_curves_calama.png`, `haz_curves_huasco.png`, `haz_shares_csn_nga.png`.
 - Questions on the slides are technical only. Co-authorship and Crempien's paper are for Pablo to raise in person.

@@ -52,6 +52,13 @@
 % a headed item under a coloured rule, for the closing slides
 \newcommand{\topic}[2]{{\color{key}\rule{\linewidth}{1.2pt}}\\[1.5mm]{\color{key}\large\bfseries #1}\\[2mm]{\normalsize\raggedright #2\par}}
 
+% a figure that fills the slide (optional height), and a one-line label under it
+\newcommand{\fig}[2][6.7cm]{\begin{center}\includegraphics[width=\textwidth,height=#1,keepaspectratio]{#2}\end{center}}
+\newcommand{\lab}[1]{\vspace{-3mm}{\centering\small\color{key}\bfseries #1\par}}
+\definecolor{cif}{HTML}{4682B4}\definecolor{cis}{HTML}{7F1D1D}\definecolor{ccr}{HTML}{C9A40E}
+\newcommand{\ckey}{\vspace{-2mm}{\centering\footnotesize{\color{cif}\rule{4mm}{1.2pt}} interface\quad{\color{cis}\rule{4mm}{1.2pt}} in-slab\quad{\color{ccr}\rule{4mm}{1.2pt}} crustal\quad{\rule{4mm}{1.6pt}} total\quad bands: 5 to 95 \% of the logic tree\par}}
+\newcommand{\two}[2]{\begin{columns}[T,onlytextwidth]\begin{column}{0.495\textwidth}\centering\includegraphics[width=\linewidth]{#1}\end{column}\begin{column}{0.495\textwidth}\centering\includegraphics[width=\linewidth]{#2}\end{column}\end{columns}}
+
 \title{Seismic Hazard Chile}
 \author{Pablo Iturrieta\inst{1}, Jorge Jara\inst{1}, Graeme Weatherill\inst{1}, José Cembrano\inst{2}, Sergio Ruiz\inst{3}, Fabrice Cotton\inst{1}}
 \institute{\inst{1} GFZ Helmholtz Centre for Geosciences \quad \inst{2} Pontificia Universidad Católica de Chile \quad \inst{3} Universidad de Chile}
@@ -68,13 +75,13 @@
 \begin{frame}[t]
 \frametitle{Hazard map}\sect{Model}
 \vspace{-0.3cm}
-\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{haz_map_pga475.jpg}\end{center}
-\note{figs/hazmap.py on runs/hazard/haz-19/tables/grid\_proposed.csv, the grid of FINAL\_02 (13 Dec); square-root colour scale 0.01 to 1.6 g (max 1.55 g at 71.54° W, 28.93° S). The grid of the final run (haz-23) was still running on 14 Dec; replace when it is in. Mean PGA 475 yr, Vs30 800 m/s, the model's ground-motion set.}
+\fig[6.9cm]{haz_map_pga475.jpg}
+\note{figs/hazmap.py on runs/hazard/haz-23/tables/grid\_proposed.csv, the grid of the final model (15 Dec). Mean PGA 475 yr, Vs30 800 m/s; square-root colour scale 0.01 to 1.6 g; maximum 1.49 g.}
 \end{frame}
 % ---------------------------------------------------------------------
 \begin{frame}[t]
 \frametitle{What controls the hazard}\sect{Model}
-\begin{minipage}[t]{0.4\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.9cm,keepaspectratio]{haz_shares}\end{minipage}\hfill
+\begin{minipage}[t]{0.4\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=6.8cm,keepaspectratio]{haz_shares}\end{minipage}\hfill
 \begin{minipage}[t]{0.55\textwidth}\vspace{2.5cm}
 \begin{itemize}
   \item Interface on the coast
@@ -82,57 +89,62 @@
   \item Crust in the south
 \end{itemize}
 \end{minipage}
-\note{runs/hazard/haz-22/figs/shares/contribution\_proposed.png. Share of each setting in the exceedance of PGA 475 yr, 25 sites. Calama 95 \% in-slab, Santiago centro 69 \%.}
+\note{runs/hazard/haz-22/figs/shares/contribution\_proposed.png. At the total PGA 475 yr of each site, the rate of exceedance of each tectonic setting over the sum of the three. Calama 95 \% in-slab, Santiago centro 69 \%.}
 \end{frame}
 % ---------------------------------------------------------------------
 \begin{frame}[t]
 \frametitle{Hazard curves}\sect{Model}
-\begin{columns}[T]
-\begin{column}{0.5\textwidth}\centering\includegraphics[width=\linewidth]{haz_curves_huasco}\end{column}
-\begin{column}{0.5\textwidth}\centering\includegraphics[width=\linewidth]{haz_curves_calama}\end{column}
-\end{columns}
-\note{runs/hazard/haz-22/figs/curves/proposed/, Huasco coast and Calama. Bands: 5 to 95 \% of the logic tree.}
+\vspace{2mm}
+\two{curve_08}{curve_03}
+\vspace{3mm}
+\ckey
+\note{runs/hazard/haz-22/figs/curves/proposed/ (legend cropped), Huasco coast and Calama.}
 \end{frame}
 % Comparison
 \begin{frame}[t]
 \frametitle{Next to the CSN model}\sect{Comparison}
-\begin{center}\includegraphics[width=\textwidth,height=6.2cm,keepaspectratio]{fig3_bridge}\end{center}
-\vspace{-2mm}
-{\small Ours is 1.5 to 1.8 times the CSN at PGA, 2.5 at Calama. Less at SA(1.0).\par}
-\note{runs/compare/csn-02/figs/fig3\_bridge.png, PGA 475 yr; steps in order, compounding to the ratio. Ours at Vs30 800, the CSN at 900. SA(1.0) ratios 1.15 to 1.40. Values: Iquique 0.53 / 0.94, Huasco coast 0.90 / 1.48, Fray Jorge coast 0.85 / 1.40, Valparaíso 0.69 / 1.12, Concepción 0.57 / 0.88, Copiapó 0.44 / 0.73, Calama 0.38 / 0.94, Santiago centro 0.37 / 0.66 g.}
+\fig[6.2cm]{fig3_bridge}
+\lab{Ours is 1.5 to 1.8 times the CSN at PGA, 2.5 at Calama}
+\note{figs/compare.py on runs/compare/csn-02/tables/waterfall.csv, PGA 475 yr. Each bar: the steps of that kind compounded. Ours at Vs30 800, the CSN at 900. At SA(1.0) the ratios are 1.15 to 1.40. CSN / ours in g: Iquique 0.53 / 0.94, Huasco coast 0.90 / 1.48, Fray Jorge coast 0.85 / 1.40, Valparaíso 0.69 / 1.12, Concepción 0.57 / 0.88, Copiapó 0.44 / 0.73, Calama 0.38 / 0.94, Santiago centro 0.37 / 0.66.}
 \end{frame}
 % ---------------------------------------------------------------------
 \begin{frame}[t]
 \frametitle{Huasco coast}\sect{Comparison}
-\begin{center}\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{site_Huasco_coast}\end{center}
-\vspace{-2mm}
-{\small Most of the difference is the in-slab above 50 km.\par}
-\note{site\_Huasco\_coast.png (csn-02). The step depends on the order: +28 \% forward, +14 \% reverse, +23 \% Shapley; the CSN in-slab set gives close shallow events more ground motion than Parker and Zhao.}
+\fig[6.2cm]{site_Huasco_coast}
+\lab{Mostly the in-slab above 50 km}
+\note{figs/compare.py, PGA 475 yr. Left: from the CSN published value to ours, one change at a time. Right: each tectonic setting alone with each ground-motion model, our sources. The in-slab step depends on the order: +28 \% forward, +14 \% reverse, +23 \% Shapley.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Sensitivity at Huasco coast}\sect{Comparison}
+\fig[6.3cm]{haz_tornado_huasco}
+\lab{IF interface \quad IS in-slab \quad GMM-CSN: the CSN ground-motion models on our sources}
+\note{runs/hazard/haz-22/figs/tornado/Huasco\_coast.png, PGA 475 yr; each choice changed alone in our model. With the CSN interface models: -11 \% on average (Montalva +13, Contreras and Boroschek -30). With the CSN in-slab models: +5 \% (Montalva +21, Youngs -19). In-slab only from 50 km: -9 \%.}
 \end{frame}
 % ---------------------------------------------------------------------
 \begin{frame}[t]
 \frametitle{Calama}\sect{Comparison}
-\begin{center}\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{site_Calama}\end{center}
-\vspace{-2mm}
-{\small Most of the difference is the in-slab ground-motion models.\par}
-\note{site\_Calama.png (csn-02). In-slab models x 1.85, of which CB15's switch to soil at Vs30 800 is +21 \%. In-slab sources +19 \%. Calama's 475-yr level sits in the upper tail (epsilon 1.7 to 2.5).}
+\fig[6.2cm]{site_Calama}
+\lab{Mostly the in-slab ground-motion models}
+\note{figs/compare.py, PGA 475 yr. In-slab models x 1.85, of which the Vs30 step (Contreras and Boroschek from rock to soil) is +21 \%. In-slab sources +19 \%.}
 \end{frame}
 % ---------------------------------------------------------------------
 \begin{frame}[t]
 \frametitle{Sensitivity at Calama}\sect{Comparison}
-\begin{center}\includegraphics[width=\textwidth,height=6.3cm,keepaspectratio]{haz_tornado_calama}\end{center}
-\note{runs/hazard/haz-22/figs/tornado/Calama.png, PGA 475 yr, each choice changed alone in our model. With the CSN in-slab set: -35 \% on average (CB15 -22, Montalva -37, Youngs -48).}
+\fig[6.3cm]{haz_tornado_calama}
+\lab{IF interface \quad IS in-slab \quad GMM-CSN: the CSN ground-motion models on our sources}
+\note{runs/hazard/haz-22/figs/tornado/Calama.png, PGA 475 yr. With the CSN in-slab models: -35 \% on average (Contreras and Boroschek -22, Montalva -37, Youngs -48).}
 \end{frame}
 % Open points
 \begin{frame}[t]
 \frametitle{What we could not reproduce}\sect{Open points}
 \vspace{6mm}
 \begin{itemize}\setlength{\itemsep}{4mm}
-  \item The interface rates per zone
+  \item The interface rates of each zone
   \item The in-slab sources: we only have them by difference
-  \item Near Calama, uniform zones against smoothed seismicity
+  \item Near Calama: uniform zones against smoothed seismicity
 \end{itemize}
-\note{Our refit of their interface rates lowers the total by up to 27 \% (Concepción); the catalog and rate-method steps rest on it. Their in-slab can't be resolved at Fray Jorge and Concepción. Near Calama: 25 \% of our zone-5 in-slab rate on 14 \% of its area. The split also depends on the order of the steps, which their files would remove.}
+\note{Our refit of their interface rates lowers the total by up to 27 \% (Concepción). Their in-slab = published total minus our rerun of their interface and crust; not resolvable at Fray Jorge and Concepción. Near Calama: 25 \% of our zone-5 in-slab rate on 14 \% of its area.}
 \end{frame}
 % ---------------------------------------------------------------------
 \begin{frame}[t]
@@ -145,21 +157,225 @@
 \end{itemize}
 \note{Our main value is the mean; 0 to 7 \% above the median at PGA 475 yr.}
 \end{frame}
-% Backup
+% =====================================================================
 \appendix
+% Backup: results
 \begin{frame}[t]
-\frametitle{All eight sites}\bsect{Comparison}
-\begin{center}\includegraphics[width=\textwidth,height=6.9cm,keepaspectratio]{cascade_steps}\end{center}
-\note{cascade\_steps.png (csn-02), PGA 475 yr.}
+\frametitle{Hazard map, SA(1.0)}\bsect{Model}
+\vspace{-0.3cm}
+\fig[6.9cm]{haz_map_sa10_475.jpg}
+\note{figs/hazmap.py on haz-23; square-root scale 0.01 to 0.7 g; maximum 0.59 g.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Sensitivity at all sites}\bsect{Model}
+\fig[6.9cm]{haz_tornado_matrix}
+\note{runs/hazard/haz-22/figs/tornado\_matrix.png: largest change of PGA 475 yr per choice and site, \%.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Sensitivity at Santiago}\bsect{Model}
+\fig[6.5cm]{haz_tornado_santiago}
+\note{runs/hazard/haz-22/figs/tornado/Santiago\_centro.png.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Sensitivity at Concepción}\bsect{Model}
+\fig[6.5cm]{haz_tornado_concepcion}
+\note{runs/hazard/haz-22/figs/tornado/Concepción.png.}
+\end{frame}
+% Backup: comparison
+\begin{frame}[t]
+\frametitle{Coast, step by step}\bsect{Comparison}
+\fig{cascade_coast}
+\note{figs/compare.py, PGA 475 yr, numbers: change of the total in \%.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Inland, step by step}\bsect{Comparison}
+\fig{cascade_inland}
+\note{figs/compare.py, PGA 475 yr, numbers: change of the total in \%.}
 \end{frame}
 \begin{frame}[t]
 \frametitle{Interface steps}\bsect{Comparison}
-\begin{center}\includegraphics[width=0.92\textwidth,height=6.9cm,keepaspectratio]{fig1_interface}\end{center}
-\note{fig1\_interface.png (csn-02).}
+\fig[6.2cm]{fig1_interface}
+\lab{Change of the interface hazard, \%}
+\note{figs/compare.py, PGA 475 yr, CSN ground-motion models until the last row. Rate fit: their fit (Knopoff declustering, their classes and completeness) against ours (full catalogue, class weights, our completeness), both on our catalogue. The catalogue, Mmax and rate-fit rows rest on our refit of their rates, approximate in zones 2 and 3. Rows under 1 \% everywhere are left out (magnitude bins).}
 \end{frame}
 \begin{frame}[t]
 \frametitle{In-slab steps}\bsect{Comparison}
-\begin{center}\includegraphics[width=0.92\textwidth,height=6.9cm,keepaspectratio]{fig2_inslab}\end{center}
-\note{fig2\_inslab.png (csn-02).}
+\fig[6.2cm]{fig2_inslab}
+\lab{Change of the total hazard, \% \quad n.r.: not resolvable}
+\note{figs/compare.py, PGA 475 yr. Their in-slab is the published total minus our rerun of their interface and crust; n.r. where the rerun already reaches the published value.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Santiago}\bsect{Comparison}
+\fig{site_Santiago}
+\note{figs/compare.py, PGA 475 yr.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Concepción}\bsect{Comparison}
+\fig{site_Concepcion}
+\note{figs/compare.py, PGA 475 yr. Our refit of their interface rates is largest here (-27 \%).}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Huasco coast at SA(1.0)}\bsect{Comparison}
+\fig{site_Huasco_coast_SA10}
+\note{figs/compare.py, SA(1.0) 475 yr.}
+\end{frame}
+% Backup: two models of the CSN set
+\begin{frame}[t]
+\frametitle{Arteta et al.\ (2023) on long ruptures}\bsect{Ground motion}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.23\textwidth}\centering\includegraphics[width=\linewidth]{haz_map_csn_arteta_south}\end{column}
+\begin{column}{0.23\textwidth}\centering\includegraphics[width=\linewidth]{haz_map_csn_nga_south}\end{column}
+\begin{column}{0.5\textwidth}\vspace{1mm}
+\includegraphics[width=\linewidth]{gm_arteta_scaling}\\[3mm]
+\begin{itemize}
+  \item Slower decay with distance at \Mw\ 7.5 and 8
+  \item In the south: 0.4--0.6 $g$, against 0.05--0.3 $g$ with NGA-West2
+\end{itemize}
+\end{column}
+\end{columns}
+\note{Maps: figs/hazmap.py on haz-23, our sources with the CSN ground-motion models, crust with Arteta 2023 (left) and with NGA-West2 (right); same colours as the hazard map. Curves: psha\_chile9 trials/haz\_arteta/scaling.png, median PGA against distance. Crustal PGA 475 yr at Concepción, Valdivia, Pucón, Puerto Montt, Punta Arenas, Puerto Williams: 0.36--0.62 g against 0.05--0.30 g (haz-22). Read from the OpenQuake implementation; the paper is not read. On our 52 crustal events (Mw up to 7) the model has no bias; the long southern ruptures are outside its data.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Contreras and Boroschek (2015) at Vs30 800 m/s}\bsect{Ground motion}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.56\textwidth}\centering\includegraphics[width=\linewidth]{gm_cb15_vs30}\end{column}
+\begin{column}{0.4\textwidth}\vspace{1.2cm}
+\begin{itemize}\setlength{\itemsep}{3mm}
+  \item Rock only from 900 m/s
+  \item At 800 m/s it reads soil: 1.6 to 2.2 times higher
+\end{itemize}
+\end{column}
+\end{columns}
+\note{figs/compare.py: change of the total PGA 475 yr when the CSN models go from Vs30 900 to 800 m/s, through each tectonic setting; almost all of it is this model (its own hazard +101 \%; Montalva +3 \%, the others 0 or below). docs/methods/GROUND\_MOTION.md: coded from the paper (congress paper, ACHISINA); regressions up to Mw 8.8 (interface) and 7.8 (in-slab); bias on interface Mw >= 6.5 about -0.4.}
+\end{frame}
+% Backup: the model (figures of the 9 Dec deck)
+\begin{frame}[t]
+\frametitle{Event classification}\bsect{Model}
+\begin{columns}[T]
+\begin{column}{0.42\textwidth}\centering\includegraphics[width=\linewidth]{cat_depth_sketch}\end{column}
+\begin{column}{0.5\textwidth}\centering\includegraphics[width=\linewidth]{cat_band_plain}\end{column}
+\end{columns}
+\note{From the 9 Dec deck. Class weights from depth against Slab2 (band of 15 km), mechanism, literature. 85 \% of 110 events classified in the literature get the same class, blind.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{In-slab events under the coast}\bsect{Model}
+\begin{center}\includegraphics[width=0.85\textwidth,height=6.6cm,keepaspectratio]{is_section_30S_crop}\end{center}
+\note{From the 9 Dec deck: section at 30.3° S, events by class, Slab2 top in black. Within 50 km of the coast 59--64 \% of the in-slab rate lies above 50 km.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{How firm is the shallow in-slab}\bsect{Model}
+\begin{center}\includegraphics[width=0.8\textwidth,height=6.6cm,keepaspectratio]{cat_certainty}\end{center}
+\note{From the 9 Dec deck. 43 \% of its weight is on events of a clear class. A band of +-20 km: -26 \% of the shallow in-slab, at most -3.9 \% of the hazard.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{The sources}\bsect{Model}
+\begin{columns}[T]
+\begin{column}{0.3\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{src_interface}\\{\footnotesize Interface}\end{column}
+\begin{column}{0.3\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{if_master}\\{\footnotesize Proposed segments}\end{column}
+\begin{column}{0.3\textwidth}\centering\includegraphics[width=\linewidth,height=6.4cm,keepaspectratio]{src_inslab}\\{\footnotesize In-slab rate}\end{column}
+\end{columns}
+\note{From the 9 Dec deck. Interface: one surface 15.5 to 45.6° S; seismic and moment-constrained rates, half each. In-slab: smoothed seismicity, adaptive kernel.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Ground-motion models}\bsect{Model}
+\begin{center}\includegraphics[width=0.8\textwidth,height=6.6cm,keepaspectratio]{gm_bias_large}\end{center}
+\note{From the 9 Dec deck. 43 050 Chilean records, 17 models, scored on Mw >= 6.5. Chosen: interface Parker 2020, Abrahamson--Gülerce 2020, Zhao 2016; in-slab Parker 2020, Zhao 2016; crust the four NGA-West2.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{In-slab residuals with distance}\bsect{Model}
+\begin{center}\includegraphics[width=\textwidth,height=5.8cm,keepaspectratio]{gm_dist_inslab}\end{center}
+\note{From the 9 Dec deck. Montalva 2017: 1.9 x too high within 60 km. Parker 2020: too low at every distance. Zhao 2016: no bias on Mw >= 6.}
+\end{frame}
+% Backup: hazard curves, north to south
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_01}{curve_02}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_03}{curve_04}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_05}{curve_06}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_07}{curve_08}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_09}{curve_10}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_11}{curve_12}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_13}{curve_14}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_15}{curve_16}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_17}{curve_18}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_19}{curve_20}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_21}{curve_22}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\two{curve_23}{curve_24}
+\vspace{3mm}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Model}
+\vspace{2mm}
+\begin{center}\includegraphics[width=0.495\textwidth]{curve_25}\end{center}
+\vspace{0mm}
+\ckey
 \end{frame}
 \end{document}

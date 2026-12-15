@@ -1,16 +1,16 @@
 # CR stage: crustal background, fault sources, the multi-fault system and the join (D-CR-01 to D-CR-19, D-MF-01 to D-MF-04)
-run: cr-26
+run: cr-28
 # the state of the code, copied into run.yaml with the settings
 code: "the final run, crust again (FINAL_02): thickness by fault group; the commit is the tag in run.yaml (key tag)"
 # the runs read, named so a new upstream run does not change this one
-stats: runs/stats/stats-23
-catalog: runs/catalog/cat-41
-data: runs/data/data-12
+stats: runs/stats/stats-28
+catalog: runs/catalog/cat-47
+data: runs/data/data-13
 # catalogue tornado rows (D-LT-09): the reference path rebuilt on another base (`build.py --cat <row>` before the run)
 catalogues:
-  nll: {stats: runs/stats/stats-24, catalog: runs/catalog/cat-43, label: "NonLinLoc depths for Potin (cat-43, stats-24)"}
-  band20: {stats: runs/stats/stats-25, catalog: runs/catalog/cat-44, label: "interface band at +/- 20 km (cat-44, stats-25), a bound"}
-  band125: {stats: runs/stats/stats-26, catalog: runs/catalog/cat-45, label: "interface band at +/- 12.5 km (cat-45, stats-26)"}
+  nll: {stats: runs/stats/stats-29, catalog: runs/catalog/cat-49, label: "NonLinLoc depths for Potin (cat-49, stats-29)"}
+  band20: {stats: runs/stats/stats-30, catalog: runs/catalog/cat-50, label: "interface band at +/- 20 km (cat-50, stats-30), a bound"}
+  band125: {stats: runs/stats/stats-31, catalog: runs/catalog/cat-51, label: "interface band at +/- 12.5 km (cat-51, stats-31)"}
 
 # magnitude grid of the source lists: 0.1 bins, centres from the source Mmin (D-CR-04, D-HAZ-03)
 grid: {dm: 0.1, mmin: 5.0, n: 48}

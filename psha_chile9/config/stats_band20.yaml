@@ -1,10 +1,10 @@
 # Interface band at +- 20 km, a tornado row (a bound; Pablo, 6 Dec, CAT_10): the STATS chain on the reference with the
 # band at +- 20 km of the slab top (catalog_band20.yaml; first cat-30 / stats-15), the same settings, the completeness tables of the reference run (completeness does
 # not depend on the class, D-STA-01). Not the model run. Run with PSHA9_STATS_ALT=stats_band20.yaml
-run: stats-25
-catalog: runs/catalog/cat-44
-completeness_from: stats-23
-extend: {base: stats-25, run: stats-25}
-planes: {run: stats-25, stats_in: stats-25}
-geodetic: {base: stats-25, run: stats-25}
-uncertainty: {base: stats-25, run: stats-25}
+run: stats-30
+catalog: runs/catalog/cat-50
+completeness_from: stats-28
+extend: {base: stats-30, run: stats-30}
+planes: {run: stats-30, stats_in: stats-30}
+geodetic: {base: stats-30, run: stats-30}
+uncertainty: {base: stats-30, run: stats-30}

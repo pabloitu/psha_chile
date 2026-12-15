@@ -1,5 +1,5 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
-run: cat-40
+run: cat-46
 
 inputs:
   sources: data/raw/catalog
@@ -229,9 +229,9 @@ checks:
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
-  run: cat-41
-  catalog: runs/catalog/cat-40
-  data: runs/data/data-12
+  run: cat-47
+  catalog: runs/catalog/cat-46
+  data: runs/data/data-13
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
   # nearest Slab2 node within this many km at the sides of the grid
   slab_km: 15.0

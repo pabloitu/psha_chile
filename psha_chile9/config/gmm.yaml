@@ -1,9 +1,9 @@
 # GMM stage: residuals of the candidate GMMs on the Bastías et al. (2026) records and the choice of the sets
 # gmm-05: gmm-04 rerun with the code as reviewed (REVIEW_01, REV_HAZ, 11 Dec); gmm-06: the final run (FINAL_01)
-run: gmm-07
+run: gmm-08
 code: the final run (FINAL_01); the commit is the tag in run.yaml (key tag)
 # the classified catalogue of the same chain (D-ORC-05; gmm-03 read cat-23, gmm-04 and gmm-05 cat-27)
-catalog: runs/catalog/cat-41
+catalog: runs/catalog/cat-47
 flatfiles:
   events: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanEvents_v11.csv
   stations: data/raw/ground_motion/bastias_2026-11-15/Flatfile_chileanSiteStation_v7.csv

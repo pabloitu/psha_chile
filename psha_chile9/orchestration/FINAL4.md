@@ -469,3 +469,30 @@ Git commands (Pablo):
 git -C /data/PyCharmProjects/psha_chile add psha_chile9/src/psha9/hazard/jobs.py psha_chile9/tests/test_hazard.py psha_chile9/config/pipeline.yaml psha_chile9/orchestration/FINAL4.md
 git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 (REV_HAZ): the inversion's two backgrounds as two jobs named by background, times per step after REV_CR and REV_STATS; report"
 ```
+
+## Report FINAL_04 (REV_HAZ): the run ids applied (15 Dec, 23:06)
+
+On Pablo's "go" (15 Dec, 23:00). `orchestration/READY4.md` did not exist, so the part of the readiness check that the new ids break was run first.
+
+### Done
+- **`pytest tests` on the old ids**, at commit `116b702`: **193 passed, 2 skipped** in 171 s (`logs/final4/pytest_before_ids.log`). From here on the tests that read the run their config names fail until the chain has built those runs (12 of `tests/test_hazard.py` on the copy, and the other stages' likewise); `tests/test_pipeline.py` passes on the new ids (7 passed).
+- **The id pass**: `python logs/final4/set_ids.py --write`, 83 lines in 18 config files, settings only (`logs/final4/set_ids.log`). The ids are those of the table in my report: `data-13`; `cat-46` / `cat-47`, `cat-48` / `cat-49` (NonLinLoc), `cat-50` (± 20 km), `cat-51` (± 12.5 km); `stats-28` to `stats-32`; `if-13`; `is-10`; `cr-28`; `gmm-08`; `haz-27` (25 sites), `haz-28` (grid), `haz-29` (disaggregation), `haz-30` (grid without faults).
+- **`python -m psha9.pipeline --dry`** on the new ids (`logs/final4/dry_after_ids.txt`): no id taken, no run "NOT MADE BY THE CHAIN", no input missing.
+
+### Requests for other sessions
+- **Readiness check (step 2):** `pytest tests` cannot pass on the new ids; its result on the old ones is the log above. `--dry` is clean now.
+- **Orchestrator:** a start is refused while any tracked file of the repository is changed, not only under `psha_chile9`: today that is `DECISIONS.md`, `SEGMENTATION.md`, `INTERFACE_SEGMENTATION.md` and nine files of `presentations/261215_bravo/` (none mine).
+
+### Left to do
+- Pablo: the commit and the tag `final-2026-12g`; then `--dry` must show no "a real start is refused".
+- The time in the heading of my addition above was written without looking at the clock: it was about 22:50, not 23:35.
+
+Git commands (Pablo):
+
+```
+git -C /data/PyCharmProjects/psha_chile add -u
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04: configs on the final run ids (data-13, cat-46 to 51, stats-28 to 32, if-13, is-10, cr-28, gmm-08, haz-27 to 30); DECISIONS and notes"
+git -C /data/PyCharmProjects/psha_chile tag final-2026-12g
+```
+
+`git add -u` takes every tracked file that changed in the repository, the nine presentation files included: the start check reads the whole repository, so they have to be committed (or stashed) before the start.

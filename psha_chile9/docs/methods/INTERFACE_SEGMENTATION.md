@@ -4,8 +4,9 @@ The method note of the interface sources, the decided tree and its tornado is `d
 
 Kept by IF. Written 5 Dec 2026 at Pablo's request ("Write every reason why we have been avoiding using the segmentation ... Annotate anything else that will help us write the manuscript about this part").
 
-- **Status:** decided by Pablo on 5 Dec: "Yes, margin full alone. Leave segments in the tornado." On 6 Dec he took three of the four segmentation rows out "under the reason of bad fits". The interface tree is the full margin alone, with one segmentation row in the tornado, the six master units with their own fits (section 13). The coauthors (Sergio Ruiz) still see it. Not applied yet: the sources in use are `if-06` (full margin 0.5, seven segments 0.5) until `if-07` is built.
+- **Status:** decided by Pablo on 5 Dec: "Yes, margin full alone. Leave segments in the tornado." On 6 Dec he took three of the four segmentation rows out "under the reason of bad fits". The interface tree is the full margin alone, with one segmentation row in the tornado, the six master units with their own fits (section 13). The coauthors (Sergio Ruiz) still see it. Applied since `if-07` (6 Dec). The final run is `if-12` on `stats-23`, with the hazard of `haz-22` (DECISIONS, "One final run", 13 Dec).
 - **Where the numbers come from:** trials, not used by the pipeline, on `cat-23`, `stats-11`, `if-06` and `haz-07`. The full records are Reports IF_05 to IF_09 in `orchestration/IF.md`; the files are in `trials/segment_rule/`, `trials/interface_audit/` and `trials/master_segments/`.
+- **The final run (FIXES_01, 14 Dec, after the audit AUDIT_01).** This note is the record of the trials, so its numbers stay those of the trials, each with its run. Where the final run (`stats-23`, `if-12`, `haz-22`) holds a counterpart that moved, it is given beside the trial number, and all of them are in section 14. Three things changed in the model after the trials and are marked where they appear: the convergence rate is 6.7 cm/yr (DECISIONS item 12; 6.6 in the trials), the interface scaling is Allen–Hayes alone (item 26; Strasser / Allen–Hayes 0.5 / 0.5 in the trials), and the Antarctic coupling is 0.138 (item 17; 0.12, then 0.066).
 - **Papers:** cited by key and page. *held* = in `refs/`, the pages read. *online* = read on the web, the pages not checked in a held copy. Nothing here describes a paper that was not read.
 - **Yardstick used everywhere:** the record of interface events of Mw ≥ 7 inside the completeness windows (Mw 7.0 from 1905, 7.5 from 1830, 8.5 from 1550; D-STA-03), counted as events and as whole sequences. "Expected / observed" is what a model expects in those windows against what the catalogue holds. "Score" is the gain in log-likelihood on that record against the seven segments, the mean of five scores, two of them with every model fitted before 1990 and tested on 1990–2026.
 
@@ -43,12 +44,12 @@ They are separate hypotheses, and published models treat them apart: UCERF3 list
 | 9 | All 64 segmentations of the six limits, own fits | best: the limit at 37° S alone, +4.5; full margin +3.4; seven 0. Only 37° S has any support, on one score of five | the fewer the rate units, the better the record is described |
 | 10 | Two units (Valdivia; 37–15.5° S), own fits | all in band to Mw ≥ 8.5; +4.5; moment-constrained passes too | Concepción −12 % at the sharp limit. Pablo: "pretty silly .... why segmenting at all then" |
 | 11 | Six master units (limits 19.1, 23.3, 25.5, 29.9, 37° S), the margin's b and rate per km², own Mmax | 1 of 24 unit checks outside (2 with Taltal at 26° S); Mw ≥ 8.5: 4.8 / 7.7; +3.3 | 3–24 % below the margin from Arica to Concepción on the seismic path; the line misses the units' Mw 5–6.5 events by × 0.35 to × 2. Pablo: the fits "suck" |
-| 12 | Six master units, own fits, the margin's completeness table | 24 of 24 inside; expected ÷ observed Mw ≥ 7 from 0.61 to 1.41; +1.6 | within 4 % of the tree now at 12 of 15 coastal sites; Fray Jorge coast 1.61 to 1.49 g (total). **Kept as the segmentation alternative for the coauthors** |
+| 12 | Six master units, own fits, the margin's completeness table | 24 of 24 inside; expected ÷ observed Mw ≥ 7 from 0.61 to 1.41; +1.6 | within 4 % of the tree now at 12 of 15 coastal sites; Fray Jorge coast 1.61 to 1.49 g (total; in `haz-22` the reference path gives 1.36 g and the row 1.28 g). **Kept as the segmentation alternative for the coauthors** |
 | 13 | Six master units, own fits, an automatic completeness table per unit | the rule returns 1500 (the start of its search) for Mw ≥ 7.5 in five units and for Mw ≥ 8 in the sixth; −0.7 | not usable |
 | 14 | Six master units, moment-constrained (coupling 0.8) | summed 23.2 / 14.1 at Mw ≥ 8, outside the band by 0.4 events; +1.5 | no hazard run |
 | 15 | The same at χ 0.7, or with the leftover budget in whole-unit ruptures | every check inside, through wide bands (20.7 / 14.1 and 16.4 / 14.1); +2.0 and +1.0 | Pablo, 5 Dec: "No" |
-| 16 | **Full margin, seismic fit** | 55.4 / 56.7, 26.6 / 31.8, 11.1 / 14.0, 6.0 / 7.7 (Mw ≥ 7, 7.5, 8, 8.5); +3.5 | N(≥ 7) stays within 8 % up to a fit floor of Mw 6.5 |
-| 17 | **Full margin, moment-constrained (coupling 0.8)** | 56.2 / 56.7, 27.4 / 31.8, 11.9 / 14.0, 6.8 / 7.7; +3.7 | +5 to +9 % against the seismic fit |
+| 16 | **Full margin, seismic fit** | 55.4 / 56.7, 26.6 / 31.8, 11.1 / 14.0, 6.0 / 7.7 (Mw ≥ 7, 7.5, 8, 8.5); +3.5. In `stats-23`: 56.0 / 57.8, 27.0 / 32.9, 11.3 / 14.6, 6.1 / 8.3 | N(≥ 7) stays within 8 % up to a fit floor of Mw 6.5 (trial; in `stats-23` up to +9.1 %, at a floor of 5.6, with floors tabulated to 6.0) |
+| 17 | **Full margin, moment-constrained (coupling 0.8)** | 56.2 / 56.7, 27.4 / 31.8, 11.9 / 14.0, 6.8 / 7.7; +3.7. In `if-12`: 27.8 / 32.9 at Mw ≥ 7.5 and 6.9 / 8.3 at Mw ≥ 8.5 | +5 to +9 % against the seismic fit (`haz-07`; +2.6 to +9.9 % in `haz-22`) |
 
 ## 4. The reasons, one by one
 
@@ -58,7 +59,7 @@ They are separate hypotheses, and published models treat them apart: UCERF3 list
 
 ### 4.2 A segment's own fit does not forecast its large events
 - The Mw 5.0–6.9 events alone expect 0.36 to 3.6 times the segments' record of Mw ≥ 7; the full fits 0.66 to 2.3 times. On the full margin: 0.92 and 0.98 (`trials/interface_audit/windows.csv`).
-- The six master units keep the pattern, weaker: 1.41 and 1.40 between 37 and 25.5° S, 0.61 and 0.70 between 23.3 and 15.5° S, 0.75 south of 37° S.
+- The six master units keep the pattern, weaker: 1.41 and 1.40 between 37 and 25.5° S, 0.61 and 0.70 between 23.3 and 15.5° S, 0.75 south of 37° S (in `stats-23`: 1.41 and 1.33, 0.61 and 0.70, 0.77).
 - Mmax as the largest observed + 0.2 was exceeded twice in 36 years on small segments when fitted before 1990: Antofagasta 1995 (Mw 8.0 against 7.9) and Illapel 2015 (8.3 against 8.1).
 - Fitted before 1990 and tested on 1990–2026, the full margin scores +7.3 (events) and +5.5 (sequences), the six master units with own fits +3.1 and +3.1, the seven segments 0.
 
@@ -73,7 +74,7 @@ They are separate hypotheses, and published models treat them apart: UCERF3 list
 - So a segment curve tied to its Mw 5 count misses its large events, and one tied to area misses its Mw 5 count. No single law per segment does both.
 
 ### 4.5 The moment balance does not close inside segments
-The budget is coupling × rigidity × surface × convergence (χ μ A v; μ 30 GPa, 6.6 cm/yr, the surface to 50 km; D-IF-02). The moment-constrained model ("rule H" in DECISIONS) keeps the seismic fit and puts the rest of the budget into a characteristic earthquake at the top (D-IF-01, D-IF-13; defined in section 13).
+The budget is coupling × rigidity × surface × convergence (χ μ A v; μ 30 GPa, 6.6 cm/yr in these trials and 6.7 since the final run, the surface to 50 km; D-IF-02). The moment-constrained model ("rule H" in DECISIONS) keeps the seismic fit and puts the rest of the budget into a characteristic earthquake at the top (D-IF-01, D-IF-13; defined in section 13).
 - **On the full margin it closes.** The seismic fit releases 0.56 of μ A v (`docs/methods/STATS.md`). At χ 0.8, 30 % of the budget goes into a characteristic Mw 9.5 every 596 years, and the list follows the record (11.9 / 14.0 at Mw ≥ 8).
 - **Inside the units it does not.** Their own fits release 0.19 to 0.45 of μ A v, so 45–78 % of each budget becomes a characteristic earthquake of the unit's size (`geo_units.csv`):
 
@@ -106,7 +107,7 @@ The coupling at which each unit's list expects the observed number of Mw ≥ 8 (
 ### 4.7 Barriers alone do not work either
 Keeping only "ruptures stop at the limits", with the margin's b and rate per km² in every unit (row 11):
 - the line misses the units' own Mw 5–6.5 events by a factor of 2 (37–29.9° S, too low) to 3 (45.55–37° S, too high) (`fmd_master.png`);
-- fewer great events than observed: 4.8 of Mw ≥ 8.5 expected since 1550 against 7.7 observed (the margin 6.0), because each unit's Mmax and corner are capped by its size;
+- fewer great events than observed: 4.8 of Mw ≥ 8.5 expected since 1550 against 7.7 observed (the margin 6.0; in `stats-23` the record holds 8.3 and the margin expects 6.1, the units with the margin's law were not rebuilt), because each unit's Mmax and corner are capped by its size;
 - the hazard falls 3–24 % below the margin from Arica to Concepción on that path, and depends on where a limit is drawn (4.9).
 
 ### 4.8 Barriers have been broken
@@ -141,13 +142,13 @@ The classification used: a barrier is persistent only if no known rupture crosse
 - **Selection.** Limits drawn from the seismicity bias the statistics of the zones they make (kagan_2002_b p. 738, *held*).
 
 ### 4.11 Segmentation was the largest and least supported lever of the source model
-In the tornado of `haz-07` the two largest levers of the interface are the two that come from fitting per segment: geometry (segments against margin) −26 to +28 %, and b per segment −27 to +31 %. Everything else is smaller: the (a, b) percentiles −14 to +16 %, the moment-constrained model on the margin +5 to +9 %, the bottom at 60 km −5 to +17 %, scaling ±5 %.
+In the tornado of `haz-07` the two largest levers of the interface are the two that come from fitting per segment: geometry (segments against margin) −26 to +28 %, and b per segment −27 to +31 %. Everything else is smaller: the (a, b) percentiles −14 to +16 %, the moment-constrained model on the margin +5 to +9 %, the bottom at 60 km −5 to +17 %, scaling ±5 %. In `haz-22` (23 sites; section 13): the (a, b) percentiles −17 to +21 %, the moment-constrained model +3 to +10 %, the bottom at 60 km −7 to +15 %, Strasser against Allen–Hayes +4 to +11 %.
 
 ## 5. Stationarity: the frame for the manuscript
 
 - A Poisson hazard model takes rates that do not change in time, measured on a record that is long against the process.
 - **The moderate events of a segment are not a stationary sample.** Their window is 62 years (1964–2026). In four of the seven segments 44–59 % of the Mw ≥ 5.1 weight falls in the three years after their Mw ≥ 7.5 events, and one single year holds 30–38 % in four. Valdivia's own sequence lies before the window: 25 events of Mw ≥ 6 in the 1960s against 0–2 per decade afterwards (`cycle.csv`, `decades.csv`).
-- **The large events of a segment are too few.** Each of the seven segments holds 3.8 to 10.9 events of Mw ≥ 7 in its windows. The characteristic earthquakes that close a unit's budget return every 59 to 1 195 years, against windows of 196 years (Mw ≥ 7.5) and 476 years (Mw ≥ 8.5).
+- **The large events of a segment are too few.** Each of the seven segments holds 3.8 to 10.9 events of Mw ≥ 7 in its windows (`stats-11`; 3.8 to 11.8 in `stats-23`). The characteristic earthquakes that close a unit's budget return every 59 to 1 195 years, against windows of 196 years (Mw ≥ 7.5) and 476 years (Mw ≥ 8.5).
 - **Published observations of rates that change with the cycle:** the rate inside a rupture zone was back at its earlier level about 1.5 years after Iquique (sippl_2023 p. 32, *held*) and 3 years after Maule (Derode et al. 2021, *online*); around a rupture the change lasts decades (Toda and Stein 2022, *online*); b fell from 0.75 to below 0.6 before Iquique (sippl_2023 p. 14); a regional rate changed by a factor of about 3 between two catalogue windows through the 2004 Sumatra earthquake (Kagan and Jackson 2013, *online*, preprint).
 - **The published answer is to pool in space.** Data collected widely in space stand in for a long local record (bird_2004 p. 2380, *held*). New Zealand 2022 uses one b for the whole Hikurangi–Kermadec interface and takes the uncertainty of its rate from global data, because its own 54 years hold no M ≥ 8 (rollins_2024 pp. 167–168, *held*).
 - **What we can and cannot say.** The cycle is not shown to be the cause. The two northern segments had their great earthquakes inside the window and still expect 0.56 and 0.36 of their record from their moderate events; Atacama had no dominant sequence and expects 2.3 times. What is shown is that few and clustered events, extrapolated over two magnitude units, miss the long record in both directions. Sampling or a real change in time: the data do not separate them, which is exactly the message.
@@ -156,11 +157,11 @@ In the tornado of `haz-07` the two largest levers of the interface are the two t
 ## 6. What the full margin gives up (limitations to state)
 
 - **One rate per km² along the whole margin.** It is twice too low for the Mw 5–6.5 events between 37 and 29.9° S and three times too high south of 37° S. Spreading the Mw 5.0–6.9 events evenly costs 10–11 % of the interface PGA 475 yr at Fray Jorge coast, Ovalle and Los Vilos, and under 6 % elsewhere.
-- **Hypocentres in the south.** It expects 10.5 hypocentres of Mw ≥ 7 south of 39.5° S against 1.75 observed; the large events of Valdivia nucleate near Arauco. Counted by rupture area the record does not contradict it.
+- (A point on hypocentres in the south, the 2° band check of Report IF_08, stood here until 13 Dec. It is dropped from the note and the paper: the bands are narrower than the great ruptures and the count is by hypocentre; DECISIONS, "Validation of INTERFACE.md".)
 - **Great ruptures anywhere.** A rupture of any size can sit anywhere, also where none is known: ruiz_2018 (p. 45, *held*) holds the Antofagasta segment to be the only part of continental Chile with no known giant earthquake.
 - **The fit runs low from Mw 7.5 up** (6–34 %, inside the band): 11.1 expected at Mw ≥ 8 against 14.0. The moment-constrained branch is closer (11.9).
 - **The gap.** If the deficit between 29.9 and 19.1° S is real, a time-dependent model would raise the hazard there. Ours does not; the moment-constrained branch carries the deficit for the margin as a whole.
-- **Against the tree now** (total PGA 475 yr): Mejillones +8 %, Antofagasta +9 %, Chañaral +7 %, Valdivia +7 %, Fray Jorge coast −6 % (1.61 to 1.52 g); the other coastal sites within 4 %.
+- **Against the tree now** (total PGA 475 yr): Mejillones +8 %, Antofagasta +9 %, Chañaral +7 %, Valdivia +7 %, Fray Jorge coast −6 % (1.61 to 1.52 g in the trial; the tree of `haz-22` gives 1.40 g there); the other coastal sites within 4 %.
 
 ## 7. What a reviewer can say, and what we answer
 
@@ -218,6 +219,11 @@ South of the triple junction the Antarctic plate subducts under South America at
 - The plane is now that of D-CLS-14 (dip 15°, 116 012 km² in `stats-13`), and the class is counted against it.
 - The plate rate was typed from poles with the wrong sign of longitude (bird_2002 p. 6, Table 1, read by REV_STATS). With the signs of the table it is 1.97 cm/yr trench-normal, not 1.82.
 - The same rule therefore gives 0.072 at 1.82 cm/yr on the new plane (`if-08`) and 0.066 at 1.97 (`if-10` on `stats-18`, the frozen model: N(≥ 6) 0.0751 per year against 0.0757 in `if-08`). The rule fixes the rate of the list, N(≥ 6) 0.075 per year, so the coupling is written with its plate rate, never alone (DECISIONS, block after phase 2 of the review).
+- **The final run changed the count, and with it the rate** (DECISIONS, "One final run", item 17, 13 Dec; Pablo: "we should get all events within the footprint for safety"). The rule now counts every Mw ≥ 6 with its epicentre in the surface footprint of the plane, whatever its class, from 1960: five events (23 May 1960 Mw 6.1, 2 June 1960 Mw 6.6, 19 May 1963 Mw 6.4, 9 February 1972 Mw 6.0, 8 November 2024 Mw 6.3). The coupling is **0.138 at 1.97 cm/yr** and N(≥ 6) 0.157 per year (`if-12`), 2.1 times the 0.075 that the rule gave until `if-10`. From 1964 the footprint holds two events (0.088). So "the rule fixes the rate of the list, N(≥ 6) 0.075 per year" holds only to `if-10`.
+  - It is a choice made after a result: the table "How the number moves" below already showed that a window from 1960 raises the coupling (0.22 on the old plane).
+  - At 0.138 the list expects 68.9 events of Mw ≥ 5 since 1964 against 14 in the class, and 2.7 of Mw ≥ 7 since 1905 (the chance of none 0.066; none is known on the old plane, and the years before 1960 were not recounted on the new footprint).
+  - The rates are 3.6 times below those of 0.5 (4.2 in this section): 1.10 events of Mw ≥ 5 per year, 0.157 of Mw ≥ 6, an Mw ≥ 8 once in 443 years. The interface gives 0.090 g of 0.371 g at Puerto Aysén and 0.014 g of 0.059 g at Punta Arenas (PGA 475 yr, `haz-22`).
+  - b is that of the southernmost segment, 0.844 in `stats-23` ("the b of Valdivia (0.861)" of step 1 is the value of `cat-23`); the class holds 14 events of Mw ≥ 5 since 1964 (15 then).
 - Present numbers and the table of the rule: `docs/methods/INTERFACE.md`, "The Antarctic plane".
 
 **Decision (Pablo, 5 Dec): coupling 0.12**, in place of 0.5. "Yes. 0.12. Keep our reasoning to choose that coupling."
@@ -262,32 +268,60 @@ Files: `trials/interface_audit/antarctic.py`, `antarctic_chi.py`, `antarctic_chi
 
 ## 13. The tree and the tornado (decided 5 and 6 Dec)
 
-**The tree.** The full margin alone; rate model seismic / moment-constrained (coupling 0.8) 0.5 / 0.5; (a, b) at the 5th percentile, the fit and the 95th percentile 0.185 / 0.63 / 0.185 under the seismic model; Strasser / Allen–Hayes 0.5 / 0.5; the Antarctic plane always on at coupling 0.12 (the value of 5 Dec on the old plane; by the same rule 0.066 at 1.97 cm/yr on the present plane, section 12). It replaces the two geometries of D-IF-03, and it is an exception to D-LT-01: the segment geometry spreads −26 to +28 %, and it leaves the tree because the record does not support it, not because it is small.
+**The tree.** The full margin alone; rate model seismic / moment-constrained (coupling 0.8) 0.5 / 0.5; (a, b) at the 5th percentile, the fit and the 95th percentile 0.185 / 0.63 / 0.185 under the seismic model; Strasser / Allen–Hayes 0.5 / 0.5; the Antarctic plane always on at coupling 0.12 (the value of 5 Dec on the old plane; by the same rule 0.066 at 1.97 cm/yr on the present plane, section 12). **In the final run two of these fixed levels differ:** the scaling is Allen–Hayes alone (DECISIONS item 26, 13 Dec, chosen after a result; Strasser and Thingbaijam are tornado rows), and the Antarctic coupling is 0.138 at 1.97 cm/yr (item 17). It replaces the two geometries of D-IF-03, and it is an exception to D-LT-01: the segment geometry spreads −26 to +28 %, and it leaves the tree because the record does not support it, not because it is small.
 
 **Words.** The moment-constrained model ("rule H" in DECISIONS and in the code) keeps the catalogue's line and puts the plate budget that the line leaves over into a characteristic earthquake at the top: a bell of magnitudes centred on the larger of the fitted corner and the magnitude of the whole surface, σ 0.286, from 2 σ below to 0.5 σ above (D-IF-01, D-IF-13).
 
-**The tornado.** Interface PGA 475 yr at the 13 coastal sites, in % against the row's base ("run": measured in `haz-07`; "trial": from `trials/master_segments/`):
+**The tornado.** Interface PGA 475 yr, in % against the row's base: as measured in `haz-07` at the 13 coastal sites (the six master units from the trial `trials/master_segments/`), and in the final run:
 
-| group | row | against | size, % | state |
-|---|---|---|---|---|
-| segmentation | six master units, each with its own fit | reference | −27 to +17 | trial, new |
-| rate model | moment-constrained, coupling 0.8 | reference | +5 to +7 | run, tree branch |
-| rate model | coupling 0.7, 0.9 | coupling 0.8 | −3 to −2, +2 to +3 | run |
-| rate model | the characteristic earthquake allowed up to 2 σ above its central magnitude (0.5 σ in the tree) | coupling 0.8 | −3 to −1 | run |
-| rate model | the plate budget counted only on the surface deeper than 10 km | coupling 0.8 | −2 to −1 | run |
-| fit | (a, b) at the 5th, 95th percentile, the spread from whole sequences resampled | reference | −13 to −12, +14 to +15 | run, tree branches |
-| fit | the same percentiles, the spread from a negative binomial on 2-year counts | reference | −14, +16 | run |
-| fit | the same percentiles, the plain Poisson spread of the fit | reference | −8, +9 | run |
-| fit | declustered rates: nearest neighbour; Gardner–Knopoff; Grünthal; Uhrhammer | reference | −16; +3 to +5; +10 to +14; −22 to −20 | run |
-| fit | cut at Mmax; Mmax pad 0, 0.4; NonLinLoc catalogue | reference | 0; −2, +2; 0 | run |
-| source | bottom at 60 km (also under the moment-constrained model); aspect ratio 2 | reference | −5 to +7 (−3 to +7); −1 to +3 | run |
-| scaling | Strasser, Allen–Hayes alone; Thingbaijam | reference | +2 to +5, −5 to −2; +12 to +16 | run |
-| ground motion | the other GMM sets (HAZ) | reference | −24 to +21 | run |
+| group | row | against | size, % (`haz-07`, 13 coastal sites; "trial" where said) | final run (`haz-22`, 23 sites) | state |
+|---|---|---|---|---|---|
+| segmentation | six master units, each with its own fit | reference | −27 to +17 (trial) | −36 to +16 | tornado row `master_own` |
+| rate model | moment-constrained, coupling 0.8 | reference | +5 to +7 | +2.6 to +9.9 | tree branch |
+| rate model | coupling 0.7, 0.9 | coupling 0.8 | −3 to −2, +2 to +3 | −3.8 to −1.1, +1.1 to +3.9 | row |
+| rate model | the characteristic earthquake allowed up to 2 σ above its central magnitude (0.5 σ in the tree) | coupling 0.8 | −3 to −1 | −3.5 to −1.1 | row |
+| rate model | the plate budget counted only on the surface deeper than 10 km | coupling 0.8 | −2 to −1 | −2.5 to −0.7 | row |
+| fit | (a, b) at the 5th, 95th percentile, the spread from whole sequences resampled | reference | −13 to −12, +14 to +15 | −17 to −11, +14 to +21 | tree branches |
+| fit | the same percentiles, the spread from a negative binomial on 2-year counts | reference | −14, +16 | −19 to −12, +15 to +22 | rows |
+| fit | the same percentiles, the plain Poisson spread of the fit | reference | −8, +9 | −12 to −7, +9 to +14 | rows |
+| fit | declustered rates: nearest neighbour; Gardner–Knopoff; Grünthal; Uhrhammer | reference | −16; +3 to +5; +10 to +14; −22 to −20 | −16 to −13; +3 to +20; +9 to +33; −20 to −17 | rows |
+| fit | cut at Mmax; Mmax pad 0, 0.4; NonLinLoc catalogue | reference | 0; −2, +2; 0 | −0.9 to −0.5; −3.2 to −0.5, +0.5 to +2.8; +0.1 to +0.2 | rows |
+| source | bottom at 60 km (also under the moment-constrained model); aspect ratio 2 | reference | −5 to +7 (−3 to +7); −1 to +3 | −7 to +15 (−5 to +20); −2 to +3 | rows |
+| scaling | Strasser, Allen–Hayes alone; Thingbaijam | reference | +2 to +5, −5 to −2; +12 to +16 (against Strasser / Allen–Hayes 0.5 / 0.5) | against Allen–Hayes alone, the tree's relation since item 26: Strasser +4 to +11; Thingbaijam +19 to +30; no Allen–Hayes row | rows |
+| ground motion | the other GMM sets (HAZ) | reference | −24 to +21 | HAZ's: `docs/methods/GROUND_MOTION.md` | rows |
+
+The ranges of the final run are wider mostly because its 23 sites include the inland ones (Calama, Santiago); the 13 coastal sites of `haz-07` did not.
 
 - **Out of the tornado for bad fits (Pablo, 6 Dec):** the seven segments with own fits (0.66–2.32 of their Mw ≥ 7 record), the seven segments moment-constrained (26.3 against 14.1 events of Mw ≥ 8), and the six master units with the margin's b and rate (they miss the units' Mw 5–6.5 events by × 0.35 to × 2). With them go b shared and the margin's b inside the seven segments.
 - **Their sizes stay citable** from `haz-07` and the trial: −26 to +28 % (seven segments), +9 to +60 % (their moment-constrained version, against them), −24 to +8 % (master units with the margin's law), −17 to +26 % and −27 to +15 % (b).
 - **The three percentile rows** differ only in how the spread of (a, b) is measured (D-STA-08): whole sequences resampled 2 000 times in the tree; a negative binomial on the counts in 2-year windows (kagan_2010 eq. 32, p. 1317; rollins_2024 pp. 155, 161–163); the covariance of the fit with every event independent.
 - **Everything else that was tried** is written up only (section 3): the two units, the 64 segmentations, area sharing and the switch at Mw 7 on seven segments, automatic completeness per unit, every segmented moment-constrained model on the six units, Taltal at 26° S, the Antarctic plane at 0.5.
 - The full record of this decision is Report IF_12 in `orchestration/IF.md`.
-- **Since 6 Dec (note of 12 Dec):** the table above is the tornado as measured in `haz-07`. The rows of the model now, with the catalogue rows added and dropped since (the ± 20 km and ± 12.5 km bands, the Hakimhashemi–Grünthal table, the old magnitudes out), are in `docs/methods/INTERFACE.md`, "The tornado: 29 rows".
+- **Since 6 Dec (note of 12 Dec):** the table above is the tornado as measured in `haz-07`. The rows of the model now, with the catalogue rows added and dropped since (the ± 20 km and ± 12.5 km bands, the Hakimhashemi–Grünthal table, the old magnitudes out), are in `docs/methods/INTERFACE.md`, "The tornado" (28 rows since `if-12`).
 - **How the judgement was reached** (the criteria changed while the models were compared) is recorded in `docs/methods/INTERFACE.md`, "Chosen after a result".
+
+## 14. The trial numbers in the final run (FIXES_01, 14 Dec)
+
+The audit of the final model (`orchestration/AUDIT_FINAL.md`; `runs/audit/audit-01/numbers.csv`) compared every number of this note with the final run: 42 hold, 40 moved, 64 are trial numbers that no final run rebuilds. The numbers that moved, with their run (recomputed by me from `stats-23`, `if-12` and `haz-22`, except where the audit is named):
+
+| section | claim | in the trials | final run |
+|---|---|---|---|
+| 3, row 12 | Fray Jorge coast, total PGA 475 yr, without and with the master units | 1.61 → 1.49 g (trial) | reference path 1.363 g → `master_own` 1.282 g (−5.9 %); the tree 1.399 g (`haz-22`) |
+| 3, row 16 | full margin, seismic: expected / observed at Mw ≥ 7, 7.5, 8, 8.5 | 55.4 / 56.7, 26.6 / 31.8, 11.1 / 14.0, 6.0 / 7.7 (`stats-11`) | 56.0 / 57.8, 27.0 / 32.9, 11.3 / 14.6, 6.1 / 8.3 (`stats-23`) |
+| 3, row 16 | N(≥ 7) of the margin against the fit floor | within 8 % up to a floor of Mw 6.5 (trial) | up to +9.1 % (floor 5.6); floors tabulated to 6.0 (`stats-23`, `fits_floor.csv`) |
+| 3, row 17 | full margin, moment-constrained: expected / observed | 27.4 / 31.8 at Mw ≥ 7.5, 6.8 / 7.7 at Mw ≥ 8.5 | 27.8 / 32.9, 6.9 / 8.3 (`if-12`, `record.csv`) |
+| 4.2 | master units, expected ÷ observed at Mw ≥ 7 | 1.41, 1.40; 0.61, 0.70; 0.75 (`stats-13`) | 1.41, 1.33; 0.61, 0.70; 0.77 (`stats-23`) |
+| 4.5 | convergence rate of the budget | 6.6 cm/yr | 6.7 cm/yr (item 12); the margin's fit releases 0.564 of μ A v, the characteristic event returns every 592 yr (`stats-23`, `if-12`) |
+| 4.7 | Mw ≥ 8.5 since 1550, the margin's fit and the record | 6.0 expected, 7.7 observed | 6.1 and 8.3 (`stats-23`) |
+| 4.11, 13 | the tornado | `haz-07`, 13 coastal sites | the column "final run" of the table in section 13 |
+| 5 | events of Mw ≥ 7 per segment in its windows | 3.8–10.9 (`stats-11`) | 3.8–11.8 (`stats-23`) |
+| 6 | Fray Jorge coast, total, full margin alone | 1.52 g (trial) | 1.399 g (`haz-22`) |
+| 6 | the 2° band check of hypocentres south of 39.5° S | 10.5 against 1.75 | dropped from the note and the paper (DECISIONS, "Validation of INTERFACE.md") |
+| 12 | Antarctic plate rate, trench-normal | 1.82 cm/yr (`if-06`) | 1.97 cm/yr (`stats-23`) |
+| 12 | Antarctic coupling and N(≥ 6) | 0.12 (old plane), 0.066 at 1.97 cm/yr; 0.075 per yr | 0.138 at 1.97 cm/yr; 0.157 per yr (`if-12`, item 17) |
+| 12 | Antarctic b; class events of Mw ≥ 5 since 1964 | 0.861; 15 (`cat-23`) | 0.844; 14 (`stats-23`) |
+| 12 | expected against observed, Mw ≥ 5 since 1964 | 34.4 against 15 (at 0.12) | 68.9 against 14 (at 0.138) |
+| 12 | Mw ≥ 7 since 1905: expected, chance of none | 1.25, 0.29 | 2.71, 0.066 |
+| 12 | rates against those of coupling 0.5; Mw ≥ 5, ≥ 6 per yr; an Mw ≥ 8 once in | 4.2 times lower; 0.55, 0.075; about 1 000 yr | 3.6 times lower; 1.10, 0.157; 443 yr |
+| 12 | interface / total PGA 475 yr at Punta Arenas; Puerto Aysén | 0.02 / 0.05 g; 0.10 / 0.37 g (old coupling) | 0.014 / 0.059 g; 0.090 / 0.371 g (`haz-22`) |
+| 13 | scaling in the tree | Strasser / Allen–Hayes 0.5 / 0.5 | Allen–Hayes alone (item 26) |

@@ -1,10 +1,10 @@
 # NonLinLoc tornado row (Pablo, 27 Nov): the STATS chain on the alternative catalogue (Potin depths and depth errors
 # by NonLinLoc, the reference otherwise; first cat-25 / stats-12, then cat-29 / stats-14), the same settings, the
 # completeness tables of the reference run (not measured again). Not the model run. Run with PSHA9_STATS_ALT=stats_nll.yaml
-run: stats-24
-catalog: runs/catalog/cat-43
-completeness_from: stats-23
-extend: {base: stats-24, run: stats-24}
-planes: {run: stats-24, stats_in: stats-24}
-geodetic: {base: stats-24, run: stats-24}
-uncertainty: {base: stats-24, run: stats-24}
+run: stats-29
+catalog: runs/catalog/cat-49
+completeness_from: stats-28
+extend: {base: stats-29, run: stats-29}
+planes: {run: stats-29, stats_in: stats-29}
+geodetic: {base: stats-29, run: stats-29}
+uncertainty: {base: stats-29, run: stats-29}

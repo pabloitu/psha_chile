@@ -1,15 +1,15 @@
 # HAZ stage: OpenQuake jobs per family, runs, combination (briefs HAZ_01, HAZ_02; D-HAZ-01 to 09, D-LT-03, D-LT-06)
-run: haz-22
+run: haz-27
 # published source runs, each with nrml/tree.json and nrml/tornado.json (haz-01, haz-02: if-04, is-03, cr-20;
 # haz-03 to haz-05: if-05; haz-06, haz-07: if-06, the interface tree pruned, D-IF-05, D-IF-14; haz-08: the decided
 # model on the updated base, if-07, is-06, cr-22; haz-09: the same on the grid; haz-10: the crustal no-faults row of
 # cr-22 on the grid; haz-11: the disaggregation of haz-08's trees; haz-12: the interface row hg on if-08, which is if-07
 # plus the hg files, the tree byte-identical, D-IF-12; haz-14: the final run (FINAL_01), the sources of the same chain)
 sources:
-  interface: runs/interface/if-12
-  inslab: runs/inslab/is-09
-  crustal: runs/crustal/cr-26
-cities: runs/data/data-12/sites_cities.csv
+  interface: runs/interface/if-13
+  inslab: runs/inslab/is-10
+  crustal: runs/crustal/cr-28
+cities: runs/data/data-13/sites_cities.csv
 # extra sites, not in the DATA run (Pablo, 30 Nov): Talca (Maule 2010) and Valdivia (1960), and the towns at the
 # interface segment limits 23.3, 26.0 and 32.0° S (La Serena and Concepción sit at 29.9 and 37.0° S); town centres
 extra_sites:
@@ -35,7 +35,7 @@ sites: null
 # block, workers: grid.py, the quantiles of the joint realizations by enumeration (DECISIONS item 29, FINAL_04) in
 # blocks of sites, the chunks in a pool of processes; cities: the run of the sites the grid is checked against
 # (to haz-23: 10 000 random draws of the joint realizations, their noise measured with two seeds)
-grid: {file: data/raw/grids/chile_005.csv, chunks: 12, block: 250, workers: 6, cities: haz-22}
+grid: {file: data/raw/grids/chile_005.csv, chunks: 12, block: 250, workers: 6, cities: haz-27}
 # machine of this run (config/hosts.yaml); local: this machine
 # (haz-06: local, rs1 and rs28 not reachable on 3 Dec; haz-07: rs1, Pablo 4 Dec; haz-08: rs1, rs28, rs80 by
 # --host, D-HAZ-08; haz-09: rs28 alone, Pablo 6 Dec: "would prefer to use one machine"; haz-10: rs80, next to haz-09
@@ -140,8 +140,8 @@ reuse: {}
 # family's integration distance, epsilon 12 bins over the truncation (-3 to 3), one longitude-latitude bin; steps in
 # the brief's order of priority (key: the sites of step 1, other: the rest)
 disagg:
-  run: haz-25
-  targets: {run: haz-22, gmm: proposed, grid: haz-23}
+  run: haz-29
+  targets: {run: haz-27, gmm: proposed, grid: haz-28}
   bins: {mag: 0.25, dist: 10.0, eps: 12, coord: 100.0}
   key: [Huasco coast, Fray Jorge coast, Fray Jorge 24 km E, Ovalle, La Serena, Mejillones, Antofagasta, Valparaíso,
         Calama, Santiago centro, Concepción]
