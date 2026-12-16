@@ -496,3 +496,145 @@ git -C /data/PyCharmProjects/psha_chile tag final-2026-12g
 ```
 
 `git add -u` takes every tracked file that changed in the repository, the nine presentation files included: the start check reads the whole repository, so they have to be committed (or stashed) before the start.
+
+## Report FINAL_04, step 3 (REV_HAZ): the chain at the stop (16 Dec, 02:45)
+
+The chain ran from the catalogue to the 25 sites at the tag `final-2026-12g` and stopped there. The grid and the disaggregation are not started.
+
+### Done
+- **Start** (15 Dec, 23:12; Pablo: "Yes, start it"): `logs/final4/start.sh`, detached, commit `4b5e552`, no `--no-tag`. Before it: `--dry` at the tag with no refusal, no id taken, nothing missing; no OpenQuake job executing here or on the servers; rs1 free, rs28 with Pablo's own jobs on about 12 of 192 cores, rs80 idle. `orchestration/READY4.md` did not exist; the test part of the readiness check is `logs/final4/pytest_before_ids.log` (193 passed, 2 skipped, on the old ids).
+- **One stop, at the ground-motion step** (00:50). `gmm-08` was written whole (the same files as `gmm-07`; its table of sets equals `gmm-07`'s). The step's last line is the check that the rule's sets are the model's; the rule keeps Kuehn 2020 on the interface too and the model keeps three (DECISIONS item 28), so the step ends with an error, as `gmm-07` did on 13 Dec. I should have said so before the start. Nothing in the hazard reads that run. Started again from the 25 sites at 00:51 (`logs/final4/start2.sh`, same tag, clean tree). `gmm-08`'s `run.yaml` has no `tag` line for that reason (`gmm-07` neither).
+- **Times** (`logs/final4/chain.log`): catalogue and its three variants 5 min; statistics 7 to 10.5 min a run; interface 1.5; in-slab 11; crust 40 (its tests: 43 passed on `cr-28`); the 25 sites 97 min (estimate 210): 100 jobs, all in, 2.95 machine-hours (rs1 1.41, rs28 0.87, rs80 0.66), no job over 5 min. The last job was in at 02:25, before the VPN's nightly drop.
+- **The tree jobs against the rows that read the same files** (the check that found the lost background in `haz-03`): the single-fault job at ψ 0.8 against the row of single faults, the SHERIFS job's reference path against the reference row, the inversion job (Leonard) against the inversion row. Mean curves equal within 2 × 10⁻⁵ in all three.
+
+### Outputs (run ids, paths)
+`data-13`; `cat-46` / `cat-47`, `cat-48` / `cat-49`, `cat-50`, `cat-51`; `stats-28` to `stats-32`; `if-13`; `is-10`; `cr-28`; `gmm-08`; **`haz-27`** (`runs/hazard/haz-27/tables/`: `hazard.csv`, `hazard_models.csv`, `shares.csv`, `tornado.csv`, `verdicts.csv`, `spread.csv`, `single.csv`, `csn.csv`, `mmax.csv`). Numbers below: `logs/final4/report3.py`, `report3.log`.
+
+### The 25 sites (mean of the model, g, Vs30 800)
+
+| site | PGA 475 | PGA 2475 | SA(0.2) 475 | SA(0.3) 475 | SA(1.0) 475 | PGA 475 against `haz-22` |
+|---|---|---|---|---|---|---|
+| Arica | 0.677 | 1.265 | 1.595 | 1.169 | 0.306 | 0.0 % |
+| Iquique | 0.943 | 1.754 | 2.274 | 1.691 | 0.436 | 0.0 % |
+| Calama | 0.939 | 1.666 | 2.163 | 1.489 | 0.347 | 0.0 % |
+| Mejillones | 1.178 | 2.286 | 2.901 | 2.158 | 0.535 | 0.0 % |
+| Antofagasta | 1.041 | 2.053 | 2.564 | 1.933 | 0.479 | 0.0 % |
+| Chañaral | 1.028 | 2.048 | 2.524 | 1.899 | 0.466 | 0.0 % |
+| Copiapó | 0.731 | 1.459 | 1.759 | 1.345 | 0.360 | 0.0 % |
+| Huasco coast | 1.480 | 2.823 | 3.646 | 2.627 | 0.592 | 0.0 % |
+| La Serena | 1.235 | 2.334 | 2.911 | 2.072 | 0.476 | 0.0 % |
+| Ovalle | 0.962 | 1.854 | 2.294 | 1.682 | 0.416 | 0.0 % |
+| Fray Jorge coast | 1.399 | 2.658 | 3.436 | 2.474 | 0.563 | 0.0 % |
+| Fray Jorge 24 km E | 1.193 | 2.288 | 2.882 | 2.090 | 0.492 | 0.0 % |
+| Los Vilos | 1.158 | 2.236 | 2.786 | 2.021 | 0.476 | 0.0 % |
+| Valparaíso | 1.117 | 2.133 | 2.732 | 2.026 | 0.511 | 0.0 % |
+| Santiago centro | 0.659 | 1.267 | 1.523 | 1.118 | 0.299 | 0.0 % |
+| Santiago Peñalolén | 0.650 | 1.234 | 1.493 | 1.096 | 0.298 | 0.0 % |
+| Talca | 0.637 | 1.275 | 1.506 | 1.150 | 0.318 | 0.0 % |
+| Concepción | 0.883 | 1.796 | 2.199 | 1.697 | 0.438 | 0.0 % |
+| Pucón | 0.444 | 0.778 | 1.042 | 0.831 | 0.274 | +20.5 % |
+| Valdivia | 0.619 | 1.292 | 1.528 | 1.216 | 0.337 | 0.0 % |
+| Puerto Montt | 0.433 | 0.918 | 1.035 | 0.835 | 0.250 | 0.0 % |
+| Hornopirén | 0.610 | 1.064 | 1.422 | 1.132 | 0.374 | +26.9 % |
+| Puerto Aysén | 0.475 | 0.882 | 1.082 | 0.845 | 0.268 | +27.9 % |
+| Punta Arenas | 0.061 | 0.126 | 0.126 | 0.110 | 0.044 | +3.0 % |
+| Puerto Williams | 0.097 | 0.179 | 0.214 | 0.180 | 0.063 | −1.4 % |
+
+SA(0.3) is new (the CSN's short period); `haz-22` has none.
+
+### Against `haz-22`: what is worth a sentence
+- **Nothing moves north of Pucón.** Interface and in-slab are within 0.1 % at every site and period (Allen–Hayes in the moment-constrained Gaussian and the statistics' 200 samples change nothing one can see). The crust is within 0.1 % from Arica to Concepción and at Valdivia.
+- **The south, as expected** (single faults at 0.5 in the tree): the total at 475 yr, PGA / SA(0.2) / SA(1.0): Pucón +20.5 / +22.5 / +18.5 %, Hornopirén +26.9 / +29.2 / +33.1 %, Puerto Aysén +27.9 / +31.3 / +43.7 %; at PGA 2475 yr +11.4, +18.4, +26.1 %. The preview of 14 Dec (ψ 0.8 alone) gave +20 to +28 % at PGA 475 yr. The crust's share of the PGA 475 yr hazard at Pucón goes from 47 to 64 %, at Hornopirén from 70 to 83 %.
+- **The band widens there** (total PGA 475 yr against `haz-26`, the same model under the same quantile rule; 5 % / median / 95 %): Pucón +3 / +14 / +30 %, Hornopirén +4 / +18 / +43 %, Puerto Aysén +3 / +17 / +51 %; Puerto Williams −28 / −4 / +4 % (0.077 → 0.055 g at 5 %). Elsewhere no fractile moves.
+
+### The tornado at PGA 475 yr, with verdicts
+The rule: a level is a branch when its options spread the total by 10 % or more at some site. Change of the total against the row each is measured against; "in the tree" is what the model holds now.
+
+The new rows:
+
+| row | measured against | total, PGA 475 yr | by the 10 % rule | in the tree |
+|---|---|---|---|---|
+| single faults (ψ 0.8, six shapes) | the multi-fault reference | Pucón +28.2 %, Hornopirén +33.0 %, Puerto Aysén +41.2 %, Punta Arenas +2.0 %, Puerto Williams −9.1 %; nothing elsewhere | branch | branch, 0.5 / 0.5 |
+| linked systems 12 km thick (15 km in the tree) | reference | Pucón −4.4 %, Puerto Aysén −1.4 %, Punta Arenas −6.0 %, Puerto Williams −8.5 %, Hornopirén +0.8 % | with the 20 km row the level spreads 15.9 % at Puerto Williams (−8.5 to +7.4): branch | fixed at 15 km |
+| inversion at the slip rates, catalogue rows up to Mw 7.2 | the inversion tied to the catalogue | Pucón +6.1 %, Hornopirén +4.8 %, Puerto Aysén −2.4 % (SA(1.0): Pucón +11.0 %) | fixed, −2.4 to +6.1 % | row only |
+| Magallanes–Fagnano with a Youngs–Coppersmith target | reference (truncated GR line) | **Puerto Williams −41.3 %** (0.104 → 0.061 g), Punta Arenas −8.8 %; nothing elsewhere. At 2475 yr: −9.9 % at Puerto Williams, at most +2.6 % at another site | branch (one site) | fixed (the line) |
+| in-slab aspect ratio from the scaling's own length and width | reference (ratio 1) | −0.9 % (Calama) to +0.6 % (Ovalle) | fixed | row only |
+| Kuehn 2020 alone on the interface | the model's three interface models | interface +23 to +41 % from Arica to Hornopirén (median +33 %); total up to +32.9 % (Concepción), +30.9 % Antofagasta, +9.7 % Santiago; SA(1.0): interface median +81 %, total up to +74 % (Antofagasta) | comparison | not in the tree (item 28) |
+
+The Kuehn row repeats the trial of 14 Dec (+6 to +41 %, median +34 %, total up to +33 % at Concepción).
+
+Every level whose options spread the total by 10 % or more (`tables/verdicts.csv`, sorted by spread inside each setting):
+
+| setting | level | spread, % | at | total, % | by the rule | in the tree |
+|---|---|---|---|---|---|---|
+| interface | ground motion: the CSN's subduction models | 54.4 | Concepción | −34.0 to +20.4 | comparison | comparison |
+| interface | ground motion: the earlier fit set | 51.9 | Concepción | −31.5 to +20.4 | comparison | comparison |
+| interface | declustered rates (four methods) | 34.9 | Valdivia | −14.4 to +20.5 | branch | fixed (full catalogue) |
+| interface | ground motion: Kuehn 2020 alone | 32.9 | Concepción | −0.3 to +32.9 | comparison | comparison |
+| interface | (a, b) by the two other uncertainty methods | 30.2 | Valdivia | −13.6 to +16.6 | branch | fixed |
+| interface | (a, b) percentiles | 28.0 | Valdivia | −12.6 to +15.4 | branch | branch |
+| interface | geometry: six master units | 21.9 | Mejillones | −21.9 to +8.0 | branch | fixed (full margin) |
+| interface | ground motion: the model's three | 20.0 | Puerto Montt | −12.0 to +8.4 | branch | branch |
+| interface | rupture scaling (Strasser, Thingbaijam) | 19.9 | Concepción | −0.1 to +19.9 | branch | fixed (Allen–Hayes) |
+| in-slab | ground motion: the earlier fit set | 61.3 | Fray Jorge coast | −48.6 to +41.2 | comparison | comparison |
+| in-slab | ground motion: the CSN's subduction models | 59.8 | Fray Jorge coast | −48.6 to +41.2 | comparison | comparison |
+| in-slab | ground motion: the model's two | 40.9 | La Serena | −22.2 to +18.7 | branch | branch |
+| in-slab | declustered rates (four methods) | 22.2 | Calama | −0.5 to +21.7 | branch | fixed (full catalogue) |
+| in-slab | spatial pattern | 20.2 | Calama | −20.2 to +9.3 | branch | fixed (nearest neighbour) |
+| in-slab | (a, b) percentiles | 19.1 | La Serena | −8.7 to +10.5 | branch | branch |
+| crustal | without faults | 93.9 | Puerto Williams | −93.9 to +0.9 | branch | fixed (with faults) |
+| crustal | single faults at a coupling | 73.1 | Puerto Williams | −73.1 to +16.4 | branch | fixed |
+| crustal | Magallanes–Fagnano target shape | 41.3 | Puerto Williams | −41.3 to 0.0 | branch | fixed (new row) |
+| crustal | single faults against multi-fault | 41.2 | Puerto Aysén | −9.1 to +41.2 | branch | branch (new in the tree) |
+| crustal | fault database of the single faults (CSN's) | 40.8 | Punta Arenas | −1.8 to +40.8 | branch | fixed |
+| crustal | ground motion: the model's four | 25.7 | Punta Arenas | −11.7 to +16.0 | branch | branch |
+| crustal | ψ under SHERIFS | 21.8 | Puerto Williams | −12.2 to +9.7 | branch | branch |
+| crustal | inversion without the implied coupling, ψ | 21.8 | Puerto Williams | −14.6 to +9.7 | branch | fixed |
+| crustal | single-fault Mmax pad | 18.4 | Puerto Williams | −18.4 to 0.0 | branch | fixed |
+| crustal | scaling law of the linked ruptures | 16.4 | Puerto Williams | −16.4 to 0.0 | branch | branch |
+| crustal | thickness of the linked systems (12, 20 km) | 15.9 | Puerto Williams | −8.5 to +7.4 | branch | fixed (was fixed by the rule in `haz-22`, 7.0 %) |
+| crustal | SHERIFS against the inversion | 13.4 | Hornopirén | −13.4 to +0.1 | branch | branch |
+
+Below 10 %, fixed by the rule (spread in %): interface: seismic against moment-constrained 6.1 (in the tree as a branch, as before), coupling 4.9, source bottom 4.8 and 4.0, Mmax pad 3.4, historical completeness 2.6, catalogue 2.5, aspect ratio 2.4, upper end of the characteristic magnitude 2.2, budget area 1.6, MFD shape 0.6. In-slab: sources from 50 km down 9.6, catalogue 6.5, Mmax pad 4.7, rupture scaling 4.0, lower zone limit 3.5, hypocentre layers 1.9, **aspect ratio 0.9**, MFD shape 0.2, uncertainty method 0.2. Crustal: spatial pattern 9.7, jump distance 8.4, **inversion up to Mw 7.2: 6.1**, background rates 4.2, Coulomb filter 4.0, hypocentre depth 2.1, catalogue 0.9, class Mmax pad 0.2, background MFD 0.1.
+
+Against `haz-22` no level changes its verdict except the thickness of the linked systems (the 12 km row took it over the line, at three sites of the south); three levels are new (Fagnano target, inversion to Mw 7.2, in-slab aspect ratio) and the Kuehn comparison.
+
+The Mw 9.5 measurement (the interface lists ended at Mw 9.5): interface −3.9 to 0 %, total −2.2 to 0 % at PGA 475 yr; to −3.4 % of the total at SA(1.0).
+
+### Figures to look at
+- `runs/hazard/haz-27/figs/tornado/<site>.png` (25 sites): start with `Puerto_Aysén.png` (single faults against multi-fault in bold on the left, the 12 km and Mw 7.2 rows), `Puerto_Williams.png` (the Fagnano target, third bar) and `Concepción.png` (Kuehn alone). Compare with `runs/hazard/haz-22/figs/tornado/`.
+- `runs/hazard/haz-27/figs/tornado_matrix.png`: sites by levels.
+- `runs/hazard/haz-27/figs/crustal_faults.png`: single faults against multi-fault per site.
+
+### Decisions with Pablo (in his words)
+- "Yes, start it" (15 Dec, 23:10). On the VPN: "All G, vpn should be down 3:30-4am as usual".
+- Question 1 below, the Magallanes–Fagnano's target shape (16 Dec): **"Keep as a row"**. The tree keeps the truncated GR line; the Youngs–Coppersmith target stays the tornado row `fagnano_yc`, stated in paper B with its numbers. My reading: the check of that target against the fault's record stays a request to REV_CR for the paper, not a condition of step 4.
+
+### Defaults taken
+- The restart from the 25 sites after the ground-motion step's check, without asking: the difference it reports is the one decided in item 28, and `gmm-08` equals `gmm-07`.
+- My note on the start was held in `logs/final4/` until now, so that the tree stayed clean at the tag for a restart.
+
+### Questions for Pablo
+1. **The Magallanes–Fagnano's target shape. Answered: "Keep as a row" (above).** Now: the truncated GR line, in the tree alone. The row with SHERIFS's Youngs–Coppersmith target lowers Puerto Williams by 41 % at PGA 475 yr (0.104 → 0.061 g) and Punta Arenas by 9 %; at 2475 yr Puerto Williams −10 %. No other site moves at 475 yr. In REV_CR's dry build the characteristic target gives the fault 0.007 events of Mw ≥ 6 a year against 0.056, and 0.0017 of Mw ≥ 7.5 against 0.0010. Item 36 says no row changes the tree; by the freeze rule (item 37) a move of 10 % or more at a site counts as big only if both alternatives are consistent with the data, and that I have not checked: it is REV_CR's or the fault research's to say against the 1879 and 1949 events. Recommendation: keep the tree as decided, state the row in paper B with these numbers, and ask REV_CR for the consistency of the characteristic target with the record before the grid goes out, since it decides Puerto Williams.
+
+Not a question, to know: the thickness of the linked systems passes the 10 % line only as the sum of two rows of under 10 % each (12 km −8.5 %, 20 km +7.4 %, Puerto Williams); the 12 km row cannot make the Mw 7.7 of 1960 (REV_CR).
+
+### Requests for other sessions
+- **REV_CR:** question 1, the consistency of the Youngs–Coppersmith target on the Fagnano with its record.
+- **Orchestrator:** the ground-motion step ends the chain with an error whenever the rule's sets differ from the model's, which item 28 makes permanent; one line in `gmm/run.py` (the interface difference of item 28 as the expected result) would let a chain run through. Not changed here: it is code the chain imports and the run was under way.
+- **Orchestrator:** this report changes a tracked file after the tag. Step 4 is a real start: it needs the tree clean and a tag on HEAD, so after the commit of this report HEAD needs a tag again (`final-2026-12h`, or the same code under another name: `git diff --stat final-2026-12g HEAD -- psha_chile9/src psha_chile9/config` is empty).
+
+### Learnings (proposed lines)
+- The ground-motion step stops the chain while the rule and the model differ; start the chain knowing it, or restart from the 25 sites.
+- A session's notes on a running chain stay out of tracked files until the chain is at its stop.
+
+### Left to do
+- Step 4 on Pablo's word: `logs/final4/start4.sh` (grid on rs28 and rs1, disaggregation on rs80, then the grid without faults), about 18 h by the estimates; the 25 sites ran in under half of theirs.
+- Then `orchestration/FINAL_MODEL.md` and `numbers.csv` in each final run folder (brief, step 4).
+
+Git commands (Pablo):
+
+```
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/orchestration/FINAL4.md
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 step 3 (REV_HAZ): the chain at the stop, haz-27; tornado with verdicts, the 25 sites, against haz-22"
+```
