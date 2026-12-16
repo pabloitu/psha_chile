@@ -10,10 +10,11 @@ edited.
 
 The chain is in two parts (briefs FINAL_03, FINAL_04): a start ends after the step STOP, the hazard at the 25 sites
 with the tornado, whatever --to says; the grid, the disaggregation and the grid without faults start with
---from haz_grid_start, after Pablo has read the tornado. The grid (rs1, rs28) and the disaggregation (rs80) are sent
-one after the other and waited for after: the disaggregation takes its ground motions from the 25 sites, not from
-the grid. The grid without faults goes to the disaggregation's machine once the disaggregation is in (two queues on
-a machine take turns job by job, hazard.remote, so sent earlier it would run in between).
+--from haz_grid_start, after Pablo has read the tornado. The three share rs1 and rs28 (Pablo, 16 Dec: no rs80) and
+a machine runs one job at a time, so they go one after another: the grid; when its jobs are in, the disaggregation
+is sent (it takes its ground motions from the 25 sites, not from the grid) and the grid's tables and maps are made
+here meanwhile; the grid without faults last (two queues on a machine would take turns job by job, hazard.remote,
+and every result would come late).
 
 Usage: python -m psha9.pipeline [--dry] [--no-tag] [--from <step>[:<n>]] [--to <step>]
 (--no-tag: start without the git check; run.yaml then holds `git describe --tags --dirty`)
@@ -62,8 +63,9 @@ STEPS = [
     ("gmm", "gmm", None, ["run"], ["gmm.run"]),
     ("haz_sites", "hazard", None, ["run"], QUEUE + ["hazard.tables", "hazard.figs", "hazard.curves", "hazard.verdicts"]),
     ("haz_grid_start", "hazard", "hazard_grid", ["run"], ["hazard.remote start"]),
+    ("haz_grid", "hazard", "hazard_grid", [], ["hazard.remote wait"]),
     ("haz_disagg_start", "hazard", "hazard_disagg", ["run"], ["hazard.disagg targets", "hazard.remote start"]),
-    ("haz_grid", "hazard", "hazard_grid", [], ["hazard.remote wait", "hazard.grid table check maps"]),
+    ("haz_grid_tables", "hazard", "hazard_grid", [], ["hazard.grid table check maps"]),
     ("haz_disagg", "hazard", "hazard_disagg", [], ["hazard.remote wait", "hazard.disagg table figs"]),
     ("haz_nofaults_start", "hazard", "hazard_nofaults", ["run"], ["hazard.remote start"]),
     ("haz_nofaults", "hazard", "hazard_nofaults", [], ["hazard.remote wait"]),

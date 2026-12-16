@@ -638,3 +638,32 @@ Git commands (Pablo):
 git -C /data/PyCharmProjects/psha_chile add psha_chile9/orchestration/FINAL4.md
 git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 step 3 (REV_HAZ): the chain at the stop, haz-27; tornado with verdicts, the 25 sites, against haz-22"
 ```
+
+## Report FINAL_04, step 4 (REV_HAZ): the deployment without rs80 (16 Dec, 10:45)
+
+Nothing sent yet. Pablo read the tornado and gave the word for step 4 with one change.
+
+### Decisions with Pablo (in his words)
+- "Check servers before sending. Preferable not use rs80" (16 Dec, 10:25); after the check of rs1 and rs28: "Ok! Let's go!". It replaces the brief's deployment (the disaggregation on rs80 at the same time as the grid).
+
+### Done
+- **Servers, read only, at 10:22 and 10:26:** no OpenQuake job or queue of ours on any; rs1 load 1.3 (another user on about 2 of 128 cores); rs28 load 1.1 (Pablo's own `vega_catalog` job, not counted by the queue and not touched); rs80 idle.
+- **Machines:** `config/hazard_disagg.yaml` rs28 three shares, rs1 two (as the grid); `config/hazard_nofaults.yaml` rs28.
+- **Order** (`pipeline.py`): the three runs share two machines and a machine runs one job at a time, so they go one after another: the grid is sent and waited for (72 jobs: 44 on rs28, 28 on rs1); then the disaggregation is sent and, while it runs, the grid's tables and maps are made here (new step `haz_grid_tables`); the grid without faults goes to rs28 last. Sent together, the two queues would have taken turns job by job and the maps would have come at the end.
+- **Times** (`config/pipeline.yaml`; estimates from the job times of `haz-27`, when the machines were free): grid about 14 h, disaggregation about 11.5 h, grid without faults about 2 h: **about 27 h**, against about 18 h with rs80.
+- **Tests:** `tests/test_hazard.py`, `test_pipeline.py`, `test_gsims.py`, `test_disagg.py`: 48 passed, 1 skipped, now on the runs of the chain (`if-13`, `is-10`, `cr-28`). `--dry --from haz_grid_start`: seven steps, the three ids free, nothing missing.
+
+### Defaults taken
+- The grid without faults stays last, after the disaggregation (the brief's order).
+- A new step name, `haz_grid_tables`, so that the servers do not idle while the grid's tables are made.
+
+### Left to do
+- Pablo: the commit and a tag (`final-2026-12i`; code that the chain imports is unchanged against `final-2026-12g` except `pipeline.py`'s order of step 4, and the two machine lines of the configs). Then the start: `logs/final4/start4.sh`.
+
+Git commands (Pablo):
+
+```
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/src/psha9/pipeline.py psha_chile9/config/hazard_disagg.yaml psha_chile9/config/hazard_nofaults.yaml psha_chile9/config/pipeline.yaml psha_chile9/tests/test_pipeline.py psha_chile9/orchestration/FINAL4.md
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 step 4 (REV_HAZ): no rs80 (Pablo, 16 Dec); grid, disaggregation and grid without faults one after another on rs28 and rs1"
+git -C /data/PyCharmProjects/psha_chile tag final-2026-12i
+```

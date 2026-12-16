@@ -28,15 +28,18 @@ minutes:
   # jobs now, a fourth period (a third more per job), the in-slab row with seven times the sources
   haz_sites: 210
   haz_grid_start: 2
-  # the targets of the rows, about 860 job folders built and copied to rs80
-  haz_disagg_start: 10
   # 13.2 machine-hours for 48 jobs on rs28 on 14 Dec; 72 jobs now (the crustal tree in four parts, two before) and
-  # a fourth period: about 22 machine-hours over rs1 and rs28, then the tables by enumeration (about 50 min on 6
-  # processes)
-  haz_grid: 760
-  # about 860 jobs on rs80 alone, 16 h at its times of haz-11 (0.9 to 1.7 min a job); the step starts when the grid
-  # is in, so most of it has passed
-  haz_disagg: 200
+  # a fourth period: about 22 machine-hours over rs28 (three shares) and rs1 (two)
+  haz_grid: 840
+  # the targets of the rows, about 860 job folders built and copied to rs28 and rs1
+  haz_disagg_start: 15
+  # the grid's tables by enumeration (about 50 min on 6 processes, from the time per site of a chunk of haz-23) and
+  # the maps, while the disaggregation runs
+  haz_grid_tables: 70
+  # about 860 jobs over rs28 and rs1 (Pablo, 16 Dec: no rs80), about 11.5 h at their times of haz-27 against rs80's
+  # (rs28 as fast on crustal and in-slab jobs, 1.6 times slower on interface jobs; rs1 1.3 to 2.2 times slower);
+  # the grid's tables take the first hour of it
+  haz_disagg: 630
   haz_nofaults_start: 2
-  # one job, 61 min on rs80 on 14 Dec with three periods
-  haz_nofaults: 90
+  # one job, 61 min on rs80 on 14 Dec with three periods; on rs28 with four
+  haz_nofaults: 120
