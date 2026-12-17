@@ -1,0 +1,198 @@
+% Paper C of psha_chile9: the catalog (Seismica research article)
+% 17 Dec 2026. Numbers only from the final runs (cat-46 built, cat-47 classified, cat-49/50/51 versions; tag final-2026-12g).
+% No hazard and no rates in this paper (paper A); other catalogs not analysed.
+% Figures: figures/<original name>.png, copied from runs/catalog/cat-4x/figs/. Replace a file by the same name to update it.
+
+\documentclass[breakmath]{seismica}
+\graphicspath{{figures/}}
+
+\title{Interface, in-slab and crustal earthquakes in Chile: A probabilistic classification and its uncertainty}
+%\shorttitle{[Short title]}
+
+% AUTHORS: co-authors to settle
+\author[1]{Pablo~Iturrieta
+	\orcid{0000-0000-0000-0000}
+	\thanks{Corresponding author: pciturri@gfz.de}
+}
+\affil[1]{GFZ Helmholtz Centre for Geosciences, Potsdam, Germany}
+
+\credit{Conceptualization}{Pablo Iturrieta}
+\credit{Writing - Original draft}{Pablo Iturrieta}
+
+\begin{document}
+
+\makeseistitle{
+	\begin{summary}{Abstract}
+	[Abstract]
+	\end{summary}
+	\begin{summary}{Non-technical summary}
+	[Non-technical summary]
+	\end{summary}
+}
+
+%=========================================================
+\section{Introduction}
+
+% 1
+Active subduction margins, where two plates converge and one sinks beneath the other, can host large plate interface megathrust earthquakes with magnitudes above 8 \citep{pacheco_1992}. However, additional earthquake classes exist: within the subducting slab (in-slab), in the crust of the upper plate and in the outer-rise \citep{isacks_1968}. In-slab earthquakes can radiate more energy than interface earthquakes of the same seismic moment \citep{choy_kirby_2004, leyton_2009_b} and, at the same distance, produce larger ground motions than interface earthquakes of the same magnitude \citep{youngs_1997, atkinson_boore_2003}, whereas crustal earthquakes can produce significant damage in their vicinity \citep{santibanez_2019}.
+Correctly distinguishing earthquake classes and their properties can improve the evaluation of their destructive potential.
+
+% 2
+Probabilistic Seismic Hazard Analysis (PSHA) is a framework to quantify the seismic hazard in terms of ground shaking. It evaluates the likelihood of exceeding a given ground motion intensity at a site for a given period of time, and can model earthquake classes separately \citep{cornell_1968}.
+Each earthquake class may exhibit different frequency--magnitude distributions (FMD; \citealp{gutenberg_richter_1944}), hypocenter distributions and focal mechanisms. These properties characterize the seismic sources of each class, from which a resulting ground motion intensity can be attributed \citep{youngs_1997}.
+A seismicity catalog with the best available location and depth for each event, a homogenized magnitude, and an appropriate earthquake classification based on these attributes improves the estimation of seismicity rates and the selection of Ground Motion Models (GMMs) for calculating ground shaking.
+
+% 3
+The earthquake data used to build a PSHA model vary in the quality of their attributes.
+Catalogs built from local networks can have the best location description, but depend strongly on the network deployment in time and space, and usually combine local and moment magnitudes \citep[e.g.,][]{potin_2024}. Global catalogs extend further back in time, but their completeness is limited to large events and they usually have lower accuracy in earthquake locations \citep[e.g.,][]{engdahl_2002, storchak_2013, digiacomo_2018}. Historical catalogs contain centuries of information, but their magnitudes and locations are not precise, as they are built from felt reports and damage \citep[e.g.,][]{lomnitz_2004, cabello_2025}. Depths are the weakest attribute in all of them, since well-constrained depths exist only for a subset of events \citep{weston_2018, bergman_2023}, yet depth decides the class of most events. Merging catalogs combines the strengths of the different catalog sources, but the merged catalog inherits uneven locations, depths and magnitude scales, and a magnitude completeness that varies in time and space \citep{woessner_wiemer_2005}. Having a proper homogenized moment magnitude scale \citep{lolli_2014, lolli_2023} avoids incorrectly assigning events to a magnitude interval, and therefore reduces bias in the FMD characterization \citep{poulos_2019}. Earthquakes are usually assigned a single class, by a fixed depth rule \citep{youngs_1997} or a band around a slab model \citep{hayes_2018, riedelhornig_2026, haynie_2026}, so the uncertainty of the class is not carried forward. Only some hazard models describe part of this uncertainty \citep{rollins_2024, danciu_2021}. Building a catalog that is homogenized in magnitude, and classified while retaining the uncertainty of each class, is therefore necessary to characterize the hazard of each earthquake class.
+
+% 4
+Chile is located in an active subduction margin and has experienced destructive earthquakes belonging to different classes. Megathrust earthquakes, such as Valdivia 1960 and Maule 2010, have caused extensive damage over large regions \citep{ruiz_2018, santibanez_2019}. However, several of the most destructive earthquakes have been in-slab, such as the Chill\'an 1939 and Punitaqui 1997 earthquakes, and probably Santiago 1647 \citep{udias_2012, ruiz_2018, pardo_2002}. Crustal earthquakes, such as the 2007 Ays\'en Fjord sequence, can trigger large landslides and even local tsunamis \citep{legrand_2011}. Identifying the class of these earthquakes requires their location and depth, which are poorly constrained or unavailable for most historical events \citep{albini_2014}.
+
+% 5
+In this work, we build a seismicity catalog of Chile to serve as input for seismic hazard models. The catalog has the best available location and depth for each event, a homogenized moment magnitude, and a classification of each event. Each magnitude and depth is given with its uncertainty, and each class with a weight.
+% Scope, from cat-46: [N] events, [first year]--2026, 15.5--58 S.
+For each attribute and time period, we select the catalog source that describes it best. We homogenize magnitudes from multiple catalogs using measured moment magnitudes (GCMT, and W-phase magnitudes below $\rm{M_w}$ 5.4) as target, and provide the conversion relations used. We develop a probabilistic classification algorithm, based on the event's depth uncertainty, focal mechanism and position relative to the slab, which assigns each event a weight per class and is tested against recent high-resolution catalogs \citep{riedelhornig_2026}. We also estimate the completeness of the catalog in time, and provide alternative versions of the catalog, with different depth sources and classification bands, to assess the sensitivity of the classification to our choices.
+% Answer, from cat-46: shares per class at Mw >= 5, 6, 7; events without a single class, and where; change between versions.
+We make our catalog and source code openly available, so that our decisions can be revised in the future as new data become available.
+
+%=========================================================
+\section{Data}
+% Material: docs/methods/DATA.md, CATALOGUE.md "Sources and periods"; data/raw/README.md, MANIFEST.csv.
+
+\subsection{Study region}
+% Collection box 15.5--58 S, 60--80 W; Chilean domain south of 17 S, 65--78.5 W; Slab2; the Antarctic plane south of 46.2 S.
+
+\begin{figure*}[ht!]
+	\centering
+	\includegraphics[width=0.8\textwidth]{class_map.png}
+	\caption{Classified earthquakes of $\rm{M_w}{\geq}4.5$ in the catalog, north (left) and south (right) of the study region. Symbols are scaled by magnitude and colored by class and sub-class; grey symbols are events shared between classes. The number of events per class is given in the legend. Black line: western edge of the subduction sources; green line: area of the crustal sources.}
+	\label{fig:map}
+\end{figure*}
+
+\subsection{Catalog sources}
+% The 11 sources: Potin, CSN, CSN in ISC, ISC, ISC-EHB, ISC-GEM, Centennial, ComCat, GCMT, GCCEL, Cabello (before 1904).
+% Download dates (frozen), licences.
+
+\begin{table*}[ht!]
+	\seismicatablestyle
+	\begin{tabular}{m{3cm} m{3cm} m{4cm} m{3cm}}
+		Source & Period & Used for & Licence \\
+		\hline
+		[ ] & [ ] & [ ] & [ ] \\
+	\end{tabular}
+	\caption{Catalog sources: period read, attributes taken from each (location, depth, magnitude, focal mechanism), and licence.}
+	\label{tab:sources}
+\end{table*}
+
+%=========================================================
+\section{Methods}
+
+\subsection{Merging catalogs}
+% Matching: identity links, then time--distance windows per source pair; duplicates; non-earthquakes.
+% Material: CATALOGUE.md "Matching"; orchestration/AUDIT_MATCH.md.
+
+\subsection{Locations and depths}
+% For each attribute and period, the source that describes it best; default and fixed depths skipped;
+% each depth with its uncertainty (reported, else from a table; floor 5 km, 10 km offshore).
+% Material: CATALOGUE.md "Locations", "Depths".
+
+\begin{figure*}[ht!]
+	\centering
+	\includegraphics[width=\textwidth]{cat_rules.png}
+	\caption{Catalog source of the moment magnitude (left), epicenter (center) and depth (right) of each event, by period and region. In each column, the first available source from the top is used. Colors give the kind of source.}
+	\label{fig:rules}
+\end{figure*}
+
+\subsection{Moment magnitude homogenization}
+% Measured Mw first (GCMT from Mw 5.4; W-phase and regional Mw below, shifted to NEIC Mww); else one converted
+% value, relations fitted on Chilean pairs; each Mw with its uncertainty.
+% Material: CATALOGUE.md "Magnitudes"; orchestration/AUDIT_MW.md; cat-46/relations.csv.
+
+\begin{figure*}[ht!]
+	\centering
+	\includegraphics[width=\textwidth]{mw_relations.png}
+	\caption{Conversion of native magnitudes to moment magnitude. Top: reference $\rm{M_w}$ against native magnitude for each converted scale, with the fitted relations per depth group (lines) and the 1:1 line (dotted). Bottom: residuals of the converted magnitudes against the reference $\rm{M_w}$, with their trend per depth group.}
+	\label{fig:mw}
+\end{figure*}
+
+\subsection{Earthquake classification}
+% Weights per class from the depth and its uncertainty relative to the Slab2 top (band of +-15 km down to a slab top
+% of 60 km), the focal mechanism, and literature classes for large events; events without a usable depth take shares.
+% Material: docs/methods/CLASSIFICATION.md.
+
+\begin{figure*}[ht!]
+	\centering
+	\begin{minipage}[c]{0.62\textwidth}\includegraphics[width=\linewidth]{cat_margin_cartoon.png}\end{minipage}\hfill
+	\begin{minipage}[c]{0.36\textwidth}\includegraphics[width=\linewidth]{cat_depth_sketch.png}\end{minipage}
+	\caption{Classification of the events. Left: schematic trench-normal section with the regions of each class and sub-class; the slab geometry is schematic and the dots are not events. Right: example of an event at 47 $\pm$ 12~km over a slab top at 40~km; the weight of each class is the share of the event's depth distribution inside the depth range of that class.}
+	\label{fig:schematic}
+\end{figure*}
+
+\begin{figure*}[ht!]
+	\centering
+	\includegraphics[width=0.78\textwidth]{section_20.30S.png}
+	\includegraphics[width=0.78\textwidth]{section_30.30S.png}
+	\includegraphics[width=0.78\textwidth]{section_35.00S.png}
+	\caption{Trench-normal sections of the classified catalog at 20.3\textdegree{}S (top), 30.3\textdegree{}S (middle) and 35.0\textdegree{}S (bottom), with events of $\rm{M_w}{\geq}3.5$ within 25~km of each section. Symbols are scaled by magnitude and colored by class; grey symbols are events shared between classes. Black line: top of the slab from Slab2 \citep{hayes_2018}. The map on the left shows the location of each section.}
+	\label{fig:sections}
+\end{figure*}
+
+\subsection{Completeness}
+% Mc through time from moving windows; historical steps. Completeness only; no rates.
+% Material: docs/methods/STATS.md "Completeness".
+
+\begin{figure*}[ht!]
+	\centering
+	% TO DRAW on the final stats run: figures/stats/mc_time.py + large_events.py -> mc_time.png
+	\includegraphics[width=\textwidth]{empty.png}
+	\caption{Completeness of the catalog. (a) Completeness magnitude through time for the instrumental period. (b) Completeness steps for the historical period against the cumulative number of large events.}
+	\label{fig:completeness}
+\end{figure*}
+
+%=========================================================
+\section{Results}
+
+\subsection{Width of the classification band}
+
+\begin{figure*}[ht!]
+	\centering
+	\includegraphics[width=\textwidth]{class_band.png}
+	% TO DRAW: second row with the class totals for +-12.5, +-15, +-20 km and NonLinLoc depths (cat-51, 47, 50, 49) -> class_sensitivity.png
+	\caption{Depth of interface-like thrust events relative to the top of the slab. (a) Distribution for all events (light) and for events with calibrated or depth-phase depths (dark); dashed lines mark the $\pm$15~km band. (b) Events with calibrated or depth-phase depths against the depth of the slab top at the epicenter, scaled by magnitude, with the median per bin (orange). (c) Median offset (orange) and spread (blue) for subsets by latitude, magnitude, period and slab depth.}
+	\label{fig:band}
+\end{figure*}
+
+\subsection{Earthquake classes in the catalog}
+% cat-47, Mw >= 5 (6,047 events): in-slab 50 %, interface 35 %, crustal 10 %, outer rise 5 %; Mw >= 7 (180): interface 49 %, in-slab 41 %.
+% 937 events (15 %) of Mw >= 5 without a single class; by depth kind, period and latitude.
+
+\begin{figure*}[ht!]
+	\centering
+	% TO DRAW on cat-47 -> class_results.png
+	\includegraphics[width=\textwidth]{empty.png}
+	\caption{Earthquake classes in the catalog. (a) Share of each class for $\rm{M_w}{\geq}5$, 6 and 7, and by latitude. (b) Share of events without a single class by depth quality, period and latitude.}
+	\label{fig:results}
+\end{figure*}
+
+\subsection{Sensitivity to the band and to the depth source}
+% cat-51 (+-12.5 km), cat-50 (+-20 km), cat-49 (NonLinLoc depths) against cat-47.
+
+%=========================================================
+\section{Discussion}
+
+%=========================================================
+\section{Conclusions}
+
+\begin{acknowledgements}
+	[Acknowledgements]
+\end{acknowledgements}
+
+\section*{Data and code availability}
+% Catalog and versions on Zenodo with a DOI; code DOI; source catalogs cited with DOIs and licences.
+
+\section*{Competing interests}
+
+\bibliography{catalogue}
+
+\end{document}
