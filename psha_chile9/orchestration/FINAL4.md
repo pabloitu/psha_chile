@@ -667,3 +667,76 @@ git -C /data/PyCharmProjects/psha_chile add psha_chile9/src/psha9/pipeline.py ps
 git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 step 4 (REV_HAZ): no rs80 (Pablo, 16 Dec); grid, disaggregation and grid without faults one after another on rs28 and rs1"
 git -C /data/PyCharmProjects/psha_chile tag final-2026-12i
 ```
+
+## Report FINAL_04, step 4 (REV_HAZ): grid, disaggregation and grid without faults in (17 Dec, 19:00)
+
+Step 4 ran at the tag `final-2026-12i` on rs28 and rs1 only, from 16 Dec 10:48 to 17 Dec 18:27, without an error or a restart. The final run is complete.
+
+### Done
+- **Grid `haz-28`**: 72 jobs, all in, 11.9 machine-hours (estimate 22), 7.1 h; tables by enumeration and maps 69 min. 34 841 nodes, four periods, three ground-motion sets; no node without a total.
+- **Disaggregation `haz-29`**: 861 jobs, all in, 23 machine-hours, finished on the servers after 12.3 h (rs28 05:35, rs1 06:17 on 17 Dec; estimate 11.5 h). The laptop stopped fetching at about 23:00 on 16 Dec, when the VPN went down, and took it up again at 12:34 on 17 Dec after Pablo reconnected; in at 16:05. Tables and 171 figures made.
+- **Grid without faults `haz-30`**: one job on rs28, 23 min of computing; sent 16:06, in at 18:27 (the fetch waited for the VPN again).
+- **`orchestration/FINAL_MODEL.md`** with the tags, every run id, the DECISIONS items and the checksums (`orchestration/FINAL_MODEL.sha256`, 414 files).
+- Numbers below: `logs/final4/report4.py`, `report4.log`; the grid with and without faults: `trials/fixes_haz/faults_in_maps/with_without_haz28.csv` and `.log` (trial script, not used by the model).
+
+### The grid
+- **Largest values** (the model's set, mean): at the coast of Huasco (71.54° W, 28.93° S), as in `haz-23`: PGA 1.487 g at 475 yr and 2.838 g at 2475 yr; SA(0.2) 3.657 and 7.335 g; SA(0.3) 2.633 and 5.273 g; SA(1.0) 0.592 and 1.214 g. Median node, PGA 475 yr: 0.425 g.
+- **Against the 25 sites `haz-27`** (the grid point nearest each site): the model's mean −2.7 to +8.5 %, median −0.1 %. The +8 % are Pucón, whose nearest node is 2.1 km away and closer to the Liquiñe–Ofqui traces; it was +4 to +5 % in `haz-23`, before the single faults. At the three sites with a node within 1 km the fractiles agree to 0.0 %: the grid and the sites now read the same quantile rule.
+- **Against the grid of 14 Dec `haz-23`** (PGA 475 yr, the model's set): the mean is unchanged north of 37.6° S (within 1 %; the nodes up to 25 km north of the Liquiñe–Ofqui region's limit at 37.8° S rise by up to 20 %). In the region it rises by up to +78 % (73.64° W, 46.13° S: 0.257 → 0.457 g), 1 934 of 8 272 nodes of 38–47° S by more than 10 %; south of 47° S by up to +158 % near the western end of the Magallanes–Fagnano (70.54° W, 54.13° S: 0.106 → 0.273 g) and down by up to −11 % at 249 nodes. Expected: the single faults in the tree. The fractiles also move in the north, where the mean does not (median of the total down by up to 7 % at 17–27° S and 14 % at 27–33° S): `haz-23`'s were random draws, these are the model's realizations.
+- **Faults in the maps** (`haz-28` against the crust of `haz-30`, total, largest node): the Liquiñe–Ofqui region +158 % at PGA 475 yr (+85 % in the pair of 14 Dec), +124 % at 2475 yr; 33–38° S up to +136 %; the north as before (17–27° S +4.4 %, 27–33° S +0.4 %); the Magallanes–Fagnano 0.012 → 0.374 g. Lower with faults than without only east of the Liquiñe–Ofqui (to −16 % at PGA 475 yr, 808 nodes below −10 %), as before.
+
+### The disaggregation
+- **It adds up:** for the model's trees (94 site, period and return-period cases) the families' rates sum to the target within 1.2 % (median 0.4 %); the bins sum to each family's curve within 0.2 % wherever the family holds more than 5 % of the hazard. The tornado rows disaggregated at their own totals are off by up to 6.5 % for the ± 20 km band and 5.8 % for the six master units (their totals are estimated from the tree, as in `haz-15`, where it was 8.6 and 7.7 %); the other five rows within 0.9 %.
+- **The audit's Part 5 scenarios, on the final model** (FIXES_01 part 6; they were read on `haz-15`):
+
+| site, PGA | family | share | mean Mw | mean distance, km | mean ε |
+|---|---|---|---|---|---|
+| Huasco coast, 475 yr (1.480 g) | interface | 61 % | 8.55 | 26 | 1.51 |
+| | in-slab | 39 % | 7.17 | 47 | 1.67 |
+| Huasco coast, 2475 yr (2.823 g) | interface | 62 % | 8.81 | 25 | 2.03 |
+| | in-slab | 38 % | 7.34 | 43 | 1.97 |
+| Fray Jorge coast, 475 yr (1.399 g) | interface | 59 % | 8.56 | 27 | 1.52 |
+| | in-slab | 41 % | 7.14 | 48 | 1.69 |
+| Fray Jorge coast, 2475 yr (2.658 g) | interface | 60 % | 8.82 | 26 | 2.03 |
+| | in-slab | 40 % | 7.32 | 45 | 1.97 |
+
+  At 475 yr 81 % of the rate comes from ε > 1; at 2475 yr half from ε > 2. Against `haz-15` at 475 yr: the interface share 61 % (64 %), its mean Mw 8.55 (8.66); the in-slab 39 % (36 %), Mw 7.2 at 47 km as before. The crust is 0.1 % at both sites.
+
+### Outputs (run ids, paths)
+- `runs/hazard/haz-28/tables/grid_proposed.csv`, `grid_csn_exact.csv`, `grid_csn_nga.csv`, `grid_check.csv`; `figs/grid/` (24 maps: three sets × four periods, png and pdf).
+- `runs/hazard/haz-29/tables/disagg.csv`, `disagg_bins.csv`, `disagg_step1.csv` to `disagg_step4.csv`; `figs/disagg/` (171 figures).
+- `runs/hazard/haz-30/`: the datastore of the crust without faults on the grid (no table of its own; read by the with-and-without script).
+- `orchestration/FINAL_MODEL.md`, `orchestration/FINAL_MODEL.sha256`.
+
+### Figures to look at
+- `runs/hazard/haz-28/figs/grid/proposed_PGA_475.png` and `proposed_SA10_475.png`, against `runs/hazard/haz-23/figs/grid/` (the south is where they differ).
+- `runs/hazard/haz-29/figs/disagg/huasco_coast_PGA_475.png` and `huasco_coast_PGA_2475.png`.
+
+### Decisions with Pablo (in his words)
+- None in this step beyond the deployment ("Preferable not use rs80"; "Ok! Let's go!").
+
+### Defaults taken
+- No map of the faults' effect was made again; the numbers are from the trial script of 14 Dec run on the new pair.
+- The checksum file lists tables, `run.yaml` and the source manifests, not the OpenQuake datastores or the source files.
+
+### Questions for Pablo
+None.
+
+### Requests for other sessions
+- **Orchestrator: `numbers.csv` in each final run folder** (brief, step 4). The audit's file it refers to holds 2 516 claims of the method notes, each checked by hand against a run; `merge_numbers.py` only joins those lists. Writing them again on the new runs is the notes' refresh, stage by stage (CATALOGUE and CLASSIFICATION 603, STATS 655, INTERFACE and its segmentation 405, INSLAB 224, CRUSTAL 144, GROUND_MOTION 110, HAZARD and the CSN comparison 118). I can do the hazard runs (`haz-27` to `haz-30`) from their tables; the other stages belong to their sessions. Proposal: one brief for all, after Pablo says which numbers the papers need first.
+- **Orchestrator:** `gmm-08` has no tag line in its `run.yaml` (its closing check fails by item 28); FINAL_MODEL.md says so.
+
+### Learnings (proposed lines)
+- With the VPN down the fetch waits and resumes by itself; the jobs on the servers are not affected. A run's wall time is then set by the reconnect, not by the machines.
+- rs1 takes about three times rs28's time on the grid's interface jobs and twice on the crustal ones; shares of three to two leave rs28 idle at the end.
+
+### Left to do
+- `numbers.csv` (above).
+- The method notes on the final runs (not refreshed now, by the brief): HAZARD.md still describes the drawn grid fractiles and the earlier order of step 4.
+
+Git commands (Pablo):
+
+```
+git -C /data/PyCharmProjects/psha_chile add psha_chile9/orchestration/FINAL4.md psha_chile9/orchestration/FINAL_MODEL.md psha_chile9/orchestration/FINAL_MODEL.sha256
+git -C /data/PyCharmProjects/psha_chile commit -m "psha9 FINAL_04 step 4 (REV_HAZ): grid haz-28, disaggregation haz-29, grid without faults haz-30; FINAL_MODEL.md with tags, runs and checksums"
+```
