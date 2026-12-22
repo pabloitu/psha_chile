@@ -1,5 +1,5 @@
 # CAT stage: one id, location, depth, Mw with sigma and mechanism per earthquake (steps C1-C6)
-run: cat-46
+run: cat-53
 
 inputs:
   sources: data/raw/catalog
@@ -72,10 +72,9 @@ cabello_check: {m: 6.0, t: 120.0, wide_t: 86400.0, d: 300.0}
 # C3 locations and depths (D-CAT-12-14)
 locate:
   # Potin first only where it measures well (Q-42, Pablo 20 Nov): 18-36 S, not the backarc, not under the flat
-  # slab (flat_slab lat, Potin depth >= z); a Potin depth above potin_shallow takes the global order for the depth
+  # slab (flat_slab lat, Potin depth >= z)
   network: {lat: [-36.0, -18.0], from: 1982}
   flat_slab: {lat: [-33.0, -27.0], z: 70.0}
-  potin_shallow: 30.0
   # the ISC slot takes an origin of the ISC event from these agencies only, in this order (Q-41, Pablo 20 Nov)
   isc_agencies: [ISC, NEIC, USCGS, NEIS, GFZ, GUC, SJA, LIM]
   # low-quality depths last, sigma = stated error but at least sigma_min (Q-42, Pablo 20 Nov); a reported error above
@@ -86,10 +85,12 @@ locate:
   tele: [ehb1, ehb2, ehb3, isc, comcat]
   local: [potin, csn]
   tail: [ehb3, iscgem, cent_ehb, centennial, gcmt, cabello]
-  # orders: inside the network, outside it, offshore depths, 1904-1963, before 1904
+  # orders: inside the network, outside it, the depth inside the network, 1904-1963, before 1904. Depth inside the
+  # network (Pablo, 18 Dec, REV_CAT_RULES): the relocations made for depth (GCCEL, ISC-EHB L1 / L2), then the local
+  # network, then the routine bulletins; one order on land and offshore, at every depth
   inside: [potin, csn, gccel, ehb1, ehb2, isc, comcat, csn_isc, ehb3, iscgem, cent_ehb, centennial, gcmt, cabello]
   outside: [gccel, ehb1, ehb2, isc, comcat, potin, csn, csn_isc, ehb3, iscgem, cent_ehb, centennial, gcmt, cabello]
-  sea: [gccel, ehb1, ehb2, potin, csn, isc, comcat, csn_isc, ehb3, iscgem, cent_ehb, centennial, gcmt, cabello]
+  inside_depth: [gccel, ehb1, ehb2, potin, csn, isc, comcat, csn_isc, ehb3, iscgem, cent_ehb, centennial, gcmt, cabello]
   old: [cent_ehb, iscgem, isc, centennial, comcat, ehb1, ehb2, ehb3, gcmt, cabello]
   hist: [cabello, cent_ehb, iscgem, isc, centennial, comcat, ehb1, ehb2, ehb3, gcmt]
   old_before: 1964
@@ -129,7 +130,11 @@ mech:
 # C4 magnitudes (D-CAT-15, D-MAG-01-11)
 magnitude:
   seed: 1
-  sources: [gcmt, isc, csn, comcat, iscgem, centennial, cabello]
+  sources: [gcmt, isc, csn, comcat, iscgem, centennial, cabello, potin]
+  # Potin's file as a magnitude source (Pablo, 18 Dec, REV_CAT_RULES): only the CSN's W-phase moment magnitude
+  # (potin_2024 p. 487; code ww in the file), on the scale under which the ISC lists the same values, and only for
+  # events that have no CSN moment magnitude of `unless` from another source. The Brune Mw (code W) is not read
+  potin: {types: [ww], as: GUC Mwr, unless: [GUC Mwr, CSN Mww, CSN web Mw]}
   coda: {types: [md, mc, c], agencies: [GUC, CSN, guc, "GUC;NEIC"], before: 1990}
   # W-phase and regional family, in order; the CSN Mw of the ISC Bulletin last (D-MAG-02, 06)
   wfam: [NEIC Mww, GUC Mwr, CSN web Mw, NEIC Mwr, GFZ Mw, CSN Mww]
@@ -169,6 +174,9 @@ magnitude:
   ml: GUC ML
   web_ml: CSN Ml
   web_mlv: CSN Mlv
+  # a local magnitude of ml_max or more is not a local magnitude (the bulletin lists Maule 2010 as ML 8.8 and
+  # Tarapaca 2005 as ML 7.9, the moment magnitudes): not read
+  ml_max: 7.0
   mb_family: [ISC mb, NEIC mb]
   # scales converted with the relation of another scale, as it is, and left out of every fit: the mb of the NEIC
   # under its earlier agency codes in the ISC Bulletin (USCGS, NEIS), which the locations already read as NEIC
@@ -229,8 +237,8 @@ checks:
 
 # C7 classification (D-CLS-01 to 13): the built catalogue with class weights and sub-classes, on the DATA geometry
 classify:
-  run: cat-47
-  catalog: runs/catalog/cat-46
+  run: cat-54
+  catalog: runs/catalog/cat-53
   data: runs/data/data-13
   slab: "data/raw/slab2/sam_slab2_{k}_02.23.18_2026-11-15.xyz"
   # nearest Slab2 node within this many km at the sides of the grid

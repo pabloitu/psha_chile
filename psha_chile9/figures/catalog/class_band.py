@@ -5,3 +5,6 @@ from class_common import CF, RUN, catalog
 
 t, x = CF.band(catalog())
 CF.fig_band(RUN, t, x)
+a = t[(t.depths == "best depths") & (t.subset == "all")].iloc[0]
+print(f"{RUN.name}: interface band from {int(a.n):,} interface-like thrusts with calibrated or depth-phase depths "
+      f"(of {len(x):,}): offset {a.offset:.1f} km, w {a.w:.1f} km ({a.w_p05:.1f}–{a.w_p95:.1f}), within ± 15 km {a.within_15:.0%}")

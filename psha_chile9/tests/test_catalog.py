@@ -77,6 +77,23 @@ def test_old_neic_codes_take_the_neic_mb_relation():
     assert set(t.via[t.relation_id.str.startswith(("NEIS", "USCGS"))]) == {"NEIC mb"}
 
 
+def test_potin_w_phase_and_large_ml(tmp_path, monkeypatch):
+    import pandas as pd
+    cols = ["src", "src_id", "agency", "mag_type", "mag", "mag_err", "n_sta", "note"]
+    isc = [["isc", "1", "GUC", "ML", 8.8], ["isc", "1", "GUC", "Mwr", 5.0], ["isc", "2", "GUC", "ML", 5.2], ["isc", "3", "GUC", "ML", 4.9]]
+    pot = [["potin", "11", "CSN", "ww", 5.1], ["potin", "12", "CSN", "ww", 5.3], ["potin", "13", "CSN", "W", 7.5], ["potin", "13", "CSN", "l", 4.8]]
+    for s, rows in (("isc", isc), ("potin", pot)):
+        pd.DataFrame([r + ["", "", ""] for r in rows], columns=cols).to_csv(tmp_path / f"{s}.csv", index=False)
+    monkeypatch.setattr(G, "table", lambda s, kind: tmp_path / f"{s}.csv")
+    monkeypatch.setitem(G.C, "sources", ["isc", "potin"])
+    monkeypatch.setattr(G, "rm18", lambda L: None)
+    L = pd.DataFrame({"event_id": ["a", "b", "c", "a", "b", "c"], "src": ["isc"] * 3 + ["potin"] * 3, "src_id": ["1", "2", "3", "11", "12", "13"]})
+    M = G.load(pd.DataFrame({"event_id": ["a", "b", "c"], "yr": 2015.0}), L)[0]
+    got = {(r.event_id, r.scale): (r.mag, r.src) for r in M.itertuples()}
+    # the ML 8.8 is not read; Potin's W-phase value only where the event has no CSN moment magnitude; W and l never
+    assert got == {("a", "GUC Mwr"): (5.0, "isc"), ("b", "GUC ML"): (5.2, "isc"), ("b", "GUC Mwr"): (5.3, "potin"), ("c", "GUC ML"): (4.9, "isc")}
+
+
 def test_moved_records(tmp_path):
     import pandas as pd
     import pytest
@@ -121,3 +138,18 @@ def test_depth_override_without_value_leaves_no_depth(tmp_path, monkeypatch):
     assert pd.isna(a.depth) and pd.isna(a.depth_sigma) and a.depth_kind == "unknown" and pd.isna(a.depth_src) and a.loc_flags == "x;a6_depth"
     assert (b.depth, b.depth_sigma, b.depth_kind, b.depth_src, b.depth_sigma_kind) == (60.0, 20.0, "measured", "a6", "literature")
     assert (c.depth, c.depth_kind, c.depth_src) == (30.0, "measured", "iscgem") and len(rows) == 2
+
+
+def test_depth_order_inside_the_network(monkeypatch):
+    import pandas as pd
+    from psha9.catalog import locate as L
+    monkeypatch.setattr(L, "offshore", lambda lon, lat: np.array([False, True, False, False, False]))
+    z = {"potin": [10.0, 8.0, 45.0, 20.0, 12.0], "isc": [25.0, 30.0, 50.0, np.nan, 30.0], "ehb1": [np.nan, np.nan, 40.0, np.nan, np.nan],
+         "gccel": [np.nan, np.nan, np.nan, 31.0, np.nan]}
+    W = pd.DataFrame({(v, k): (x if v == "z" else [1.0] * 5 if v == "meas" else [0.0] * 5 if v == "low" else np.where(np.isfinite(x), -30.0, np.nan))
+                      for k, x in z.items() for v in ("lat", "lon", "t", "z", "meas", "low")})
+    e = pd.DataFrame({"yr": [2015.0] * 5})
+    o = L.locate(e, W, np.array([True, True, True, True, False]))
+    # the epicentre from the local network inside it; the depth from a relocation, else the local one, never ISC first
+    assert list(o.loc_key) == ["potin"] * 4 + ["isc"]
+    assert list(o.depth_key) == ["potin", "potin", "ehb1", "gccel", "isc"] and list(o.depth) == [10.0, 8.0, 40.0, 31.0, 30.0]

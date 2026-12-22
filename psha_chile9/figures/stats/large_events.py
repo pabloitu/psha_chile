@@ -121,3 +121,5 @@ h = [plt.Line2D([], [], ls="", marker="o", ms=3.5, color=C3[i], label=f"Mw ≥ {
 h.append(plt.Line2D([], [], color="0.4", lw=0.8, label="Poisson 5–95 %"))
 fig.legend(handles=h, loc="outside lower center", ncol=4, fontsize=6, frameon=False)
 P.save(fig, "stats", "large_per_era")
+for u, g in tab.groupby("unit", sort=False):
+    print(f"{ST.name}: completeness table {u}: " + ", ".join(f"Mw {a:g} from {b}" for a, b in zip(g.mw_from, g.complete_since)))

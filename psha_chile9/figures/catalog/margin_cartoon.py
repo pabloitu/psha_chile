@@ -1,7 +1,7 @@
 """Cartoon of the subduction margin in a trench-normal section with the zones where the classes of the catalogue
 occur, in the class colours, slide 16:9 (Pablo, 28 Nov: "make the margin cartoon as a slide figure"). The limits are
-the classification rules of config/catalog.yaml: the interface band of half-width w on the slab top down to `top`,
-the crustal cap, the shallow in-slab top, the deep-focus limit and the depth range of the Jujuy nest. The slab
+the classification rules of the classified catalogue of config/fig.yaml (its run.yaml settings): the interface band
+of half-width w on the slab top down to `top`, the crustal cap, the shallow in-slab top, the deep-focus limit and the depth range of the Jujuy nest. The slab
 geometry is schematic (not Slab2): a slab top steepening from 6 km at the trench to 300 km about 600 km inland, a
 70 km thick plate, topography exaggerated. Patagonia and the Antarctic interface are latitude classes and do not show
 in a section; the dots are random points inside each zone, not events."""
@@ -19,9 +19,11 @@ from matplotlib.patches import Polygon as MPoly
 from psha9.common import plots as P
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import style  # noqa: E402
 from style import BOX, box  # noqa: E402
 
-C = yaml.safe_load((P.ROOT / "config" / "catalog.yaml").read_text())["classify"]
+RUN = P.run("classes")
+C = yaml.safe_load((RUN / "run.yaml").read_text())["settings"]
 IF, CR, IS = C["interface"], C["crustal"], C["inslab"]
 X0, X1, Z1 = -220.0, 680.0, 360.0
 TH = 70.0
@@ -64,7 +66,7 @@ zones = {"forearc": crust.intersection(shapely.box(0, -40, 240, Z1)), "arc": cru
          "backarc": crust.intersection(shapely.box(360, -40, X1, Z1)), "outer_rise": orise, "intraslab_shallow": sh,
          "intraslab_intermediate": mid, "deep_focus": deep, "jujuy_nest": nest, "interface": iface}
 
-P.apply(16)
+style.apply(16)
 fig, ax = plt.subplots(figsize=(12, 6.75))
 draw = lambda g, **kw: [ax.add_patch(MPoly(np.asarray(p.exterior.coords), **kw)) for p in getattr(g, "geoms", [g])]
 draw(frame.intersection(shapely.box(X0, -40, X1, 0)).difference(ground), fc="white", ec="none")
@@ -110,3 +112,4 @@ ax.spines[["top", "right"]].set_visible(False)
 h = [plt.Rectangle((0, 0), 1, 1, fc=COL[k], alpha=0.8, label=LAB[k]) for k in ("interface", "intraslab_shallow", "intraslab_intermediate", "jujuy_nest", "deep_focus", "forearc", "arc", "backarc", "outer_rise")]
 box(ax.legend(handles=h, loc="lower left", bbox_to_anchor=(0.01, 0.02), fontsize=12, ncol=1, labelspacing=0.35, handlelength=1.4, **BOX))
 P.save(fig, "catalog", "margin_cartoon", slide=True)
+print(f"{RUN.name}: interface band slab top to {IF['top']:g} km, \u00b1{IF['w']:g} km; crustal cap {CR['cap']:g} km; deep focus below {IS['deep']:g} km")

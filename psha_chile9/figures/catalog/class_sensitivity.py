@@ -17,17 +17,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import yaml
 
 from psha9.catalog import classify as C
 from psha9.common import plots as P
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import style  # noqa: E402
 from style import BOX, box  # noqa: E402
 
 FAM = [("w_interface", "Interface", P.FAMILY_COLOR["interface"]), ("w_inslab", "In-slab", P.FAMILY_COLOR["in-slab"]),
        ("w_crustal", "Crustal", P.FAMILY_COLOR["crustal"])]
 SI, SC = C.SI, C.SC
-src = P.run("build")
+src = P.ROOT / yaml.safe_load((P.run("classes") / "run.yaml").read_text())["reads"]["catalog"]
 c = pd.read_csv(src / "catalog.csv", low_memory=False)
 rej = C.rejected(src, c.event_id[~C.has_depth(c)])
 G0 = C.geometry(c, rej)
@@ -79,9 +81,11 @@ for lab, f in rows:
     R.append({"row": lab, **{f"{m}|{k}": 100 * (T[m][j] / T0[m][j] - 1) for m in T for j, (k, _, _) in enumerate(FAM)}})
 R = pd.DataFrame(R)
 pd.set_option("display.width", 200)
+print(f"{src.name} classified as {P.run('classes').name}: change of the summed weights (%) per row, box, Mw ≥ 4.5 and 5.5")
 print(R.round(1).to_string(index=False))
-print({m: dict(zip([f for f, _, _ in FAM], T0[m].round(0))) for m in T0})
-P.apply()
+print(f"{P.run('classes').name}: summed weights in the box, " + "; ".join(
+    f"Mw ≥ {m}: " + ", ".join(f"{lab} {T0[m][j]:,.0f}" for j, (_, lab, _) in enumerate(FAM)) for m in T0))
+style.apply()
 fig, ax = plt.subplots(1, 2, figsize=(6.9, 3.6), sharey=True, sharex=True, layout="constrained")
 y = np.arange(len(R))[::-1]
 for a, m in zip(ax, (4.5, 5.5)):

@@ -5,3 +5,6 @@ from class_common import CF, P, catalog
 
 CF.fig_sections(P.ROOT / P.CFG["out"] / "catalog", catalog())
 print("figures/out/catalog/figs/sections/")
+Q = CF.K["sections"]
+print(f"{P.run('classes').name}: sections at {', '.join(f'{-y:.2f}' for y in Q['lats'])}° S, events within ± {Q['half'] * 111:.0f} km, "
+      f"Mw ≥ {Q['m_min']:g}, relief × {Q['ex']:g}")

@@ -2,7 +2,8 @@
 
 A local catalogue (Potin, CSN web) comes first only inside its own network; elsewhere, and before 1982, the global
 sources come first, and a local record further than far_km from every teleseismic and GCCEL member is not used. The
-depth is the first measured depth in the same order (offshore GCCEL and ISC-EHB L1 / L2 before the local catalogue):
+depth is the first measured depth in the same order (inside the network GCCEL and ISC-EHB L1 / L2 before the local
+catalogue, the local catalogue before ISC and ComCat):
 fixed depths, ISC-EHB L3, unconstrained GCCEL depths and depths on a default bin of their agency are skipped, and an
 event with none left has an unknown depth. A fixed ISC-EHB L1 depth is held at its depth-phase value and counts.
 Before 1964 only the depths their catalogue marks as constrained count. Ported from psha_chile8 catalog/locate.py.
@@ -191,7 +192,7 @@ def inside_network(e, W):
 def locate(e, W, ins):
     """
     Epicentre and origin time from the first source of the event's order; depth from the first source of the same
-    order with a measured depth (offshore inside events: the sea order).
+    order with a measured depth (inside the network: the order inside_depth, the relocations before the local network).
 
     Returns a table in the order of e: lat, lon, t, loc_key, depth, depth_key, depth_first (the depth of the location
     source), first_meas, inside_network, offshore.
@@ -199,9 +200,9 @@ def locate(e, W, ins):
     yr = e.yr.to_numpy()
     out = pd.DataFrame({"lat": np.nan, "lon": np.nan, "t": np.nan, "loc_key": None, "depth": np.nan, "depth_key": None,
                         "depth_first": np.nan, "inside_network": ins}, index=e.index)
-    orders = [C["hist"], C["old"], C["inside"], C["outside"], C["sea"]]
+    orders = [C["hist"], C["old"], C["inside"], C["outside"]]
     cat = np.where(yr < C["hist_before"], 0, np.where(yr < C["old_before"], 1, np.where(ins, 2, 3)))
-    for c, order in enumerate(orders[:4]):
+    for c, order in enumerate(orders):
         k = cat == c
         la, src = first(W, "lat", order)
         out.loc[k, "lat"], out.loc[k, "loc_key"] = la[k], src[k]
@@ -213,11 +214,8 @@ def locate(e, W, ins):
         out[c] = x
     out["first_meas"] = out.first_meas == 1
     out["offshore"] = offshore(out.lon.to_numpy(), out.lat.to_numpy())
-    pz = first(W, "z", C["local"])[0]
-    cat = np.where((cat == 2) & (pz < C["potin_shallow"]), 3, cat)
-    cat = np.where((cat == 2) & out.offshore.to_numpy(), 4, cat)
     out["low"] = False
-    for c, order in enumerate(orders):
+    for c, order in enumerate([C["hist"], C["old"], C["inside_depth"], C["outside"]]):
         k = cat == c
         z, zs = first(W, "z", order, ok="meas")
         out.loc[k, "depth"], out.loc[k, "depth_key"] = z[k], zs[k]

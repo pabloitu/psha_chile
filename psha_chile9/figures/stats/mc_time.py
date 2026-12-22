@@ -7,3 +7,4 @@ from stats_common import FG, OUT, ST, end, steps, units
 FG.rc()
 m = pd.read_csv(ST / "mc_series.csv")
 FG.fig_mc(OUT, units(), end(), steps(), {k: g for k, g in m.groupby("series")})
+print(f"{ST.name}: margin Mc steps " + ", ".join(f"Mw {a:g} from {b}" for a, b in steps()["margin"]) + f"; catalogue end {end():.2f}")

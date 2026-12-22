@@ -51,7 +51,9 @@ def load(e, L):
     """
     Every native magnitude on the events: one row per event and scale (the first source in the source list that
     gives it; ISC-GEM from its own table, which has the direct / proxy flag). Coda and duration magnitudes of the
-    CSN before 1990 are left out. Returns M and the Ruiz and Madariaga values.
+    CSN before 1990 are left out, and local magnitudes of ml_max or more. Of Potin's file only the CSN's W-phase
+    moment magnitude, for events without a CSN moment magnitude from another source. Returns M and the Ruiz and
+    Madariaga values.
     """
     L = L[["event_id", "src", "src_id"]].drop_duplicates(["src", "src_id"])
     yr = e.set_index("event_id").yr
@@ -63,13 +65,18 @@ def load(e, L):
         m = m[m.mag.notna()]
         if s == "gcmt":
             m = m[m.agency == "GCMT"]
+        if s == "potin":
+            m = m[m.mag_type.isin(C["potin"]["types"])]
         key = m[["agency", "mag_type"]].drop_duplicates()
-        key["scale"] = [scale(s, a, t) for a, t in zip(key.agency, key.mag_type)]
+        key["scale"] = [C["potin"]["as"] if s == "potin" else scale(s, a, t) for a, t in zip(key.agency, key.mag_type)]
         m = m.merge(key, on=["agency", "mag_type"])
         coda = m.agency.isin(cd["agencies"]) & m.mag_type.str.lower().isin(cd["types"]) & \
             (m.event_id.map(yr) < cd["before"]).to_numpy()
         rows.append(m[~coda])
     M = pd.concat(rows, ignore_index=True)
+    M = M[~(M.scale.isin([C["ml"], C["web_ml"], C["web_mlv"]]) & (M.mag >= C["ml_max"]))]
+    has = set(M.event_id[(M.src != "potin") & M.scale.isin(C["potin"]["unless"])])
+    M = M[~((M.src == "potin") & M.event_id.isin(has))]
     M["o"] = M.src.map({s: i for i, s in enumerate(C["sources"])})
     M.loc[(M.src == "iscgem") & (M.scale == "ISC-GEM Mw"), "o"] = -1
     M["p"] = M.note.eq("preferred")

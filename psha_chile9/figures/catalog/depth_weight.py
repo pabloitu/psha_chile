@@ -1,17 +1,27 @@
 """How a depth with its error becomes class weights (the right panel of the 16 Nov deck figure fig_depth, topic 17 K):
-an event at 47 ± 12 km over the Slab2 interface at 40 km, band ± 15 km; the Gaussian is the event's depth and the
-weight of each class is the area of the curve inside its depth range. Writes figures/out/catalog/depth_weight.png.
+an event at 47 ± 12 km over the Slab2 interface at 40 km, band half-width from the classes run of config/fig.yaml
+(15 km in cat-47); the Gaussian is the event's depth and the weight of each class is the area of the curve inside its
+depth range. Writes figures/out/catalog/depth_weight.png.
 Run from psha_chile9 with PYTHONPATH=src."""
+import sys
+from pathlib import Path
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
+import yaml
 from scipy.stats import norm
 
 from psha9.common import plots as P
-from psha9.common.plots.colors import CLASS_COLOR, apply
+from psha9.common.plots.colors import CLASS_COLOR
 
-TOP, W, Z0, SG = 40.0, 15.0, 47.0, 12.0
+sys.path.insert(0, str(Path(__file__).parents[1]))
+import style  # noqa: E402
+
+RUN = P.run("classes")
+W = yaml.safe_load((RUN / "run.yaml").read_text())["settings"]["interface"]["w"]
+TOP, Z0, SG = 40.0, 47.0, 12.0
 
 
 def panel(a):
@@ -42,11 +52,12 @@ def panel(a):
 
 
 def main(size=12):
-    apply(size)
+    style.apply(size)
     fig, a = plt.subplots(figsize=(5.2, 5.0))
     panel(a)
     return P.save(fig, "catalog", "depth_weight", pdf=False, slide=True)
 
 
 if __name__ == "__main__":
-    print(main())
+    main()
+    print(f"{RUN.name}: sketch event {Z0:g} ± {SG:g} km over a slab top at {TOP:g} km, band ± {W:g} km")

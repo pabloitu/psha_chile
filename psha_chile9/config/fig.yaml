@@ -2,11 +2,11 @@
 
 # the frozen runs every figure reads (D-ORC-05)
 runs:
-  data: runs/data/data-09
-  build: runs/catalog/cat-22
-  classes: runs/catalog/cat-23
-  stats: runs/stats/stats-11
-  geodetic: runs/stats/stats-11
+  data: runs/data/data-13
+  build: runs/catalog/cat-53
+  classes: runs/catalog/cat-47
+  stats: runs/stats/stats-28
+  geodetic: runs/stats/stats-28
   # source models after the tornado (STATUS 1 Dec; D-IF-12, D-CR-14): files identical to if-04, is-03, cr-20
   interface: runs/interface/if-05
   inslab: runs/inslab/is-04
@@ -46,6 +46,11 @@ map:
 # page and fonts
 width: 6.9
 font: 7
+# the font family of every figure drawn through figures/style.py apply(); the first one installed is used
+font_family: [Ubuntu, DejaVu Sans]
+# font files registered before drawing (the system Ubuntu has no bold): Ubuntu 0.83 from conda-forge font-ttf-ubuntu,
+# with its licence, in the repository
+font_dir: figures/fonts
 font_slide: 16
 dpi: 300
 dpi_slide: 200

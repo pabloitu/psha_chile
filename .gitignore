@@ -90,3 +90,6 @@ presentations/**/*.pdf
 presentations/**/*.odp
 presentations/**/*.vtp
 presentations/**/*.mp4
+
+# paper repos (own git, synced with Overleaf)
+papers/

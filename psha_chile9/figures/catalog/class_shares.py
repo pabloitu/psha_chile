@@ -15,6 +15,7 @@ import pandas as pd
 from psha9.common import plots as P
 
 sys.path.insert(0, str(Path(__file__).parents[1]))
+import style  # noqa: E402
 from style import BOX, box  # noqa: E402
 
 RUN = P.run("classes")
@@ -23,7 +24,7 @@ c = pd.read_csv(RUN / "catalog.csv", low_memory=False, usecols=["rule", "mw"])
 nd = int(((c.rule == "nodepth_share") & (c.mw >= 4.45)).sum())
 F = [("interface", "Interface", P.FAMILY_COLOR["interface"]), ("inslab", "In-slab", P.FAMILY_COLOR["in-slab"]),
      ("crustal", "Crustal", P.FAMILY_COLOR["crustal"])]
-P.apply()
+style.apply()
 fig, ax = plt.subplots(1, tab.slab_top.nunique(), figsize=(6.9, 2.9), sharey=True, layout="constrained")
 for a, (top, t) in zip(ax, tab.groupby("slab_top", sort=False)):
     P.darkgrid(a)
@@ -40,4 +41,4 @@ for a, (top, t) in zip(ax, tab.groupby("slab_top", sort=False)):
     a.text(0.0, 1.015, f"Slab top {top}", transform=a.transAxes, fontsize=6.5, va="bottom")
 box(fig.legend(*ax[0].get_legend_handles_labels(), loc="outside lower center", ncol=3, fontsize=6, **BOX))
 P.save(fig, "catalog", "class_shares")
-print(nd, "events of Mw >= 4.5 take these shares")
+print(f"{RUN.name}: {nd:,} events of Mw ≥ 4.5 take the shares; bins with a borrowed share {int((tab.borrowed != '').sum())} of {len(tab)}")
