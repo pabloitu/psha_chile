@@ -93,3 +93,35 @@ presentations/**/*.mp4
 
 # paper repos (own git, synced with Overleaf)
 papers/
+
+# local, legacy and heavy files kept out (22 Dec); tracked files in these folders stay tracked
+.claude/
+Claude outputs/
+*.tar.gz
+*.csv.gz
+/*.geojson
+/d
+/figures_list.txt
+/fixed_depth_m65.csv
+/comments_graeme.txt
+/commit_psha5.sh
+/pituplots_figs/
+/cat_handler_2/great_events.csv
+/data/
+/fault_model/
+/fault_model_lofs/
+/ssm/
+/ssm_crustal_lofs/
+/subduction/
+/results/
+/psha_gem/
+/psha_chile/
+/psha_chile2/
+/psha_chile3/
+/psha_chile4/
+/psha_chile6_old/
+/psha_chile6_old_2/
+/psha_chile7/
+/psha_chile8/
+refs/**/*.pdf
+refs/**/txt/

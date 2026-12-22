@@ -1,0 +1,244 @@
+\pdfminorversion=7
+\documentclass[9pt,ignorenonframetext,aspectratio=169,xcolor=dvipsnames]{beamer}
+\usefonttheme[onlymath]{serif}
+\usetheme{CambridgeUS}
+
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{navigation symbols}{}
+\hypersetup{colorlinks,urlcolor=blue}
+\usepackage{ragged2e,relsize,multirow,booktabs,array}
+\usepackage{tikz}
+\usepackage[export]{adjustbox}
+\usepackage[font={footnotesize}]{caption}
+\captionsetup{justification=centering,singlelinecheck=false,labelformat=empty}
+\usepackage{amsmath,amsfonts}
+\usepackage{graphicx}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{appendixnumberbeamer}
+\setlength{\TPHorizModule}{1cm}\setlength{\TPVertModule}{1cm}
+
+% plain itemize: a short grey dash, no coloured balls
+\setbeamertemplate{itemize item}{\raisebox{0.35ex}{\color{black!55}\rule{0.55em}{0.5pt}}}
+\setbeamertemplate{itemize subitem}{\raisebox{0.35ex}{\color{black!45}\rule{0.4em}{0.5pt}}}
+\setbeamertemplate{enumerate item}{\color{black!60}\insertenumlabel.}
+\setbeamertemplate{itemize/enumerate body begin}{\normalsize}
+\setbeamertemplate{itemize/enumerate subbody begin}{\small}
+\setlength{\leftmargini}{1.1em}
+\setlength{\leftmarginii}{1.0em}
+\setlength{\columnsep}{10pt}
+\setbeamertemplate{footline}{\hfill\ifx\cursec\empty\else{\scriptsize\trk{Model}\quad\trk{Results}\quad\trk{Proposal}\hspace*{6mm}}\fi\insertframenumber/\inserttotalframenumber\hspace*{1ex}}
+\graphicspath{{./figures/}}
+
+\definecolor{key}{RGB}{31,78,121}
+\setbeamercolor{block title}{fg=white,bg=key}
+\setbeamercolor{block body}{fg=black,bg=black!6}
+% storyline in the foot line, the current part in colour; backup slides carry a tag at the right of the title
+\gdef\cursec{}
+\newcommand{\sect}[1]{\gdef\cursec{#1}}
+\newcommand{\bsect}[1]{\gdef\cursec{}\begin{textblock*}{6cm}(9.75cm,0.6cm)\raggedleft\scriptsize\color{black!50}Backup · #1\end{textblock*}}
+\newcommand{\trk}[1]{\def\tmp{#1}\ifx\tmp\cursec{\color{key}\bfseries #1}\else{\color{black!38}#1}\fi}
+% the message of the slide
+\newcommand{\msg}[1]{{\color{key}\large\bfseries #1\par}\vspace{2.5mm}}
+% a large number with its meaning below
+\newcommand{\bignum}[2]{{\color{key}\LARGE\bfseries #1}\\[-0.3mm]{\footnotesize\color{black!65}#2}\par\vspace{2.6mm}}
+% open question: a coloured box at the bottom of the slide
+\setbeamercolor{qbox}{bg=orange!18,fg=black}
+\newenvironment{question}[1][7.72cm]{\begin{textblock*}{15.2cm}(0.4cm,#1)\begin{beamercolorbox}[rounded=true,sep=4pt,wd=15.2cm]{qbox}\small\textbf{Open question}\quad}{\end{beamercolorbox}\end{textblock*}}
+\newcommand{\foot}[1]{\begin{textblock*}{15.2cm}(0.4cm,8.42cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\footr}[1]{\begin{textblock*}{9.9cm}(5.75cm,8.42cm)\tiny\color{black!60}#1\end{textblock*}}
+\newcommand{\Mw}{$M_w$}
+% a number with its place below, for a row of numbers
+\newcommand{\nm}[2]{{\color{key}\Large\bfseries #1}\newline{\footnotesize\color{black!65}#2}}
+% a headed item under a coloured rule, for the closing slides
+\newcommand{\topic}[2]{{\color{key}\rule{\linewidth}{1.2pt}}\\[1.5mm]{\color{key}\large\bfseries #1}\\[2mm]{\normalsize\raggedright #2\par}}
+
+% a figure that fills the slide (optional height), and a one-line label under it
+\newcommand{\fig}[2][6.7cm]{\par\vspace{-1mm}{\centering\includegraphics[width=\textwidth,height=#1,keepaspectratio]{#2}\par}\vspace{2mm}}
+\setbeamersize{text margin left=0.35cm,text margin right=0.35cm}
+\newcommand{\lab}[1]{\vspace{-3mm}{\centering\small\color{key}\bfseries #1\par}}
+\definecolor{cif}{HTML}{4682B4}\definecolor{cis}{HTML}{7F1D1D}\definecolor{ccr}{HTML}{C9A40E}
+\newcommand{\ckey}{\vspace{-2mm}{\centering\footnotesize{\color{cif}\rule{4mm}{1.2pt}} interface\quad{\color{cis}\rule{4mm}{1.2pt}} in-slab\quad{\color{ccr}\rule{4mm}{1.2pt}} crustal\quad{\rule{4mm}{1.6pt}} total\quad bands: 5 to 95 \% of the logic tree\par}}
+\newcommand{\two}[2]{\begin{columns}[T,onlytextwidth]\begin{column}{0.495\textwidth}\centering\includegraphics[width=\linewidth]{#1}\end{column}\begin{column}{0.495\textwidth}\centering\includegraphics[width=\linewidth]{#2}\end{column}\end{columns}}
+
+% the three papers
+\definecolor{pc}{RGB}{0,118,112}\definecolor{pa}{RGB}{31,78,121}\definecolor{pb}{RGB}{176,104,0}
+% a stage of the work: paper colour, figure, height, label
+\newcommand{\stage}[5]{\begin{minipage}[t]{#4}\centering{\color{#1}\rule{\linewidth}{2pt}}\\[0.6mm]{\footnotesize\color{#1}\bfseries #5}\\[0.8mm]\includegraphics[width=\linewidth,height=#3,keepaspectratio]{#2}\end{minipage}}
+\newcommand{\pkey}{{\centering\footnotesize{\color{pc}\rule{5mm}{2pt}} C\, catalogue\qquad{\color{pa}\rule{5mm}{2pt}} A\, hazard model\qquad{\color{pb}\rule{5mm}{2pt}} B\, faults\par}}
+
+\title{Seismic Hazard Chile}
+\subtitle{The final model and the papers}
+\author{Pablo Iturrieta}
+\institute{GFZ Helmholtz Centre for Geosciences}
+\date{\tiny December 18, 2026}
+
+\begin{document}
+
+\begin{frame}[t]
+\mbox{}
+\begin{minipage}{0.22\textwidth}\centering\includegraphics[width=\textwidth]{logo_gfz}\end{minipage}
+\maketitle
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{The final model is run}\sect{Model}
+\vspace{-0.1cm}
+\fig[6.9cm]{haz_map.jpg}
+\note{Drawn for this deck from runs/hazard/haz-28/tables/grid\_proposed.csv, square-root colour scale ending at the largest value, 1.49 g (final run FINAL\_04, tags final-2026-12g and 12i). Mean PGA 475 yr, Vs30 800 m/s, 34 841 nodes. Largest value at the coast of Huasco: 1.49 g; median node 0.43 g. 25 sites in haz-27, disaggregation in haz-29, grid without faults in haz-30. Freeze rule (DECISIONS item 37): small changes rerun into a build while writing; a plain error, or 10 \% at a site with both options consistent with the data, is re-evaluated.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{From the records to a catalogue}\sect{Model}
+\vspace{-2mm}
+\pkey
+\vspace{0.5mm}
+\stage{pc}{src_maps.jpg}{2.65cm}{0.49\textwidth}{Merge 8 catalogues}\hfill
+\stage{pc}{mw_relations.jpg}{2.65cm}{0.49\textwidth}{One magnitude, Mw}\\[2mm]
+\stage{pc}{class_section.jpg}{2.65cm}{0.49\textwidth}{Tectonic classification}\hfill
+\begin{minipage}[t]{0.49\textwidth}\centering{\color{pc}\rule{\linewidth}{2pt}}\\[0.6mm]{\footnotesize\color{pc}\bfseries Completeness}\\[0.8mm]\includegraphics[height=2.65cm,width=0.62\linewidth,keepaspectratio]{compl_table.jpg}\hfill\includegraphics[height=2.65cm,width=0.36\linewidth,keepaspectratio]{mc_margin.jpg}\end{minipage}
+\note{Merge: psha\_chile9/figures/presentation/05\_sources\_maps.png, first four sources (ComCat, ISC Bulletin, CSN in ISC, CSN sismologia.cl). Mw: cat-46/figs/mw\_relations.png, top row. Completeness: figures/paper/26\_completeness\_table.png and stats-28/figs/mc\_time.png, whole margin. Earlier: runs/catalog/cat-46/figs/map\_mw.png (ISC, ISC-GEM, ComCat, CSN, Potin; historical events reviewed). Mw: cat-46/figs/mw\_relations.png. Classification with weights and depth errors: cat-47/figs/sections/section\_30.30S.png. Completeness: stats-28/figs/mc\_time.png; margin Mw 5.0 from 1990 (official table). Versions of the dataset: NonLinLoc depths, interface band 12.5 and 20 km.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{From the catalogue to the hazard}\sect{Model}
+\vspace{-2mm}
+\pkey
+\vspace{2mm}
+\begin{minipage}[t]{0.32\textwidth}\centering{\color{pa}\rule{\linewidth}{2pt}}\\[0.6mm]{\footnotesize\color{pa}\bfseries Rates}\\[0.8mm]\includegraphics[width=\linewidth,height=2.55cm,keepaspectratio]{fmd_inslab.jpg}\\[1mm]\includegraphics[width=0.49\linewidth,height=2.6cm,keepaspectratio]{fmd_if.jpg}\hfill\includegraphics[width=0.49\linewidth,height=2.6cm,keepaspectratio]{fmd_cr.jpg}\end{minipage}\hfill
+\stage{pa}{if_segmap.jpg}{5.4cm}{0.32\textwidth}{Interface: segments and ruptures}\hfill
+\stage{pa}{is_pattern2.jpg}{5.4cm}{0.32\textwidth}{In-slab: shallow and intermediate}
+\note{Figures: stats-28/figs/fmd\_classes.png (in-slab shallow and intermediate); figures/paper/41\_margin\_ruptures.png; figures/paper/58\_is\_pattern.png; ground motion: Parker 2020 and Zhao 2016 panels of figures/gm\_dist\_inslab.png (gmm-08; all events +0.47 and -0.43, Mw 6.5 and larger +0.03 and +0.02); rates: in-slab shallow and intermediate, interface whole margin (stats-28/figs/fmd\_interface\_master.png), crustal forearc; interface: figures/paper/41\_segments\_map.png; haz-27/figs/tornado/Huasco\_coast.png; cr-28/figs/mf\_map.png and one linked rupture (339 km, 5 traces, Mw 7.7) from 261209\_sergio/figures/flt\_ruptures.png. Rates from the full catalogue, (a, b) uncertainty: stats-28/figs/fmd\_classes.png. Interface, one unsegmented margin with a moment-constrained branch: if-13/figs/geometry.png. In-slab, three depth slices and sources above 50 km: is-10/figs/pattern\_nn.png. Ground motion selected on residuals of Mw 6.5 and larger: gmm-08/figs/ranks\_inslab.png. Tornado over about 50 levels: haz-27/figs/tornado\_matrix.png. Faults, SHERIFS, inversion and single faults: cr-28/figs/mf\_map.png. The crustal background stays in A as a summary; everything about the effect of faults goes to B.}
+\end{frame}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{From the catalogue to the hazard}\sect{Model}
+\vspace{-2mm}
+\pkey
+\vspace{2mm}
+\begin{minipage}[t]{0.45\textwidth}\centering{\color{pb}\rule{\linewidth}{2pt}}\\[0.6mm]{\footnotesize\color{pb}\bfseries Faults}\\[0.8mm]\includegraphics[height=5.3cm]{cr_mf_map.jpg}\hspace{1mm}\includegraphics[height=5.3cm]{flt_rupture1.jpg}\end{minipage}\hfill
+\begin{minipage}[t]{0.53\textwidth}\centering{\color{pa}\rule{\linewidth}{2pt}}\\[0.6mm]{\footnotesize\color{pa}\bfseries Ground motion}\\[0.8mm]\includegraphics[width=\linewidth,height=2.45cm,keepaspectratio]{gm_pz.jpg}\\[1.5mm]{\color{pa}\rule{\linewidth}{2pt}}\\[0.6mm]{\footnotesize\color{pa}\bfseries Tornado, Huasco coast}\\[0.8mm]\includegraphics[width=\linewidth,height=2.3cm,keepaspectratio]{tornado_huasco.jpg}\end{minipage}
+\note{Figures: stats-28/figs/fmd\_classes.png (in-slab shallow and intermediate); figures/paper/41\_margin\_ruptures.png; figures/paper/58\_is\_pattern.png; ground motion: Parker 2020 and Zhao 2016 panels of figures/gm\_dist\_inslab.png (gmm-08; all events +0.47 and -0.43, Mw 6.5 and larger +0.03 and +0.02); rates: in-slab shallow and intermediate, interface whole margin (stats-28/figs/fmd\_interface\_master.png), crustal forearc; interface: figures/paper/41\_segments\_map.png; haz-27/figs/tornado/Huasco\_coast.png; cr-28/figs/mf\_map.png and one linked rupture (339 km, 5 traces, Mw 7.7) from 261209\_sergio/figures/flt\_ruptures.png. Rates from the full catalogue, (a, b) uncertainty: stats-28/figs/fmd\_classes.png. Interface, one unsegmented margin with a moment-constrained branch: if-13/figs/geometry.png. In-slab, three depth slices and sources above 50 km: is-10/figs/pattern\_nn.png. Ground motion selected on residuals of Mw 6.5 and larger: gmm-08/figs/ranks\_inslab.png. Tornado over about 50 levels: haz-27/figs/tornado\_matrix.png. Faults, SHERIFS, inversion and single faults: cr-28/figs/mf\_map.png. The crustal background stays in A as a summary; everything about the effect of faults goes to B.}
+\end{frame}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Paper A: megathrust or slab?}\sect{Results}
+\vspace{-2mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.6\textwidth}\centering\includegraphics[height=7.1cm]{paperA_shares.png}\end{column}
+\begin{column}{0.37\textwidth}\vspace{2.3cm}
+\begin{itemize}\setlength{\itemsep}{3mm}
+  \item Inland, the slab
+  \item On the coast, interface and slab share it
+  \item About a third of the slab's part on the coast is the shallow in-slab
+\end{itemize}
+\end{column}
+\end{columns}
+\note{haz-27/tables/shares.csv, our ground-motion models, PGA 475 yr; sites north to south, dots on the map. In-slab share: Calama 95 \%, Santiago centro 69, Arica 66, La Serena 67. Coast, interface share: Huasco 61 \%, Fray Jorge 59, Valparaíso 59, Concepción 88. Shallow in-slab (above 50 km): the tornado row with the in-slab from 50 km down lowers the in-slab hazard by 28 \% at Huasco coast, 30 \% Fray Jorge coast, 21 \% Valparaíso, 10 \% La Serena, and the total by 6--10 \%; nothing inland (Calama, Santiago 0 \%). The in-slab ground-motion models move the total at Huasco by -19 to +21 \% (Youngs 1997 to Montalva 2017); with the CSN's models the coast turns in-slab, but that comparison stays out of the paper.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Paper B: where do faults matter?}\sect{Results}
+\vspace{-1mm}
+\fig[6.85cm]{paperB_south.png}
+\lab{In the south, how we model the faults matters as much as adding them}
+\note{Left: with\_without\_haz28.csv (trials/fixes\_haz/faults\_in\_maps), the total mean PGA 475 yr of haz-28 against the crust as background alone (haz-30): up to +158 \% along the Liquiñe--Ofqui, down to -16 \% east of it. Right, Puerto Aysén, PGA 475 yr, total of all settings: CSN published 0.38 g (Vs30 900, ours 800); without faults 0.34 g; multi-fault reference 0.40 g; single faults (psi 0.8) 0.56 g, +41 \%; the model, both at 0.5, 0.47 g. From haz-27/tables/tornado.csv, hazard.csv, csn.csv. Crust is 97 \% of the hazard there. Same pattern at Hornopirén (+33 \%) and Pucón (+28 \%); nothing north of Pucón.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Next to the CSN model}\sect{Results}
+\fig[6.95cm]{csn_sites.png}
+\lab{Ours is 1.5 to 2 times theirs in the north, 1.1 to 1.3 in the south}
+\note{haz-27/tables/csn.csv: our mean PGA 475 yr (Vs30 800) against the CSN published value (Vs30 900). Ratio 1.5--2.5 from Arica to Concepción, 2.5 at Calama; 1.1--1.3 south of Pucón. At SA(1.0) only 1.15 to 1.40. GEM comparison still to do before submitting A.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{Huasco coast, step by step}\sect{Results}
+\fig[6.9cm]{cascade_huasco.png}
+\lab{The largest step is the in-slab above 50 km}
+\note{From the 15 Dec deck (runs/compare/csn-02 on haz-22, unchanged here in haz-27). From the CSN published 0.90 g to ours 1.48 g, one change at a time, numbers are the change in \%. In-slab above 50 km, counted as interface by the CSN: +28 \% in this order, +23 \% as Shapley value. Then interface ground motion +14 \%, rupture scaling +5 \%, our refit of their rates -13 \%. Internal: the step-by-step comparison is not for the paper.}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{What we have to handle}\sect{Proposal}
+\vspace{5mm}
+\begin{itemize}\setlength{\itemsep}{3.5mm}
+  \item The CSN model is the official one; ours is a research model, no design values
+  \item No criticism of the CSN in the papers
+  \item Handle co-authorships correctly and invite people
+  \item The CSN fault database
+  \item Catalina Cabello (Gonzalo Montalva's group): her sensitivity study overlaps paper A; write to her
+  \item Licences of the catalogue sources
+\end{itemize}
+\note{Agreed with Bravo on 15 Dec. Maps captioned as research model, not for design. CSN compared only through its published values. Paper B uses GEM's fault database with my edits (check GEM's licence); the CSN fault database only as a named row, and only if it is public. Licences: Seismica does not accept "contact the authors" for data that can be shared, so the merged catalogue on Zenodo needs each source's licence to allow redistribution (ISC, ISC-GEM, ComCat, CSN, Potin and the others).}
+\end{frame}
+% ---------------------------------------------------------------------
+\begin{frame}[t]
+\frametitle{My proposal}\sect{Proposal}
+\vspace{4mm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.33\textwidth}\topic{Papers}{\textbf{C}\; Classified catalogue\\[1.5mm]\textbf{A}\; Hazard model and the role of classification\\[1.5mm]\textbf{B}\; Fault models and their tectonic implications}\end{column}
+\begin{column}{0.31\textwidth}\topic{Co-authors}{Iturrieta, Jara, Cotton, Weatherill, Cembrano, Ruiz\\[1.5mm]{\color{black!45}Crempien? Letort? Bravo? Riquelme? (Cabello / Montalva?)}\\[1.5mm]{\small Changes depending on the paper}}\end{column}
+\begin{column}{0.3\textwidth}\topic{Timeline}{End of December: introduction, final figures and conclusions\\[1.5mm]Iterate with Jorge\\[1.5mm]Mid-January: to the co-authors}\end{column}
+\end{columns}
+\vfill
+{\small\color{black!65}Political work: co-authorships, meetings, invitations\par}
+\vspace{4mm}
+\note{Seismica, all three as preprints; write to the editors first to have the three handled together. Letort: earthquake depths, at least paper C.}
+\end{frame}
+% =====================================================================
+\appendix
+\begin{frame}[t]
+\frametitle{In-slab ground motion: bias with distance}\bsect{Ground motion}
+\fig[6.6cm]{gm_dist_inslab.png}
+\note{gmm-08 (terms\_inslab.csv.gz), bias per bin computed by the ground-motion session. In-slab, PGA against hypocentral distance. Mw 6.5 and larger: Parker and Zhao within 0.15 of zero beyond 100 km and too low at 80--100 km (+0.38, +0.91); no Mw 6.5 bin under 80 km (fewer than three events). Montalva on Mw 6.5 and larger +0.71 at 80--100 km, +0.02 to +0.40 beyond. All events: Zhao falls to -0.72 at 200--300 km, Parker stays +0.3 to +0.8, Montalva -0.63 at 30--60 km (about 1.9 times too high near the source), within 0.2 of zero beyond 80 km.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Ground motion: bias on Mw 6.5 and larger}\bsect{Ground motion}
+\fig[6.6cm]{gm_bias.png}
+\note{gmm-08 (model\_table.csv, terms\_*.csv.gz). The kept models sit within about 0.2 of zero at the three periods; Idini 2017 predicts the interface too high (-0.70 / -0.78 / -0.34); Montalva 2017 in-slab +0.20 / +0.20 / +0.11 with wide intervals. p\_best on the right.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{How firm is the shallow in-slab}\bsect{Catalogue}
+\fig[6.6cm]{cat_certainty.png}
+\note{From the 15 Dec deck (classification unchanged in cat-47). 43--64 \% of the shallow in-slab rate at 26--32° S comes from events with in-slab weight below 0.8; the deep in-slab is 83--97 \% sure events. Removing every in-slab hypocentre above 50 km lowers the total by 9 \% at Huasco coast and 10 \% at Fray Jorge coast (haz-27), 0 \% inland.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Sensitivity at Huasco coast}\bsect{Results}
+\fig[6.9cm]{tornado_huasco.png}
+\note{haz-27/figs/tornado/Huasco\_coast.png, PGA 475 yr, each choice alone against the model.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Liquiñe--Ofqui: the record against the fault models}\bsect{Faults}
+\fig[6.6cm]{count_test.png}
+\note{cr-28/figs/count\_test.png. The record cannot rank the multi-fault models but rejects single faults (count test p 1e-5; log-likelihood -16 against the reference path). Single faults stay in the tree at 0.5 as weight on the geological rates.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Disaggregation}\bsect{Results}
+\vspace{4mm}
+\fig[3.2cm]{dis_huasco.jpg}
+\vspace{2mm}
+\fig[3.2cm]{dis_calama.jpg}
+\note{haz-29/figs/disagg/, PGA 475 yr. Huasco coast: interface 61 \% (Mw 8.6 at 26 km), in-slab 39 \% (Mw 7.2 at 47 km). Calama: in-slab.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Results}
+\vspace{2mm}
+\two{curve_huasco.jpg}{curve_calama.jpg}
+\vspace{3mm}
+\ckey
+\note{haz-27/figs/curves/proposed/.}
+\end{frame}
+\begin{frame}[t]
+\frametitle{Hazard curves}\bsect{Results}
+\vspace{2mm}
+\begin{center}\includegraphics[width=0.495\textwidth]{curve_santiago.jpg}\end{center}
+\ckey
+\end{frame}
+\begin{frame}[t]
+\frametitle{Liquiñe--Ofqui: record, single faults and multi-fault models}\bsect{Faults}
+\fig[6.6cm]{lofs_model.jpg}
+\note{psha\_chile9/figures/paper/57\_lofs\_model.png: observed events, the catalogue fit, single faults (grey band) and the multi-fault models (SHERIFS, inversion) calibrated, with the Mw 7 and larger events since 1905.}
+\end{frame}
+\end{document}
