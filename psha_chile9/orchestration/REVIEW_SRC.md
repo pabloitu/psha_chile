@@ -905,3 +905,316 @@ git add psha_chile9/src/psha9/inslab/build.py psha_chile9/tests/test_inslab.py p
 git commit -m "psha9 FINAL_04 step 1 (REV_SRC): in-slab tornado row aspect_own, the rupture aspect ratio from Strasser's own length and width (DECISIONS item 36); tests"
 ```
 `config/model.yaml` and the three orchestration files also hold other sessions' changes of today, so this commit carries them; the brief plans one commit and the tag `final-2026-12g` when all four have reported. `trials/aspect_own/` is ignored by `psha_chile9/.gitignore`; to keep its scripts and tables: `git add -f psha_chile9/trials/aspect_own/dry.py psha_chile9/trials/aspect_own/sizes.py psha_chile9/trials/aspect_own/run.sh psha_chile9/trials/aspect_own/tests.sh psha_chile9/trials/aspect_own/dry.csv psha_chile9/trials/aspect_own/rupture_sizes.csv`.
+
+## Trial: what the in-slab earthquakes are like, and what it says for their rate model (18 Dec, asked in chat)
+
+Pablo, 18 Dec: "investigate an alternative way to model the seismicity rate of intraslab earthquakes that is more appropriate ... First, explore the characteristics of large intraslab earthquakes (do they occur in quiet or active zones?), are their MFD GR-like? How is the spatio-temporal clustering? Are there foreshocks?" Trial, not used: read-only on `cat-41`, `stats-23`, `is-09`. No model change, no run.
+
+### Done
+Four questions, then what they mean for the model. Classes: the largest class weight of each event; the in-slab sub-class inside the in-slab area. Completeness: the margin's table, as the in-slab fits read it (Mw 4.6 from 1996, 4.8 from 1990, 5.1 from 1964).
+
+**1. Quiet or active places.** A pattern from the small in-slab mainshocks only (Mw 5.0–6.4, the model's kernel), and where the large events fall in it. The measure is the log of pattern over a uniform slab at each event: 0 = no better than uniform.
+
+| events | number | mean log-ratio (5–95 %) | share of the small-event pattern in quieter cells (median; 0.5 if they follow it) |
+|---|---|---|---|
+| control: small events of 2010–2026 on the pattern of 1964–2009 | 802 | 0.71 (0.63–0.79) | 0.47 |
+| Mw ≥ 7 since 1964 | 15 | 0.68 (0.21–1.12) | 0.41 |
+| Mw ≥ 7 intermediate, north of 33° S, since 1906 | 31 | 1.05 | 0.60 |
+| Mw ≥ 7 intermediate, south of 33° S, since 1906 (1934, 1939 Chillán, 1949, 1971) | 4 | −1.87 | 0.02 |
+| Mw ≥ 7 shallow, since 1906 | 9 | −0.48 | 0.20 |
+
+- In the north the large intermediate events occur where the small ones are, more so than the small ones themselves (20–24° S holds most of both).
+- South of 33° S the four large intermediate events sit in cells with few small events. The south as a whole holds about its share: 4 of 35 large intermediate events against 7.4 % of the model's intermediate rate (2.6 expected).
+- The shallow large events are older ones with poorer depths and classes; their result is weak.
+- Mixing the small-event pattern with a uniform slab: the Mw ≥ 7 events since 1906 like a share of 0.18 uniform best, a gain of 1.6 nats over 44 events. Since 1964 the best share is 0.02, with no gain.
+
+**2. Is the MFD Gutenberg–Richter?**
+- Since 1990 (the best-recorded period), b is about the same below and above Mw 6: intermediate 1.17 ± 0.04 (Mw 5–5.9) against 1.07 ± 0.13 (Mw ≥ 6, 66 events). Over 1964–2026 it falls to 0.93 above Mw 6 (112 events), because of the large events of 1964–1989.
+- Intermediate Mw ≥ 7 per year: 1906–1963, 23 events (0.40); 1964–1989, 7 (0.27); 1990–2026, 5 (0.14). The fit gives 0.11.
+- So the GR line holds on the modern record; the older record holds two to three times more Mw ≥ 7. That is the excess before 1964 already stated (D-STA-16), and it reaches into 1964–1989.
+- Whether it is the old magnitudes or a real change cannot be told from these data. Below Mw 6 most magnitudes are converted, above Mw 6 mostly native, so the b of each range mixes magnitude types.
+- STATS's fits from a floor of Mw 6.0 (`stats-23`, `fits_floor.csv`): intermediate b 0.93 ± 0.09 and N(≥ 7) 0.185 against 0.110 per year (+69 %); shallow b 0.97 ± 0.15 and N(≥ 7) 0.066 against 0.043.
+
+**3. Clustering in space and time.**
+- Aftershocks are few. Share of the Mw ≥ 5 events since 1990 that are not mainshocks (nearest neighbour): intermediate 2.3 %, shallow 4.3 %, nest 6.7 %, crustal 17 %, interface 57 %.
+- Productivity at Mw 6 (events of Mw ≥ 4.8 in the first year, N = k 10^(M − 6)): k = 0.11 intermediate and 0.13 shallow, against 0.65 interface and 0.70 crustal, about six times fewer.
+- 85 % of the intermediate mainshocks of Mw 6–6.9 have no aftershock of Mw ≥ 4.8 (interface 44 %). The largest in-slab sequence is Tarapacá 2005 (Mw 7.8, 12 events of Mw ≥ 4.8 in a year).
+- This agrees with astiz_1988 p. 103 (read): intermediate-depth earthquakes "tend to have far fewer aftershocks than shallow subduction events"; worldwide, about 48 % of those of M ≥ 6.5 had no aftershock reported within a week.
+- The in-slab aftershocks since 1990 follow in-slab mainshocks; none follows an interface mainshock.
+- Yearly counts of Mw ≥ 6 since 1964 are Poisson (variance over mean: intermediate 0.83, shallow 1.16). At Mw ≥ 5 since 1990 the ratio is 3.6, and declustering does not remove it. The cause is slow changes of the rate (25–35 per year in 1990–2004 and 2015–2024, 45–50 in 2005–2014), while the share of native Mw rose from 0.42 to 0.94: the catalogue, or real; not aftershocks.
+
+**4. Foreshocks: none in excess.**
+- Mainshocks of Mw ≥ 6 since 1997 with at least one Mw ≥ 4.6 within 50 km in the 30 days before: intermediate 9 of 58, against 9.4 by chance; shallow 2 of 19 against 2.9; interface 23 of 68 against 17.0; crustal 5 of 15 against 1.2.
+- The rate before the intermediate mainshocks is the background (0.9–1.2 times; none in the last week). After them: 42 times the background in the first day, 5 in the first week, 1.1 over the rest of the year.
+- Tarapacá 2005 and the Mw 7.3 of 2024 had no foreshock of Mw ≥ 4.6.
+
+### What it means for the model
+- **Time:** a time-independent Poisson model fits the in-slab better than any other family; an ETAS-type model would add nothing here.
+- **Rates:** declustering hardly matters for the rates of the intermediate events (2 %).
+- **Magnitudes:** GR from Mw 5 is supported by the modern record. The open part is the older record's larger number of Mw ≥ 7, already a stated limitation and a choice made twice (TRIED_AND_DROPPED #37 rates from 1905; #38 other fit floors). Nothing here overturns either.
+- **Space:** smoothed small-event seismicity predicts where the large events occur in the north, where most in-slab hazard is. In the south the evidence for something else rests on four events.
+- **Alternatives looked at:**
+  - (a) **The in-slab pattern from all events, not declustered ones**, so rates and pattern come from one catalogue. Supported by point 3: the in-slab barely clusters, so declustering removes little real signal and is the cause of the north / south shift of the pattern (+10 / −12 % of the shallow rate; Pablo, 13 Dec: "Keep and state"). It reverses, for the in-slab only, the rule of 1 Dec ("no declustering for rates, yes for spatial field"). Size: inside the bound of the shift, about −2.5 % of the total at Huasco coast. Not in TRIED_AND_DROPPED (#67 is the window patterns).
+  - (b) **A share of the large events spread uniformly along the slab.** Weak support (0.18 on all events since 1906, nothing since 1964), and the note records "no uniform mixture" (attributed to Pablo, 4 Dec). At most a tornado row.
+  - (c) **The MFD from Mw 6, or the Mw ≥ 7 rate from 1906:** decided against twice (#37, #38); the modern record supports the decision.
+  - (d) **A clustered (ETAS-type) model:** not warranted for the in-slab.
+
+### Outputs (run ids, paths)
+No run. Trial, not used: `trials/inslab_nature/` (`nature.py`, `more.py`, `south.py`, `run.sh`, `nature.png`, logs `run.out`, `more.out`, `south.out`, tables `A_*.csv`, `B_mfd_*.csv`, `C2_cross_class.csv`, `C3_mainshocks.csv`, `C4_dispersion.csv`, `D_stack.csv`, `D_foreshocks.csv`).
+
+### Figures to look at
+`trials/inslab_nature/nature.png`: A where the large events fall in the small-event pattern (north against south); B the MFD against the fits, Mw ≥ 7 from 1964 and from 1905; C aftershock productivity by class; D the stacked rate around mainshocks (foreshocks to the left of the dotted line).
+
+### Defaults taken
+- An event's class is its largest weight; in-slab events counted at weight ≥ 0.5 where a count by sub-class was needed.
+- Aftershocks from the nearest-neighbour clusters of `stats-23`; productivity counts any class in the mainshock's cluster within one year.
+- Foreshock window 50 km and 30 days; background per mainshock from the same disc outside ± 2 years.
+- Large-event locations before 1964 taken as in the catalogue (the older ones poorer); historical events before 1906 left out of the north / south and mixture numbers.
+
+### Questions for Pablo
+1. **Build the in-slab pattern from all events (no declustering), so rate and pattern come from one catalogue?** The in-slab hardly clusters (2–4 % aftershocks since 1990), and the declustered pattern is what shifts the shallow rate north. Recommendation: yes, at the next quiet rebuild (item 37: a small change), with the declustered pattern kept as a tornado row; the rule of 1 Dec stays for the interface and the crust.
+
+### Learnings (proposed lines)
+- In-slab earthquakes are close to Poisson: few aftershocks, no foreshock excess; the interface is the clustered family.
+- A b-value change across Mw 6 in a mixed catalogue can come from the magnitude types (converted below, native above); check it on the best-recorded period first.
+
+### Left to do
+- If Pablo says yes to question 1: the in-slab pattern option, a test, and the declustered pattern as a row, in the next rebuild.
+- Pablo, 18 Dec, on question 1: "no, dont worry. Im exploring alternative models." No change.
+
+## Trial: blind spots, non-stationary rates and uniform rate zones for the in-slab (18 Dec, asked in chat)
+
+Pablo, 18 Dec: "did you do this pseudo-prospectively? E.g., an hypothesis is that they occur in blind spots -- which remain active afterwards. Is that the case? or still fully poisson/stationary"; then "investigate non-stationary approaches. Can try the URZs from New Zealand as well". Trial, not used: `trials/inslab_nature/` (`prospective.py`, `nonstat.py`, `zones.py`; logs `prospective.log`, `nonstat.log`, `zones.log`; figures `prospective.png`, `nonstat.png`). Read-only on `cat-41`, `stats-23`, `is-09`. Methods of the rate-variability and URZ parts after iturrieta_etal_2024a pp. 217–236 (read).
+
+### Done
+**The first test was retrospective.** Its small-event pattern used 1964–2026, including the events after each large one. Redone pseudo-prospectively for the 41 in-slab events of Mw ≥ 6.5 of 1974–2025, with the pattern from the small mainshocks before each:
+- **Where they fall:** 0.66 nats per event above a uniform slab (5–95 %: 0.32 to 0.99). The small events, scored the same way, get 0.77 (0.65 to 0.88).
+- **Before against after:** patterns from the small events after each large one do no better; the gain moves by +0.09 (−0.13 to 0.29) for large events and −0.06 for small ones.
+- **Blind spots:** 4 of 41 large events had no in-slab event of Mw ≥ 5.1 within 50 km since 1964 (10 %; small mainshocks 2 %). Two of the four became active afterwards, one clearly (1990-10-10, Mw 6.5, 263 km deep: 0 before, 5 after, 3.0 expected).
+- **Activity afterwards:** within 50 km, from one year after, own sequence left out: 1.04 times what a stationary rate gives (small mainshocks 0.97). 15 % of large events, against 9 % of small ones, are significantly more active afterwards.
+- **Reading:** stationary within the noise. A weak excess of blind-spot events among the large ones, mostly deep (> 200 km) or south of 33° S.
+
+**The next window given the last** (paper pp. 226–228; Mw ≥ 5.1 since 1964; 3 000 draws per N1):
+
+| N1 | in-slab: mean N2 / N1, sd (Poisson about √2N1), negative-binomial α | declustered: α | interface: mean N2 / N1, median, α |
+|---|---|---|---|
+| 10 | 1.09, 6.1 (4.5), 0.19 | 0.11 | 1.62, 0.80, 1.00 |
+| 80 | 1.06, 22.8 (12.6), 0.06 | 0.04 | 1.27, 0.79, 0.70 |
+| 320 | 0.99, 78.7 (25.3), 0.06 | 0.05 | 1.29, 1.01, 0.36 |
+
+- **In-slab:** first-order stationary (mean N2 = N1). Over-dispersed by 2–3 times in spread at large N1, and declustering does not remove it, so it is not aftershocks. At Mw ≥ 6 it is Poisson (α 0.05 or less).
+- **Interface:** the non-stationary family, with its mean shifted above N1, as the paper finds for New Zealand and Japan (p. 227).
+
+**Uniform rate zones (URZs) for the slab.**
+- **The field.** The paper delineates URZs on a strain-rate field; the slab has none, so the field here is the Slab2 top depth (ours).
+- **The binning.** Eq. 14 implemented as the paper words it gave one zone holding nearly every cell; the minimum-description-length step it cites (Fayyad and Irani 1993) is not read and not in the text. Used instead: 1-D K-means, which the paper reports gives similar partitions (p. 231). Zones of slab top 6–71, 71–168 and 168–349 km.
+- **Smoothed seismicity (SSM: the model's kernel) against the depth URZs.** N1 consecutive in-slab events train both; the next 10 of Mw ≥ 5.5 in the region test them (gain per event, t-test, 100 draws):
+  - whole slab: SSM better in 20–31 % of draws, URZ better in 0–2 %, from N1 = 25 to 400;
+  - north of 33° S: SSM better 8 % at N1 = 25, rising to 44 % at N1 = 400; URZ better 0–4 %;
+  - south of 33° S (low seismicity): indistinguishable in 89–99 % of draws.
+- **Floor ensemble** (the larger of SSM and URZ in each cell, eq. 16) against SSM: worse in 9–46 % of draws, better in 0–3 %.
+- **On the large events** (Mw ≥ 6.5 since 1974, models from the events before each), mean log of model over uniform: SSM 0.63 (0.30 to 0.98), URZ −0.18 (−0.33 to −0.04), floor 0.45. South of 33° S (5 events): SSM −0.65, URZ −0.21, floor −0.37.
+- **Reading:** unlike New Zealand's crust, on the slab the smoothed seismicity is not beaten by zones even with few training events. In the south the two cannot be told apart, and the URZ does better for the five large southern events, a number too small to rest on.
+
+**What the depth zones show instead: b changes with depth.** Weichert, Mw ≥ 5.1 since 1964:
+
+| slab top | share of slab area | share of Mw 5.1–5.9 | share of Mw ≥ 6.5 (since 1964) | share of Mw ≥ 7 (since 1906) | b |
+|---|---|---|---|---|---|
+| 6–71 km | 0.36 | 0.28 | 0.39 | 0.39 | 1.14 ± 0.05 (488 events) |
+| 71–168 km | 0.45 | 0.65 | 0.44 | 0.50 | 1.20 ± 0.04 (1 125) |
+| 168–349 km | 0.19 | 0.07 | 0.17 | 0.11 | 0.91 ± 0.08 (144) |
+
+- The deep slab has a lower b than the 71–168 km core, by 0.29, about 3.4 times the combined error.
+- So a large event there is about twice as likely, per small event, as the core's line gives. This is why the depth URZs lose on the large events: the core holds most of the small ones.
+- The model's intermediate sub-class (slab top > 50 km, b 1.18) mixes the core and the deep slab.
+- **Not checked:** whether the magnitude types differ with depth (converted below Mw 6, native above), which could move b.
+
+### What it means for the model
+- **No evidence for a non-stationary in-slab model.** The rate is first-order stationary. The extra spread at Mw 5 is the catalogue's slow changes, not clustering, and it is gone at Mw ≥ 6. The large events do not prefer blind spots in a way the record can show.
+- **If over-dispersion is wanted in the hazard,** the paper's negative binomial with α about 0.06 is the size for the in-slab; it is small next to the interface (0.4–1.0).
+- **URZs do not improve on smoothed seismicity for the slab.**
+- **The finding with a hazard consequence is the depth-dependent b:** a deep in-slab sub-class with its own fit would raise the large-event rate of the deep slab (inland north: Calama, Bolivia–Argentina) and lower it slightly in the core.
+
+### Defaults taken
+- Pseudo-prospective patterns per year (the events before 1 January of the target's year); targets 1974 to one year before the end of the catalogue.
+- Blind-spot counts within 50 km, all events (not declustered), the event's own nearest-neighbour sequence left out, the first year after it left out; the stationary expectation from the slab's own counts in the same two windows.
+- URZ rates with 0.001 events added to every zone (a zone without events would give zero probability).
+- The 1-D K-means in place of eq. 14 (above); three zones, as the paper's NZ forecast uses three bins (p. 234).
+
+### Questions for Pablo
+1. **A deep in-slab sub-class (slab top deeper than about 170 km) with its own fit?** b 0.91 ± 0.08 against 1.20 ± 0.04 in the core, from Mw ≥ 5.1 since 1964. Recommendation: first a trial that checks the magnitude types by depth and measures the hazard at Calama and the inland sites; decide on its size.
+
+### Learnings (proposed lines)
+- Before calling large events "where the small ones are", score them on a pattern from the events before them only.
+- The entropy binning of iturrieta_etal_2024a eq. 14, taken alone, keeps one zone; it needs the MDL step of its source.
+
+### Left to do
+- Question 1 above. The magnitude types by depth are not checked.
+- Pablo, 18 Dec, on question 1: "It sounds a good thing to put in the hazard paper just to check out to confirm that this methodology that we're using makes sense". Read as: these checks (stationarity, clustering, blind spots, URZs, b by depth) go to the hazard paper as support for the in-slab method; no sub-class trial now.
+
+## Check: are the large in-slab events interface events classed in-slab by error? (18 Dec, asked in chat)
+
+Pablo, 18 Dec: "could the high events above 7 or above 6.5 ... be reviewed to determine whether they were actually intraslab and not interface earthquakes, that they were by error passed to the inslab?" Trial, not used: `trials/inslab_nature/review.py`, `review.log`, `review.csv` (every event of Mw ≥ 6.5 with an in-slab weight ≥ 0.2: 195 events). Read-only on `cat-41`.
+
+### Done
+- **Waveforms and ground motions are not in the project's data**, so they were not reviewed. What the catalogue holds for each event was: its depth with error and source, the Slab2 top at the epicentre, the depth below the top, the mechanism, and the class weights with how they were set.
+- **The interface-likeness test (ours, a proxy of D-CLS-04):** a candidate lies within 20 km of a slab top of at most 60 km, the interface band of D-CLS-03 with some margin, and has no mechanism or one within 30° (Kagan) of a thrust on the Slab2 plane.
+
+| period | events | with a mechanism | interface-like mechanism | candidates | their in-slab weight |
+|---|---|---|---|---|---|
+| before 1906 | 60 | 0 | 0 | 1 | 0.3 |
+| 1906–1963 | 74 | 0 | 0 | 21 | 11.4 |
+| 1964–1989 | 31 | 17 | 1 | 3 | 1.6 |
+| 1990– | 30 | 29 | 3 | 2 | 1.1 |
+
+- **From 1964 the large in-slab events hold up.** No event of Mw ≥ 7 since 1964 is a candidate. Of Mw ≥ 6.5 since 1964, 2.7 of 57.0 in-slab weight sits on candidates.
+  - One recent case is worth a look: 2023-10-31, Mw 6.6 at 28.8° S, 42 km deep (CSN), 18 km below the slab top, with a GCMT reverse mechanism 23° from an interface thrust. It carries in-slab 0.74.
+  - The others (2010-02-27 Mw 6.7, a Maule aftershock, interface 0.62; 1985-03-04 Mw 6.5; 1972, 1973) already share their weight with the interface.
+- **The candidates are the old events of 1906–1963:** low-quality depths of 20–30 km from ISC-GEM, no mechanism.
+  - Most were classed by the depth-split rule and already carry interface weights of 0.36–0.64, so a review could move only part of their weight.
+  - Four are in-slab by the literature: 1918-05-20, 1936-07-13, Chillán 1939, 1949-04-20.
+- **What a misclassification could explain of the excess.** Of the in-slab weight at Mw ≥ 7 since 1906 (45.4), 4.7 sits on candidates. Moving all of it to the interface would leave about 41, still about 2.4 times what the rate since 1990 gives for those 120 years (about 17).
+  - Most of the old excess is in events below the band (slab top deeper than 60 km, or more than 20 km below the top), at 100 km and more.
+  - Those cannot be interface events unless their depths are wrong by many tens of km. The excess is more likely the old magnitudes, or a real change; these data cannot separate the two.
+
+### Defaults taken
+- Interface thrust for the Kagan angle: Slab2 strike and dip at the epicentre, rake 90 (D-CLS-04 uses slip at 257°; the difference is under 15° on most of the margin).
+- Band: within 20 km of a slab top of at most 60 km.
+
+### Questions for Pablo
+1. **Send the list of candidates to the co-authors for review?** 2023-10-31 and the 21 events of 1906–1963 in the band, in `review.csv` (column `candidate`). A review could move at most about 10 % of the old excess at Mw ≥ 7. Recommendation: yes, as a check for the paper, with 2023-10-31 first, since it has a modern mechanism and depth.
+   - Pablo, 18 Dec: "No, I just wanted to ask if to an extreme way to validate whether a classification works is actually to see the events with the independent set of data". No list sent.
+
+## Check: the classes against the ground motions (18 Dec, asked in chat)
+
+Pablo, 18 Dec: "check it just with the ground motions, and then we could try with the source spectrum ... consider if we can do that the same on events after 1964 until 1990. Are there global catalogs that hold those waveforms, and the stress drop or corner frequency can be a thing?" Trial, not used: `trials/inslab_nature/gmcheck.py`, `gmcheck.log`, `gmcheck_events.csv`, `gmcheck.png`. Read-only on `gmm-07` (records of Bastías et al., matched to `cat-41`).
+
+### Done
+- **The test.** Every event of the interface and in-slab classes with at least 3 records (735 events, 1985–2024, Mw ≥ 5) is scored by the in-slab and the interface version of the same ground-motion model: Parker et al. 2020 South America, Abrahamson–Gülerce 2020 South America and Zhao et al. 2016. Two scores per event:
+  - the log-likelihood ratio of its records (in-slab version minus interface version, summed over the six measures);
+  - the spectral shape: the event's short-period terms (PGA, SA 0.1, 0.2 s) minus its long-period terms (SA 1.0, 2.0 s), under the interface version.
+  - The ground motions "say" a class when all three models agree on the sign of the ratio.
+
+| our class | events | ground motions say in-slab | say interface | models disagree |
+|---|---|---|---|---|
+| in-slab (weight ≥ 0.8) | 309 | 233 (75 %) | 11 (4 %) | 65 |
+| interface (weight ≥ 0.8) | 380 | 68 (18 %) | 120 (32 %) | 192 |
+| split weights | 46 | 12 | 12 | 22 |
+
+- **Our in-slab events are confirmed.** Only 4 % are contradicted, none of Mw ≥ 6. Of the 10 in-slab events of Mw ≥ 6.5 with records, 8 are in-slab by all three models and 2 split between the models (2020-06-03 Mw 6.8, 2020-12-27 Mw 6.7); none is interface. The case flagged in the previous check, 2023-10-31 Mw 6.6, is in-slab by all three models.
+- **The test cannot confirm interface events.** Only a third of ours are called interface, and Illapel 2015 (Mw 8.3), plainly an interface event, comes out "in-slab". The interface versions under-predict the short periods of many Chilean interface events, so "in-slab-like" ground motion is not proof of an in-slab event.
+- **The spectral shape is mostly depth.** In-slab events have more short-period content (median shape +0.48, against +0.27 for interface events). But the shape rises with depth in both classes, and interface events at 35–50 km look like in-slab events at the same depth (`gmcheck.png`, right panel). At a given depth the two classes overlap, so these ground motions do not separate the classes independently of depth.
+- **Not free of depth by construction either:** the models' inputs (Rrup, Ztor, hypocentral depth) come from the catalogue depth. The correlation between measures is not modelled in the ratio.
+- **Coverage:** the records start in 1985. Events of 1964–1990 are not covered, except the last five years.
+
+**What exists for 1964–1990 (web search, 18 Dec; pages seen only as search results, not read):**
+- **Analog waveforms (WWSSN):**
+  - the USGS has released digitized scans of WWSSN records for 1962–1978, about 5 % of the archive ([USGS](https://www.usgs.gov/data/world-wide-standardized-seismographic-network-film-chip-scans); [IRIS FilmChip](https://ds.iris.edu/ds/products/filmchip/));
+  - the films for 1978–1990 sit as microfiche or microfilm at the BGS and the ERI Tokyo, with no public scan release confirmed ([legacy-seismic-data](https://legacy-seismic-data.github.io/organizations/wwssn); [Peterson, USGS OFR 2014-1218](https://pubs.usgs.gov/of/2014/1218/pdf/ofr2014-1218.pdf)).
+  - Scans would have to be digitized; tools exist ([SKATE](https://www.researchgate.net/publication/326910432_SKATE_A_web-based_seismogram_digitization_tool)).
+- **Source-parameter catalogues:** none found for the 1964–1990 events.
+  - IRIS EQEnergy (radiated energy, Mw ≥ 6) covers about 1990–2019 and is listed as retired in June 2026 ([EarthScope](https://data.earthscope.org/app/products/portal/eqenergy)).
+  - Allmann and Shearer 2009 give global stress drops for mb ≥ 5.5 from 1990 to 2007 ([JGR](https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2008JB005821)).
+  - One global set covers 111 intermediate-depth events (100–650 km, Mw 6.3–8.3; Persh, [ResearchGate](https://www.researchgate.net/scientific-contributions/Steven-E-Persh-2025502790)); its years are not checked.
+- For Chile, leyton_2009_b (p. 37, abstract read) reports from waveform studies that intraslab events have larger corner frequencies and more radiated energy for a given moment than interface events (apparent stress about 90 against 30 bar). It names 1939 and 1950 among the events studied that way.
+
+### Defaults taken
+- Three models with both versions, those of the model's interface and in-slab sets where both exist; at least 3 records per event.
+- "Ground motions say" only when the three models agree on the sign.
+
+### Questions for Pablo
+1. **The source-spectrum check, and how far back?** From 1990 the source parameters exist in published catalogues (energy, stress drop) and could be matched to our events quickly. For 1964–1990 it means digitizing WWSSN scans (1962–1978 available) for a chosen few events: weeks of work, not hours. Recommendation: the 1990+ check with the published catalogues now, as a second independent test of the classes; for 1964–1990 only a handful of the large events, and only if the paper needs it.
+
+### Learnings (proposed lines)
+- Ground motions confirm in-slab events but not interface ones: interface versions of the models under-predict the short periods of many Chilean interface events, so an "in-slab-like" spectrum is not proof.
+- In these records the spectral shape follows depth in both classes; a ground-motion classifier free of depth is not available from them.
+- Pablo, 18 Dec, on question 1: "yes, do the 1990+ source spectrum check". Done below.
+
+## Check: the classes against the radiated energy, 1993–2026 (18 Dec, asked in chat)
+
+Trial, not used: `trials/source_spectra/` (`fetch_lists.sh`, `fetch_plots.sh`, `chile_events.py`, `sheets.py`, `transcribed.csv`, `energy.py`, `energy.log`, `energy_events.csv`, `energy.png`; the downloaded files in `download/`).
+
+### Done
+- **The data.** EarthScope's EQEnergy product (Convers and Newman, radiated energy from teleseismic P waves; the method paper is not read) has no table to download: each event has only plots.
+  - Downloaded from data.earthscope.org: the year lists (37 files, 0.8 MB) and the energy-growth plot of the 229 events in our box (15.5–56° S, 80–63° W; 21 MB). The first event is from 1993.
+  - The plots print the energy magnitude Me and the rupture duration T_R. No OCR is installed, so the values were cropped into contact sheets and read by eye (`sheets/`, `transcribed.csv`). Every event matched one of `cat-41` (within 90 s and 100 km).
+  - The one large outlier, 2020-09-11 (Me 6.82 against Mw 6.2), was rechecked: its printed energy (3.89e14 J) agrees with its Me.
+  - Allmann and Shearer 2009 (stress drops) could not be reached (the publisher page refused, 403) and is not used.
+- **The measures.** Me − Mw: radiated energy against moment, a proxy of apparent stress. Duration at a common moment: T_R / 10^(0.5 (Mw − 6)). Neither reads the event's depth or mechanism. Mw from the catalogue's moment tensor where it has one.
+
+| our class (weight ≥ 0.8) | events | median depth | Me − Mw, median (10–90 %) | duration at Mw 6, s |
+|---|---|---|---|---|
+| interface | 99 | 27 km | −0.07 (−0.25 to +0.14) | 34 |
+| in-slab | 81 | 118 km | +0.01 (−0.23 to +0.31) | 28 |
+| deep focus (> 300 km) | 23 | 577 km | +0.08 | 13 |
+| crustal | 13 | 15 km | 0.00 | 26 |
+
+- **The in-slab events radiate more energy for their moment**, as leyton_2009_b (p. 37) reports for Chile: within 30–70 km, in-slab +0.20 against interface +0.05 (Mann–Whitney p 0.003).
+- **Much of that difference goes with depth.** The interface's own Me − Mw rises with depth, by 0.0064 ± 0.0015 per km over 20–80 km. At matched depths the class term that remains is:
+  - +0.17 ± 0.08 over 40–70 km (11 in-slab and 18 interface events);
+  - +0.09 ± 0.06 over 20–80 km;
+  - +0.18 ± 0.05 over all depths to 200 km (a single straight depth trend, which fits the interface poorly).
+- **The duration does not separate the classes** (class term +0.07 ± 0.07 in log10). The plots' durations are noisy; three events show 190–213 s.
+- **Single events cannot be classed this way:** the two classes overlap widely. 2023-10-31 (Mw 6.6, 42 km): Me − Mw +0.15, between the two medians of its depth band.
+- **The large in-slab events since 1993** (31 of Mw ≥ 6.5) mostly radiate more than average (median +0.12); Tarapacá 2005 is +0.30.
+
+### What it means
+- The independent data agree with the classes as populations: in-slab events have more short-period ground motion and more radiated energy for their moment.
+- Neither the ground motions nor the energy separate the classes at the same depth well enough to class single events. At the depths where both occur, depth explains most of the difference; the remaining class term is 1.5–2.2 standard errors.
+- So this is a consistency check of the method, not proof of single events. It fits the paper as such: "independent source and ground-motion data are consistent with the classes".
+
+### Defaults taken
+- Values read from the plots by eye. No OCR was installed, and none was added: the rules ask for no installs.
+- Class labels at weight ≥ 0.8; deep focus (deeper than 300 km) set apart.
+
+### Questions for Pablo
+None.
+
+### Learnings (proposed lines)
+- EarthScope's EQEnergy has no table to download; its values are printed on each event's plots under `archive/seismology/products/eqenergy/events/<year>/es-dp-eqe_eseid-<id>/`.
+- The interface's Me − Mw and short-period motion both rise with depth; a class test must compare at the same depth.
+
+### The same place, not the same depth (Pablo, 18 Dec: "for a given latlon, there is only one slab depth right?")
+- **Yes.** At one epicentre the slab top has one depth, so the hypocentral depth there decides the type. Comparing the types "at the same depth" compares different places: interface events at the down-dip end with in-slab events under a shallower slab top. Trial, not used: `trials/source_spectra/energy2.py`, `energy2.log`.
+- **At the same place (Slab2 top at the epicentre), in-slab events radiate more**, median Me − Mw:
+
+  | slab top at the epicentre | in-slab | interface |
+  |---|---|---|
+  | 0–20 km | −0.04 (3 events, 7 km below the top) | −0.11 (19) |
+  | 20–40 km | +0.26 (7, 25 km below) | −0.08 (62) |
+  | 40–60 km | +0.31 (6, 14 km below) | +0.12 (17) |
+
+- **The interface's own rise with depth is real:** it holds for the 90 events whose mechanism is a thrust on the slab plane (0.0057 per km; median −0.11 above 30 km, +0.05 deeper). It does not come from in-slab events classed as interface.
+- **How much is the type, how much the depth.** If depth alone raised the energy at the interface's rate, it would explain about 0.14 of the 0.34 difference at a slab top of 20–40 km, and 0.08 of the 0.19 at 40–60 km. That leaves about 0.1–0.2 for the type. It rests on 13 in-slab events in the two bins.
+- For paper C, show the check by slab position (slab top at the epicentre), not by absolute depth.
+
+### One figure for the type check (Pablo, 18 Dec: "an elegant way to present the results")
+Trial, not used: `trials/source_spectra/present.py`, `types_check.png` and `.pdf`, `present.log`. Both independent measures are drawn by place (the Slab2 top beneath the epicentre). In each place bin and type: the median (dot), its 90 % bootstrap interval (thick bar) and the interquartile range of the events (thin bar); the number of events along the bottom. The panels are split into "interface and in-slab" (slab top < 60 km) and "in-slab only".
+- **a. Strong-motion records** (gmm-07, 1985–2024): the short- to long-period spectral ratio relative to an interface model.
+  - At the same place in-slab events have ×1.6 the interface's ratio (×1.4–1.9, 90 %; pooled over the three shared bins, inverse-variance weights).
+  - By bin: slab top 0–20 km ×2.3 against ×1.0; 20–40 km ×2.5 against ×1.4; 40–60 km ×2.2 against ×2.1.
+- **b. Radiated energy** (EQEnergy, 1993–2026): at the same place in-slab Me − Mw is +0.19 above the interface (+0.13 to +0.26).
+- **What it shows:** under the coast (slab top shallower than 40 km) the types separate clearly in both data sets. At the down-dip end of the interface (slab top 40–60 km) the interface events look like the in-slab events. The earlier check found those are thrusts on the slab plane, not misclassified events.
+- **What it does not remove:** at the same place the in-slab events lie 14–25 km below the slab top, so they are deeper than the interface events beside them. Part of the difference may be depth itself.
+- **Why depth alone does not explain the energy** (Pablo, 18 Dec: "for the energy, that information is not included ... we're separating correctly because of the depth"):
+  - The energies do not come from our depths or our types.
+  - Within the slab, Me − Mw does not rise with depth. It is highest just below the shallow slab (+0.26 and +0.31 with the slab top at 20–60 km) and falls to +0.04 and 0.00 under slab tops of 60–200 km.
+  - So "deeper radiates more" cannot make the jump between the interface events and the in-slab events beneath them. The contrast follows the boundary the classifier draws.
+  - Wording for the paper: "At the same place, events classified below the interface radiate more energy for their moment than those classified on it; within the slab the energy does not grow with depth, so the contrast follows the type rather than depth alone."
+  - To check before writing: whether EQEnergy's propagation corrections use the catalogue depth (Convers and Newman 2011, not read).
+- Colours: the house class colours (`psha9.common.plots`). The colour-vision check script of the plotting guide needs node, which is not installed, so it was not run; the blue and dark red also differ strongly in lightness.
+- Caption draft: "Independent check of the earthquake types. Events are grouped by the depth of the slab top beneath their epicentre, so interface and in-slab events are compared at the same place. (a) Short- to long-period spectral ratio of each event's strong-motion records, relative to interface ground-motion models. (b) Energy magnitude minus moment magnitude from teleseismic P waves. Dots: medians; thick bars: 90 % intervals of the median; thin bars: interquartile range of the events; numbers: events."
+
+### Left to do (Pablo, 18 Dec: "consolidate and we do that analysis once we have written the export of the data")
+- **Port the type check into the code and rerun it on the exported catalog.**
+  - Everything is consolidated in `trials/type_check/README.md`: what it shows, the order of the scripts, and what to change (inputs by run id, numeric EQEnergy values instead of values read off plots, whether EQEnergy's corrections use the catalog depth).
+  - `trials/type_check/run_all.sh` reruns it from the files already downloaded.
+- **Request for the orchestrator:** add this to PLAN or STATUS as a step after the catalog export, and to FIG_C for paper C's figure.
+
+### Where these checks could go (my recommendation, 18 Dec, asked in chat; not decided)
+- **Paper C (the catalog).** The ground-motion and radiated-energy checks of the types. Its introduction already says in-slab events radiate more energy and shake harder (`docs/manuscript/catalogue/main.tex`, ¶1). The checks show that the types assigned from depth and mechanism behave that way in data not used to assign them.
+  - Main text: a short validation paragraph and one figure (spectral shape and Me − Mw against depth, coloured by type).
+  - Supplement: the tables, the per-event lists and the method.
+  - Before publishing: the energies come from values read off EQEnergy's plots; ask EarthScope or the authors for the numbers.
+- **Paper A (hazard).** The in-slab rate-model checks: stationarity and dispersion, few aftershocks, no foreshock excess, no blind-spot pattern, URZ against smoothed seismicity, b by depth, and the review of the old large in-slab events behind the excess before 1990. Supplement, as support for the Poisson smoothed-seismicity model. b by depth goes to the main text only if it becomes a model change.
+- **Figures for either paper are the FIG sessions' work** (`orchestration/FIG_C.md` for paper C).
